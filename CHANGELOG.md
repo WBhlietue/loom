@@ -21,6 +21,15 @@ version.
 - 6 new core tests (now 952), 1 new CLI test (now 47), 1 new fixture.
 - Docs: opcode table row, optimizer note, benchmark tables.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.17.0: stats (77 opcodes, 952 tests,
+  47 CLI tests, 11 benchmarks), the manual benchmark list includes `index`,
+  the performance paragraph mentions the constant-index fusion, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (153 files / ~19,930 lines / 160
+  commits).
+
 ## 2.16.0 — 2026-12-29
 
 ### Changed (performance)
