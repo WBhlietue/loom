@@ -1682,6 +1682,16 @@ check('stackTrace with tail calls', 'fn inner() { return stackTrace(); } fn oute
 check('stackTrace returns a fresh list', 'let a = stackTrace(); push(a, "x"); print(len(stackTrace()));', '1\n');
 check('stackTrace after a throw still works', 'fn boom() { throw "x"; } try { boom(); } catch (e) { print(len(stackTrace()), stackTrace()[0]); }', '1 at <main> (line 1)\n');
 
+// ------------------------------------------- lenient builtin arity (2.54)
+
+check('builtins ignore extra arguments', 'print(str(1, 2), len([1], 2));', '1 1\n');
+check('map with a builtin function', 'print(map([1, 2, 3], str));', '["1", "2", "3"]\n');
+check('map with upper', 'print(map(["a", "b"], upper));', '["A", "B"]\n');
+check('map with num', 'print(map(["1", "2"], num));', '[1, 2]\n');
+checkError('missing builtin arguments still fail', 'str();', "'str' expects 1 argument(s) but got 0");
+checkError('len without arguments still fails', 'len();', "'len' expects 1 argument(s) but got 0");
+check('assert with its message still works', 'assert(1 == 1, "ok"); print("done");', 'done\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

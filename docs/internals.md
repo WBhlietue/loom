@@ -262,6 +262,7 @@ class Chunk {
 - `&&` / `||`：词法器把它们作为二元运算符，`INFIX` 里与 `and` / `or` 同级（5 / 4）；解析器在构造 `Logical` 节点时把 `&&` 归一成 `and`、`||` 归一成 `or`，所以编译器与短路代码生成完全复用。
 - `stackTrace()`：直接调用 `vm.captureTrace()`（与运行时错误同一条路径，读取每个帧 `ip - 1` 处的指令行号），再格式化成 `at name (line N)`；每次调用新建列表，所以修改它不影响后续调用。方法帧的名字是 `类名.方法名`。
 - 断言计数：`assert` 内置函数每次调用都把 `vm.assertCount` 加一（VM 构造函数里初始化为 0）；`runCapture` 现在也返回 `vm`，所以 `tests/loom.mjs` 能报告实际执行的断言数，`loom test` 则在每个文件后打印 `(N asserts)`（通过 `exit(0)` 结束的文件显示 `(exit 0)`）。
+- 内置函数的元数：`callNative` 只在实参**不足**时报 `'name' expects N argument(s) but got M`；多余的实参被忽略（与用户闭包一致，见 `CALL` 里“extra arguments are ignored”的注释），因此内置函数可以当高阶函数的回调使用。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。

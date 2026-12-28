@@ -125,7 +125,10 @@ export class VM {
   }
 
   callNative(fn, args) {
-    if (fn.arity >= 0 && args.length !== fn.arity) {
+    // Extra arguments are ignored, like for user functions (so a builtin can
+    // be passed to `map`, which supplies (value, index)). Missing arguments
+    // are still an error.
+    if (fn.arity >= 0 && args.length < fn.arity) {
       this.fail(`'${fn.name}' expects ${fn.arity} argument(s) but got ${args.length}`);
     }
     return fn.fn(this, args);

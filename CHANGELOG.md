@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.54.0 — 2026-12-29
+
+### Changed
+
+- **Builtins ignore extra arguments**, matching user functions: only missing
+  arguments are an error (`'str' expects 1 argument(s) but got 0`). This makes
+  `map([1, 2, 3], str)` work even though `map` calls the callback with
+  `(value, index)` — the documented reason user functions ignore extras.
+- 7 new core tests (now 1103).
+- Docs: stdlib intro, internals note.
+
 ## 2.53.0 — 2026-12-29
 
 ### Added
