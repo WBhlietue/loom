@@ -4,6 +4,31 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.0.0 — 2026-12-29
+
+### Milestone
+
+Loom 2.0 is an **additive** release over 1.x — no breaking changes.
+
+Highlights since 1.0:
+
+- **Language**: classes with instance/static fields, getters/setters (incl.
+  static), `super` (instance and static contexts), custom `str()`/`iter()`,
+  `defer`, destructuring `catch`, multi-value `case` labels, `++`/`--`,
+  `||=`/`&&=`, multiple declarators, uninitialized `let`, declared `for..in`
+  variables, custom iterables, `instanceOf`, `format`, `input`, `exit`.
+- **Stdlib**: 96 builtins; 74 opcodes.
+- **Tooling**: `tools/audit.mjs` (16 docs/code consistency checks, CI step
+  11), `benchmarks/run.mjs --repeat`, fuzzer coverage for class fields,
+  statics and `defer` (11,000 clean iterations).
+- **Verification**: 847 core + 30 module + 41 CLI tests, 24 example goldens,
+  11 playground examples, 6 Loom self-test files (~186 assertions), 9
+  benchmarks.
+- **Site**: <https://wbhlietue.github.io/loom/> (product page, manual,
+  playground) refreshed to v2.0.
+
+2.0.0 itself adds no code changes over 1.99.0; it marks the release.
+
 ## 1.99.0 — 2026-12-29
 
 ### Added

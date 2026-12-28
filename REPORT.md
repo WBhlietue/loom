@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.99.0** ｜ 847 条核心测试 + 30 条模块测试 + 41 条 CLI 测试 + 24 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.0.0** ｜ 847 条核心测试 + 30 条模块测试 + 41 条 CLI 测试 + 24 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -128,6 +128,7 @@
 | 1.97.0 | 示例 `base64.loom`：Loom 实现 Base64 编解码（与 Node Buffer 结果逐条一致） | 示例 23 → 24 |
 | 1.98.0 | 内置 `input()`：按行读取标准输入（EOF 返回 nil，CLI 提供）；CLI 测试 37 → 41 | 核心 +1 → 837 |
 | 1.99.0 | 无初值 `let x;`（初始 nil，可赋值；const/解构仍需初值） | +10 → 847 |
+| 2.0.0 | 里程碑发布（纯增量、无破坏性改动）：类字段/静态/访问器/super/str()/iter()/defer/解构 catch/多值 case/++/||=/多声明符/ormat/input/xit 等；审计工具与站点 | 测试数不变 |
 
 ---
 
