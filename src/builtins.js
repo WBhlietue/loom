@@ -3,6 +3,7 @@
 import {
   NativeFn,
   LoomInstance,
+  LoomClass,
   truthy,
   typeName,
   show,
@@ -79,6 +80,16 @@ export function installBuiltins(vm) {
   });
 
   def('type', 1, (vm, [value]) => typeName(value));
+
+  def('instanceOf', 2, (vm, [value, cls]) => {
+    if (!(cls instanceof LoomClass)) vm.fail('instanceOf expects a class as its second argument');
+    let current = value instanceof LoomInstance ? value.cls : null;
+    while (current) {
+      if (current === cls) return true;
+      current = current.superclass;
+    }
+    return false;
+  });
 
   def('assert', -1, (vm, args) => {
     if (args.length < 1) vm.fail('assert expects at least one argument');

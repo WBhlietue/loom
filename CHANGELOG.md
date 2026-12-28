@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.87.0 — 2026-12-29
+
+### Added (stdlib)
+
+- `instanceOf(value, Class)` (92 → 93 builtins): true when `value` is an
+  instance of `Class` or any subclass (walks the superclass chain); false for
+  primitives, maps, lists and class values themselves; the second argument
+  must be a class (`instanceOf expects a class as its second argument`).
+- 12 new core tests (now 757) and 1 new self-test assertion.
+- Docs: stdlib table row.
+
 ## 1.86.0 — 2026-12-29
 
 ### Added

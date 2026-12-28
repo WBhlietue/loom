@@ -213,3 +213,7 @@ class StrClass {
 }
 assert(str(StrClass()) == "S", "custom str method");
 
+class BaseCheck { }
+class SubCheck extends BaseCheck { }
+assert(instanceOf(SubCheck(), BaseCheck) and !instanceOf(BaseCheck(), SubCheck), "instanceOf");
+

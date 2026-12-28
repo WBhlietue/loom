@@ -16,7 +16,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：73 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。
-- **可验证**：745 条语言测试 + 30 条模块测试 + 29 条 CLI 测试 + 22 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 178 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
+- **可验证**：757 条语言测试 + 30 条模块测试 + 29 条 CLI 测试 + 22 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 179 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -120,7 +120,7 @@ dunno/
 │   ├── disasm.js           反汇编器
 │   └── index.js            对外 API
 ├── tests/
-│   ├── run.mjs             745 条核心测试
+│   ├── run.mjs             757 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── modules.mjs         29 条模块系统测试
 │   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
@@ -181,7 +181,7 @@ dunno/
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 745 passed, 0 failed
+Loom test suite: 757 passed, 0 failed
 Loom modules:   29 passed, 0 failed
 Loom examples:   22 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully

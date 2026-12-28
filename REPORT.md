@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.86.0** ｜ 745 条核心测试 + 30 条模块测试 + 29 条 CLI 测试 + 22 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.87.0** ｜ 757 条核心测试 + 30 条模块测试 + 29 条 CLI 测试 + 22 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**128 个工程文件、约 17,460 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**73 条字节码指令**、**92 个内置函数**、**68 个 `.loom` 源文件**、**约 6,006 行核心实现**。
+最终的量化规模：**128 个工程文件、约 17,460 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**73 条字节码指令**、**93 个内置函数**、**68 个 `.loom` 源文件**、**约 6,006 行核心实现**。
 
 ---
 
@@ -115,6 +115,7 @@
 | 1.84.0 | 短路赋值 `||=` 与 `&&=`（按 Loom 真值规则、右侧惰性求值、目标只求值一次） | +21 → 734 |
 | 1.85.0 | 示例 `hash.loom`：djb2 字符串哈希 + 十六进制 + 哈希桶分组 | 示例 21 → 22 |
 | 1.86.0 | 多声明符 `let a = 1, b = 2;`（顺序初始化、可混解构、for 初始化、export 多个名字） | +11 → 745；模块 +1 → 30 |
+| 1.87.0 | 内置 `instanceOf(value, Class)`（沿继承链判断实例，内置 92 → 93） | +12 → 757 |
 
 ---
 
@@ -129,7 +130,7 @@
 - **类**：`init` 构造器、方法、`this`（可在闭包中捕获）、单继承、`extends`、`super(...)`、`super.method(...)`、静态方法（独立方法表、沿继承链查找）、字段遮蔽方法、实例绑定方法缓存、实例支持 `len/keys/values/has/del/下标/for..in`。
 - **模块**：`import "path" as name;`、`import { a, b } from "path"`、`export let/const/fn/class`、`export { a, b }`、重导出 `export { a } from` 与 `export * from`、模块局部作用域、按路径缓存且只执行一次、循环导入检测、相对路径、省略 `.loom` 扩展名。
 - **字符串**：单引号纯字符串、双引号模板 `${expr}`（任意表达式、嵌套模板、跨行、`\$` 转义）、7 种转义。
-- **标准库**（92 个内置）：核心（含 `assert`/`error`、`parseJson`/`toJson`）、集合与高阶函数（`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`）、字符串（`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd` 等）、数学（`toFixed/clamp/trunc/sign/...`）、宿主 I/O。
+- **标准库**（93 个内置）：核心（含 `assert`/`error`、`parseJson`/`toJson`）、集合与高阶函数（`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`）、字符串（`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd` 等）、数学（`toFixed/clamp/trunc/sign/...`）、宿主 I/O。
 - **错误报告**：`Syntax error at line N: ...`、`Runtime error: ...` 后附 `at <fn> (line N)` 调用栈。
 - **单行/多行 REPL**：`repl` 模式把最后一条表达式编译成返回值、未闭合结构自动续行、全局变量跨语句保留。
 - **优化**：常量折叠（不折叠会抛错的表达式，且不跨跳转目标）、`CONST;POP` 删除、跳转串联、删除跳转到下一条指令的无条件跳转、增量赋值融合（`ADD/SUB_LOCAL_IMM`/`ADD/SUB_GLOBAL_IMM`）；所有跳转目标（包括 `TRY` 的捕获目标）在代码缩短后重映射。
@@ -149,10 +150,10 @@
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（16 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行；接入 CI 第 11 步 |
-| `tests/run.mjs` | 745 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 757 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 22 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 30 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出） |
-| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 178 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
+| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 179 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
 | `benchmarks/run.mjs` | 9 个基准并写 `benchmarks/results.json` |
@@ -162,11 +163,11 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 745 passed, 0 failed
+Loom test suite: 757 passed, 0 failed
 Loom modules:   30 passed, 0 failed
 Loom CLI:       29 passed, 0 failed
 Loom examples:  22 passed, 0 failed
-Loom self-tests: 6 files passed, 0 failed (~178 assert calls)
+Loom self-tests: 6 files passed, 0 failed (~179 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
 
 Fuzz report (seed 12345, 2000 iterations)
@@ -236,7 +237,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 745 passed, 0 failed
+node tests/run.mjs          # 757 passed, 0 failed
 node tests/modules.mjs      # 30 passed, 0 failed
 node tests/examples.mjs     # 22 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
@@ -271,7 +272,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 命令行 `bin/` | 1 个文件，约 338 行 |
 | 基准 `benchmarks/` | 10 个文件，约 132 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 128 个文件，约 17,460 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 73 / 92 / 68 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 73 / 93 / 68 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 204 KB |
 | git 提交 | 101 次（v1.0.0 → v1.85.0） |
 

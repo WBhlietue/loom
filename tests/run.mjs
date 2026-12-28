@@ -1197,6 +1197,21 @@ check('map pattern among declarators', 'let {x, y} = {x: 1, y: 2}, z = 3; print(
 check('mixed let and const declarators', 'let a = 1, b = 2; const c = a + b; print(c);', '3\n');
 checkError('const declarator cannot be reassigned', 'let a = 1; const b = 2, c = 3; b = 9;', 'cannot assign to constant');
 
+// ------------------------------------------- instanceOf builtin (1.87)
+
+check('instanceOf basic', 'class A { } print(instanceOf(A(), A));', 'true\n');
+check('instanceOf walks the superclass chain', 'class A { } class B extends A { } print(instanceOf(B(), A));', 'true\n');
+check('instanceOf is not symmetric', 'class A { } class B extends A { } print(instanceOf(A(), B));', 'false\n');
+check('instanceOf deep chain', 'class A { } class B extends A { } class C extends B { } print(instanceOf(C(), A), instanceOf(C(), B), instanceOf(C(), C));', 'true true true\n');
+check('instanceOf on non-instances', 'class A { } print(instanceOf(1, A), instanceOf(nil, A), instanceOf("x", A), instanceOf({}, A), instanceOf([], A));', 'false false false false false\n');
+check('instanceOf on a class value is false', 'class A { } print(instanceOf(A, A));', 'false\n');
+check('instanceOf with a class expression', 'let CE = class { }; print(instanceOf(CE(), CE));', 'true\n');
+check('instanceOf result of a static factory', 'class D { static make() { return D(); } } print(instanceOf(D.make(), D));', 'true\n');
+check('instanceOf on instances with fields', 'class A { init() { this.x = 1; } } print(instanceOf(A(), A));', 'true\n');
+check('instanceOf false for an unrelated class', 'class A { } class B { } print(instanceOf(A(), B));', 'false\n');
+checkError('instanceOf expects a class', 'class A { } instanceOf(A(), 1);', 'instanceOf expects a class as its second argument');
+checkError('instanceOf expects a class argument', 'instanceOf(1, 2);', 'instanceOf expects a class as its second argument');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
