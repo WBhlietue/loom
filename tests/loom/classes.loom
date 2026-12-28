@@ -1,0 +1,144 @@
+// Loom self-tests: classes, inheritance, static methods and `this` binding.
+
+class Point {
+  init(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+
+  distance() {
+    return sqrt(this.x * this.x + this.y * this.y);
+  }
+
+  move(dx, dy = 1) {
+    this.x += dx;
+    this.y += dy;
+    return this;
+  }
+
+  static origin() {
+    return Point(0, 0);
+  }
+}
+
+let p = Point(3, 4);
+assert(type(p) == "instance", "instance type");
+assert(p.distance() == 5, "method call");
+assert(Point(0, 0).move(2, 2).x == 2, "method chaining returns this");
+assert(Point.origin().distance() == 0, "static factory");
+assert(Point.origin().x == 0, "static factory fields");
+
+class Animal {
+  init(name) {
+    this.name = name;
+  }
+
+  speak() {
+    return this.name + " makes a sound";
+  }
+
+  describe() {
+    return "[" + this.speak() + "]";
+  }
+
+  static kind() {
+    return "animal";
+  }
+}
+
+class Dog extends Animal {
+  init(name, breed = "mixed") {
+    super(name);
+    this.breed = breed;
+  }
+
+  speak() {
+    return this.name + " barks";
+  }
+
+  static kind() {
+    return "dog";
+  }
+}
+
+let dog = Dog("Rex");
+assert(dog.name == "Rex" and dog.breed == "mixed", "super init + default");
+assert(dog.speak() == "Rex barks", "method override");
+assert(dog.describe() == "[Rex barks]", "inherited method calls virtual this.speak");
+assert(Animal.kind() == "animal" and Dog.kind() == "dog", "static override");
+assert(Dog.kind() == "dog", "static call through subclass");
+
+class Base {
+  init() {
+    this.value = 1;
+  }
+
+  get() {
+    return this.value;
+  }
+
+  bump() {
+    this.value += 1;
+    return this.value;
+  }
+}
+
+class Child extends Base {
+  get() {
+    return super.get() * 10;
+  }
+}
+
+let child = Child();
+assert(child.get() == 10, "super method");
+assert(child.bump() == 2, "inherited method mutation");
+
+// method cache: field shadowing and del
+class Counter {
+  init() {
+    this.n = 0;
+  }
+
+  next() {
+    this.n += 1;
+    return this.n;
+  }
+}
+
+let c = Counter();
+assert(c.next() == 1 and c.next() == 2, "method calls");
+c.next = fn() { return 99; };
+assert(c.next() == 99, "field shadows method");
+del(c, "next");
+assert(c.next() == 3, "deleting field restores method");
+assert(c.next == c.next, "bound method identity is cached");
+
+// fields and methods named the same
+class Both {
+  init() {
+    this.v = 5;
+  }
+
+  v() {
+    return "method";
+  }
+}
+
+let both = Both();
+assert(both.v == 5, "field wins over method");
+del(both, "v");
+assert(both.v() == "method", "method visible after del");
+
+// method tail recursion
+class Down {
+  init(n) {
+    this.n = n;
+  }
+
+  count() {
+    if (this.n == 0) return "done";
+    this.n -= 1;
+    return this.count();
+  }
+}
+assert(Down(100000).count() == "done", "method tail recursion");

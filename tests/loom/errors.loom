@@ -1,0 +1,128 @@
+// Loom self-tests: error handling, try/catch/finally and error messages.
+
+// explicit throw values keep their identity
+try {
+  throw 42;
+} catch (e) {
+  assert(e == 42, "throw number");
+}
+
+try {
+  throw {code: 7, msg: "bad"};
+} catch (e) {
+  assert(e.code == 7 and e.msg == "bad", "throw map");
+}
+
+// runtime errors arrive as message strings
+let caught = nil;
+try {
+  let x = 1 / 0;
+  print(x);
+} catch (e) {
+  caught = e;
+}
+assert(type(caught) == "string" and contains(caught, "division by zero"), "runtime error rethrown as string");
+
+// nested try/finally ordering
+let order = [];
+fn nested() {
+  try {
+    try {
+      throw "inner";
+    } finally {
+      push(order, "inner-finally");
+    }
+  } catch (e) {
+    push(order, "outer-catch:" + e);
+  } finally {
+    push(order, "outer-finally");
+  }
+}
+nested();
+assert(order == ["inner-finally", "outer-catch:inner", "outer-finally"], "nested finally ordering");
+
+// finally runs on return
+let after = [];
+fn withReturn() {
+  try {
+    return "value";
+  } finally {
+    push(after, "cleanup");
+  }
+}
+assert(withReturn() == "value", "return value preserved through finally");
+assert(after == ["cleanup"], "finally ran on return");
+
+// rethrow preserves the original value
+fn rethrower() {
+  try {
+    throw "original";
+  } catch (e) {
+    throw "wrapped:" + e;
+  }
+}
+let outer = nil;
+try {
+  rethrower();
+} catch (e) {
+  outer = e;
+}
+assert(outer == "wrapped:original", "rethrow");
+
+// errors inside callbacks propagate to the surrounding try
+let caughtCallback = nil;
+try {
+  map([1, 2, 3], fn(x) {
+    if (x == 2) throw "boom at " + str(x);
+    return x;
+  });
+} catch (e) {
+  caughtCallback = e;
+}
+assert(caughtCallback == "boom at 2", "error inside higher-order callback");
+
+// break/continue across try/finally
+let trace = [];
+for (let i = 0; i < 4; i += 1) {
+  try {
+    if (i == 1) continue;
+    if (i == 3) break;
+    push(trace, i);
+  } finally {
+    push(trace, "f" + str(i));
+  }
+}
+assert(trace == [0, "f0", "f1", 2, "f2", "f3"], "break/continue with finally");
+
+// uncaught error inside a function reports a trace
+let deepError = nil;
+try {
+  fn innerFn() {
+    return [][5];
+  }
+  fn outerFn() {
+    return innerFn();
+  }
+  outerFn();
+} catch (e) {
+  deepError = e;
+}
+assert(type(deepError) == "string" and contains(deepError, "out of range"), "index error message");
+
+// assert builtin
+let assertError = nil;
+try {
+  assert(false, "custom message");
+} catch (e) {
+  assertError = e;
+}
+assert(assertError == "custom message", "assert passes its message through");
+
+// error() is shorthand for throwing a message
+let errorMessage = nil;
+try {
+  error("explicit failure");
+} catch (e) {
+  errorMessage = e;
+}
+assert(errorMessage == "explicit failure", "error() throws");

@@ -1,0 +1,146 @@
+// Loom self-tests: core language behaviour, written in Loom and run by
+// `node tests/loom.mjs`. Any failed assertion throws and fails the file.
+
+fn check(condition, message) {
+  assert(condition, message);
+}
+
+// variables and scope
+let x = 1;
+const y = 2;
+x += y;
+assert(x == 3, "compound assignment");
+let shadow = "outer";
+{
+  let shadow = "inner";
+  assert(shadow == "inner", "block shadowing");
+}
+assert(shadow == "outer", "outer binding kept");
+
+// arithmetic and comparison
+assert(1 + 2 * 3 == 7, "precedence");
+assert(10 % 3 == 1, "mod");
+assert((5 & 3) == 1, "bit and");
+assert((1 << 4) == 16, "shift");
+assert(true ? "yes" : "no" == "yes", "ternary");
+assert(not false, "not");
+assert(nil == nil, "nil equality");
+assert([1, [2, 3]] == [1, [2, 3]], "structural equality");
+
+// strings
+let name = "Loom";
+assert("Hello, " + name == "Hello, Loom", "concatenation");
+assert(len("abc") == 3, "len");
+assert(upper("abc") == "ABC", "upper");
+assert(split("a,b,c", ",")[2] == "c", "split");
+assert(join(["a", "b"], "-") == "a-b", "join");
+assert(padStart("7", 3, "0") == "007", "padStart");
+assert(chars("hi") == ["h", "i"], "chars");
+
+// functions, defaults, rest and spread
+fn add(a, b = 10) {
+  return a + b;
+}
+assert(add(1) == 11, "default parameter");
+assert(add(1, 2) == 3, "explicit parameter");
+
+fn sum(...xs) {
+  let total = 0;
+  for (v in xs) total += v;
+  return total;
+}
+assert(sum(1, 2, 3) == 6, "rest parameter");
+assert(sum(...[4, 5]) == 9, "spread call");
+assert(sum(0, ...[1, 2], 3) == 6, "mixed spread");
+
+// closures
+fn makeCounter() {
+  let n = 0;
+  return fn() {
+    n += 1;
+    return n;
+  };
+}
+let counter = makeCounter();
+assert(counter() == 1 and counter() == 2, "closure state");
+assert(makeCounter()() == 1, "independent closure");
+
+// recursion and tail calls
+fn fact(n) {
+  if (n <= 1) return 1;
+  return n * fact(n - 1);
+}
+assert(fact(6) == 720, "recursion");
+
+fn sumTo(n, acc = 0) {
+  if (n == 0) return acc;
+  return sumTo(n - 1, acc + n);
+}
+assert(sumTo(100000) == 5000050000, "tail recursion");
+
+// destructuring
+let [a, b = 9, [c]] = [1, nil, [3]];
+assert(a == 1 and b == 9 and c == 3, "nested destructuring with defaults");
+let {p: {q}, r = 5} = {p: {q: 7}};
+assert(q == 7 and r == 5, "map destructuring");
+let d1 = 0;
+let d2 = 0;
+[d1, d2] = [8, 9];
+assert(d1 == 8 and d2 == 9, "destructuring assignment");
+
+fn pointSum([x1, y1], [x2, y2]) {
+  return x1 + y1 + x2 + y2;
+}
+assert(pointSum([1, 2], [3, 4]) == 10, "pattern parameters");
+
+// control flow
+let total = 0;
+for (let i = 0; i < 5; i += 1) {
+  if (i == 2) continue;
+  total += i;
+}
+assert(total == 8, "c-style for with continue");
+
+let evens = [];
+for (i, v in [10, 11, 12, 13]) {
+  if (v % 2 == 0) push(evens, i);
+}
+assert(evens == [0, 2], "two-variable for-in");
+
+let acc = 0;
+let k = 0;
+do {
+  acc += k;
+  k += 1;
+} while (k < 4);
+assert(acc == 6, "do-while");
+
+let label = "";
+switch (2) {
+  case 1: label = "one"; break;
+  case 2:
+  case 3: label = "two-or-three"; break;
+  default: label = "other";
+}
+assert(label == "two-or-three", "switch fallthrough");
+
+// exceptions and finally
+let log = "";
+fn risky(shouldThrow) {
+  try {
+    if (shouldThrow) throw "boom";
+    return "ok";
+  } catch (e) {
+    log += "caught:" + e;
+    return "caught";
+  } finally {
+    log += ";finally";
+  }
+}
+assert(risky(true) == "caught", "catch value");
+assert(log == "caught:boom;finally", "finally after catch");
+log = "";
+assert(risky(false) == "ok" and log == ";finally", "finally on normal path");
+
+assert(type(1) == "number" and type("s") == "string" and type([]) == "list", "type names");
+assert(type({}) == "map" and type(print) == "function" and type(nil) == "nil", "more type names");

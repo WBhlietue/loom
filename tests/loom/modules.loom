@@ -1,0 +1,15 @@
+// Loom self-tests: modules (fixtures live in tests/fixtures/).
+
+import { square, cube, MAX } from "../fixtures/shapes.loom";
+import "../fixtures/shapes.loom" as mathAlias;
+import { doubleSquare } from "../fixtures/reexport-named.loom";
+
+assert(square(4) == 16, "named import: square");
+assert(cube(3) == 27, "named import: cube");
+assert(MAX == 100, "named import: const");
+
+assert(mathAlias.square(5) == 25, "namespace import: function");
+assert(mathAlias.MAX == 100, "namespace import: const");
+assert(mathAlias.missing == nil, "namespace import: missing is nil");
+
+assert(doubleSquare(6) == 72, "export from another module");

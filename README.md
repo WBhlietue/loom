@@ -14,7 +14,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：57 条指令；常量折叠、死代码删除、跳转清理（不折叠会抛错的表达式）。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 90.2%。
-- **可验证**：406 条语言测试 + 18 条模块测试 + 15 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试；另有随机程序/源码/算术差分/集合内建四路模糊测试器（10,000 轮零内部错误）。
+- **可验证**：406 条语言测试 + 18 条模块测试 + 15 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 135 个 `assert`）；另有随机程序/源码/算术差分/集合内建四路模糊测试器（10,000 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -37,6 +37,7 @@ node bin/loom.mjs disasm examples/fizzbuzz.loom
 node tests/run.mjs
 node tests/examples.mjs
 node tests/modules.mjs
+node tests/loom.mjs          # 用 Loom 自己写的自测（tests/loom/*.loom）
 node tests/playground.mjs
 
 # 基准测试
@@ -111,6 +112,9 @@ dunno/
 ├── tests/
 │   ├── run.mjs             406 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
+│   ├── modules.mjs         18 条模块系统测试
+│   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
+│   ├── loom/               用 Loom 写的测试（断言 + 说明）
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
 ├── examples/               15 个 Loom 示例程序 + JSON / Markdown 数据文件

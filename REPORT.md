@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.35.0** ｜ 406 条核心测试 + 18 条模块测试 + 15 个黄金示例 + 11 个演练场示例，全部通过
+> 当前版本：**1.36.0** ｜ 406 条核心测试 + 18 条模块测试 + 15 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -62,6 +62,7 @@
 | 1.33.0 | 嵌套解构模式、映射重命名 `{x: a}`、模式默认值、缺失元素绑定 `nil`（`INDEX_GET_SOFT`） | +18 → 393 |
 | 1.34.0 | `tools/stats.mjs` 工程统计工具 + README/REPORT 数字刷新（87 文件 / ~11,980 行 / 64 指令 / 74 内置） | 测试数不变 |
 | 1.35.0 | 参数解构（列表/映射/嵌套模式与默认值），解构参数与默认值序言按顺序交错生成 | +13 → 406 |
+| 1.36.0 | 用 Loom 写的自测套件 `tests/loom/*.loom`（约 135 个 assert）+ `tests/loom.mjs` 运行器，接入 `npm test` 与 CI | 自测 6 文件 |
 
 ---
 
@@ -98,6 +99,7 @@
 | `tests/run.mjs` | 406 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 15 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 18 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
+| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 135 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
 | `benchmarks/run.mjs` | 3 个基准并写 `benchmarks/results.json` |
 
@@ -174,7 +176,8 @@ cd D:\Desktop\dunno
 
 node tests/run.mjs          # 406 passed, 0 failed
 node tests/modules.mjs      # 18 passed, 0 failed
-node tests/examples.mjs     # 13 passed, 0 failed
+node tests/examples.mjs     # 15 passed, 0 failed
+node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

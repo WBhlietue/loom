@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.36.0 — 2026-12-28
+
+### Added
+
+- **Self-tests written in Loom**: `tests/loom/*.loom` (`basics`, `collections`,
+  `classes`, `errors`, `modules`) with ~135 `assert(...)` calls covering
+  scoping, arithmetic, strings, closures, defaults/rest/spread, destructuring,
+  tail calls, control flow, exceptions, classes/inheritance/statics, the
+  method cache and module imports.
+- `tests/loom.mjs` runs every file in `tests/loom/` (with the real module
+  loader) and also verifies that a failing `assert` really throws.
+- `npm run test:loom` (verbose) and the runner is part of `npm test` and
+  `tools/ci.mjs` (now 9 steps).
+
+### Notes
+
+- Writing tests in Loom found two of its own sharp edges: a block-scoped `fn`
+  declared later in the same block is not visible to an earlier one (now
+  documented by the test's ordering), and `assert` already existed with
+  message-as-error semantics, so the duplicate definition added earlier in the
+  same round was removed.
+
 ## 1.35.0 — 2026-12-28
 
 ### Added

@@ -1,13 +1,14 @@
 {
   "name": "loom-lang",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "description": "Loom: a small programming language implemented from scratch (lexer, parser, bytecode compiler, VM, stdlib, CLI, playground).",
   "type": "module",
   "bin": {
     "loom": "bin/loom.mjs"
   },
   "scripts": {
-    "test": "node tests/run.mjs && node tests/examples.mjs && node tests/modules.mjs && node tests/playground.mjs",
+    "test": "node tests/run.mjs && node tests/examples.mjs && node tests/modules.mjs && node tests/loom.mjs && node tests/playground.mjs",
+    "test:loom": "node tests/loom.mjs --verbose",
     "build": "node tools/build.mjs",
     "bench": "node benchmarks/run.mjs",
     "coverage": "node tools/coverage.mjs",
