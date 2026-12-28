@@ -49,6 +49,9 @@ node tools/fuzz.mjs --iterations 2000 --seed 12345
 # 一条命令跑完整条验证流水线
 node tools/ci.mjs
 
+# 工程统计（文件/行数/指令/内置函数/提交数，写入 artifacts/stats.json）
+node tools/stats.mjs
+
 # 重新生成光线追踪图片（约 3 秒）
 node bin/loom.mjs run examples/raytrace.loom
 node tools/ppm2png.mjs artifacts/raytrace.ppm artifacts/raytrace.png
@@ -119,7 +122,8 @@ dunno/
 │   ├── verify-image.mjs    PNG 结构校验、像素比对、ASCII 预览
 │   ├── coverage.mjs        指令覆盖率统计（artifacts/coverage.json）
 │   ├── fuzz.mjs            随机程序 / 源码 / 算术差分 / 集合内建模糊测试
-│   └── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验
+│   ├── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验
+│   └── stats.mjs           工程统计（文件、行数、指令、内置函数、提交数）
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg
 ├── playground.html         浏览器演练场

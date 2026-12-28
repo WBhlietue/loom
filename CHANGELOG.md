@@ -4,6 +4,26 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.34.0 — 2026-12-28
+
+### Added
+
+- `tools/stats.mjs` (+ `npm run stats`): walks the repository (excluding
+  `.git`, `dist`, `artifacts`, `node_modules`, `results.json`), counts
+  files/lines per group (src, bin, tests, examples, benchmarks, tools, docs,
+  root), reads the opcode and builtin counts from the sources, asks git for
+  the commit count, counts `.loom` files/examples/fixtures/playground examples
+  and writes `artifacts/stats.json` plus a printed table.
+- REPORT statistics refreshed from the tool: 87 files, ~11,980 lines,
+  64 opcodes, 74 builtins, 36 `.loom` files, 15 examples, 11 playground
+  examples; commit count updated.
+- README lists the new tool and command.
+
+### Notes
+
+- The opcode regex initially missed `DUP2` because it only allowed A-Z/`_`;
+  fixed to allow digits, giving the correct 64-opcode count.
+
 ## 1.33.0 — 2026-12-28
 
 ### Added

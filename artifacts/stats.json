@@ -1,0 +1,46 @@
+{
+  "version": "1.34.0",
+  "commits": 37,
+  "files": 87,
+  "lines": 12006,
+  "groups": {
+    "src": {
+      "files": 11,
+      "lines": 4621
+    },
+    "bin": {
+      "files": 1,
+      "lines": 226
+    },
+    "tests": {
+      "files": 35,
+      "lines": 1540
+    },
+    "examples": {
+      "files": 17,
+      "lines": 1754
+    },
+    "benchmarks": {
+      "files": 6,
+      "lines": 101
+    },
+    "tools": {
+      "files": 8,
+      "lines": 932
+    },
+    "docs": {
+      "files": 2,
+      "lines": 1001
+    },
+    "root": {
+      "files": 7,
+      "lines": 1831
+    }
+  },
+  "opcodes": 64,
+  "builtins": 74,
+  "loomFiles": 36,
+  "exampleFiles": 15,
+  "fixtureFiles": 16,
+  "playgroundExamples": 11
+}
