@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.18.0 — 2026-12-29
+
+### Added
+
+- `examples/astar.loom`: A* with a Manhattan heuristic compared against
+  Dijkstra on a 12×8 grid with walls; both find cost 18, but A* visits 30
+  nodes and Dijkstra 57. Prints the costs, the visited counts, the grid with
+  the path marked by `*`, and the path coordinates. Example count is now 27;
+  golden output added.
+
 ## 2.17.0 — 2026-12-29
 
 ### Changed (performance / optimizer)

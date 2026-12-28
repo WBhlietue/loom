@@ -971,3 +971,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/base64.loom` | Base64 编解码：`ord`/`chr`、除法取位、填充与往返校验（结果与 Node `Buffer` 一致） |
 | `examples/fractal.loom` | 递归二叉树 SVG：`cos`/`sin`、`round`、`format` 与 `writeFile`（127 条树枝） |
 | `examples/maze.loom` | 迷宫生成（递归回溯 + 确定性 LCG）与 BFS 最短路径，打印 ASCII 迷宫 |
+| `examples/astar.loom` | A*（曼哈顿启发式）与 Dijkstra 在同一网格上的对比，打印路径与访问节点数 |

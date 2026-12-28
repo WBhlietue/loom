@@ -1,10 +1,38 @@
 {
   "overall": {
-    "total": 11516,
-    "executed": 10591,
-    "percent": 91.96769711705454
+    "total": 12159,
+    "executed": 11225,
+    "percent": 92.31844724072702
   },
   "results": [
+    {
+      "file": "examples\\astar.loom",
+      "total": 643,
+      "executed": 634,
+      "percent": 98.60031104199068,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 297,
+          "covered": 297
+        },
+        {
+          "name": "key",
+          "total": 14,
+          "covered": 12
+        },
+        {
+          "name": "heuristic",
+          "total": 18,
+          "covered": 16
+        },
+        {
+          "name": "search",
+          "total": 314,
+          "covered": 309
+        }
+      ]
+    },
     {
       "file": "examples\\bank.loom",
       "total": 290,

@@ -1,0 +1,92 @@
+// A* search (Manhattan heuristic) compared with Dijkstra on the same grid.
+
+let grid = [
+  [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+  [0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0],
+  [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+  [1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0],
+  [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+  [0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0],
+  [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+  [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0],
+];
+
+let start = [0, 0];
+let goal = [11, 7];
+
+fn key(p) {
+  return str(p[0]) + "," + str(p[1]);
+}
+
+fn heuristic(p) {
+  return abs(p[0] - goal[0]) + abs(p[1] - goal[1]);
+}
+
+fn search(useHeuristic) {
+  let height = len(grid);
+  let width = len(grid[0]);
+  let steps = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let g = {};
+  let came = {};
+  let open = [start];
+  g[key(start)] = 0;
+  let visited = 0;
+  while (len(open) > 0) {
+    let bestIndex = 0;
+    let bestScore = 1000000;
+    for (let i = 0; i < len(open); i += 1) {
+      let node = open[i];
+      let score = g[key(node)] + (useHeuristic ? heuristic(node) : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        bestIndex = i;
+      }
+    }
+    let current = open[bestIndex];
+    removeAt(open, bestIndex);
+    visited += 1;
+    if (current[0] == goal[0] and current[1] == goal[1]) {
+      let path = [current];
+      while (key(current) != key(start)) {
+        current = came[key(current)];
+        push(path, current);
+      }
+      return {path: reverse(path), cost: g[key(goal)], visited: visited};
+    }
+    for (d in steps) {
+      let nx = current[0] + d[0];
+      let ny = current[1] + d[1];
+      if (nx < 0 or ny < 0 or nx >= width or ny >= height) continue;
+      if (grid[ny][nx] == 1) continue;
+      let nk = key([nx, ny]);
+      let tentative = g[key(current)] + 1;
+      if (g[nk] == nil or tentative < g[nk]) {
+        g[nk] = tentative;
+        came[nk] = current;
+        push(open, [nx, ny]);
+      }
+    }
+  }
+  return nil;
+}
+
+let astar = search(true);
+let dijkstra = search(false);
+
+print("astar    cost=" + str(astar.cost) + " visited=" + str(astar.visited));
+print("dijkstra cost=" + str(dijkstra.cost) + " visited=" + str(dijkstra.visited));
+
+let marks = {};
+for (p in astar.path) marks[key(p)] = "*";
+let lines = [];
+for (let y = 0; y < len(grid); y += 1) {
+  let row = "";
+  for (let x = 0; x < len(grid[0]); x += 1) {
+    if (grid[y][x] == 1) row += "#";
+    else if (marks[str(x) + "," + str(y)] == "*") row += "*";
+    else row += ".";
+  }
+  push(lines, row);
+}
+for (line in lines) print(line);
+print("path: " + str(astar.path));
