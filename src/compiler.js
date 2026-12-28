@@ -273,6 +273,9 @@ function compileStmt(c, stmt) {
     case 'ImportDefaultNamed':
       compileImportDefaultNamed(c, stmt);
       return;
+    case 'ExportAllAs':
+      compileExportAllAs(c, stmt);
+      return;
     case 'Export':
       compileExport(c, stmt);
       return;
@@ -1019,6 +1022,27 @@ function compileExportFrom(c, stmt) {
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
     c.exports.push({ name: exported, slot });
   }
+}
+
+function compileExportAllAs(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  if (c.exports.some((e) => e.name === stmt.name)) {
+    syntaxError(`duplicate export '${stmt.name}'`, stmt.line);
+  }
+  // Export a copy of the target module's exports map under `stmt.name`.
+  c.emit(OP.MAKE_MAP, stmt.line, 0);
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  c.emit(OP.MAP_SPREAD, stmt.line);
+  const slot = declareLocal(c, `$reexportns${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  c.exports.push({ name: stmt.name, slot });
 }
 
 function compileExportAll(c, stmt) {

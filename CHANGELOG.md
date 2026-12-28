@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.11.0 — 2026-12-29
+
+### Added
+
+- **`export * as ns from "./mod.loom"`**: re-exports a module's exports map
+  as a namespace value under `ns` (a snapshot copy, so it can be inspected
+  with `len`/`keys`/`contains`). No local binding is created inside the
+  re-exporting module; duplicate export names fail at compile time.
+- 4 new module tests (now 43), 2 new fixtures (`reexport-ns.loom`,
+  `reexport-ns-dup.loom`).
+- Docs: module syntax bullet + grammar, internals note.
+
 ## 2.10.0 — 2026-12-29
 
 ### Added

@@ -481,6 +481,19 @@ class Parser {
       return { type: 'ExportDefault', expr, line: kw.line };
     }
     if (this.match('op', '*')) {
+      if (this.at('ident', 'as')) {
+        // `export * as ns from "./mod.loom";` — re-export a namespace object.
+        this.advance();
+        const nameTok = this.expect('ident', undefined, 'export name');
+        const fromTok = this.peek();
+        if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+          this.error("expected 'from' after 'export * as name'", fromTok);
+        }
+        this.advance();
+        const pathTok = this.expect('string', undefined, 'module path string');
+        this.expectSemi();
+        return { type: 'ExportAllAs', specifier: pathTok.value, name: nameTok.value, line: kw.line };
+      }
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
         this.error("expected 'from' after export *", fromTok);

@@ -94,6 +94,45 @@ check(
   ].join('\n'),
 );
 
+// ------------------------------------------- export * as namespace
+
+check(
+  'export * as ns re-exports a namespace',
+  () => runProgram(
+    'import { math } from "./reexport-ns.loom";\nprint(math.add(2, 3), math.PI);\n',
+    path.join(fixtures, 'inline-reexport-ns.loom'),
+  ),
+  'math module loaded\n5 3.141592653589793\n',
+);
+
+check(
+  're-exported namespace is a map of exports',
+  () => runProgram(
+    'import { math } from "./reexport-ns.loom";\nprint(len(math), contains(math, "add"));\nprint(keys(math));\n',
+    path.join(fixtures, 'inline-reexport-ns-keys.loom'),
+  ),
+  'math module loaded\n5 true\n["PI", "counter", "add", "mul", "bump"]\n',
+);
+
+check(
+  're-exported namespace is reachable through a namespace import',
+  () => runProgram(
+    'import * as re from "./reexport-ns.loom";\nprint(re.math.mul(4, 5));\n',
+    path.join(fixtures, 'inline-reexport-ns-nested.loom'),
+  ),
+  'math module loaded\n20\n',
+);
+
+checkThrows(
+  'export * as ns rejects duplicate export names',
+  () => runProgram(
+    'import "./reexport-ns-dup.loom" as dup;\n',
+    path.join(fixtures, 'inline-reexport-ns-dup.loom'),
+  ),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("duplicate export 'math'"),
+  'duplicate namespace export',
+);
+
 // ------------------------------------------- default + named import
 
 check(

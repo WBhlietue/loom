@@ -1,0 +1,2 @@
+export * as math from "./math.loom";
+export let math = 1;
