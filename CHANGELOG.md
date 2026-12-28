@@ -20,6 +20,15 @@ version.
 - 12 new core tests (now 778) and 1 new self-test assertion.
 - Docs: for-in section, grammar (`forStmt`), internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.91.0: stats (778 tests, ~181
+  assertions), a new landing-page snippet for declared for-in variables, the
+  manual control-flow example extended with `for (let v in items)`, the
+  benchmark FAQ now mentions `--repeat 5`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (131 files / ~17,840 lines / 110
+  commits).
+
 ## 1.90.0 — 2026-12-29
 
 ### Added (tooling)
