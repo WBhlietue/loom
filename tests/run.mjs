@@ -1360,7 +1360,7 @@ check('format specs use custom str methods', 'class P { str() { return "P"; } } 
 check('format centers odd padding', 'print("[" + format("{:^5}", "x") + "]");', '[  x  ]\n');
 check('format spec on a list value', 'print("[" + format("{:>6}", [1, 2]) + "]");', '[[1, 2]]\n');
 check('format without a spec still works', 'print(format("{}", 3));', '3\n');
-checkError('format rejects a bad spec', 'format("{:>x}", 1);', "format: bad format spec '>x'");
+checkError('format rejects a bad spec', 'format("{:z}", 1);', "format: bad format spec 'z'");
 checkError('format rejects an unknown placeholder', 'format("{x}", 1);', "format: unknown placeholder '{x}'");
 
 // ------------------------------------------- split limit, contains (2.4)
@@ -1555,6 +1555,19 @@ checkError('format precision needs a number', 'format("{:.2}", "abc");', 'format
 checkError('format precision rejects nil', 'format("{:.2}", nil);', 'format: precision requires a number');
 checkError('format spec without width or precision', 'format("{:0}", 1);', "format: bad format spec '0'");
 checkError('format spec with a bare dot', 'format("{:.}", 1);', "format: bad format spec '.'");
+
+// ------------------------------------------- format types (2.32)
+
+check('format hex and binary types', 'print(format("{:x}", 255), format("{:X}", 255), format("{:b}", 5), format("{:o}", 64));', 'ff FF 101 100\n');
+check('format zero fill with hex', 'print("[" + format("{:04x}", 255) + "]");', '[00ff]\n');
+check('format width with hex', 'print("[" + format("{:>6x}", 255) + "]");', '[    ff]\n');
+check('format fixed type', 'print(format("{:f}", 1), format("{:.2f}", 3.14159));', '1.000000 3.14\n');
+check('format precision without type still works', 'print(format("{:.2}", 3.14159));', '3.14\n');
+check('format hex of zero', 'print(format("{:x}", 0), format("{:b}", 0));', '0 0\n');
+checkError('format hex needs an integer', 'format("{:x}", 1.5);', "format: type 'x' requires an integer");
+checkError('format hex needs a number', 'format("{:x}", "a");', "format: type 'x' requires an integer");
+checkError('format fixed needs a number', 'format("{:f}", "a");', 'format: precision requires a number');
+checkError('format rejects an unknown type', 'format("{:z}", 1);', "format: bad format spec 'z'");
 
 // -------------------------------------------------------------- summary
 

@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.32.0 — 2026-12-29
+
+### Added
+
+- **Radix and fixed-point types in `format`**: `x`/`X` (hex), `b` (binary),
+  `o` (octal) for integers (`{:x}` of 255 → `ff`, `{:04x}` → `00ff`), and `f`
+  for fixed point with a default of 6 decimals (`{:f}` of 1 →
+  `1.000000`, `{:.2f}` → `3.14`). They combine with width, alignment and zero
+  fill; `{:>x}` is now valid (right-aligned hex), and `x`/`b`/`o` on
+  non-integers fail with `format: type 'x' requires an integer`.
+- 10 new core tests (now 1013); the old "bad spec" test now uses `{:z}`.
+- Docs: `format` row, internals note.
+
 ## 2.31.0 — 2026-12-29
 
 ### Added

@@ -124,21 +124,29 @@ export function installBuiltins(vm) {
         }
         let text = vm.stringify(value);
         if (spec !== '') {
-          // spec = [0][align][width][.precision]
-          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?$/);
+          // spec = [0][align][width][.precision][x|X|b|o|f]
+          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbof])?$/);
           if (!m) vm.fail(`format: bad format spec '${spec}'`);
           const fill = m[1] === '0' ? '0' : ' ';
           const align = m[2] || '>';
           const widthText = m[3];
           const precisionText = m[4];
-          if (widthText === '' && precisionText === undefined) {
+          const type = m[5];
+          if (widthText === '' && precisionText === undefined && type === undefined) {
             vm.fail(`format: bad format spec '${spec}'`);
           }
-          if (precisionText !== undefined) {
+          if (precisionText !== undefined || type === 'f') {
             if (typeof value !== 'number') vm.fail('format: precision requires a number');
-            const digits = Number(precisionText);
+            const digits = precisionText === undefined ? 6 : Number(precisionText);
             if (digits > 100) vm.fail('format: precision must be at most 100');
             text = value.toFixed(digits);
+          } else if (type === 'x' || type === 'X' || type === 'b' || type === 'o') {
+            if (typeof value !== 'number' || !Number.isInteger(value)) {
+              vm.fail(`format: type '${type}' requires an integer`);
+            }
+            const radix = type === 'b' ? 2 : type === 'o' ? 8 : 16;
+            text = value.toString(radix);
+            if (type === 'X') text = text.toUpperCase();
           }
           const width = widthText === '' ? 0 : Number(widthText);
           if (width > text.length) {
