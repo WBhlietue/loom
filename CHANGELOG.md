@@ -16,6 +16,14 @@ version.
   seeds 777 and 4242 (0 internal errors, 0 mismatches).
 - No test/docs count changes (generator only).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.27.0: the manual's fuzz bullet now
+  mentions the `switch`/guard/fallthrough generator, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (158 files / ~20,590 lines / 180
+  commits).
+
 ## 2.26.0 — 2026-12-29
 
 ### Added
