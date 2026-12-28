@@ -535,6 +535,17 @@ const INFIX = {
 // The conditional operator sits between assignment (1) and `??` (3).
 const CONDITIONAL_PREC = 2;
 
+// Comparison operators and their precedence; chains only merge operators from
+// the same precedence level (`a < b == c` keeps its old `(a < b) == c` shape).
+const COMPARISON_PREC = {
+  '==': 6,
+  '!=': 6,
+  '<': 7,
+  '<=': 7,
+  '>': 7,
+  '>=': 7,
+};
+
 function infixInfo(tok) {
   if (tok.type === 'op') return INFIX[tok.value] || null;
   if (tok.type === 'keyword') {
@@ -1374,6 +1385,27 @@ class Parser {
         left = { type: 'Logical', op: t.value, left, right, line: t.line };
       } else if (info.kind === 'nullish') {
         left = { type: 'Nullish', left, right, line: t.line };
+      } else if (info.kind === 'binary' && COMPARISON_PREC[t.value] !== undefined) {
+        // Chained comparisons (`a < b < c`, `a == b == c`): operands are
+        // evaluated once and the comparisons short-circuit.
+        const prec = info.prec;
+        if (left.type === 'CompareChain' && left.prec === prec) {
+          left.operands.push(right);
+          left.ops.push(t.value);
+        } else if (
+          left.type === 'Binary' &&
+          COMPARISON_PREC[left.op] === prec
+        ) {
+          left = {
+            type: 'CompareChain',
+            operands: [left.left, left.right, right],
+            ops: [left.op, t.value],
+            prec,
+            line: t.line,
+          };
+        } else {
+          left = { type: 'Binary', op: t.value, left, right, line: t.line };
+        }
       } else {
         left = { type: 'Binary', op: t.value, left, right, line: t.line };
       }
@@ -4797,6 +4829,34 @@ function compileExpr(c, node) {
       c.chunk.code[jumpEnd].a = c.chunk.code.length;
       return;
     }
+    case 'CompareChain': {
+      // `a < b < c`: every operand is evaluated once, the comparisons are
+      // short-circuiting, and the result is a boolean.
+      const slots = [];
+      const emitOperand = (operand) => {
+        compileExpr(c, operand);
+        const slot = declareLocal(c, `$cmp${c.tempCounter++}`, false, node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, slot);
+        slots.push(slot);
+      };
+      emitOperand(node.operands[0]);
+      const falseJumps = [];
+      for (let i = 0; i < node.ops.length; i++) {
+        emitOperand(node.operands[i + 1]);
+        c.emit(OP.GET_LOCAL, node.line, slots[i]);
+        c.emit(OP.GET_LOCAL, node.line, slots[i + 1]);
+        c.emit(BINARY_OPS[node.ops[i]], node.line);
+        falseJumps.push(c.emit(OP.JUMP_IF_FALSE, node.line, 0));
+      }
+      c.emit(OP.CONST, node.line, c.chunk.constant(true));
+      const endJump = c.emit(OP.JUMP, node.line, 0);
+      const falseLabel = c.chunk.code.length;
+      c.emit(OP.CONST, node.line, c.chunk.constant(false));
+      c.chunk.code[endJump].a = c.chunk.code.length;
+      for (const jump of falseJumps) c.chunk.code[jump].a = falseLabel;
+      return;
+    }
+
     case 'Call': {
       const callee = node.callee;
       const hasSpread = node.args.some((arg) => arg.type === 'Spread');
