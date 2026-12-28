@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.45.0 · 开始手册</div>
+  <div class="badge">Loom v2.46.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.45.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.46.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -180,7 +180,7 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
   <table>
     <thead><tr><th>类别</th><th>运算符</th></tr></thead>
     <tbody>
-      <tr><td>算术</td><td><code>+ - * / %</code>（<code>+</code> 重载字符串/列表，<code>*</code> 可重复字符串）</td></tr>
+      <tr><td>算术</td><td><code>+ - * / %</code>（<code>+</code> 重载字符串/列表，<code>*</code> 可重复字符串）；<code>**</code> 幂运算（右结合，比 <code>*</code> 优先级高，<code>-2 ** 2</code> 是 -4）</td></tr>
       <tr><td>比较</td><td><code>== != &lt; &lt;= &gt; &gt;=</code>（深相等，带环保护）；同级可以连写：<code>0 &lt;= n &lt;= 10</code>、<code>a == b == c</code>（中间操作数只求值一次、短路）</td></tr>
       <tr><td>逻辑</td><td><code>and or not</code>（短路，返回操作数）</td></tr>
       <tr><td>空值 / 短路赋值</td><td><code>??</code>、<code>??=</code>、<code>||=</code>、<code>&&=</code>、可选链 <code>?.</code> / <code>?.[i]</code> / 可选调用 <code>f?.(args)</code></td></tr>
@@ -301,11 +301,11 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1062 条核心测试
+node tests/run.mjs           # 1073 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 64 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 32 个示例的黄金输出（--update 重新生成）
-node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 207 个 assert）
+node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 209 个 assert）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
 node tools/coverage.mjs      # 指令覆盖率 → artifacts/coverage.json
@@ -325,7 +325,7 @@ node tools/serve.mjs 8080    # 本地静态服务器</pre>
   <!-- ============================================================ structure -->
   <h2 id="structure">6. 项目结构</h2>
 <pre>src/
-  opcodes.js     指令表（79 条）
+  opcodes.js     指令表（80 条）
   lexer.js       词法分析器
   parser.js      递归下降 + Pratt 解析器
   compiler.js    字节码编译器
@@ -412,7 +412,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.45.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.46.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
