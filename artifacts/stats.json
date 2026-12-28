@@ -1,12 +1,12 @@
 {
-  "version": "2.14.0",
-  "commits": 153,
+  "version": "2.15.0",
+  "commits": 155,
   "files": 151,
-  "lines": 19727,
+  "lines": 19789,
   "groups": {
     "src": {
       "files": 11,
-      "lines": 6572
+      "lines": 6593
     },
     "bin": {
       "files": 1,
@@ -14,7 +14,7 @@
     },
     "tests": {
       "files": 82,
-      "lines": 3855
+      "lines": 3871
     },
     "examples": {
       "files": 28,
@@ -30,15 +30,15 @@
     },
     "docs": {
       "files": 2,
-      "lines": 1361
+      "lines": 1364
     },
     "root": {
       "files": 7,
-      "lines": 3564
+      "lines": 3586
     }
   },
   "opcodes": 76,
-  "builtins": 98,
+  "builtins": 101,
   "loomFiles": 86,
   "exampleFiles": 26,
   "fixtureFiles": 45,
