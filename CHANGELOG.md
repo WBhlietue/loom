@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.1.0 — 2026-12-29
+
+### Added
+
+- **`format` width/alignment specs**: placeholders can carry a spec after a
+  colon — `{:>6}` right, `{:<6}` left, `{:^6}` center, `{:6}` (default right),
+  `{:04}` zero padding — and combine with an index (`{0:>6}`). Widths are
+  computed from `str()` output and never truncate; bad specs fail with
+  `format: bad format spec '...'`.
+  - Implementation: the placeholder body is split on the first `:`; the spec
+    is parsed as `0<digits>` or `[align]<digits>` and applied after
+    `vm.stringify`.
+- 14 new core tests (now 861) and 1 new self-test assertion.
+- Docs: stdlib table row, internals note.
+
 ## 2.0.0 — 2026-12-29
 
 ### Milestone

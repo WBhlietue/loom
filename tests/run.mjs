@@ -1346,6 +1346,23 @@ checkError('const requires an initializer', 'const k;', "'const' declarations mu
 checkError('destructuring requires an initializer', 'let [a, b];', 'destructuring declarations require an initializer');
 checkError('map destructuring requires an initializer', 'let {x};', 'destructuring declarations require an initializer');
 
+// ------------------------------------------- format specs (2.1)
+
+check('format right alignment', 'print("[" + format("{:>6}", "ab") + "]");', '[    ab]\n');
+check('format left alignment', 'print("[" + format("{:<6}", "ab") + "]");', '[ab    ]\n');
+check('format center alignment', 'print("[" + format("{:^6}", "ab") + "]");', '[  ab  ]\n');
+check('format width defaults to right alignment', 'print("[" + format("{:6}", "ab") + "]");', '[    ab]\n');
+check('format zero padding for numbers', 'print("[" + format("{:04}", 42) + "]");', '[0042]\n');
+check('format aligns numbers', 'print("[" + format("{:>4}", 7) + "]");', '[   7]\n');
+check('format indexes with specs', 'print("[" + format("{0:>6}|{1:<6}|", "a", "b") + "]");', '[     a|b     |]\n');
+check('format never truncates', 'print("[" + format("{:>2}", "abc") + "]");', '[abc]\n');
+check('format specs use custom str methods', 'class P { str() { return "P"; } } print("[" + format("{:>4}", P()) + "]");', '[   P]\n');
+check('format centers odd padding', 'print("[" + format("{:^5}", "x") + "]");', '[  x  ]\n');
+check('format spec on a list value', 'print("[" + format("{:>6}", [1, 2]) + "]");', '[[1, 2]]\n');
+check('format without a spec still works', 'print(format("{}", 3));', '3\n');
+checkError('format rejects a bad spec', 'format("{:>x}", 1);', "format: bad format spec '>x'");
+checkError('format rejects an unknown placeholder', 'format("{x}", 1);', "format: unknown placeholder '{x}'");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -103,21 +103,49 @@ export function installBuiltins(vm) {
         }
         const close = template.indexOf('}', i + 1);
         if (close === -1) vm.fail("format: unmatched '{' in template");
-        const spec = template.slice(i + 1, close);
+        const body = template.slice(i + 1, close);
         placeholder += 1;
+        // body = [index] [':' spec] ; spec = ('0' digits) | [align] digits
+        let spec = '';
+        const colon = body.indexOf(':');
+        const head = colon === -1 ? body : body.slice(0, colon);
+        if (colon !== -1) spec = body.slice(colon + 1);
         let value;
-        if (spec === '') {
+        if (head === '') {
           if (next >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
           value = args[next];
           next += 1;
-        } else if (/^\d+$/.test(spec)) {
-          const at = Number(spec) + 1;
+        } else if (/^\d+$/.test(head)) {
+          const at = Number(head) + 1;
           if (at >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
           value = args[at];
         } else {
-          vm.fail(`format: unknown placeholder '{${spec}}'`);
+          vm.fail(`format: unknown placeholder '{${body}}'`);
         }
-        out += vm.stringify(value);
+        let text = vm.stringify(value);
+        if (spec !== '') {
+          let fill = ' ';
+          let align = '>';
+          let widthText;
+          const zero = spec.match(/^0(\d+)$/);
+          if (zero) {
+            fill = '0';
+            widthText = zero[1];
+          } else {
+            const m = spec.match(/^([<>^])?(\d+)$/);
+            if (!m) vm.fail(`format: bad format spec '${spec}'`);
+            if (m[1]) align = m[1];
+            widthText = m[2];
+          }
+          const width = Number(widthText);
+          if (width > text.length) {
+            const pad = width - text.length;
+            if (align === '<') text = text + fill.repeat(pad);
+            else if (align === '>') text = fill.repeat(pad) + text;
+            else text = fill.repeat(Math.floor(pad / 2)) + text + fill.repeat(Math.ceil(pad / 2));
+          }
+        }
+        out += text;
         i = close;
       } else if (ch === '}') {
         if (template[i + 1] === '}') {
