@@ -17,6 +17,15 @@ version.
 - 9 new core tests (now 906) and 1 new self-test assertion.
 - Docs: operator table, optional-chaining section, grammar, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.10.0: stats (906 tests, ~193
+  assertions), the `?? · ?. · ??= · in` landing-page card now shows
+  `nil?.(1) ?? "skipped"`, the manual operator table spells out `f?.(args)`,
+  and the playground bundle rebuilt.
+- REPORT project statistics refreshed (147 files / ~19,380 lines / 146
+  commits).
+
 ## 2.9.0 — 2026-12-29
 
 ### Added
