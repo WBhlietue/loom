@@ -453,7 +453,7 @@ throw "something went wrong";   // 可以抛出任意值
 ```
 
 - `throw expr;` 抛出任意值。未捕获时错误消息为 `uncaught exception: <值的字符串形式>`。
-- `catch` 变量绑定：显式 `throw` 得到抛出的**值**；运行时错误（除零、未定义变量、越界等）得到错误的**消息字符串**。
+- `catch` 变量绑定：显式 `throw` 得到抛出的**值**；运行时错误（除零、未定义变量、越界等）得到错误的**消息字符串**。绑定位置也可以写解构模式（与解构声明同样的规则，支持嵌套、默认值与剩余）：`catch ({code, message})`、`catch ([a, b])`、`catch ({items: [first]})`；模式里的名字只在 `catch` 块内可见。抛出的值不匹配时缺失的键得到 `nil`（可用默认值补上）。
 - `catch` 可以省略变量：`try { ... } catch { ... }`（不需要错误值或只关心是否出错时很有用）；此时错误值仍然被捕获但丢弃。`catch` 与 `finally` 至少出现一个；也可以只写 `try ... finally`。
 - `finally` 在正常完成、异常向外传播、`return`、`break`、`continue` 时都会执行。嵌套的 `finally` 由内向外执行。
 - 在 `finally` 里执行 `return` / `break` / `continue` / `throw` 会覆盖正在进行中的控制流（与 JavaScript 相同）。
@@ -881,7 +881,7 @@ forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' IDENT? ';' ;
 continueStmt = 'continue' IDENT? ';' ;
-tryStmt    = 'try' block ('catch' ('(' IDENT ')')? block)? ('finally' block)? ;
+tryStmt    = 'try' block ('catch' ('(' pattern ')')? block)? ('finally' block)? ;
 throwStmt  = 'throw' expr ';' ;
 exprStmt   = expr ';' ;
 

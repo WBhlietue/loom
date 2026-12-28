@@ -1252,6 +1252,7 @@ function compileTryCatch(c, stmt) {
   const bindingName = stmt.catchName ?? `$catch${c.tempCounter++}`;
   const slot = declareLocal(c, bindingName, false, stmt.line);
   c.chunk.code[tryIns].b = slot;
+  if (stmt.catchPattern) emitPatternChildren(c, stmt.catchPattern, slot, false, stmt.line);
 
   compileStmt(c, stmt.catchBlock);
   c.chunk.code[jumpEnd].a = c.chunk.code.length;
@@ -1300,6 +1301,7 @@ function compileTryFinally(c, stmt) {
     const bindingName = stmt.catchName ?? `$catch${c.tempCounter++}`;
     const catchSlot = declareLocal(c, bindingName, false, stmt.line);
     c.chunk.code[tryCatch].b = catchSlot;
+    if (stmt.catchPattern) emitPatternChildren(c, stmt.catchPattern, catchSlot, false, stmt.line);
     compileStmt(c, stmt.catchBlock);
     endScope(c);
 

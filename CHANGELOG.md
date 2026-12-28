@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.95.0 — 2026-12-29
+
+### Added
+
+- **Destructuring `catch` bindings**: `catch ({code, message})`,
+  `catch ([a, b])`, nested patterns, defaults and rest (`catch ({code,
+  ...rest})`) work like destructuring declarations; pattern names are scoped
+  to the catch block, and missing keys become `nil` (defaults apply).
+  Runtime-error strings can be destructured too (`catch ([ch])` gets the
+  first character).
+  - Implementation: `parseTry` parses the binding with `parsePattern()`;
+    both `compileTryCatch` and `compileTryFinally` bind the error slot with
+    `emitPatternChildren()`.
+- 13 new core tests (now 829) and 1 new self-test assertion.
+- Docs: exceptions section, grammar (`tryStmt`), internals note.
+
 ## 1.94.0 — 2026-12-29
 
 ### Added / Fixed

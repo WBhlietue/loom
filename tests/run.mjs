@@ -1286,6 +1286,22 @@ check('nested closure in a static method inherits static context', 'class A { st
 checkError('static super cannot call an instance method', 'class A { m() { return 1; } } class B extends A { static m() { return super.m(); } } B.m();', "has no static method 'm'");
 checkError('super(...) is rejected in static methods', 'class A { init() { } } class B extends A { static make() { super(); } }', "'super(...)' is not allowed in a static method");
 
+// ------------------------------------------- destructuring catch (1.95)
+
+check('catch with a map pattern', 'try { throw {code: 42}; } catch ({code}) { print(code); }', '42\n');
+check('catch with a list pattern', 'try { throw [1, 2]; } catch ([a, b]) { print(a + b); }', '3\n');
+check('catch with several keys', 'try { throw {code: 1, msg: "x"}; } catch ({code, msg}) { print(code, msg); }', '1 x\n');
+check('catch with a nested pattern', 'try { throw {a: [7, 8]}; } catch ({a: [x, y]}) { print(x, y); }', '7 8\n');
+check('catch pattern defaults', 'try { throw {}; } catch ({code = 0}) { print(code); }', '0\n');
+check('catch pattern with finally', 'try { throw {code: 5}; } catch ({code}) { print(code); } finally { print("done"); }', '5\ndone\n');
+check('catch pattern with rest', 'try { throw {code: 1, extra: 2}; } catch ({code, ...rest}) { print(code, rest); }', '1 {"extra": 2}\n');
+check('catch with a plain name still works', 'try { throw "x"; } catch (e) { print(e); }', 'x\n');
+check('catch without a binding still works', 'try { throw 1; } catch { print("caught"); }', 'caught\n');
+check('catch list pattern on a runtime error string', 'try { error("boom"); } catch ([ch]) { print(ch); }', 'b\n');
+check('catch map pattern on a runtime error string', 'try { error("boom"); } catch ({code = "?"}) { print(code); }', '?\n');
+check('catch pattern inside a function', 'fn f() { try { throw {n: 3}; } catch ({n}) { return n * 2; } } print(f());', '6\n');
+check('catch pattern with a loop over a field', 'try { throw {items: [1, 2]}; } catch ({items}) { let total = 0; for (v in items) total += v; print(total); }', '3\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

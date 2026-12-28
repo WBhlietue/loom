@@ -741,13 +741,16 @@ class Parser {
     const kw = this.advance();
     const tryBlock = this.parseBlock();
     let catchName = null;
+    let catchPattern = null;
     let catchBlock = null;
     let finallyBlock = null;
 
     if (this.match('keyword', 'catch')) {
       if (this.match('op', '(')) {
-        const name = this.expect('ident', undefined, 'catch variable name');
-        catchName = name.value;
+        // `catch (e)` or a destructuring pattern: `catch ({code})`.
+        const pattern = this.parsePattern();
+        if (pattern.kind === 'ident') catchName = pattern.name;
+        else catchPattern = pattern;
         this.expect('op', ')', "')'");
       }
       catchBlock = this.parseBlock();
@@ -758,7 +761,7 @@ class Parser {
     if (!catchBlock && !finallyBlock) {
       this.error("expected 'catch' or 'finally' after try block");
     }
-    return { type: 'Try', tryBlock, catchName, catchBlock, finallyBlock, line: kw.line };
+    return { type: 'Try', tryBlock, catchName, catchPattern, catchBlock, finallyBlock, line: kw.line };
   }
 
   // ------------------------------------------------------------- expressions
