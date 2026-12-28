@@ -16,6 +16,15 @@ version.
 - 8 new core tests (now 897) and 1 new self-test assertion.
 - Docs: `toJson` row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.9.0: stats (897 tests, ~192
+  assertions), a new landing-page snippet for `toJson` on instances
+  (`Point.toJson()` and `parseJson`), the manual stdlib paragraph notes the
+  instance support, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (147 files / ~19,290 lines / 144
+  commits).
+
 ## 2.8.0 — 2026-12-29
 
 ### Added
