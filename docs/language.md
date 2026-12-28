@@ -748,7 +748,7 @@ print(square(5));              // 25
 | 名称 | 说明 |
 | --- | --- |
 | `parseJson(text)` | 解析 JSON 字符串：对象→映射、数组→列表、`null`→`nil`；无效 JSON 抛错（`invalid JSON: ...`） |
-| `toJson(value, indent?)` | 序列化为 JSON 字符串；`nil`→`null`，列表→数组，映射→对象（非字符串键用 `str()` 转成键名）；`indent` 可为数字（最多 10 个空格）或字符串；循环引用、函数/实例、非有限数字会抛错 |
+| `toJson(value, indent?)` | 序列化为 JSON 字符串；`nil`→`null`，列表→数组，映射→对象（非字符串键用 `str()` 转成键名）；**实例**按字段序列化为对象（类里定义了 `toJson()` 方法时改用它的返回值）；`indent` 可为数字（最多 10 个空格）或字符串；循环引用、函数、非有限数字会抛错 |
 
 ```loom
 let config = parseJson("{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}");

@@ -247,6 +247,22 @@ export function installBuiltins(vm) {
         seen.delete(value);
         return result;
       }
+      if (value instanceof LoomInstance) {
+        if (seen.has(value)) vm.fail('cannot serialize circular structure to JSON');
+        seen.add(value);
+        // A `toJson()` method (no parameters) overrides the default mapping of
+        // the instance's fields to a JSON object.
+        const method = vm.findMethod(value.cls, 'toJson');
+        let result;
+        if (method) {
+          result = convert(vm.callValue(method, [value]));
+        } else {
+          result = {};
+          for (const [key, item] of value.fields) result[String(key)] = convert(item);
+        }
+        seen.delete(value);
+        return result;
+      }
       vm.fail(`cannot serialize ${typeName(value)} to JSON`);
     };
     return JSON.stringify(convert(args[0]), null, space);

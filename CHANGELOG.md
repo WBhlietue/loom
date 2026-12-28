@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.9.0 — 2026-12-29
+
+### Added
+
+- **`toJson` supports instances**: an instance is serialized as an object of
+  its fields (insertion order); if the class (walking the superclass chain)
+  defines a `toJson()` method, its return value is serialized instead.
+  Cycles through instance fields are detected (`cannot serialize circular
+  structure to JSON`) and errors inside `toJson()` propagate.
+- 8 new core tests (now 897) and 1 new self-test assertion.
+- Docs: `toJson` row, internals note.
+
 ## 2.8.0 — 2026-12-29
 
 ### Added

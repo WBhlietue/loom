@@ -1400,6 +1400,17 @@ check('keyword property with optional chaining', 'let o = {default: 5}; print(o?
 check('keyword property assignment', 'let o = {}; o.default = 7; print(o.default);', '7\n');
 check('keyword property via computed key', 'let o = {}; o["if"] = 1; print(o.if);', '1\n');
 
+// ------------------------------------------- toJson for instances (2.9)
+
+check('toJson serializes instance fields', 'class A { x = 1; y = "two"; } print(toJson(A()));', '{"x":1,"y":"two"}\n');
+check('toJson serializes nested instance fields', 'class B { items = [1, 2]; } print(toJson(B()));', '{"items":[1,2]}\n');
+check('toJson uses a toJson() method when present', 'class C { x = 1; toJson() { return {kind: "c", v: this.x}; } } print(toJson(C()));', '{"kind":"c","v":1}\n');
+check('toJson method may return a list', 'class D { toJson() { return [1, 2]; } } print(toJson(D()));', '[1,2]\n');
+check('toJson method is inherited', 'class Base { toJson() { return "base"; } } class Sub extends Base { } print(toJson(Sub()));', '"base"\n');
+checkError('toJson detects cycles through instance fields', 'class N { } let n = N(); n.self = n; toJson(n);', 'cannot serialize circular structure to JSON');
+checkError('toJson method errors propagate', 'class E { toJson() { error("nope"); } } toJson(E());', 'nope');
+check('toJson with indent on an instance', 'class A { x = 1; } print(toJson(A(), 0));', '{"x":1}\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

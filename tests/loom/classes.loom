@@ -213,6 +213,11 @@ class StrClass {
 }
 assert(str(StrClass()) == "S", "custom str method");
 
+class JsonClass {
+  x = 1;
+}
+assert(toJson(JsonClass()) == "{\"x\":1}", "toJson on an instance");
+
 class BaseCheck { }
 class SubCheck extends BaseCheck { }
 assert(instanceOf(SubCheck(), BaseCheck) and !instanceOf(BaseCheck(), SubCheck), "instanceOf");
