@@ -16,6 +16,14 @@ version.
 - 9 new core tests (now 1053).
 - Docs: strings section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.41.0: stats (1053 tests), a
+  multi-line string paragraph in the manual's strings section, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (168 files / ~21,860 lines / 209
+  commits).
+
 ## 2.40.0 — 2026-12-29
 
 ### Added
