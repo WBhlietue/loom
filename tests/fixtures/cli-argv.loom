@@ -1,0 +1,6 @@
+// Prints the script arguments passed after the file name.
+print(argv());
+let copy = argv();
+push(copy, "changed");
+print(argv());
+print(len(argv()));

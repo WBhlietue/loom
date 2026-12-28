@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.24.0 — 2026-12-29
+
+### Added
+
+- **`argv()`**: script arguments. `loom run file.loom a b` (and the implicit
+  `loom file.loom a b` form) makes `argv()` return `["a", "b"]`; each call
+  returns a fresh copy, and hosts without arguments (tests, playground) get
+  `[]`. The CLI usage text now shows `[args...]`. Builtins: 112 → **113**.
+- 2 new CLI tests (now 51) and 1 new fixture (`cli-argv.loom`).
+- Docs: builtin table row, internals note.
+
 ## 2.23.0 — 2026-12-29
 
 ### Changed (tooling)

@@ -49,6 +49,7 @@ export class VM {
     this.makeDir = options.makeDir || null;
     this.readLine = options.readLine || null;
     this.randomState = null;
+    this.argv = Array.isArray(options.argv) ? options.argv : [];
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;

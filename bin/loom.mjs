@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.23.0';
+const VERSION = '2.24.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -26,7 +26,7 @@ function usage() {
 
 Usage:
   loom <file.loom>            run a program
-  loom run <file.loom>        run a program
+  loom run <file.loom> [args...]  run a program (extra args are available via argv())
   loom eval "code"            run code given on the command line
   loom repl                   interactive prompt
   loom test [dir|files...]    run .loom test files (default: tests/loom)
@@ -68,8 +68,8 @@ function resolveModule(specifier, fromPath) {
   return { id: target, source: readFileSync(target, 'utf8') };
 }
 
-function runFile(file, { disasm = false } = {}) {
-  runSource(readProgram(file), resolve(process.cwd(), file), { disasm });
+function runFile(file, { disasm = false, argv = [] } = {}) {
+  runSource(readProgram(file), resolve(process.cwd(), file), { disasm, argv });
 }
 
 // `input()` reads stdin line by line. Node has no synchronous line reader, so
@@ -99,7 +99,7 @@ function makeStdinReader() {
 
 // Compiles and runs source text. `basePath` anchors relative imports (for
 // `loom eval` it is `<eval>` in the current directory).
-function runSource(source, basePath, { disasm = false } = {}) {
+function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
   let chunk;
   try {
     chunk = compileSource(source, { basePath });
@@ -123,6 +123,7 @@ function runSource(source, basePath, { disasm = false } = {}) {
     listDir: (p) => readdirSync(resolve(process.cwd(), p)).sort(),
     makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     readLine: makeStdinReader(),
+    argv,
     resolveModule,
     compileModule,
   });
@@ -174,6 +175,7 @@ function runTestFile(full) {
     listDir: (p) => readdirSync(resolve(process.cwd(), p)).sort(),
     makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     readLine: makeStdinReader(),
+    argv: [],
     resolveModule,
     compileModule,
   });
@@ -381,7 +383,7 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
     console.error('loom run: missing file');
     process.exitCode = 1;
   } else {
-    runFile(args[1]);
+    runFile(args[1], { argv: args.slice(2) });
   }
 } else if (command === 'disasm') {
   if (!args[1]) {
@@ -401,5 +403,5 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
     process.exitCode = 1;
     process.exit();
   }
-  runFile(command);
+  runFile(command, { argv: args.slice(1) });
 }

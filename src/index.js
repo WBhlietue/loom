@@ -35,6 +35,7 @@ export function runCapture(source, options = {}) {
     fileExists: options.fileExists,
     listDir: options.listDir,
     makeDir: options.makeDir,
+    argv: options.argv,
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,

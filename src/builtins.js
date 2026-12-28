@@ -195,6 +195,7 @@ export function installBuiltins(vm) {
   });
 
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
+  def('argv', 0, (vm) => (Array.isArray(vm.argv) ? vm.argv.slice() : []));
 
   // ---------------------------------------------------------------- JSON
 

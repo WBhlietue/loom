@@ -344,6 +344,18 @@ const ok = r.status === 1 && r.stderr.includes('listDir expects a string, got nu
 check('listDir rejects a non-string path', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
 }
 
+{
+const r = run(['run', 'tests/fixtures/cli-argv.loom', 'a', 'b']);
+const ok = r.status === 0 && r.stdout === '["a", "b"]\n["a", "b"]\n2\n';
+check('script arguments via argv()', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+const r = run(['tests/fixtures/cli-argv.loom', 'solo']);
+const ok = r.status === 0 && r.stdout === '["solo"]\n["solo"]\n1\n';
+check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;
