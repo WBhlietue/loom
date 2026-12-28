@@ -198,6 +198,8 @@ if (cond) { ... } else if (cond2) { ... } else { ... }
 while (cond) { ... }
 do { ... } while (cond);
 for (x in iterable) { ... }
+for (let i = 0; i < n; i += 1) { ... }   // C 风格：init; cond; update
+for (;;) { ... if (done) break; }        // 三段都可以省略
 switch (value) {
   case 1:
   case 2:
@@ -215,6 +217,7 @@ return value;
 - `for ... in` 对列表和字符串迭代元素，对映射迭代键（顺序为插入顺序）。
 - 也可以写两个循环变量：`for (i, x in list)` 中 `i` 是下标、`x` 是元素；`for (k, v in map)` 中 `k` 是键、`v` 是值；对字符串是 `(下标, 字符)`，对实例是 `(字段名, 字段值)`。
 - 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份（两个循环变量也一样）。
+- **C 风格 `for`**：`for (init; cond; update) body`。`init` 可以是 `let`/`const` 声明或表达式（也可以省略）；`cond` 在每轮开始前求值（省略表示永远为真）；`update` 在每轮结束后求值（省略则不执行）。`init` 里声明的变量作用域覆盖 `cond`、`update` 和循环体。`continue` 跳到 `update`，`break` 跳出循环。注意 C 风格 `for` 的循环变量在迭代之间**共享同一个单元**（类似 JS 的 `var`）；若想让每轮闭包捕获不同的值，在循环体里再写 `let x = i;`。
 - `do { ... } while (cond);` 先执行一次循环体再判断条件；循环体中的 `continue` 跳到条件判断处，`break` 直接结束循环。
 - `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器并执行相关的 `finally`。
 - `return` 不带值相当于 `return nil;`。顶层 `return` 会结束整个程序。
@@ -567,7 +570,8 @@ whileStmt  = 'while' '(' expr ')' body ;
 doStmt     = 'do' body 'while' '(' expr ')' ';' ;
 switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
 switchItem = 'case' expr ':' statement* | 'default' ':' statement* ;
-forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body ;
+forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
+           | 'for' '(' (letStmt | exprStmt | ';') expr? ';' expr? ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' ';' ;
 continueStmt = 'continue' ';' ;

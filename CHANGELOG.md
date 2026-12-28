@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.27.0 — 2026-12-28
+
+### Added
+
+- **C-style `for` loops**: `for (init; cond; update) body`.
+  - `init` may be a `let`/`const` declaration, an expression, or empty; `cond`
+    and `update` may each be empty (`for (;;)` is an infinite loop).
+  - The `init` declaration is scoped over the condition, update and body;
+    `continue` jumps to the update (or directly back to the condition when
+    there is no update); `break` exits the loop.
+  - Loop variables are a single shared cell across iterations (like JS `var`);
+    create a fresh local inside the body for per-iteration closure capture.
+    `for ... in` keeps its fresh-cell-per-iteration behaviour.
+  - The parser distinguishes C-style `for` from `for ... in` with a small
+    lookahead (`for (x in ...)` / `for (k, v in ...)`).
+- 12 new tests; the suite is now 362 tests.
+
+### Changed
+
+- Docs: control-flow section, grammar, internals loop notes.
+
 ## 1.26.0 — 2026-12-28
 
 ### Added

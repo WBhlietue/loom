@@ -665,6 +665,21 @@ checkError('nested destructuring assignment unsupported', 'let a = 0; [[a]] = [[
 checkError('destructuring assignment type error', 'let a = 0; [a] = 5;', 'cannot index');
 checkError('compound assignment to pattern', 'let a = 0; [a] += 1;', 'invalid assignment target');
 
+// ------------------------------------------------------ C-style for loop (1.27)
+
+check('c-style for loop', 'let s = 0; for (let i = 0; i < 5; i += 1) { s += i; } print(s);', '10\n');
+check('for loop init expression', 'let i = 0; for (i = 0; i < 3; i += 1) { print(i); } print(i);', '0\n1\n2\n3\n');
+check('for loop with break and continue', 'let out = []; for (let i = 0; i < 10; i += 1) { if (i % 2 == 0) continue; if (i > 7) break; push(out, i); } print(out);', '[1, 3, 5, 7]\n');
+check('for loop empty parts', 'let n = 0; for (;;) { n += 1; if (n == 3) break; } print(n);', '3\n');
+check('for loop condition only', 'let i = 0; for (; i < 3; i += 1) { print(i); }', '0\n1\n2\n');
+check('for loop init let is scoped', 'let i = 99; for (let i = 0; i < 2; i += 1) { } print(i);', '99\n');
+check('for loop update expression', 'let s = 0; for (let i = 1; i <= 4; i = i * 2) { s += i; } print(s);', '7\n');
+check('for loop body closure shares variable', 'let fns = []; for (let i = 0; i < 3; i += 1) { push(fns, fn() { return i; }); } print(fns[0](), fns[1](), fns[2]());', '3 3 3\n');
+check('for loop return inside', 'fn f(n) { for (let i = 0; i < n; i += 1) { if (i == 3) return i * 10; } return -1; } print(f(10)); print(f(2));', '30\n-1\n');
+check('for loop nested', 'let n = 0; for (let i = 0; i < 3; i += 1) { for (let j = 0; j < 3; j += 1) { n += 1; } } print(n);', '9\n');
+check('for loop single statement body', 'for (let i = 0; i < 2; i += 1) print(i);', '0\n1\n');
+check('for loop with destructuring init', 'let s = 0; for (let [a, b] = [1, 2]; a < 5; a += 1) { s += a + b; } print(s);', '18\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

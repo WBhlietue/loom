@@ -877,20 +877,57 @@ class Parser {
     return { type: 'Switch', disc, cases, line: kw.line };
   }
 
+  isForInHeader() {
+    if (!this.at('ident')) return false;
+    const next = this.peek(1);
+    if (next.type === 'keyword' && next.value === 'in') return true;
+    if (next.type === 'op' && next.value === ',') {
+      const third = this.peek(2);
+      const fourth = this.peek(3);
+      return third.type === 'ident' && fourth.type === 'keyword' && fourth.value === 'in';
+    }
+    return false;
+  }
+
   parseFor() {
     const kw = this.advance();
     this.expect('op', '(', "'('");
-    const name = this.expect('ident', undefined, 'loop variable');
-    let valueName = null;
-    if (this.match('op', ',')) {
-      const second = this.expect('ident', undefined, 'second loop variable');
-      valueName = second.value;
+
+    if (this.isForInHeader()) {
+      const name = this.expect('ident', undefined, 'loop variable');
+      let valueName = null;
+      if (this.match('op', ',')) {
+        const second = this.expect('ident', undefined, 'second loop variable');
+        valueName = second.value;
+      }
+      this.expect('keyword', 'in', "'in'");
+      const iterable = this.parseExpression();
+      this.expect('op', ')', "')'");
+      const body = this.parseBody();
+      return { type: 'ForIn', name: name.value, valueName, iterable, body, line: kw.line };
     }
-    this.expect('keyword', 'in', "'in'");
-    const iterable = this.parseExpression();
+
+    // C-style for (init; cond; update)
+    let init = null;
+    if (this.at('op', ';')) {
+      this.advance();
+    } else if (this.at('keyword', 'let') || this.at('keyword', 'const')) {
+      init = this.parseLet(); // consumes the ';'
+    } else {
+      const expr = this.parseExpression();
+      this.expect('op', ';');
+      init = { type: 'ExprStmt', expr, line: kw.line };
+    }
+
+    let cond = null;
+    if (!this.at('op', ';')) cond = this.parseExpression();
+    this.expect('op', ';');
+
+    let update = null;
+    if (!this.at('op', ')')) update = this.parseExpression();
     this.expect('op', ')', "')'");
     const body = this.parseBody();
-    return { type: 'ForIn', name: name.value, valueName, iterable, body, line: kw.line };
+    return { type: 'For', init, cond, update, body, line: kw.line };
   }
 
   parseReturn() {
@@ -2401,6 +2438,9 @@ function compileStmt(c, stmt) {
     case 'ForIn':
       compileForIn(c, stmt);
       return;
+    case 'For':
+      compileFor(c, stmt);
+      return;
     case 'DoWhile':
       compileDoWhile(c, stmt);
       return;
@@ -2774,6 +2814,41 @@ function compileWhile(c, stmt) {
   const end = c.chunk.code.length;
   c.chunk.code[jumpFalse].a = end;
   for (const j of ctx.breaks) c.chunk.code[j].a = end;
+}
+
+// C-style `for (init; cond; update) body`. The init declaration (if any) lives
+// in a scope that wraps the whole loop. Note that the loop variable is a single
+// cell shared by all iterations (like JS `var`); create a fresh local inside
+// the body if each iteration needs its own capture.
+function compileFor(c, stmt) {
+  c.scopeDepth++;
+  if (stmt.init) compileStmt(c, stmt.init);
+
+  const condPos = c.chunk.code.length;
+  let jumpFalse = -1;
+  if (stmt.cond) {
+    compileExpr(c, stmt.cond);
+    jumpFalse = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+  }
+
+  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  c.loops.push(ctx);
+  compileStmt(c, stmt.body);
+  c.loops.pop();
+
+  const updatePos = c.chunk.code.length;
+  ctx.continueTarget = updatePos;
+  for (const j of ctx.continues) c.chunk.code[j].a = updatePos;
+  if (stmt.update) {
+    compileExpr(c, stmt.update);
+    c.emit(OP.POP, stmt.line);
+  }
+  c.emit(OP.JUMP, stmt.line, condPos);
+
+  const end = c.chunk.code.length;
+  if (jumpFalse >= 0) c.chunk.code[jumpFalse].a = end;
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
+  endScope(c);
 }
 
 function compileDoWhile(c, stmt) {
