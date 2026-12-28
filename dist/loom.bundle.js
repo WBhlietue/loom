@@ -1985,6 +1985,7 @@ function installBuiltins(vm) {
   });
 
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
+  def('argv', 0, (vm) => (Array.isArray(vm.argv) ? vm.argv.slice() : []));
 
   // ---------------------------------------------------------------- JSON
 
@@ -5240,6 +5241,7 @@ class VM {
     this.makeDir = options.makeDir || null;
     this.readLine = options.readLine || null;
     this.randomState = null;
+    this.argv = Array.isArray(options.argv) ? options.argv : [];
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;
@@ -6622,6 +6624,7 @@ function runCapture(source, options = {}) {
     fileExists: options.fileExists,
     listDir: options.listDir,
     makeDir: options.makeDir,
+    argv: options.argv,
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,
