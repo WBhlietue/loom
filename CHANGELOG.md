@@ -19,6 +19,14 @@ version.
 - 7 new core tests (now 985) and 1 new self-test assertion.
 - Docs: switch section, grammar (`switchItem`), internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.26.0: stats (985 tests, ~201
+  assertions), the manual control-flow example now shows
+  `case 3 when x > 2:`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (158 files / ~20,560 lines / 178
+  commits).
+
 ## 2.25.0 — 2026-12-29
 
 ### Added
