@@ -125,7 +125,7 @@ class LoomSyntaxError extends Error {
 const OPERATORS = [
   '...',
   '<<=', '>>=',
-  '==', '!=', '<=', '>=', '??', '?.',
+  '==', '!=', '<=', '>=', '??=', '??', '?.',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
   '<<', '>>',
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
@@ -446,6 +446,7 @@ const INFIX = {
   '^=': { prec: 1, rightAssoc: true, kind: 'assign', op: '^' },
   '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
   '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
+  '??=': { prec: 1, rightAssoc: true, kind: 'assign', op: '??' },
   '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
   '==': { prec: 6, rightAssoc: false, kind: 'binary' },
   '!=': { prec: 6, rightAssoc: false, kind: 'binary' },
@@ -3653,6 +3654,11 @@ function compileAssign(c, node) {
   const target = node.target;
   const compound = node.op || null;
 
+  if (compound === '??') {
+    compileNullishAssign(c, node);
+    return;
+  }
+
   if (target.type === 'ListLit' || target.type === 'MapLit') {
     if (compound) syntaxError('invalid assignment target', node.line);
     compilePatternAssign(c, target, node);
@@ -3707,6 +3713,75 @@ function compileAssign(c, node) {
   }
 
   syntaxError('invalid assignment target', node.line);
+}
+
+// `x ??= expr`: read x; if it is not nil keep it, otherwise evaluate expr and
+// store it. The object/index of a Prop/Index target and the right-hand side are
+// evaluated at most once; the whole expression yields the resulting value.
+function compileNullishAssign(c, node) {
+  const target = node.target;
+  const line = node.line;
+
+  if (target.type === 'Ident') {
+    const r = resolve(c, target.name);
+    if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, line);
+    compileIdentRead(c, target);
+    c.emit(OP.DUP, line);
+    c.emit(OP.CONST, line, c.chunk.constant(null));
+    c.emit(OP.EQ, line);
+    const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
+    c.emit(OP.POP, line);
+    compileExpr(c, node.value);
+    emitIdentStore(c, target.name, r, line);
+    c.chunk.code[jumpEnd].a = c.chunk.code.length;
+    return;
+  }
+
+  if (target.type === 'Index') {
+    const objSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
+    compileExpr(c, target.object);
+    c.emit(OP.DECLARE_LOCAL, line, objSlot);
+    const idxSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
+    compileExpr(c, target.index);
+    c.emit(OP.DECLARE_LOCAL, line, idxSlot);
+    c.emit(OP.GET_LOCAL, line, objSlot);
+    c.emit(OP.GET_LOCAL, line, idxSlot);
+    c.emit(OP.INDEX_GET, line);
+    c.emit(OP.DUP, line);
+    c.emit(OP.CONST, line, c.chunk.constant(null));
+    c.emit(OP.EQ, line);
+    const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
+    c.emit(OP.POP, line);
+    const valSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
+    compileExpr(c, node.value);
+    c.emit(OP.DECLARE_LOCAL, line, valSlot);
+    c.emit(OP.GET_LOCAL, line, objSlot);
+    c.emit(OP.GET_LOCAL, line, idxSlot);
+    c.emit(OP.GET_LOCAL, line, valSlot);
+    c.emit(OP.INDEX_SET, line);
+    c.chunk.code[jumpEnd].a = c.chunk.code.length;
+    return;
+  }
+
+  if (target.type === 'Prop') {
+    const objSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
+    compileExpr(c, target.object);
+    c.emit(OP.DECLARE_LOCAL, line, objSlot);
+    c.emit(OP.GET_LOCAL, line, objSlot);
+    c.emit(OP.GET_PROP, line, c.chunk.constant(target.name));
+    c.emit(OP.DUP, line);
+    c.emit(OP.CONST, line, c.chunk.constant(null));
+    c.emit(OP.EQ, line);
+    const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
+    c.emit(OP.POP, line);
+    c.emit(OP.GET_LOCAL, line, objSlot);
+    compileExpr(c, node.value);
+    c.emit(OP.SET_PROP, line, c.chunk.constant(target.name));
+    c.chunk.code[jumpEnd].a = c.chunk.code.length;
+    return;
+  }
+
+  syntaxError('invalid assignment target', line);
 }
 
 // Emits a store into an identifier target, leaving the value on the stack

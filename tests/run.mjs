@@ -848,6 +848,24 @@ checkError('undefined label in break', 'while (false) { } break nope;', "undefin
 checkError('undefined label in continue', 'for (let i = 0; i < 1; i += 1) { continue nope; }', "undefined label 'nope'");
 checkError('label only on loops', 'label: let x = 1;', 'labels can only be used on loops');
 
+// ------------------------------------------- nullish assignment (1.48)
+
+check('nullish assignment on nil', 'let x = nil; x ??= 5; print(x);', '5\n');
+check('nullish assignment keeps non-nil', 'let x = 3; x ??= 5; print(x);', '3\n');
+check('nullish assignment keeps falsy non-nil', 'let x = 0; x ??= 5; let y = false; y ??= true; let z = ""; z ??= "x"; print(x, y, "[" + z + "]");', '0 false []\n');
+check('nullish assignment short-circuits', 'let n = 0; fn bump() { n += 1; return 9; } let x = 1; x ??= bump(); print(x, n);', '1 0\n');
+check('nullish assignment evaluates rhs when nil', 'let n = 0; fn bump() { n += 1; return 9; } let x = nil; x ??= bump(); print(x, n);', '9 1\n');
+check('nullish assignment expression value', 'let x = nil; let r = (x ??= 7); print(x, r);', '7 7\n');
+check('nullish assignment chained', 'let x = nil; let y = nil; x ??= y ??= 3; print(x, y); let a = 1; let b = nil; a ??= b ??= 3; print(a, b);', '3 3\n1 nil\n');
+check('nullish assignment on map property', 'let m = {a: nil}; m.a ??= 3; m.a ??= 4; print(m.a);', '3\n');
+check('nullish assignment on map property false', 'let m = {a: false}; m.a ??= 5; print(m.a);', 'false\n');
+check('nullish assignment on index', 'let xs = [nil, 2]; xs[0] ??= 5; xs[1] ??= 5; print(xs);', '[5, 2]\n');
+check('nullish assignment prop object evaluated once', 'let calls = 0; let m = {a: nil}; fn getm() { calls += 1; return m; } getm().a ??= 5; print(m.a, calls);', '5 1\n');
+check('nullish assignment index evaluates once', 'let calls = 0; let xs = [nil]; fn getl() { calls += 1; return xs; } getl()[0] ??= 7; print(xs, calls);', '[7] 1\n');
+check('nullish assignment local', 'fn f() { let x = nil; x ??= 9; return x; } print(f());', '9\n');
+check('nullish assignment on upvalue', 'fn make() { let x = nil; fn set(v) { x ??= v; return x; } set(4); set(5); return x; } print(make());', '4\n');
+checkError('nullish assignment const target', 'const c = nil; c ??= 1;', 'constant');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

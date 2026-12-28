@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.48.0 — 2026-12-28
+
+### Added
+
+- **Nullish assignment `??=`**: `x ??= expr` assigns `expr` only when `x` is
+  `nil`; otherwise `expr` is not evaluated and the current value is kept
+  (short-circuit like `??`). The expression yields the final value.
+  - Works on variables, properties (`obj.k ??= v`) and indices
+    (`list[i] ??= v`); object and index expressions are evaluated once, and
+    the right-hand side only when needed.
+  - `const` targets are rejected at compile time; right-associative, so
+    `a ??= b ??= 3` works.
+  - Compiled by a dedicated `compileNullishAssign()` (no new opcode).
+- 15 new tests; the suite is now 473 tests.
+
+### Changed
+
+- Lexer emits `??=`; parser maps it to an assignment with op `??`.
+- Docs: precedence table, `??=` explanation with examples, grammar
+  (`assignOp`), internals note.
+
 ## 1.47.0 — 2026-12-28
 
 ### Added
