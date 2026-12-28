@@ -1,12 +1,16 @@
 // Loom fuzzer / property tester.
 //   node tools/fuzz.mjs [--iterations N] [--seed S]
 //
-// Four independent passes:
+// Five independent passes:
 //   1. random well-formed programs (statements + expressions) are executed;
 //   2. random token soup is fed to the compiler (parse-level robustness);
 //   3. random arithmetic expressions are compared against a JavaScript oracle;
 //   4. random pipelines of list builtins (take/drop/chunk/unique/reverse/sort/
-//      zip/sortBy/sum/len) are compared against a JavaScript oracle.
+//      zip/sortBy/sum/len) are compared against a JavaScript oracle;
+//   5. random boolean/nullish/conditional expressions (`??`, `and`, `or`,
+//      `?:`, comparisons) are compared against a JavaScript oracle. This one
+//      exercises the short-circuit code generation and the optimizer's jump
+//      target handling.
 //
 // Only Loom-level errors are acceptable. Any internal JS error or arithmetic
 // mismatch is written to artifacts/fuzz-failures/ and counted.
@@ -68,24 +72,33 @@ function genAtom(r, vars) {
 function genExpr(r, vars, depth) {
   if (depth <= 0) return genAtom(r, vars);
   const t = r();
-  if (t < 0.35) return genAtom(r, vars);
-  if (t < 0.55) {
+  if (t < 0.33) return genAtom(r, vars);
+  if (t < 0.51) {
     const op = pick(r, ['+', '-', '*', '%', '==', '!=', '<', '<=', '>', '>=', 'and', 'or']);
     return `(${genExpr(r, vars, depth - 1)} ${op} ${genExpr(r, vars, depth - 1)})`;
   }
-  if (t < 0.65) return `(-${genExpr(r, vars, depth - 1)})`;
-  if (t < 0.75) return `(!${genExpr(r, vars, depth - 1)})`;
-  if (t < 0.85) {
+  if (t < 0.60) return `(-${genExpr(r, vars, depth - 1)})`;
+  if (t < 0.69) return `(!${genExpr(r, vars, depth - 1)})`;
+  if (t < 0.78) {
     return `(${genExpr(r, vars, depth - 1)} ? ${genExpr(r, vars, depth - 1)} : ${genExpr(r, vars, depth - 1)})`;
   }
-  if (t < 0.92) {
+  if (t < 0.84) {
     const parts = [];
     const n = int(r, 4);
     for (let i = 0; i < n; i++) parts.push(genExpr(r, vars, depth - 1));
     return `[${parts.join(', ')}]`;
   }
-  if (t < 0.96) {
+  if (t < 0.88) {
     return `{${['a', 'b', 'c'].map((k) => `${k}: ${genExpr(r, vars, depth - 1)}`).join(', ')}}`;
+  }
+  if (t < 0.92) {
+    return `(${genExpr(r, vars, depth - 1)} ?? ${genExpr(r, vars, depth - 1)})`;
+  }
+  if (t < 0.95) {
+    return `(${genExpr(r, vars, depth - 1)} in [${genExpr(r, vars, depth - 1)}, ${genExpr(r, vars, depth - 1)}])`;
+  }
+  if (t < 0.97) {
+    return `(${genExpr(r, vars, depth - 1)}?.length)`;
   }
   // Only quote-free atoms go inside a template string, otherwise a nested
   // string literal would need escaping and could produce invalid source.
@@ -263,6 +276,128 @@ function genCollectionCase(r) {
   return { expr, value };
 }
 
+// ------------------------------------------- 5. logic / nullish oracle
+
+// Generates expressions over numbers, booleans and nil using arithmetic,
+// comparisons, not/and/or, ?? and ?:, then compares the printed result against
+// a JavaScript evaluator. This exercises the short-circuit code generation and
+// the optimizer's handling of jump targets inside constant expressions.
+
+function genNum(r, depth) {
+  if (depth <= 0) return { kind: 'num', value: int(r, 12) };
+  const t = r();
+  if (t < 0.35) return { kind: 'num', value: int(r, 12) };
+  if (t < 0.45) return { kind: 'neg', operand: genNum(r, depth - 1) };
+  if (t < 0.70) {
+    const op = pick(r, ['+', '-', '*', '%']);
+    let right = genNum(r, depth - 1);
+    if (op === '%') right = { kind: 'num', value: 1 + int(r, 5) };
+    return { kind: 'bin', op, left: genNum(r, depth - 1), right };
+  }
+  if (t < 0.82) {
+    const left = r() < 0.5 ? genNum(r, depth - 1) : { kind: 'nil' };
+    return { kind: 'nullish', left, right: genNum(r, depth - 1) };
+  }
+  return { kind: 'cond', cond: genCond(r, depth - 1), then: genNum(r, depth - 1), else: genNum(r, depth - 1) };
+}
+
+function genCond(r, depth) {
+  if (depth <= 0) return { kind: 'bool', value: r() < 0.5 };
+  const t = r();
+  if (t < 0.2) return { kind: 'bool', value: r() < 0.5 };
+  if (t < 0.55) {
+    const op = pick(r, ['<', '<=', '>', '>=', '==', '!=']);
+    return { kind: 'cmp', op, left: genNum(r, depth - 1), right: genNum(r, depth - 1) };
+  }
+  if (t < 0.68) return { kind: 'not', operand: genCond(r, depth - 1) };
+  if (t < 0.86) {
+    return { kind: pick(r, ['and', 'or']), left: genCond(r, depth - 1), right: genCond(r, depth - 1) };
+  }
+  if (t < 0.93) return { kind: 'nullish', left: genCond(r, depth - 1), right: genCond(r, depth - 1) };
+  return { kind: 'cond', cond: genCond(r, depth - 1), then: genCond(r, depth - 1), else: genCond(r, depth - 1) };
+}
+
+function genValue(r, depth) {
+  if (depth <= 0) return r() < 0.6 ? genNum(r, 0) : { kind: 'bool', value: r() < 0.5 };
+  return r() < 0.5 ? genNum(r, depth) : genCond(r, depth);
+}
+
+function evalValue(node) {
+  switch (node.kind) {
+    case 'num': return node.value;
+    case 'bool': return node.value;
+    case 'nil': return null;
+    case 'neg': return -evalValue(node.operand);
+    case 'bin': {
+      const a = evalValue(node.left);
+      const b = evalValue(node.right);
+      if (node.op === '+') return a + b;
+      if (node.op === '-') return a - b;
+      if (node.op === '*') return a * b;
+      return a % b;
+    }
+    case 'cmp': {
+      const a = evalValue(node.left);
+      const b = evalValue(node.right);
+      switch (node.op) {
+        case '<': return a < b;
+        case '<=': return a <= b;
+        case '>': return a > b;
+        case '>=': return a >= b;
+        case '==': return a === b;
+        default: return a !== b;
+      }
+    }
+    case 'not': {
+      const v = evalValue(node.operand);
+      return v === false || v === null;
+    }
+    case 'and': {
+      const a = evalValue(node.left);
+      if (a === false || a === null) return a;
+      return evalValue(node.right);
+    }
+    case 'or': {
+      const a = evalValue(node.left);
+      if (a === false || a === null) return evalValue(node.right);
+      return a;
+    }
+    case 'nullish': {
+      const a = evalValue(node.left);
+      return a === null ? evalValue(node.right) : a;
+    }
+    case 'cond': {
+      const c = evalValue(node.cond);
+      return c === false || c === null ? evalValue(node.else) : evalValue(node.then);
+    }
+  }
+  throw new Error(`bad logic node ${node.kind}`);
+}
+
+function renderLogic(node) {
+  switch (node.kind) {
+    case 'num': return node.value < 0 ? `(${node.value})` : String(node.value);
+    case 'bool': return node.value ? 'true' : 'false';
+    case 'nil': return 'nil';
+    case 'neg': return `(-${renderLogic(node.operand)})`;
+    case 'bin':
+    case 'cmp': return `(${renderLogic(node.left)} ${node.op} ${renderLogic(node.right)})`;
+    case 'not': return `(not ${renderLogic(node.operand)})`;
+    case 'and':
+    case 'or': return `(${renderLogic(node.left)} ${node.kind} ${renderLogic(node.right)})`;
+    case 'nullish': return `(${renderLogic(node.left)} ?? ${renderLogic(node.right)})`;
+    case 'cond': return `(${renderLogic(node.cond)} ? ${renderLogic(node.then)} : ${renderLogic(node.else)})`;
+  }
+  throw new Error(`bad logic node ${node.kind}`);
+}
+
+function logicShow(value) {
+  if (value === null) return 'nil';
+  if (value === true) return 'true';
+  if (value === false) return 'false';
+  return formatNumber(value);
+}
+
 // ------------------------------------------------------------------- run
 
 const stats = {
@@ -272,6 +407,7 @@ const stats = {
   source: { ok: 0, syntax: 0, internal: 0 },
   arithmetic: { ok: 0, mismatch: 0, internal: 0 },
   collections: { ok: 0, mismatch: 0, internal: 0 },
+  logic: { ok: 0, mismatch: 0, internal: 0 },
   savedFailures: 0,
 };
 
@@ -354,6 +490,25 @@ for (let i = 0; i < collectionIterations; i++) {
 
 stats.savedFailures = failureCount;
 
+const logicIterations = Math.max(200, Math.floor(iterations / 2));
+for (let i = 0; i < logicIterations; i++) {
+  const node = genValue(r, 4);
+  const source = `print(${renderLogic(node)});`;
+  const expected = logicShow(evalValue(node)) + '\n';
+  const result = runCapture(source);
+  if (result.error) {
+    stats.logic.internal++;
+    saveFailure('logic-error', source, `${result.error.name}: ${result.error.message}`);
+  } else if (result.output !== expected) {
+    stats.logic.mismatch++;
+    saveFailure('logic-mismatch', source, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(result.output)}`);
+  } else {
+    stats.logic.ok++;
+  }
+}
+
+stats.savedFailures = failureCount;
+
 const reportFile = path.join(root, 'artifacts', 'fuzz-report.json');
 writeFileSync(reportFile, JSON.stringify(stats, null, 2) + '\n');
 
@@ -362,10 +517,12 @@ console.log(`  random programs : ok ${stats.programs.ok}, runtime errors ${stats
 console.log(`  source soup     : ok ${stats.source.ok}, syntax errors ${stats.source.syntax}, internal ${stats.source.internal}`);
 console.log(`  arithmetic      : ok ${stats.arithmetic.ok}, mismatches ${stats.arithmetic.mismatch}, internal ${stats.arithmetic.internal}`);
 console.log(`  collections     : ok ${stats.collections.ok}, mismatches ${stats.collections.mismatch}, internal ${stats.collections.internal}`);
+console.log(`  logic           : ok ${stats.logic.ok}, mismatches ${stats.logic.mismatch}, internal ${stats.logic.internal}`);
 console.log(`  saved failures  : ${stats.savedFailures} (artifacts/fuzz-failures/)`);
 console.log(`  wrote ${path.relative(root, reportFile)}`);
 
 const internalProblems = stats.programs.internal + stats.source.internal +
   stats.arithmetic.internal + stats.arithmetic.mismatch + stats.programs.syntax +
-  stats.collections.internal + stats.collections.mismatch;
+  stats.collections.internal + stats.collections.mismatch +
+  stats.logic.internal + stats.logic.mismatch;
 if (internalProblems > 0) process.exitCode = 1;

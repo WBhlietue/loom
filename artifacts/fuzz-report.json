@@ -2,14 +2,14 @@
   "seed": 12345,
   "iterations": 400,
   "programs": {
-    "ok": 44,
+    "ok": 41,
     "syntax": 0,
-    "runtime": 356,
+    "runtime": 359,
     "internal": 0
   },
   "source": {
-    "ok": 1,
-    "syntax": 399,
+    "ok": 0,
+    "syntax": 400,
     "internal": 0
   },
   "arithmetic": {
@@ -18,6 +18,11 @@
     "internal": 0
   },
   "collections": {
+    "ok": 200,
+    "mismatch": 0,
+    "internal": 0
+  },
+  "logic": {
     "ok": 200,
     "mismatch": 0,
     "internal": 0

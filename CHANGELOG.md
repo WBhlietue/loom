@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.43.0 — 2026-12-28
+
+### Added (fuzzing)
+
+- Fifth fuzz pass: random boolean/nullish/conditional expressions over numbers,
+  booleans and `nil` (`+ - * %`, comparisons, `not`, `and`, `or`, `??`, `?:`)
+  are compared against a JavaScript oracle. This pass specifically stresses the
+  short-circuit code generation and the optimizer's jump-target handling.
+- The random program generator now also emits `??`, `in` and `?.` expressions,
+  so the statement-level pass covers the new operators too.
+- `artifacts/fuzz-report.json` gained a `logic` section; failures still land in
+  `artifacts/fuzz-failures/`.
+
+### Verified
+
+- 2,000 iterations (seed 12345) and 3,000 iterations (seed 4242): all five
+  passes clean (0 internal errors, 0 mismatches, 0 saved failures).
+- Deliberately removing the jump-target guard from the optimizer (the v1.42.0
+  fix) makes the new pass fail 103/1000 cases with
+  `cannot call value of type number`, which confirms the pass would have caught
+  the bug; the guard was then restored.
+
 ## 1.42.0 — 2026-12-28
 
 ### Added
