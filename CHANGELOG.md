@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.73.0 — 2026-12-29
+
+### Added
+
+- **`loom eval "code"`** (alias `-e`): compiles and runs a code string given
+  on the command line, with relative imports resolved from the current
+  directory. Missing code prints `loom eval: missing code`; syntax/runtime
+  errors use the usual formatting and exit code 1.
+  - `runFile` was split into `runFile` + `runSource` so `eval` and `run` share
+    the same compile/VM/error path.
+- 7 new CLI tests (now 29) covering eval output, multiple statements, the
+  `-e` alias, runtime/syntax errors, missing code and relative imports.
+
+### Changed
+
+- `bin/loom.mjs` usage text lists `loom eval`; README tree updated.
+
 ## 1.72.0 — 2026-12-29
 
 ### Added (stdlib)

@@ -11,7 +11,7 @@ import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 
-const VERSION = '1.72.0';
+const VERSION = '1.73.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -26,6 +26,7 @@ function usage() {
 Usage:
   loom <file.loom>            run a program
   loom run <file.loom>        run a program
+  loom eval "code"            run code given on the command line
   loom repl                   interactive prompt
   loom test [dir|files...]    run .loom test files (default: tests/loom)
   loom disasm <file.loom>     print bytecode
@@ -64,10 +65,15 @@ function resolveModule(specifier, fromPath) {
 }
 
 function runFile(file, { disasm = false } = {}) {
-  const source = readProgram(file);
+  runSource(readProgram(file), resolve(process.cwd(), file), { disasm });
+}
+
+// Compiles and runs source text. `basePath` anchors relative imports (for
+// `loom eval` it is `<eval>` in the current directory).
+function runSource(source, basePath, { disasm = false } = {}) {
   let chunk;
   try {
-    chunk = compileSource(source, { basePath: resolve(process.cwd(), file) });
+    chunk = compileSource(source, { basePath });
   } catch (error) {
     console.error(formatError(error));
     process.exitCode = 1;
@@ -293,6 +299,13 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
   console.log(`loom ${VERSION}`);
 } else if (command === 'repl') {
   await repl();
+} else if (command === 'eval' || command === '-e') {
+  if (args.length < 2) {
+    console.error('loom eval: missing code');
+    process.exitCode = 1;
+  } else {
+    runSource(args.slice(1).join(' '), resolve(process.cwd(), '<eval>'));
+  }
 } else if (command === 'test') {
   runTests(args.slice(1));
 } else if (command === 'run') {

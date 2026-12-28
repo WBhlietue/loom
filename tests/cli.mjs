@@ -97,6 +97,43 @@ function check(name, predicate, detail) {
   check('disasm prints bytecode', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
 }
 
+// ---------------------------------------------------------------- eval
+
+{
+  const r = run(['eval', 'print(1 + 2)']);
+  check('eval runs code from the command line', r.status === 0 && r.stdout === '3\n', `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval', 'let x = 2; print(x * 3)']);
+  check('eval runs multiple statements', r.status === 0 && r.stdout === '6\n', `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['-e', 'print("short")']);
+  check('-e is an alias for eval', r.status === 0 && r.stdout === 'short\n', `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['eval', 'error("boom")']);
+  check('eval reports runtime errors', r.status === 1 && r.stderr.includes('Runtime error: boom'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval', '1 +']);
+  check('eval reports syntax errors', r.status === 1 && r.stderr.includes('Syntax error'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval']);
+  check('eval without code', r.status === 1 && r.stderr.includes('loom eval: missing code'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval', 'import { square } from "./tests/fixtures/shapes.loom"; print(square(5))']);
+  check('eval resolves relative imports from the current directory', r.status === 0 && r.stdout === '25\n', `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 // ---------------------------------------------------------------- test command
 
 {

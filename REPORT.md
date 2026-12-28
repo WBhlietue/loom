@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.72.0** ｜ 626 条核心测试 + 29 条模块测试 + 22 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.73.0** ｜ 626 条核心测试 + 29 条模块测试 + 29 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -111,7 +111,7 @@
 
 | 工具 | 说明 |
 | --- | --- |
-| `bin/loom.mjs` | `run` / `repl` / `test` / `disasm` / `version` / `help`；宿主模块加载器（解析相对路径、可省 `.loom`）；EPIPE 安全 |
+| `bin/loom.mjs` | `run` / `eval` / `repl` / `test` / `disasm` / `version` / `help`；宿主模块加载器（解析相对路径、可省 `.loom`）；EPIPE 安全 |
 | `tools/build.mjs` | 把 10 个 ESM 模块打包成单文件经典脚本 `dist/loom.bundle.js`（约 189 KB，5,581 行） |
 | `tools/serve.mjs` | 可选的本地静态服务器（演练场也可直接 `file://` 打开） |
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
@@ -134,7 +134,7 @@
 ```
 Loom test suite: 626 passed, 0 failed
 Loom modules:   29 passed, 0 failed
-Loom CLI:       22 passed, 0 failed
+Loom CLI:       29 passed, 0 failed
 Loom examples:  20 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~168 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -208,7 +208,7 @@ node tests/run.mjs          # 626 passed, 0 failed
 node tests/modules.mjs      # 29 passed, 0 failed
 node tests/examples.mjs     # 20 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 22 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 29 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json
