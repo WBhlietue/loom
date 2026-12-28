@@ -545,11 +545,12 @@ print(square(4));                      // 16
 print(MAX);                            // 100
 ```
 
-- 语法：`import "路径" as 名字;`、`import { 名字, ... } from "路径";`、`import 名字 from "路径";`（默认导入）；`export let/const/fn/class ...`、`export { 名字, ... };`、`export default 表达式;`。
+- 语法：`import "路径" as 名字;`、`import { 名字, ... } from "路径";`、`import { 名字 as 别名 } from "路径";`（命名导入别名）、`import 名字 from "路径";`（默认导入）；`export let/const/fn/class ...`、`export { 名字, ... };`、`export { 名字 as 别名 };`、`export default 表达式;`。
 - 路径相对于**当前文件**；命令行里可以省略 `.loom` 扩展名。导入绑定就是一个普通的映射（map），因此 `math.add(...)` 就是映射属性访问。
 - 模块在**自己的局部作用域**里执行：模块顶层的 `let`/`fn`/`class` 是模块的局部变量，不会污染导入者，也不会与其他模块冲突。模块可以继续导入其他模块。
 - `export` 只能出现在模块顶层。声明式导出只能导出 `let`/`const`/`fn`/`class` 声明；`export { 名字, ... }` 可以导出之前已经声明的模块顶层局部变量，导出不存在的名字或重复导出会在编译期报错。`import { 名字 } from ...` 中如果模块没有导出这个名字，绑定为 `nil`。
 - 重导出：`export { a, b } from "路径";` 把另一个模块的指定导出重新导出；`export * from "路径";` 重新导出另一个模块的全部导出。同一模块里显式导出（声明导出、列表导出、`export { ... } from`）优先于 `export *` 带来的同名项；多个 `export *` 之间先出现的优先。
+- 别名：命名导入和列表导出都支持 `as`：`import { square as sq } from "路径";` 只把 `square` 绑定成本地名字 `sq`；`export { hidden as plusOne };` 把模块内的 `hidden` 以 `plusOne` 导出；`export { a as b } from "路径";` 重导出时改名。别名只影响绑定的名字/导出的键，不影响值。
 - 默认导出：`export default 表达式;` 把值放在导出映射的 `"default"` 键下；`import 名字 from "路径";` 取出它。默认导出可以写任意表达式（`export default fn(x) { ... };`、`export default Point;`），也可以直接写**带名字的声明**：`export default fn fact(n) { ... }` 或 `export default class Box { ... }`——此时名字同时绑定在模块内部（所以递归函数可以调用自己），并以 `"default"` 导出。每个模块最多一个默认导出（重复会在编译期报错）。`export { default } from "路径"` 与 `import { default as x }` 暂不支持，用默认导入即可。
 
 ```loom
@@ -685,11 +686,11 @@ methodDecl = 'static'? IDENT params block
            | 'get' IDENT '(' ')' block
            | 'set' IDENT '(' IDENT ')' block ;
 importStmt = 'import' STRING 'as' IDENT ';'
-           | 'import' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';'
+           | 'import' '{' (IDENT ('as' IDENT)? (',' IDENT ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';' ;
 exportStmt = 'export' (letStmt | fnDecl | classDecl)
-           | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' ';'
-           | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';'
+           | 'export' '{' (IDENT ('as' IDENT)? (',' IDENT ('as' IDENT)?)* ','?)? '}' ';'
+           | 'export' '{' (IDENT ('as' IDENT)? (',' IDENT ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'export' '*' 'from' STRING ';'
            | 'export' 'default' expr ';'
            | 'export' 'default' (fnDecl | classDecl) ;

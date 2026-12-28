@@ -764,7 +764,12 @@ class Parser {
       if (!this.at('op', '}')) {
         for (;;) {
           const n = this.expect('ident', undefined, 'imported name');
-          names.push(n.value);
+          let local = n.value;
+          if (this.at('ident', 'as')) {
+            this.advance();
+            local = this.expect('ident', undefined, 'import binding name').value;
+          }
+          names.push({ name: n.value, local });
           if (this.match('op', ',')) {
             if (this.at('op', '}')) break;
             continue;
@@ -821,7 +826,12 @@ class Parser {
       if (!this.at('op', '}')) {
         for (;;) {
           const n = this.expect('ident', undefined, 'exported name');
-          names.push(n.value);
+          let exported = n.value;
+          if (this.at('ident', 'as')) {
+            this.advance();
+            exported = this.expect('ident', undefined, 'export name').value;
+          }
+          names.push({ name: n.value, exported });
           if (this.match('op', ',')) {
             if (this.at('op', '}')) break;
             continue;
@@ -3163,14 +3173,14 @@ function compileImportNamed(c, stmt) {
   const tempName = `$import${c.tempCounter++}`;
   const tempSlot = declareLocal(c, tempName, false, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
-  for (const name of stmt.names) {
+  for (const { name, local } of stmt.names) {
     c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
     c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
     c.emit(OP.INDEX_GET, stmt.line);
     if (isTopLevel(c)) {
-      c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(name), 0);
+      c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(local), 0);
     } else {
-      const slot = declareLocal(c, name, false, stmt.line);
+      const slot = declareLocal(c, local, false, stmt.line);
       c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
     }
   }
@@ -3180,13 +3190,13 @@ function compileExportList(c, stmt) {
   if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
     syntaxError("'export' is only allowed at the top level of a module", stmt.line);
   }
-  for (const name of stmt.names) {
+  for (const { name, exported } of stmt.names) {
     const local = resolveLocal(c, name);
     if (!local) syntaxError(`cannot export '${name}'`, stmt.line);
-    if (c.exports.some((e) => e.name === name)) {
-      syntaxError(`duplicate export '${name}'`, stmt.line);
+    if (c.exports.some((e) => e.name === exported)) {
+      syntaxError(`duplicate export '${exported}'`, stmt.line);
     }
-    c.exports.push({ name, slot: local.slot });
+    c.exports.push({ name: exported, slot: local.slot });
   }
 }
 
@@ -3202,16 +3212,16 @@ function compileExportFrom(c, stmt) {
   );
   const tempSlot = declareLocal(c, `$reimport${c.tempCounter++}`, false, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
-  for (const name of stmt.names) {
-    if (c.exports.some((e) => e.name === name)) {
-      syntaxError(`duplicate export '${name}'`, stmt.line);
+  for (const { name, exported } of stmt.names) {
+    if (c.exports.some((e) => e.name === exported)) {
+      syntaxError(`duplicate export '${exported}'`, stmt.line);
     }
     c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
     c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
     c.emit(OP.INDEX_GET, stmt.line);
     const slot = declareLocal(c, `$reexport${c.tempCounter++}`, false, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
-    c.exports.push({ name, slot });
+    c.exports.push({ name: exported, slot });
   }
 }
 

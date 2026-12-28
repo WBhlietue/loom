@@ -1,0 +1,3 @@
+import { v, bump } from "./alias-reexport.loom";
+
+print(v, bump(1));

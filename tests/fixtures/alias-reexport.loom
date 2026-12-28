@@ -1,0 +1,1 @@
+export { value as v, plusOne as bump } from "./alias-lib.loom";

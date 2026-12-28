@@ -254,6 +254,18 @@ checkThrows(
   'duplicate default export declaration error',
 );
 
+// ------------------------------------------------------ import/export aliases
+
+check('import aliases', () => runFixture('alias-main.loom'), '7 6 5 10\n');
+check('export list and re-export aliases', () => runFixture('alias-reexport-main.loom'), '7 2\n');
+
+checkThrows(
+  'duplicate aliased export from is rejected',
+  () => compileModule('export { a as x, b as x } from "./shapes.loom";\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("duplicate export 'x'"),
+  'duplicate aliased export error',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

@@ -109,7 +109,7 @@ class Chunk {
 
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 
-命名导入 `import { a, b } from "路径";` 编译为 `IMPORT` 后用隐藏局部变量暂存导出映射，再逐个 `GET_LOCAL; CONST "a"; INDEX_GET;` 取出并声明绑定（模块顶层成为局部变量，主脚本顶层成为全局变量）；`export { a, b };` 不产生指令，编译时把已有的顶层局部槽加入 `c.exports`，模块末尾统一构造导出映射。缺失的命名导出取出 `nil`；导出不存在的名字或重复导出在编译期报错。
+命名导入 `import { a, b } from "路径";` 编译为 `IMPORT` 后用隐藏局部变量暂存导出映射，再逐个 `GET_LOCAL; CONST "a"; INDEX_GET;` 取出并声明绑定（模块顶层成为局部变量，主脚本顶层成为全局变量）；`export { a, b };` 不产生指令，编译时把已有的顶层局部槽加入 `c.exports`，模块末尾统一构造导出映射。缺失的命名导出取出 `nil`；导出不存在的名字或重复导出在编译期报错。别名（`import { a as b }`、`export { a as b }`、`export { a as b } from`）在解析时记成 `{ name, local }` / `{ name, exported }` 对象：导入用 `name` 取键、用 `local` 声明绑定；导出用 `name` 找本地槽、用 `exported` 作为导出映射的键。
 
 重导出：`export { a } from "路径";` 像命名导入一样 `IMPORT` 后逐个取出，但取出的值放进隐藏局部槽并加入 `c.exports`（导出时再写入映射）；`export * from "路径";` 把导入的模块映射存进隐藏局部槽并记录到 `c.reexportSlots`，模块末尾在 `MAKE_MAP` 之后对每个槽发射 `GET_LOCAL; MAP_MERGE`。`MAP_MERGE` 只补充目标映射里还没有的键，因此显式导出优先于 `export *`，多个 `export *` 之间先出现的优先。
 

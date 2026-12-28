@@ -1,0 +1,12 @@
+// Library used by the alias tests.
+export let value = 7;
+
+export fn double(x) {
+  return x * 2;
+}
+
+fn hidden(x) {
+  return x + 1;
+}
+
+export { hidden as plusOne };

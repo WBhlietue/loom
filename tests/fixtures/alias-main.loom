@@ -1,0 +1,4 @@
+import { value as v, double as twice, plusOne } from "./alias-lib.loom";
+import { plusOne as addOne } from "./alias-lib.loom";
+
+print(v, twice(3), plusOne(4), addOne(9));

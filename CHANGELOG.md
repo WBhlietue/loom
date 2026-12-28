@@ -4,6 +4,26 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.58.0 — 2026-12-28
+
+### Added
+
+- **Import/export aliases**:
+  - `import { square as sq } from "path"` binds only the local name `sq`;
+  - `export { hidden as plusOne };` exports a local under a different key;
+  - `export { a as b } from "path"` renames while re-exporting.
+  - Duplicate exported names (including through aliases) are compile-time
+    errors; missing named exports still import as `nil`.
+- 3 new module tests (now 26) and 1 new self-test assertion; fixtures
+  `alias-lib.loom`, `alias-main.loom`, `alias-reexport.loom`,
+  `alias-reexport-main.loom`.
+
+### Changed
+
+- Parser stores named import/export items as `{ name, local }` /
+  `{ name, exported }`; compiler uses the alias when binding/exporting.
+- Docs: module syntax, grammar, internals note.
+
 ## 1.57.0 — 2026-12-28
 
 ### Added
