@@ -317,8 +317,11 @@ function lex(source) {
       const quote = c;
       const startLine = line;
       const startCol = col;
-      i++;
-      col++;
+      // `"""..."""` is a multi-line string: it may span lines, and `${}`
+      // interpolation works just like in a normal double-quoted string.
+      const triple = quote === '"' && src[i + 1] === '"' && src[i + 2] === '"';
+      i += triple ? 3 : 1;
+      col += triple ? 3 : 1;
 
       if (quote === "'") {
         let value = '';
@@ -369,13 +372,20 @@ function lex(source) {
 
       while (i < n) {
         const ch = src[i];
-        if (ch === '"') {
-          i++;
-          col++;
+        if (triple ? (ch === '"' && src[i + 1] === '"' && src[i + 2] === '"') : ch === '"') {
+          i += triple ? 3 : 1;
+          col += triple ? 3 : 1;
           closed = true;
           break;
         }
-        if (ch === '\n') fail('unterminated string', startLine, startCol);
+        if (ch === '\n') {
+          if (!triple) fail('unterminated string', startLine, startCol);
+          line++;
+          col = 1;
+          buf += ch;
+          i++;
+          continue;
+        }
         if (ch === '\\') {
           i++;
           col++;

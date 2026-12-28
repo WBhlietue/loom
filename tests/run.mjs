@@ -1612,6 +1612,18 @@ check('super ||= assigns when falsy', 'class B4 { init() { this._w = false; } ge
 check('super &&= assigns when truthy', 'class B5 { init() { this._w = 4; } get w() { return this._w; } set w(x) { this._w = x; } } class S5 extends B5 { test() { super.w &&= 8; return this._w; } } print(S5().test());', '8\n');
 check('super &&= skips when nil', 'class B6 { init() { this._w = nil; } get w() { return this._w; } set w(x) { this._w = x; } } class S6 extends B6 { test() { super.w &&= 8; return this._w; } } print(S6().test());', 'nil\n');
 
+// ------------------------------------------- multi-line strings (2.41)
+
+check('multi-line string keeps newlines', 'let s = """line 1\nline 2"""; print(s);', 'line 1\nline 2\n');
+check('multi-line string keeps surrounding spaces', 'print("[" + """  x  """ + "]");', '[  x  ]\n');
+check('multi-line string escapes still work', 'print("""tab\\there""");', 'tab\there\n');
+check('multi-line string interpolates', 'let n = 3; print("""n=${n}\nnext""");', 'n=3\nnext\n');
+check('multi-line string holds quotes', 'print("""he said "hi" and \'bye\'""");', 'he said "hi" and \'bye\'\n');
+check('empty multi-line string', 'print("[" + """""" + "]");', '[]\n');
+check('multi-line string with interpolation at both ends', 'let a = "a"; let b = "b"; print("""${a}${b}""");', 'ab\n');
+checkError('single-quoted strings cannot span lines', "let s = 'a\nb';", 'unterminated string');
+checkError('unterminated multi-line string', 'let s = """abc\ndef";', 'unterminated string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

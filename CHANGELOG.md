@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.41.0 — 2026-12-29
+
+### Added
+
+- **Multi-line strings**: `"""..."""` may span lines; the content is kept
+  verbatim (including newlines and indentation), escapes and `${}`
+  interpolation work as in normal double-quoted strings, and single `"` or
+  `'` characters can appear inside. Single- and double-quoted strings still
+  cannot span lines; an unterminated `"""` fails with `unterminated string`.
+- 9 new core tests (now 1053).
+- Docs: strings section, internals note.
+
 ## 2.40.0 — 2026-12-29
 
 ### Added
