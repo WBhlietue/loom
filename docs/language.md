@@ -993,3 +993,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/diff.loom` | 行级 diff：LCS 表 + 回溯，输出 `-`/`+`/` ` 前缀的差异 |
 | `examples/huffman.loom` | 霍夫曼编码：频次表 → 前缀树 → 编码表 → 编码与解码往返 |
 | `examples/csv.loom` | CSV 解析（引号字段、`""` 转义）并对齐输出报表 |
+| `examples/perceptron.loom` | 感知机学习 AND：训练、权重打印与 4 个样本的分类结果 |

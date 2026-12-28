@@ -1,0 +1,7 @@
+errors per epoch: 1, 3, 3, 2, 1, 0
+weights [0.2, 0.1], bias -0.2
+0 AND 0 -> 0 (expected 0)
+0 AND 1 -> 0 (expected 0)
+1 AND 0 -> 0 (expected 0)
+1 AND 1 -> 1 (expected 1)
+4/4 training examples classified correctly

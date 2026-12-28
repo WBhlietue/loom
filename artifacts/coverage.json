@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 14392,
-    "executed": 13358,
-    "percent": 92.81545302946081
+    "total": 14697,
+    "executed": 13655,
+    "percent": 92.91011771109751
   },
   "results": [
     {
@@ -898,6 +898,39 @@
           "name": "sy",
           "total": 12,
           "covered": 10
+        }
+      ]
+    },
+    {
+      "file": "examples\\perceptron.loom",
+      "total": 305,
+      "executed": 297,
+      "percent": 97.37704918032787,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 133,
+          "covered": 133
+        },
+        {
+          "name": "step",
+          "total": 10,
+          "covered": 8
+        },
+        {
+          "name": "predict",
+          "total": 34,
+          "covered": 32
+        },
+        {
+          "name": "train",
+          "total": 123,
+          "covered": 121
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
         }
       ]
     },

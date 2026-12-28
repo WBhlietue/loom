@@ -1,0 +1,52 @@
+// A single perceptron trained with the perceptron rule on the AND function.
+
+let training = [
+  {inputs: [0, 0], label: 0},
+  {inputs: [0, 1], label: 0},
+  {inputs: [1, 0], label: 0},
+  {inputs: [1, 1], label: 1},
+];
+
+fn step(x) {
+  return x > 0 ? 1 : 0;
+}
+
+fn predict(weights, bias, inputs) {
+  let sum = bias;
+  for (let i = 0; i < len(weights); i += 1) sum += weights[i] * inputs[i];
+  return step(sum);
+}
+
+fn train(data, rate, maxEpochs) {
+  let weights = [0, 0];
+  let bias = 0;
+  let errorsPerEpoch = [];
+  for (let epoch = 1; epoch <= maxEpochs; epoch += 1) {
+    let errors = 0;
+    for (example in data) {
+      let delta = example.label - predict(weights, bias, example.inputs);
+      if (delta != 0) {
+        errors += 1;
+        for (let i = 0; i < len(weights); i += 1) {
+          weights[i] += rate * delta * example.inputs[i];
+        }
+        bias += rate * delta;
+      }
+    }
+    push(errorsPerEpoch, errors);
+    if (errors == 0) break;
+  }
+  return {weights: weights, bias: bias, errors: errorsPerEpoch};
+}
+
+let model = train(training, 0.1, 20);
+print("errors per epoch: " + join(map(model.errors, fn(e) { return str(e); }), ", "));
+print(format("weights [{:.1}, {:.1}], bias {:.1}", model.weights[0], model.weights[1], model.bias));
+
+let correct = 0;
+for (example in training) {
+  let guess = predict(model.weights, model.bias, example.inputs);
+  if (guess == example.label) correct += 1;
+  print(format("{} AND {} -> {} (expected {})", example.inputs[0], example.inputs[1], guess, example.label));
+}
+print(format("{}/{} training examples classified correctly", correct, len(training)));

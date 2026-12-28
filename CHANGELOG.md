@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.53.0 — 2026-12-29
+
+### Added
+
+- `examples/perceptron.loom`: a single perceptron trained with the perceptron
+  rule on AND. Prints the error count per epoch (`1, 3, 3, 2, 1, 0`), the
+  learned weights `[0.2, 0.1]` and bias `-0.2`, the four predictions and a
+  `4/4 training examples classified correctly` summary. Example count is now
+  34; golden output added.
+
 ## 2.52.0 — 2026-12-29
 
 ### Added
