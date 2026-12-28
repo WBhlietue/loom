@@ -84,6 +84,7 @@ const OP = Object.freeze({
   ITER_KEYS: 74,
   ITER_ENTRIES: 75,
   INDEX_CONST: 76,
+  SUPER_PROP: 77,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -4893,6 +4894,18 @@ function compileExpr(c, node) {
       c.emit(OP.INDEX_GET, node.line);
       return;
     case 'Prop':
+      if (node.object.type === 'Ident' && node.object.name === 'super') {
+        // `super.x` read: resolve on the superclass (getter, then method, or
+        // the static variants in a static context).
+        compileIdentRead(c, node.object);
+        if (c.staticContext) {
+          c.emit(OP.SUPER_PROP, node.line, c.chunk.constant(node.name), 1);
+        } else {
+          compileIdentRead(c, { name: 'this', line: node.line });
+          c.emit(OP.SUPER_PROP, node.line, c.chunk.constant(node.name), 0);
+        }
+        return;
+      }
       compileExpr(c, node.object);
       c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
       return;
@@ -6007,6 +6020,46 @@ class VM {
             break;
           }
           stack.push(this.getProp(object, name));
+          break;
+        }
+
+        case OP.SUPER_PROP: {
+          const name = chunk.constants[ins.a];
+          if (ins.b) {
+            const cls = stack.pop();
+            if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+            const getter = this.findStaticGetter(cls, name);
+            if (getter) {
+              stack.push(this.callValue(getter, []));
+              break;
+            }
+            const field = this.findStaticField(cls, name);
+            if (field) {
+              stack.push(field.value);
+              break;
+            }
+            const staticMethod = this.findStatic(cls, name);
+            if (staticMethod) {
+              stack.push(staticMethod);
+              break;
+            }
+            this.fail(`class ${cls.name} has no static property '${name}'`);
+            break;
+          }
+          const self = stack.pop();
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+          const getter = this.findGetter(cls, name);
+          if (getter) {
+            stack.push(this.callValue(getter, [self]));
+            break;
+          }
+          const method = this.findMethod(cls, name);
+          if (method) {
+            stack.push(new BoundMethod(method, self));
+            break;
+          }
+          this.fail(`class ${cls.name} has no property '${name}'`);
           break;
         }
 
