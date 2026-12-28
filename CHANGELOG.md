@@ -17,6 +17,14 @@ version.
   and 3,000 iterations (seed 4242): all five passes clean — 0 syntax errors,
   0 internal errors, 0 mismatches, 0 saved failures.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.79.0: stats (73 opcodes, 87 builtins,
+  660 tests, ~171 assertions), a new landing-page snippet for field
+  initializers / static fields / `defer`, manual sections for those features,
+  and the playground bundle rebuilt.
+- REPORT project statistics refreshed (124 files / ~16,940 lines / 91 commits).
+
 ## 1.78.0 — 2026-12-29
 
 ### Added
