@@ -80,6 +80,7 @@ const OP = Object.freeze({
   LIST_REST: 70,
   MAP_REST: 71,
   RUN_DEFERS: 72,
+  ITER_PREP: 73,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -1705,6 +1706,53 @@ function installBuiltins(vm) {
   });
 
   def('str', 1, (vm, [value]) => vm.stringify(value));
+
+  def('format', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('format expects at least 1 argument');
+    const template = args[0];
+    if (typeof template !== 'string') vm.fail('format expects a string as its first argument');
+    let out = '';
+    let next = 1; // next positional argument
+    let placeholder = 0; // 1-based placeholder counter for error messages
+    for (let i = 0; i < template.length; i++) {
+      const ch = template[i];
+      if (ch === '{') {
+        if (template[i + 1] === '{') {
+          out += '{';
+          i += 1;
+          continue;
+        }
+        const close = template.indexOf('}', i + 1);
+        if (close === -1) vm.fail("format: unmatched '{' in template");
+        const spec = template.slice(i + 1, close);
+        placeholder += 1;
+        let value;
+        if (spec === '') {
+          if (next >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
+          value = args[next];
+          next += 1;
+        } else if (/^\d+$/.test(spec)) {
+          const at = Number(spec) + 1;
+          if (at >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
+          value = args[at];
+        } else {
+          vm.fail(`format: unknown placeholder '{${spec}}'`);
+        }
+        out += vm.stringify(value);
+        i = close;
+      } else if (ch === '}') {
+        if (template[i + 1] === '}') {
+          out += '}';
+          i += 1;
+          continue;
+        }
+        vm.fail("format: unmatched '}' in template");
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  });
 
   def('num', 1, (vm, [value]) => {
     if (typeof value === 'number') return value;
@@ -3913,6 +3961,8 @@ function compileForIn(c, stmt) {
   if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
 
   compileExpr(c, stmt.iterable);
+  // Custom iterables: instances with an `iter` method are expanded first.
+  c.emit(OP.ITER_PREP, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, iterSlot);
   c.emit(OP.CONST, stmt.line, c.chunk.constant(0));
   c.emit(OP.DECLARE_LOCAL, stmt.line, indexSlot);
@@ -5263,6 +5313,22 @@ class VM {
           if (Array.isArray(defers)) {
             for (let i = defers.length - 1; i >= 0; i--) this.callValue(defers[i], []);
           }
+          break;
+        }
+
+        case OP.ITER_PREP: {
+          // Custom iterables: an instance whose class has an `iter` method is
+          // replaced by the value that method returns; everything else is left
+          // as is.
+          const value = stack.pop();
+          if (value instanceof LoomInstance) {
+            const method = this.findMethod(value.cls, 'iter');
+            if (method) {
+              stack.push(this.callValue(method, [value]));
+              break;
+            }
+          }
+          stack.push(value);
           break;
         }
 

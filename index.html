@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v1.91.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v1.93.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -65,9 +65,9 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 
 <div class="wrap">
   <div class="stats">
-    <div class="stat"><b>73</b><span>字节码指令</span></div>
+    <div class="stat"><b>74</b><span>字节码指令</span></div>
     <div class="stat"><b>93</b><span>内置函数</span></div>
-    <div class="stat"><b>778</b><span>核心测试</span></div>
+    <div class="stat"><b>805</b><span>核心测试</span></div>
     <div class="stat"><b>20</b><span>示例程序</span></div>
     <div class="stat"><b>10</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
@@ -85,7 +85,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       <div class="card">
         <span class="tag">lexer → parser → compiler → vm</span>
         <h3>完整流水线</h3>
-        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 73 条指令。</p>
+        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 74 条指令。</p>
       </div>
       <div class="card">
         <span class="tag">optimizer</span>
@@ -114,7 +114,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       </div>
       <div class="card">
         <span class="tag">stdlib</span>
-        <h3>93 个内置函数</h3>
+        <h3>94 个内置函数</h3>
         <p>集合与高阶函数（<code>map/filter/reduce/sortBy/groupBy/chunk/zip/minBy/maxBy</code>…）、字符串、数学、<code>parseJson/toJson</code>、宿主 I/O；每个内置都有文档与测试。</p>
       </div>
       <div class="card">
@@ -339,6 +339,19 @@ print(total);   <span class="tok-c">// 6</span></pre>
       </div>
 
       <div class="code-card">
+        <div class="code-head">format · iter()</div>
+<pre>print(format(<span class="tok-s">"{} has {} items"</span>, <span class="tok-s">"list"</span>, <span class="tok-n">3</span>));   <span class="tok-c">// list has 3 items</span>
+
+<span class="tok-k">class</span> <span class="tok-t">Range</span> {
+  <span class="tok-f">init</span>(n) { <span class="tok-k">this</span>.n = n; }
+  <span class="tok-f">iter</span>() { <span class="tok-k">return</span> range(<span class="tok-k">this</span>.n); }
+}
+<span class="tok-k">let</span> sum = <span class="tok-n">0</span>;
+<span class="tok-k">for</span> (<span class="tok-k">let</span> x <span class="tok-k">in</span> Range(<span class="tok-n">4</span>)) sum += x;
+print(sum);                                <span class="tok-c">// 6</span></pre>
+      </div>
+
+      <div class="code-card">
         <div class="code-head">JSON · 标准库</div>
 <pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
 print(cfg.name, len(cfg.tags));
@@ -439,7 +452,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.91.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v1.93.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
