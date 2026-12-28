@@ -657,6 +657,18 @@ class Parser {
         } else if (keyTok.type === 'ident' || keyTok.type === 'keyword') {
           this.advance();
           key = { type: 'StringLit', value: keyTok.value, line: keyTok.line };
+          if (keyTok.type === 'ident' && !this.at('op', ':')) {
+            // Shorthand property inside a map literal: {a, b} means {a: a, b: b}.
+            pairs.push({
+              key,
+              value: { type: 'Ident', name: keyTok.value, line: keyTok.line },
+            });
+            if (this.match('op', ',')) {
+              if (this.at('op', '}')) break;
+              continue;
+            }
+            break;
+          }
         } else {
           this.error('expected map key', keyTok);
         }

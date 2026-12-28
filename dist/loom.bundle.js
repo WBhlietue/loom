@@ -1082,6 +1082,18 @@ class Parser {
         } else if (keyTok.type === 'ident' || keyTok.type === 'keyword') {
           this.advance();
           key = { type: 'StringLit', value: keyTok.value, line: keyTok.line };
+          if (keyTok.type === 'ident' && !this.at('op', ':')) {
+            // Shorthand property inside a map literal: {a, b} means {a: a, b: b}.
+            pairs.push({
+              key,
+              value: { type: 'Ident', name: keyTok.value, line: keyTok.line },
+            });
+            if (this.match('op', ',')) {
+              if (this.at('op', '}')) break;
+              continue;
+            }
+            break;
+          }
         } else {
           this.error('expected map key', keyTok);
         }
@@ -3062,6 +3074,12 @@ function compileAssign(c, node) {
   const target = node.target;
   const compound = node.op || null;
 
+  if (target.type === 'ListLit' || target.type === 'MapLit') {
+    if (compound) syntaxError('invalid assignment target', node.line);
+    compilePatternAssign(c, target, node);
+    return;
+  }
+
   if (target.type === 'Ident') {
     const r = resolve(c, target.name);
     if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, node.line);
@@ -3110,6 +3128,50 @@ function compileAssign(c, node) {
   }
 
   syntaxError('invalid assignment target', node.line);
+}
+
+// Emits a store into an identifier target, leaving the value on the stack
+// (matching the semantics of assignment expressions).
+function emitIdentStore(c, name, r, line) {
+  if (r.kind === 'local') c.emit(OP.SET_LOCAL, line, r.slot);
+  else if (r.kind === 'upvalue') c.emit(OP.SET_UPVALUE, line, r.index);
+  else c.emit(OP.SET_GLOBAL, line, c.chunk.constant(name));
+}
+
+// Destructuring assignment: `[a, b] = list` and `({x, y} = map)`. The value is
+// evaluated once into a hidden local, each target is read out with INDEX_GET,
+// and the expression evaluates to the original value.
+function compilePatternAssign(c, pattern, node) {
+  const tempName = `$assign${c.tempCounter++}`;
+  const tempSlot = declareLocal(c, tempName, false, node.line);
+  compileExpr(c, node.value);
+  c.emit(OP.DECLARE_LOCAL, node.line, tempSlot);
+
+  const targets = [];
+  if (pattern.type === 'ListLit') {
+    for (let i = 0; i < pattern.elements.length; i++) {
+      const el = pattern.elements[i];
+      if (el.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
+      targets.push({ name: el.name, key: i, line: el.line });
+    }
+  } else {
+    for (const pair of pattern.pairs) {
+      if (pair.value.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
+      targets.push({ name: pair.value.name, key: pair.key.value, line: pair.value.line });
+    }
+  }
+
+  for (const t of targets) {
+    const r = resolve(c, t.name);
+    if (r.isConst) syntaxError(`cannot assign to constant '${t.name}'`, t.line);
+    c.emit(OP.GET_LOCAL, node.line, tempSlot);
+    c.emit(OP.CONST, node.line, c.chunk.constant(t.key));
+    c.emit(OP.INDEX_GET, node.line);
+    emitIdentStore(c, t.name, r, node.line);
+    c.emit(OP.POP, node.line);
+  }
+
+  c.emit(OP.GET_LOCAL, node.line, tempSlot);
 }
 
 // ==================== src/vm.js ====================

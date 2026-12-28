@@ -121,6 +121,20 @@ let {name, age} = {name: "Loom", age: 1};   // 映射解构
 - `const [a] = [1];` 的每个绑定都是常量。
 - 解构声明不能被 `export`（`export` 只接受简单名字）。
 
+**解构赋值**：同样的模式也可以出现在赋值左边。右侧只求值一次，赋值表达式的结果就是右侧的值。作为语句时，映射模式需要用括号括起来（否则 `{` 会被当成块的开头）。
+
+```loom
+let a = 0;
+let b = 0;
+[a, b] = [1, 2];                 // a = 1, b = 2
+({x, y} = {x: 3, y: 4});         // x = 3, y = 4
+
+let r = ([a, b] = [7, 8]);       // r = [7, 8]
+```
+
+- 目标只能是变量名（一层），不支持嵌套模式、默认值、剩余收集或成员表达式；`const` 变量不能被赋值；不支持复合赋值（`[a] += ...` 会报错）。
+- 右侧不是列表/映射时按普通下标规则报错；字符串也可以按字符解构。
+
 ```loom
 let [first, second] = [1, 2];
 let {x, y} = point;          // x = point.x, y = point.y (nil if missing)
@@ -300,6 +314,7 @@ let m = {a: 1, "b c": 2, 3: "x"}; // 映射字面量：标识符键会变成字�
 - `has(m, k)` 检查键；`del(m, k)` 删除并返回是否存在；`keys(m)` / `values(m)` 返回列表。
 - 字符串支持 `s[i]`（返回单字符字符串）、负索引与 `s.length`。
 - 列表与映射是引用语义：赋值给另一个变量不会复制，`sort(list)` 返回新列表而不修改原列表。
+- 映射字面量支持简写：`{x, y}` 等价于 `{x: x, y: y}`（键是标识符且后面没有 `:` 时）。简写也配合解构赋值使用：`({x, y} = point);`。
 
 ## 8. 异常
 
@@ -545,7 +560,7 @@ throwStmt  = 'throw' expr ';' ;
 exprStmt   = expr ';' ;
 
 expr       = assign ;
-assign     = cond (assignOp assign)? ;
+assign     = (cond | listPattern | mapPattern) (assignOp assign)? ;
 cond       = orExpr ('?' expr ':' expr)? ;
 orExpr     = andExpr ('or' andExpr)* ;
 andExpr    = equality ('and' equality)* ;
@@ -566,7 +581,7 @@ primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | 's
            | '(' expr ')' | listLit | mapLit | fnExpr ;
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;
 mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
-mapEntry   = (IDENT | KEYWORD | STRING | NUMBER) ':' expr ;
+mapEntry   = IDENT (':' expr)? | (KEYWORD | STRING | NUMBER) ':' expr ;
 fnExpr     = 'fn' params block ;
 ```
 

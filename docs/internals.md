@@ -190,6 +190,7 @@ class Chunk {
 - 闭包捕获的只是单元引用，所以不需要 Crafting Interpreters 里那套 open/closed upvalue 链表。
 - `for ... in` 每次迭代都执行一次 `DECLARE_LOCAL`，于是每轮得到新单元；循环中创建的闭包互不干扰。
 - `switch` 也编译为普通跳转：判别式求值一次放进隐藏局部变量，前面是一组"比较并跳到对应 case 入口"的分发代码，后面按源码顺序排列各个 case 的主体以保留贯穿语义；`break` 的目标是 switch 末尾。`do ... while` 则是"先体后条件"的循环，`continue` 的目标是条件判断处。
+- 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。
 - 代价是每个局部变量一次对象分配，换来的是实现清晰与语义正确。这是有意为之的取舍。
 
 顶层声明不走局部槽：`isTopLevel()` 为真时编译为全局变量。主 chunk 的 `maxLocals` 只包含顶层块内部声明的变量。全局表是 `Map<name, {value, const}>`：把变量装进单元后，`GET_GLOBAL`/`SET_GLOBAL` 指令可以在第一次查表后把单元缓存在指令对象里（附带 VM 实例标记），后续执行直接读 `cell.value`；`DEFINE_GLOBAL` 就地改写已有单元而不是替换它，所以 REPL 里重新定义变量、或同一 chunk 多次执行，缓存都保持有效。

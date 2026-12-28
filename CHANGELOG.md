@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.24.0 — 2026-12-28
+
+### Added
+
+- **Destructuring assignment**: `[a, b] = list` and `({x, y} = map)`.
+  - The right-hand side is evaluated once into a hidden local; the expression
+    evaluates to the right-hand side value.
+  - Targets must be plain identifiers (one level); `const` targets are
+    rejected; compound assignment (`[a] += ...`) is rejected; nested patterns
+    are not supported.
+  - Map-style assignment as a statement needs parentheses (otherwise `{`
+    starts a block).
+- **Shorthand map literals**: `{x, y}` is `{x: x, y: y}`.
+- 13 new tests; the suite is now 350 tests.
+
+### Changed
+
+- `compileAssign` recognises `ListLit` / `MapLit` targets and emits
+  `INDEX_GET` + store per binding via `compilePatternAssign`.
+- `parseMapLit` accepts identifier shorthand.
+- Docs: destructuring section, map-literal note, grammar, internals.
+
 ## 1.23.0 — 2026-12-28
 
 ### Added (standard library)

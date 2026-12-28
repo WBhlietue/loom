@@ -649,6 +649,22 @@ checkError('merge needs maps', 'print(merge({a: 1}, 5));', 'expects maps');
 checkError('padStart empty pad', 'print(padStart("a", 3, ""));', 'must not be empty');
 checkError('sortBy key type', 'print(sortBy([1, 2], fn(x) { return [x]; }));', 'keys must be');
 
+// ------------------------------- destructuring assignment / shorthand (1.24)
+
+check('map shorthand literal', 'let x = 1; let y = 2; print({x, y});', '{"x": 1, "y": 2}\n');
+check('list destructuring assignment', 'let a = 0; let b = 0; [a, b] = [1, 2]; print(a, b);', '1 2\n');
+check('map destructuring assignment', 'let x = 0; let y = 0; ({x, y} = {x: 3, y: 4}); print(x, y);', '3 4\n');
+check('destructuring assignment is an expression', 'let a = 0; let b = 0; let r = ([a, b] = [7, 8]); print(a, b, r);', '7 8 [7, 8]\n');
+check('destructuring assignment evaluates rhs once', 'let n = 0; fn make() { n += 1; return [1, 2]; } let a = 0; let b = 0; [a, b] = make(); print(a, b, n);', '1 2 1\n');
+check('destructuring assignment from string', 'let a = ""; let b = ""; [a, b] = "hi"; print(a + b);', 'hi\n');
+check('destructuring assignment to globals', 'let g1 = 0; let g2 = 0; fn f() { [g1, g2] = [5, 6]; } f(); print(g1, g2);', '5 6\n');
+check('destructuring assignment in function locals', 'fn f() { let a = 0; let b = 0; [a, b] = [3, 4]; return a * b; } print(f());', '12\n');
+checkError('const target in destructuring assignment', 'fn f() { const a = 1; [a] = [2]; } f();', 'constant');
+checkError('global const target in destructuring assignment', 'const a = 1; [a] = [2];', 'constant');
+checkError('nested destructuring assignment unsupported', 'let a = 0; [[a]] = [[1]];', 'invalid destructuring assignment target');
+checkError('destructuring assignment type error', 'let a = 0; [a] = 5;', 'cannot index');
+checkError('compound assignment to pattern', 'let a = 0; [a] += 1;', 'invalid assignment target');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
