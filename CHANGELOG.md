@@ -20,6 +20,13 @@ version.
 - Docs: README links the cookbook, REPORT docs row (3 files) and audit
   description, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.35.0: the manual and landing page
+  link `docs/cookbook.md`, the manual's audit line says 21 checks, and the
+  playground bundle rebuilt.
+- REPORT statistics refreshed (164 files / ~21,390 lines / 197 commits).
+
 ## 2.34.0 — 2026-12-29
 
 ### Added
