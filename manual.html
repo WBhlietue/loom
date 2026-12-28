@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.34.0 · 开始手册</div>
+  <div class="badge">Loom v2.35.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -80,7 +80,7 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.34.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.35.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -304,7 +304,7 @@ node tools/fuzz.mjs --iterations 2000 --seed 12345
 node tools/coverage.mjs      # 指令覆盖率 → artifacts/coverage.json
 node benchmarks/run.mjs      # 12 个基准 → benchmarks/results.json（--repeat 5 取最好成绩）
 node tools/stats.mjs         # 工程统计 → artifacts/stats.json
-node tools/audit.mjs         # 文档/代码一致性审计（20 项检查）
+node tools/audit.mjs         # 文档/代码一致性审计（21 项检查）
 node tools/build.mjs         # 打包 dist/loom.bundle.js
 node tools/serve.mjs 8080    # 本地静态服务器</pre>
   </div>
@@ -333,7 +333,7 @@ tests/           520 核心 + 26 模块 + 22 CLI 测试、黄金输出、Loom �
 examples/        20 个 Loom 示例程序
 benchmarks/      12 个基准
 tools/           ci / fuzz / coverage / build / stats / serve / ppm2png / verify-image
-docs/            language.md（语言参考）、internals.md（实现笔记）
+docs/            language.md（语言参考）、cookbook.md（食谱）、internals.md（实现笔记）
 artifacts/       生成的图像、统计与报告
 dist/loom.bundle.js  打包后的浏览器版本</pre>
 
@@ -393,7 +393,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
   <p><code>node tools/ci.mjs</code> 一条命令跑完 11 步：核心测试、模块测试、CLI 测试、示例黄金输出、Loom 自测、演练场烟雾测试、固定种子模糊测试、覆盖率、基准、图像检查、文档/代码一致性审计。</p>
 
   <div class="note">
-    想继续深入？读 <a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">docs/language.md</a>（完整语言参考）
+    想继续深入？读 <a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">docs/language.md</a>（完整语言参考）与 <a href="https://github.com/WBhlietue/loom/blob/master/docs/cookbook.md">docs/cookbook.md</a>（食谱）
     与 <a href="https://github.com/WBhlietue/loom/blob/master/docs/internals.md">docs/internals.md</a>（编译器与 VM 的实现笔记），
     再看 <a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a> 了解每一轮迭代做了什么。
   </div>
@@ -402,7 +402,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.34.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.35.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
