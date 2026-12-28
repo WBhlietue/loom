@@ -20,6 +20,15 @@ version.
 - 9 new core tests (now 1032) and 1 new self-test assertion.
 - Docs: class section, opcode table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.34.0: stats (78 opcodes, 1032 tests,
+  ~203 assertions), the manual class section documents `super.name` reads,
+  the landing-page class bullet mentions it, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (163 files / ~21,110 lines / 194
+  commits).
+
 ## 2.33.0 — 2026-12-29
 
 ### Added
