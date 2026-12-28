@@ -1,0 +1,75 @@
+// CSV parsing (quoted fields, escaped quotes) and a small aligned report.
+
+fn parseCsv(text) {
+  let rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  let i = 0;
+  while (i < len(text)) {
+    let ch = text[i];
+    if (quoted) {
+      if (ch == "\"") {
+        if (text[i + 1] == "\"") {
+          field += "\"";
+          i += 2;
+          continue;
+        }
+        quoted = false;
+        i += 1;
+        continue;
+      }
+      field += ch;
+      i += 1;
+      continue;
+    }
+    if (ch == "\"") {
+      quoted = true;
+    } else if (ch == ",") {
+      push(row, field);
+      field = "";
+    } else if (ch == "\n") {
+      push(row, field);
+      push(rows, row);
+      row = [];
+      field = "";
+    } else if (ch != "\r") {
+      field += ch;
+    }
+    i += 1;
+  }
+  if (len(field) > 0 or len(row) > 0) {
+    push(row, field);
+    push(rows, row);
+  }
+  return rows;
+}
+
+fn columnWidths(rows) {
+  let widths = [];
+  for (let c = 0; c < len(rows[0]); c += 1) {
+    let width = 0;
+    for (row in rows) width = max(width, len(row[c]));
+    push(widths, width);
+  }
+  return widths;
+}
+
+fn render(row, widths) {
+  let cells = [];
+  for (let c = 0; c < len(row); c += 1) push(cells, padEnd(row[c], widths[c]));
+  return join(cells, " | ");
+}
+
+let csv = "name,role,score\nAda,\"Engineer, lead\",95\nBob,Designer,88\nCy,\"QA \"\"specialist\"\"\",73";
+let rows = parseCsv(csv);
+let widths = columnWidths(rows);
+let rule = join(map(widths, fn(w) { return repeat("-", w); }), "-+-");
+
+print(render(rows[0], widths));
+print(rule);
+for (let r = 1; r < len(rows); r += 1) print(render(rows[r], widths));
+
+let total = 0;
+for (let r = 1; r < len(rows); r += 1) total += num(rows[r][2]);
+print(format("{} rows, total score {}, average {:.1}", len(rows) - 1, total, total / (len(rows) - 1)));

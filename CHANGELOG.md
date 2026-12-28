@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.51.0 — 2026-12-29
+
+### Added
+
+- `examples/csv.loom`: a CSV parser handling quoted fields and `""` escapes,
+  followed by an aligned report (column widths via `padEnd`, a `-+-` rule and
+  a `format` summary with one decimal). Output: a 3-row table with a total
+  score of 256 and an average of 85.3. Example count is now 33; golden output
+  added.
+
 ## 2.50.0 — 2026-12-29
 
 ### Added

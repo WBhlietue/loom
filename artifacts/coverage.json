@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 14034,
-    "executed": 13014,
-    "percent": 92.7319367250962
+    "total": 14392,
+    "executed": 13358,
+    "percent": 92.81545302946081
   },
   "results": [
     {
@@ -260,6 +260,39 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\csv.loom",
+      "total": 358,
+      "executed": 344,
+      "percent": 96.08938547486034,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 104,
+          "covered": 104
+        },
+        {
+          "name": "parseCsv",
+          "total": 152,
+          "covered": 144
+        },
+        {
+          "name": "columnWidths",
+          "total": 60,
+          "covered": 58
+        },
+        {
+          "name": "render",
+          "total": 36,
+          "covered": 34
+        },
+        {
+          "name": "<anonymous>",
+          "total": 6,
+          "covered": 4
         }
       ]
     },

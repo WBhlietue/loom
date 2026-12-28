@@ -992,3 +992,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/turing.loom` | 图灵机解释器：转移表用嵌套映射表示，驱动二进制加一与一元加一两个机器 |
 | `examples/diff.loom` | 行级 diff：LCS 表 + 回溯，输出 `-`/`+`/` ` 前缀的差异 |
 | `examples/huffman.loom` | 霍夫曼编码：频次表 → 前缀树 → 编码表 → 编码与解码往返 |
+| `examples/csv.loom` | CSV 解析（引号字段、`""` 转义）并对齐输出报表 |

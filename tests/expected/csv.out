@@ -1,0 +1,6 @@
+name | role            | score
+-----+-----------------+------
+Ada  | Engineer, lead  | 95   
+Bob  | Designer        | 88   
+Cy   | QA "specialist" | 73   
+3 rows, total score 256, average 85.3

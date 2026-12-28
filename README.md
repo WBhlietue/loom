@@ -20,7 +20,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：80 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。
-- **可验证**：1096 条语言测试 + 46 条模块测试 + 64 条 CLI 测试 + 32 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 212 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
+- **可验证**：1096 条语言测试 + 46 条模块测试 + 64 条 CLI 测试 + 33 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 212 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -133,7 +133,7 @@ dunno/
 │   ├── loom/               用 Loom 写的测试（断言 + 说明）
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
-├── examples/               32 个 Loom 示例程序 + JSON / Markdown 数据文件
+├── examples/               33 个 Loom 示例程序 + JSON / Markdown 数据文件
 ├── benchmarks/             12 个基准 + 运行器 + 结果
 ├── tools/
 │   ├── build.mjs           生成 dist/loom.bundle.js
@@ -190,6 +190,7 @@ dunno/
 | `turing.loom` | 图灵机解释器（转移表即数据）：二进制加一与一元加一，含逐步轨迹与“无规则”停机 | 3 步 / 4 步，打印轨迹与停机消息 |
 | `diff.loom` | 行级 diff：LCS 动态规划表 + 回溯，输出 `-`/`+`/空格 前缀的差异 | 6 行差异，LCS 长度 3 |
 | `huffman.loom` | 霍夫曼编码：频次表 → 前缀树 → 编码表 → 编码/解码往返 | 11 字符 → 23 bit（3 字节），往返一致 |
+| `csv.loom` | CSV 解析（引号字段、`""` 转义）与对齐报表（列宽、合计、平均） | 3 行数据，合计 256，平均 85.3 |
 
 ## 测试与基准
 
@@ -198,7 +199,7 @@ dunno/
 ```
 Loom test suite: 1096 passed, 0 failed
 Loom modules:   30 passed, 0 failed
-Loom examples:   32 passed, 0 failed
+Loom examples:   33 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
 ```
 
