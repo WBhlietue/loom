@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.83.0 — 2026-12-29
+
+### Added
+
+- **Custom string representation**: a class can define `str()` (no
+  parameters, returns a string). Instances then use it in `str(x)`,
+  `print(x)`, `error(x)`, string concatenation and string interpolation.
+  - Lookup walks the superclass chain; a non-string return fails with
+    `str method of <Class> must return a string`; errors inside `str()`
+    propagate.
+  - Containers keep the default `<instance Class>` representation inside
+    lists/maps (`show`/`repr` never call user code).
+  - Implementation: `VM.stringify()` used by `print`, `str`, `error` and the
+    string path of `add()`.
+- 15 new core tests (now 713) and 1 new self-test assertion.
+- Docs: new "自定义字符串表示" section with example, stdlib row, internals note.
+
 ## 1.82.0 — 2026-12-29
 
 ### Changed (performance)

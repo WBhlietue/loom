@@ -1001,9 +1001,26 @@ export class VM {
 
   add(a, b) {
     if (typeof a === 'number' && typeof b === 'number') return a + b;
-    if (typeof a === 'string' || typeof b === 'string') return show(a) + show(b);
+    if (typeof a === 'string' || typeof b === 'string') return this.stringify(a) + this.stringify(b);
     if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
     this.fail(`cannot add ${typeName(a)} and ${typeName(b)}`);
+  }
+
+  // String representation used by `str()`, `print()`, `error()` and string
+  // concatenation. Instances whose class defines a `str` method use it;
+  // everything else falls back to show().
+  stringify(value) {
+    if (value instanceof LoomInstance) {
+      const method = this.findMethod(value.cls, 'str');
+      if (method) {
+        const result = this.callValue(method, [value]);
+        if (typeof result !== 'string') {
+          this.fail(`str method of ${value.cls.name} must return a string, got ${typeName(result)}`);
+        }
+        return result;
+      }
+    }
+    return show(value);
   }
 
   multiply(a, b) {

@@ -54,7 +54,7 @@ export function installBuiltins(vm) {
   // ------------------------------------------------------------- core
 
   def('print', -1, (vm, args) => {
-    vm.stdout(args.map(show).join(' ') + '\n');
+    vm.stdout(args.map((value) => vm.stringify(value)).join(' ') + '\n');
     return null;
   });
 
@@ -65,7 +65,7 @@ export function installBuiltins(vm) {
     vm.fail(`len expects a list, string, map or instance, got ${typeName(value)}`);
   });
 
-  def('str', 1, (vm, [value]) => show(value));
+  def('str', 1, (vm, [value]) => vm.stringify(value));
 
   def('num', 1, (vm, [value]) => {
     if (typeof value === 'number') return value;
@@ -87,7 +87,7 @@ export function installBuiltins(vm) {
   });
 
   def('error', 1, (vm, [value]) => {
-    vm.fail(show(value));
+    vm.fail(vm.stringify(value));
   });
 
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);

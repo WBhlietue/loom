@@ -635,6 +635,22 @@ Scale.unit = "F";
 print(Scale.unit);        // F
 ```
 
+### 自定义字符串表示（`str` 方法）
+
+类里定义一个 `str()` 方法（无参数，返回字符串）后，该类的实例在 `str(x)`、`print(x)`、`error(x)`、字符串拼接与字符串插值中都会使用它（沿继承链查找；返回非字符串时报 `str method of <类名> must return a string`）。实例的方法体里可以用 `this`、字段和其他方法。注意：**容器内部**（`[实例]`、`{k: 实例}`）的显示仍使用默认的 `<instance 类名>` 表示，不会调用 `str`。
+
+```loom
+class Point {
+  init(x, y) { this.x = x; this.y = y; }
+  str() { return "(" + str(this.x) + ", " + str(this.y) + ")"; }
+}
+let p = Point(1, 2);
+print(p);                  // (1, 2)
+print("point = " + p);     // point = (1, 2)
+print("${p}!");            // (1, 2)!
+print([p]);                // [<instance Point>]
+```
+
 ## 10. 模块
 
 ```loom
@@ -700,7 +716,7 @@ print(square(5));              // 25
 | --- | --- |
 | `print(...)` | 把参数转成字符串，用空格分隔后输出并换行，返回 `nil` |
 | `len(x)` | 列表／字符串长度或映射大小 |
-| `str(x)` | 转成字符串（列表、映射会得到带引号的元素表示） |
+| `str(x)` | 转成字符串（列表、映射会得到带引号的元素表示；实例若有 `str` 方法则调用它） |
 | `num(x)` | 数字直接返回；布尔转 0/1；字符串按 JS 数字语法解析，失败报错 |
 | `type(x)` | 类型名字符串 |
 | `assert(cond, msg?)` | 条件为真时返回 `nil`，否则报错 |

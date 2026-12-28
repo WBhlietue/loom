@@ -208,3 +208,8 @@ class StaticFields {
 }
 assert(StaticFields.v == 3, "static field");
 
+class StrClass {
+  str() { return "S"; }
+}
+assert(str(StrClass()) == "S", "custom str method");
+

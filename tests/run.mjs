@@ -1141,6 +1141,24 @@ check('string plus number still stringifies', 'print("x" + 1, 1 + "x");', 'x1 1x
 check('list concatenation still works', 'print([1] + [2]);', '[1, 2]\n');
 check('string concatenation in a loop', 'let s = ""; for (let i = 0; i < 3; i += 1) s += "ab"; print(s);', 'ababab\n');
 
+// ------------------------------------------- custom str method (1.83)
+
+check('custom str method used by print', 'class P { init(x) { this.x = x; } str() { return "P(" + str(this.x) + ")"; } } print(P(3));', 'P(3)\n');
+check('custom str method used by str()', 'class P { init(x) { this.x = x; } str() { return "P(" + str(this.x) + ")"; } } print(str(P(3)));', 'P(3)\n');
+check('custom str method used by string concatenation', 'class P { str() { return "P"; } } print("value: " + P());', 'value: P\n');
+check('custom str method used by string interpolation', 'class P { str() { return "P"; } } print("${P()}!");', 'P!\n');
+check('print with several custom-str arguments', 'class P { init(x) { this.x = x; } str() { return "P" + str(this.x); } } print(P(1), P(2));', 'P1 P2\n');
+check('custom str method on a class expression', 'let Q = class { str() { return "Q!"; } }; print(Q());', 'Q!\n');
+check('custom str method is inherited', 'class A { str() { return "A"; } } class B extends A { } print(B());', 'A\n');
+check('custom str method sees instance fields', 'class C { init(n) { this.n = n; } str() { return "C" + str(this.n); } } print(C(7));', 'C7\n');
+check('instances without str keep the default representation', 'class R { } print(R());', '<instance R>\n');
+check('lists of instances use the default representation', 'class P { str() { return "P"; } } print([P()]);', '[<instance P>]\n');
+check('error() uses the custom str method', 'class P { str() { return "P"; } } try { error(P()); } catch (e) { print("caught " + e); }', 'caught P\n');
+checkError('str method must return a string', 'class Bad { str() { return 1; } } print(Bad());', 'str method of Bad must return a string');
+checkError('str method errors propagate', 'class Bad { str() { error("nope"); } } print(Bad());', 'nope');
+check('str on maps unchanged', 'print(str({a: 1}));', '{"a": 1}\n');
+check('str on primitives unchanged', 'print(str(12) + "!", str(true), str(nil));', '12! true nil\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
