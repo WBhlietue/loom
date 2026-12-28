@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.30.0 — 2026-12-29
+
+### Changed (performance)
+
+- **Instance property writes use a cached accessor lookup**: `findAccessors`
+  caches `{ setter, getter }` per class (`cls.accessorCache`), so `setProp`
+  on an instance does one cache lookup instead of walking the superclass chain
+  twice (`findSetter` + `findGetter`). Accessors are fixed at class creation,
+  so the cache cannot go stale.
+  - A/B with the new `benchmarks/setprop.loom` (500k instance field writes,
+    best of 9): 62.5–63.4 ms → **60.4–60.8 ms** (~3.5%).
+  - Tried and reverted: inlining the map branch of `SET_PROP` (77–79 ms with
+    vs 77–78 ms without — no change).
+- 6 new core tests (now 991) covering setters, inherited setters, getter-only
+  assignment errors, bound-method cache invalidation and compound field writes.
+- Docs: internals note, benchmark tables (12 benchmarks).
+
 ## 2.29.0 — 2026-12-29
 
 ### Added

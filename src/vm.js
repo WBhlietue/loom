@@ -1277,6 +1277,20 @@ export class VM {
     return null;
   }
 
+  // Combined setter/getter lookup cached per class (accessors are fixed when
+  // the class is created), so a property write does one cache lookup instead
+  // of two superclass walks.
+  findAccessors(cls, name) {
+    let cache = cls.accessorCache;
+    if (cache === undefined) cache = cls.accessorCache = new Map();
+    let entry = cache.get(name);
+    if (entry === undefined) {
+      entry = { setter: this.findSetter(cls, name), getter: this.findGetter(cls, name) };
+      cache.set(name, entry);
+    }
+    return entry;
+  }
+
   findSetter(cls, name) {
     let current = cls;
     while (current) {
@@ -1368,13 +1382,12 @@ export class VM {
       return;
     }
     if (object instanceof LoomInstance) {
-      const setter = this.findSetter(object.cls, name);
-      if (setter) {
-        this.callValue(setter, [object, value]);
+      const accessors = this.findAccessors(object.cls, name);
+      if (accessors.setter) {
+        this.callValue(accessors.setter, [object, value]);
         return;
       }
-      const getter = this.findGetter(object.cls, name);
-      if (getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
+      if (accessors.getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       object.fields.set(name, value);
       object.methodCache.delete(name);
       return;

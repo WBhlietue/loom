@@ -1532,6 +1532,15 @@ check('switch guard is not evaluated when the value differs', 'let hits = 0; fn 
 check('switch without a guard still matches', 'switch (1) { case 1: print("plain"); break; }', 'plain\n');
 check('switch guard false continues to the next label', 'switch (3) { case 3 when false: print("no"); break; case 3: print("second"); break; }', 'second\n');
 
+// ------------------------------------------- accessor lookup cache (2.30)
+
+check('setters still run on assignment', 'class A { init() { this._v = 0; } get v() { return this._v; } set v(x) { this._v = x * 2; } } let a = A(); a.v = 5; print(a.v, a._v);', '10 10\n');
+check('inherited setters still run', 'class Base { set v(x) { this._v = x + 1; } } class Sub extends Base { } let s = Sub(); s.v = 3; print(s._v);', '4\n');
+checkError('getter-only properties still reject assignment', 'class A { get v() { return 1; } } let a = A(); a.v = 2;', "cannot set property 'v' on instance (it has a getter but no setter)");
+checkError('inherited getter-only properties still reject assignment', 'class Base { get v() { return 1; } } class Sub extends Base { } let s = Sub(); s.v = 2;', "cannot set property 'v' on instance (it has a getter but no setter)");
+check('assigning a field invalidates the cached bound method', 'class A { m() { return 1; } } let a = A(); print(a.m()); a.m = fn() { return 2; }; print(a.m());', '1\n2\n');
+check('field writes keep their value', 'class A { x = 0; } let a = A(); a.x = 7; a.x += 1; print(a.x);', '8\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -1,0 +1,6 @@
+// 500,000 instance field writes (SET_PROP on an instance).
+class Box { init() { this.v = 0; } }
+let b = Box();
+let i = 0;
+while (i < 500000) { b.v = i; i = i + 1; }
+print(b.v);

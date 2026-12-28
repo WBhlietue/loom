@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 12990,
-    "executed": 12010,
-    "percent": 92.45573518090839
+    "total": 13031,
+    "executed": 12051,
+    "percent": 92.47947202824035
   },
   "results": [
     {
@@ -1283,6 +1283,24 @@
           "name": "<main>",
           "total": 44,
           "covered": 44
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\setprop.loom",
+      "total": 41,
+      "executed": 41,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 35,
+          "covered": 35
+        },
+        {
+          "name": "Box.init",
+          "total": 6,
+          "covered": 6
         }
       ]
     },

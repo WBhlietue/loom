@@ -20,7 +20,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：77 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。
-- **可验证**：985 条语言测试 + 43 条模块测试 + 57 条 CLI 测试 + 29 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 201 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
+- **可验证**：991 条语言测试 + 43 条模块测试 + 57 条 CLI 测试 + 29 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 201 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -125,7 +125,7 @@ dunno/
 │   ├── disasm.js           反汇编器
 │   └── index.js            对外 API
 ├── tests/
-│   ├── run.mjs             985 条核心测试
+│   ├── run.mjs             991 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── modules.mjs         29 条模块系统测试
 │   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
@@ -134,7 +134,7 @@ dunno/
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
 ├── examples/               29 个 Loom 示例程序 + JSON / Markdown 数据文件
-├── benchmarks/             11 个基准 + 运行器 + 结果
+├── benchmarks/             12 个基准 + 运行器 + 结果
 ├── tools/
 │   ├── build.mjs           生成 dist/loom.bundle.js
 │   ├── serve.mjs           可选的静态服务器
@@ -193,7 +193,7 @@ dunno/
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 985 passed, 0 failed
+Loom test suite: 991 passed, 0 failed
 Loom modules:   30 passed, 0 failed
 Loom examples:   29 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
@@ -212,6 +212,7 @@ Loom playground: 11/11 embedded examples ran successfully
 | `benchmarks/native.loom` | 40 万次内置函数调用 | ~0.08 s |
 | `benchmarks/mapiter.loom` | 遍历 1 万个键的映射 | ~0.015 s |
 | `benchmarks/index.loom` | 50 万次列表常量下标读取 | ~0.135 s |
+| `benchmarks/setprop.loom` | 50 万次实例字段写入 | ~0.060 s |
 
 `node benchmarks/run.mjs --repeat N` 会让每个基准在全新的 VM 里跑 N 次并记录最好成绩（`results.json` 里带 `repeat` 字段），适合做优化前后的 A/B 对比；默认仍只跑一次。
 
