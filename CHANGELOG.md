@@ -15,6 +15,15 @@ version.
 - 2 new CLI tests (now 51) and 1 new fixture (`cli-argv.loom`).
 - Docs: builtin table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.24.0: stats (113 builtins, 51 CLI
+  tests, 49 fixtures), the manual CLI table shows
+  `loom run <file.loom> [args...]` and lists `argv()`, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (158 files / ~20,400 lines / 174
+  commits).
+
 ## 2.23.0 — 2026-12-29
 
 ### Changed (tooling)
