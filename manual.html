@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.37.0 · 开始手册</div>
+  <div class="badge">Loom v2.38.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -80,7 +80,7 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.37.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.38.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -286,6 +286,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <ul class="clean">
     <li><b>导出形式</b>：<code>export let/const/fn/class</code>、<code>export { a, b }</code>、<code>export { a as b }</code>、<code>export { a } from "path"</code>、<code>export * from "path"</code>、<code>export * as ns from "path"</code>、<code>export default expr</code>、<code>export default fn/class</code>。</li>
     <li><b>缓存与隔离</b>：模块按路径缓存且只执行一次；模块顶层是模块自己的局部作用域；循环导入会报错。</li>
+    <li><b>副作用导入</b>：<code>import "./setup.loom";</code> 只求值模块、不绑定名字（仍按路径缓存，重复导入只运行一次）。</li>
 <li><b>命名空间</b>：<code>import * as ns from "./shapes.loom"</code> 与 <code>import "./shapes.loom" as ns</code> 都绑定导出映射的<b>副本</b>（含 <code>"default"</code>）：可用 <code>ns.square(2)</code>、<code>ns.default</code>，修改副本不影响模块本身。点号后的属性名可以是关键字（<code>ns.default</code>、<code>obj.class</code>）。</li>
     <li><b>宿主加载</b>：CLI/REPL 提供模块加载器（相对路径、可省 <code>.loom</code>）；浏览器演练场里没有宿主加载器，<code>import</code> 会给出明确错误。</li>
   </ul>
@@ -297,7 +298,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
 node tests/run.mjs           # 1044 条核心测试
-node tests/modules.mjs       # 43 条模块测试
+node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 57 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 29 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 205 个 assert）
@@ -404,7 +405,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.37.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.38.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
