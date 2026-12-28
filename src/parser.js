@@ -252,10 +252,11 @@ class Parser {
     const methods = [];
     while (!this.at('op', '}')) {
       if (this.at('eof')) this.error("expected '}' but found end of input");
+      const isStatic = this.match('keyword', 'static') !== null;
       const m = this.expect('ident', undefined, 'method name');
       const params = this.parseParams();
       const body = this.parseBlock();
-      methods.push({ name: m.value, params, body, line: m.line });
+      methods.push({ name: m.value, params, body, line: m.line, isStatic });
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };

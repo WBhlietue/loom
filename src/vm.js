@@ -140,6 +140,16 @@ export class VM {
     return null;
   }
 
+  // Static method lookup, also walking the superclass chain.
+  findStatic(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticMethods.has(name)) return current.staticMethods.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   // Loads (once), compiles and runs a module. The host supplies the two
   // callbacks: resolveModule(specifier, fromPath) -> { id, source } | null,
   // compileModule(source, options) -> Chunk.
@@ -512,12 +522,13 @@ export class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const statics = stack.pop();
           const methods = stack.pop();
           const superclass = stack.pop();
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, superclass));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass));
           break;
         }
 
@@ -913,8 +924,10 @@ export class VM {
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
-      // Classes expose raw (unbound) methods so that `super.method` can be
-      // resolved at compile time; the compiler prepends `this` for such calls.
+      // Static methods are looked up first (walking the superclass chain), then
+      // instance methods are exposed raw for `super`-style resolution.
+      const staticMethod = this.findStatic(object, name);
+      if (staticMethod) return staticMethod;
       const method = this.findMethod(object, name);
       if (method) return method;
       this.fail(`class ${object.name} has no property '${name}'`);

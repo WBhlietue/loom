@@ -617,6 +617,17 @@ check('spread in method call', 'class A { init() { this.v = 3; } add(x, y) { ret
 check('spread return call', 'fn g(a, b) { return a + b; } fn f(xs) { return g(...xs); } print(f([2, 3]));', '5\n');
 checkError('spread expects list or string', 'fn f(...xs) { return xs; } f(...5);', 'spread expects');
 
+// --------------------------------------------------------- static methods (1.22)
+
+check('static method basic', 'class A { static make(x) { return x * 2; } } print(A.make(21));', '42\n');
+check('static method calls another static', 'class A { static one() { return 1; } static two() { return A.one() + 1; } } print(A.two());', '2\n');
+check('static and instance methods may share a name', 'class A { init() { this.x = 5; } get() { return this.x; } static get() { return 99; } } print(A().get()); print(A.get());', '5\n99\n');
+check('static constructor helper', 'class A { init(v) { this.v = v; } static of(v) { return A(v); } } print(A.of(7).v);', '7\n');
+check('static method inherited', 'class A { static s() { return "A"; } } class B extends A {} print(B.s());', 'A\n');
+check('static method with rest', 'class A { static sum(...xs) { return sum(xs); } } print(A.sum(1, 2, 3));', '6\n');
+checkError('static method not on instance', 'class A { static s() { return 1; } } A().s();', 'no property');
+checkError('static method cannot use this', 'class A { static f() { return this.x; } } A.f();', "undefined variable 'this'");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

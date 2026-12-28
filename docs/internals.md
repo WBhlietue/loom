@@ -98,6 +98,8 @@ class Chunk {
 
 继承：`class B extends A` 编译时把父类表达式的值存进一个隐藏局部变量 `super`（关键字，用户无法取名冲突），方法闭包把它作为 upvalue 捕获；`MAKE_CLASS` 从栈上取父类值并挂到 `LoomClass.superclass`。`findMethod()` 沿父类链查找方法；`LoomClass` 在构造时算出自己的构造器（没有 `init` 就继承父类的）。`super(...)` 与 `super.m(...)` 在编译时被特殊处理：先取隐藏的 `super` 值，用 `GET_METHOD` 指令在类值上按名字查方法（不经过 `.name` 这类通用属性逻辑），再把 `this` 作为第一个实参调用；父类没有 `init` 时 `GET_METHOD` 返回一个空操作。类的 `.name` 属性仍由 `GET_PROP` 提供，普通类方法访问则返回未绑定闭包。
 
+静态方法：类声明把方法分成实例方法表与静态方法表两个 `Map` 依次压栈（父类值、实例表、静态表），`MAKE_CLASS` 依次弹出并保存到 `LoomClass.staticMethods`。静态方法是不带隐藏 `this` 参数的普通闭包；`GET_PROP` 在类值上先查静态方法（`findStatic` 沿父类链），再查实例方法（供 `super` 使用），最后才报错。实例的 `GET_PROP` 只查字段与实例方法，所以实例上访问静态方法会失败。
+
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
@@ -125,7 +127,7 @@ class Chunk {
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
-| `MAKE_CLASS a` | 类名常量下标 | 弹出方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
+| `MAKE_CLASS a` | 类名常量下标 | 弹出静态方法表、实例方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
 | `GET_METHOD a` | 方法名常量下标 | 弹出类值，沿继承链查找方法并压栈（用于 `super` 调用） |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |

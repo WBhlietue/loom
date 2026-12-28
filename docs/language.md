@@ -377,6 +377,27 @@ print(Rect(3, 4).describe());   // rect with area 12
 - `super.method(args)` 在父类链上查找 `method` 并用当前 `this` 调用。它只支持方法调用形式；`super` 不能脱离类方法使用（在类方法之外会报未定义变量）。
 - 类的 `.name` 属性来自类本身；类值上的方法访问（例如 `A.area`）返回未绑定的方法闭包，通常只用于 `super` 调用。
 - 没有多继承、接口、抽象类或 `instanceof` 运算符；`type(instance)` 对子类实例仍然是 `"instance"`。
+
+### 静态方法
+
+```loom
+class Vec {
+  init(x, y) { this.x = x; this.y = y; }
+  static zero() { return Vec(0, 0); }
+  static fromList(xs) { return Vec(xs[0], xs[1]); }
+}
+
+let v = Vec.fromList([3, 4]);
+print(v.x + v.y);          // 7
+print(Vec.zero().x);       // 0
+```
+
+- 方法前加 `static` 就变成静态方法：它存放在类上而不是实例上，用 `类名.方法(...)` 调用。
+- 静态方法没有 `this`（在静态方法里写 `this` 会得到未定义变量错误），但可以正常捕获定义处作用域里的局部变量，也可以调用其他静态方法。
+- 静态方法会沿继承链查找（`B extends A` 时 `B.s()` 能找到 `A` 的静态方法 `s`）；子类的同名静态方法会遮蔽父类的。
+- 实例上不能访问静态方法（`A().s()` 会报没有这个属性）。静态方法和实例方法可以同名，互不影响。
+- 构造器 `init` 始终是实例方法；静态方法里可以调用 `A(...)` 创建实例。
+
 ## 10. 模块
 
 ```loom
@@ -495,7 +516,7 @@ letStmt    = ('let' | 'const') (IDENT | listPattern | mapPattern) '=' expr ';' ;
 listPattern = '[' (IDENT (',' IDENT)* ','?)? ']' ;
 mapPattern  = '{' (IDENT (',' IDENT)* ','?)? '}' ;
 fnDecl     = 'fn' IDENT params block ;
-classDecl  = 'class' IDENT ('extends' expr)? '{' (IDENT params block)* '}' ;
+classDecl  = 'class' IDENT ('extends' expr)? '{' ('static'? IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';' ;
 exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
 params     = '(' (param (',' param)* ','?)? ')' ;

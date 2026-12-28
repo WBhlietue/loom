@@ -4,6 +4,30 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.22.0 — 2026-12-28
+
+### Added
+
+- **Static methods**: `static name(params) { ... }` inside a class.
+  - Stored in a separate `staticMethods` map on `LoomClass`; called as
+    `Class.method(...)`. Static methods have no `this`, can call other static
+    methods, and are inherited (lookup walks the superclass chain, child
+    statics shadow parent ones).
+  - Static and instance methods may share a name without conflict; static
+    methods are not visible on instances.
+  - `MAKE_CLASS` now pops the static method map, the instance method map and
+    the superclass value.
+- 8 new tests; the suite is now 319 tests.
+
+### Changed
+
+- New keyword `static`; class bodies accept `static` before a method name.
+- `LoomClass` gained `staticMethods`; `GET_PROP` on a class checks static
+  methods first, then instance methods; `findStatic()` walks the superclass
+  chain.
+- Docs: classes section gained a static-methods subsection; grammar and
+  internals updated.
+
 ## 1.21.0 — 2026-12-28
 
 ### Added

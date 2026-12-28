@@ -89,7 +89,7 @@ const TT = Object.freeze({
 });
 
 const KEYWORDS = new Set([
-  'let', 'const', 'fn', 'class', 'extends', 'this', 'super', 'return',
+  'let', 'const', 'fn', 'class', 'extends', 'static', 'this', 'super', 'return',
   'import', 'export',
   'if', 'else', 'while', 'do', 'for', 'in',
   'switch', 'case', 'default',
@@ -677,10 +677,11 @@ class Parser {
     const methods = [];
     while (!this.at('op', '}')) {
       if (this.at('eof')) this.error("expected '}' but found end of input");
+      const isStatic = this.match('keyword', 'static') !== null;
       const m = this.expect('ident', undefined, 'method name');
       const params = this.parseParams();
       const body = this.parseBlock();
-      methods.push({ name: m.value, params, body, line: m.line });
+      methods.push({ name: m.value, params, body, line: m.line, isStatic });
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
@@ -1117,12 +1118,14 @@ class NativeFn {
   }
 }
 
-// A class value: methods is a Map<string, Closure>, ctor is the own or
-// inherited `init` method, superclass is null or another LoomClass.
+// A class value: methods is a Map<string, Closure>, statics holds static
+// methods, ctor is the own or inherited `init` method, superclass is null or
+// another LoomClass.
 class LoomClass {
-  constructor(name, methods, superclass = null) {
+  constructor(name, methods, statics = null, superclass = null) {
     this.name = name;
     this.methods = methods;
+    this.staticMethods = statics || new Map();
     this.superclass = superclass;
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
@@ -2441,6 +2444,7 @@ function compileClass(c, stmt) {
   }
 
   for (const method of stmt.methods) {
+    if (method.isStatic) continue;
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
@@ -2450,7 +2454,23 @@ function compileClass(c, stmt) {
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
-  c.emit(OP.MAKE_MAP, stmt.line, stmt.methods.length);
+  const instanceCount = stmt.methods.filter((m) => !m.isStatic).length;
+  c.emit(OP.MAKE_MAP, stmt.line, instanceCount);
+
+  for (const method of stmt.methods) {
+    if (!method.isStatic) continue;
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  const staticCount = stmt.methods.filter((m) => m.isStatic).length;
+  c.emit(OP.MAKE_MAP, stmt.line, staticCount);
+
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
 
   if (isGlobal) {
@@ -3102,6 +3122,16 @@ class VM {
     return null;
   }
 
+  // Static method lookup, also walking the superclass chain.
+  findStatic(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticMethods.has(name)) return current.staticMethods.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   // Loads (once), compiles and runs a module. The host supplies the two
   // callbacks: resolveModule(specifier, fromPath) -> { id, source } | null,
   // compileModule(source, options) -> Chunk.
@@ -3474,12 +3504,13 @@ class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const statics = stack.pop();
           const methods = stack.pop();
           const superclass = stack.pop();
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, superclass));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass));
           break;
         }
 
@@ -3875,8 +3906,10 @@ class VM {
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
-      // Classes expose raw (unbound) methods so that `super.method` can be
-      // resolved at compile time; the compiler prepends `this` for such calls.
+      // Static methods are looked up first (walking the superclass chain), then
+      // instance methods are exposed raw for `super`-style resolution.
+      const staticMethod = this.findStatic(object, name);
+      if (staticMethod) return staticMethod;
       const method = this.findMethod(object, name);
       if (method) return method;
       this.fail(`class ${object.name} has no property '${name}'`);

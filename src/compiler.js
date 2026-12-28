@@ -500,6 +500,7 @@ function compileClass(c, stmt) {
   }
 
   for (const method of stmt.methods) {
+    if (method.isStatic) continue;
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
@@ -509,7 +510,23 @@ function compileClass(c, stmt) {
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
-  c.emit(OP.MAKE_MAP, stmt.line, stmt.methods.length);
+  const instanceCount = stmt.methods.filter((m) => !m.isStatic).length;
+  c.emit(OP.MAKE_MAP, stmt.line, instanceCount);
+
+  for (const method of stmt.methods) {
+    if (!method.isStatic) continue;
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  const staticCount = stmt.methods.filter((m) => m.isStatic).length;
+  c.emit(OP.MAKE_MAP, stmt.line, staticCount);
+
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
 
   if (isGlobal) {
