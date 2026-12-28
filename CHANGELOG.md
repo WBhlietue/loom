@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.61.0 — 2026-12-29
+
+### Added (GitHub Pages)
+
+- A static site on the `pages` branch, published at
+  <https://wbhlietue.github.io/loom/>:
+  - `index.html`: product landing page — hero, feature grid, language
+    snippets, showcase of the raytrace / nbody / sortviz / primes artifacts,
+    the 20-example list and project stats;
+  - `manual.html`: getting-started manual — install, CLI and REPL, language
+    tour (functions, control flow, operators, destructuring, classes and
+    accessors, exceptions), modules, toolchain commands, project structure,
+    example list and FAQ;
+  - `playground.html` + `dist/loom.bundle.js` so the 11-example playground
+    runs on Pages; `style.css`, `assets/` (favicon + artifacts), `.nojekyll`.
+  - GitHub Pages enabled with the `pages` branch as source (`/`).
+- README now links to the published site.
+
 ## 1.60.0 — 2026-12-28
 
 ### Added

@@ -2,7 +2,9 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.60.0** ｜ 520 条核心测试 + 26 条模块测试 + 22 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.61.0** ｜ 520 条核心测试 + 26 条模块测试 + 22 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+>
+> 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
 ---
 

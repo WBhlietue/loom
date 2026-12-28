@@ -4,6 +4,8 @@
 
 > 它也是这个文件夹里唯一的主项目——从第一行词法分析到最终的光线追踪图片，全部由本次会话从零写出。
 
+**在线站点**（GitHub Pages，`pages` 分支）：[产品介绍页](https://wbhlietue.github.io/loom/) ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [在线演练场](https://wbhlietue.github.io/loom/playground.html)
+
 ```
 llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM → 值
 ```
