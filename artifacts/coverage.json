@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 12352,
-    "executed": 11416,
-    "percent": 92.42227979274611
+    "total": 12990,
+    "executed": 12010,
+    "percent": 92.45573518090839
   },
   "results": [
     {
@@ -360,6 +360,104 @@
           "name": "hex",
           "total": 48,
           "covered": 44
+        }
+      ]
+    },
+    {
+      "file": "examples\\idioms.loom",
+      "total": 638,
+      "executed": 594,
+      "percent": 93.10344827586206,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 442,
+          "covered": 429
+        },
+        {
+          "name": "counter",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "<anonymous>",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "classify",
+          "total": 57,
+          "covered": 54
+        },
+        {
+          "name": "withCleanup",
+          "total": 22,
+          "covered": 19
+        },
+        {
+          "name": "<defer>",
+          "total": 6,
+          "covered": 6
+        },
+        {
+          "name": "<defer>",
+          "total": 6,
+          "covered": 6
+        },
+        {
+          "name": "risky",
+          "total": 14,
+          "covered": 11
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "<anonymous>",
+          "total": 7,
+          "covered": 5
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "Vec.init",
+          "total": 10,
+          "covered": 10
+        },
+        {
+          "name": "Vec.str",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "Vec.iter",
+          "total": 8,
+          "covered": 6
+        },
+        {
+          "name": "Vec.get len",
+          "total": 15,
+          "covered": 13
+        },
+        {
+          "name": "Vec.static field zero",
+          "total": 4,
+          "covered": 2
         }
       ]
     },

@@ -1,0 +1,97 @@
+// A tour of Loom idioms: each block prints its result, so the golden output
+// doubles as a quick reference.
+
+// --- destructuring, defaults, rest and spread
+let [head, ...tail] = [1, 2, 3, 4];
+let {name, ...others} = {name: "loom", v: 2, ok: true};
+print(head, tail, name, keys(others));
+print([0, ...tail], {a: 1, ...{b: 2}});
+
+// --- closures keep their own counter
+fn counter() {
+  let n = 0;
+  return fn() { n += 1; return n; };
+}
+let next = counter();
+print(next(), next(), next());
+
+// --- iteration with keys and values
+let prices = {apple: 3, pear: 5};
+for (k, v in prices) print(k + "=" + str(v));
+
+// --- switch with guards and fallthrough
+fn classify(n) {
+  let label = "";
+  switch (n) {
+    case 0: label = "zero"; break;
+    case 1, 2 when n == 2: label = "two"; break;
+    case 1, 2: label = "small"; break;
+    default: label = "big";
+  }
+  return label;
+}
+print(classify(0), classify(1), classify(2), classify(9));
+
+// --- labeled block: leave a nested search early
+let found = -1;
+search: {
+  for (i in [4, 8, 15]) {
+    for (j in [1, 2, 3]) {
+      if (i + j == 10) { found = i * 10 + j; break search; }
+    }
+  }
+}
+print("found", found);
+
+// --- defer runs in LIFO order when the function exits
+fn withCleanup() {
+  defer print("cleanup 2");
+  defer print("cleanup 1");
+  print("work");
+}
+withCleanup();
+
+// --- errors: throw anything, catch with a pattern
+fn risky(x) {
+  if (x < 0) error("negative");
+  return x * 2;
+}
+try {
+  print(risky(5), risky(-1));
+} catch (msg) {
+  print("caught: " + str(msg));
+}
+
+// --- higher-order helpers on collections
+let scores = [{name: "a", pts: 3}, {name: "b", pts: 9}, {name: "c", pts: 3}];
+print(map(scores, fn(s) { return s.pts; }));
+print(filter(scores, fn(s) { return s.pts > 3; })[0].name);
+print(sumBy(scores, fn(s) { return s.pts; }), avg([1, 2, 3, 4]));
+print(sortBy(scores, fn(s) { return s.pts; })[0].name);
+print(keys(groupBy(scores, fn(s) { return s.pts; })));
+
+// --- classes: fields, getter, custom str(), static, custom iter()
+class Vec {
+  static zero = 0;
+  init(x, y) { this.x = x; this.y = y; }
+  get len() { return sqrt(this.x * this.x + this.y * this.y); }
+  str() { return format("({}, {})", this.x, this.y); }
+  iter() { return [this.x, this.y]; }
+}
+let v = Vec(3, 4);
+print(v, v.len, Vec.zero, instanceOf(v, Vec));
+let parts = [];
+for (p in v) push(parts, p);
+print(parts);
+
+// --- optionals and defaults
+let cfg = {theme: "dark"};
+cfg.font ??= "mono";
+print(cfg?.font, cfg?.missing?.deep ?? "none", nil?.(1) ?? "skipped");
+
+// --- JSON round trip
+let doc = {list: [1, 2], flag: true, note: nil};
+print(toJson(doc), parseJson(toJson(doc)).flag);
+
+// --- numeric forms
+print(0xFF, 0b1010, 0o17, 1_000_000, pow(2, 10));

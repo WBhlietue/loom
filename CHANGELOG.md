@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.29.0 — 2026-12-29
+
+### Added
+
+- `examples/idioms.loom`: a commented tour of the language's idioms whose
+  printed output doubles as a quick reference — destructuring/defaults/rest,
+  spread, closures, two-variable `for..in`, `switch` guards, labeled block
+  early exit, `defer` LIFO, `try/catch` with a caught error, higher-order
+  helpers, a class with a getter/`str()`/`iter()`/static field, optional
+  chaining and `??`, JSON round trip, radix literals and separators. Example
+  count is now 29; golden output added.
+
 ## 2.28.0 — 2026-12-29
 
 ### Added

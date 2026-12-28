@@ -1,0 +1,21 @@
+1 [2, 3, 4] loom ["v", "ok"]
+[0, 2, 3, 4] {"a": 1, "b": 2}
+1 2 3
+apple=3
+pear=5
+zero small two big
+found 82
+work
+cleanup 1
+cleanup 2
+caught: negative
+[3, 9, 3]
+b
+15 2.5
+a
+[3, 9]
+(3, 4) 5 0 true
+[3, 4]
+mono none skipped
+{"list":[1,2],"flag":true,"note":null} true
+255 10 15 1000000 1024
