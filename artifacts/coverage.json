@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 10777,
-    "executed": 9854,
-    "percent": 91.43546441495778
+    "total": 11446,
+    "executed": 10517,
+    "percent": 91.88362746811113
   },
   "results": [
     {
@@ -622,6 +622,29 @@
           "name": "renderMarkdown",
           "total": 307,
           "covered": 305
+        }
+      ]
+    },
+    {
+      "file": "examples\\maze.loom",
+      "total": 669,
+      "executed": 663,
+      "percent": 99.10313901345292,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 478,
+          "covered": 474
+        },
+        {
+          "name": "nextRandom",
+          "total": 11,
+          "covered": 9
+        },
+        {
+          "name": "carve",
+          "total": 180,
+          "covered": 180
         }
       ]
     },

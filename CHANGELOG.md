@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.5.0 — 2026-12-29
+
+### Added
+
+- `examples/maze.loom`: generates a 11×11-cell maze (23×23 grid) with a
+  recursive backtracker driven by a Park–Miller LCG (chosen so products stay
+  below 2^53), then runs BFS from the top-left to the bottom-right cell and
+  prints the maze as ASCII with the 56-step shortest path marked by dots.
+  Example count is now 26; golden output added.
+
 ## 2.4.0 — 2026-12-29
 
 ### Changed (stdlib)

@@ -1,0 +1,94 @@
+// Maze generation (recursive backtracker with a deterministic LCG) followed by
+// a BFS shortest path. Prints the maze as ASCII with the path marked by dots.
+
+let cells = 11;
+let width = cells * 2 + 1;
+let height = cells * 2 + 1;
+
+let grid = [];
+for (let y = 0; y < height; y += 1) {
+  let row = [];
+  for (let x = 0; x < width; x += 1) push(row, "#");
+  push(grid, row);
+}
+
+// Deterministic pseudo-random numbers (Park–Miller LCG; products stay below
+// 2^53 so the arithmetic is exact).
+let seed = 12345;
+fn nextRandom() {
+  seed = (seed * 48271) % 2147483647;
+  return seed;
+}
+
+fn carve(cx, cy) {
+  grid[cy * 2 + 1][cx * 2 + 1] = " ";
+  let dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let i = len(dirs) - 1; i > 0; i -= 1) {
+    let j = nextRandom() % (i + 1);
+    let swap = dirs[i];
+    dirs[i] = dirs[j];
+    dirs[j] = swap;
+  }
+  for (d in dirs) {
+    let nx = cx + d[0];
+    let ny = cy + d[1];
+    if (nx < 0 or ny < 0 or nx >= cells or ny >= cells) continue;
+    if (grid[ny * 2 + 1][nx * 2 + 1] == " ") continue;
+    grid[cy * 2 + 1 + d[1]][cx * 2 + 1 + d[0]] = " ";
+    carve(nx, ny);
+  }
+}
+
+carve(0, 0);
+
+let start = [1, 1];
+let goal = [cells * 2 - 1, cells * 2 - 1];
+let steps = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+let dist = [];
+for (let y = 0; y < height; y += 1) {
+  let row = [];
+  for (let x = 0; x < width; x += 1) push(row, -1);
+  push(dist, row);
+}
+
+dist[start[1]][start[0]] = 0;
+let queue = [start];
+let head = 0;
+while (head < len(queue)) {
+  let p = queue[head];
+  head += 1;
+  for (s in steps) {
+    let nx = p[0] + s[0];
+    let ny = p[1] + s[1];
+    if (nx < 0 or ny < 0 or nx >= width or ny >= height) continue;
+    if (grid[ny][nx] == "#") continue;
+    if (dist[ny][nx] != -1) continue;
+    dist[ny][nx] = dist[p[1]][p[0]] + 1;
+    push(queue, [nx, ny]);
+  }
+}
+
+let path = [];
+let cur = goal;
+while (true) {
+  push(path, cur);
+  if (cur[0] == start[0] and cur[1] == start[1]) break;
+  for (s in steps) {
+    let nx = cur[0] + s[0];
+    let ny = cur[1] + s[1];
+    if (nx < 0 or ny < 0 or nx >= width or ny >= height) continue;
+    if (grid[ny][nx] == "#") continue;
+    if (dist[ny][nx] == dist[cur[1]][cur[0]] - 1) {
+      cur = [nx, ny];
+      break;
+    }
+  }
+}
+
+for (p in path) {
+  if (p[0] != start[0] or p[1] != start[1]) grid[p[1]][p[0]] = ".";
+}
+
+for (row in grid) print(join(row, ""));
+print("path length: " + str(dist[goal[1]][goal[0]]));
