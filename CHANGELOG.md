@@ -4,6 +4,34 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.33.0 — 2026-12-28
+
+### Added
+
+- **Nested destructuring patterns** for `let`/`const`:
+  `let [[a, b], {x, y}] = ...` and arbitrary nesting of list/map patterns.
+- **Renaming in map patterns**: `{x: a}` binds `obj.x` to `a`; `{p: {x}}`
+  destructures nested objects.
+- **Pattern defaults**: `let [a, b = 2] = [1]`, `let {x = 1} = {}`,
+  `let {p: {x} = {x: 9}} = {}`. A default is evaluated only when the value is
+  `nil` (so a present `0`/`""`/`false` is kept), at most once, and can refer to
+  earlier bindings.
+- Missing list elements in a declaration pattern now bind `nil` instead of
+  raising an index error (new opcode `INDEX_GET_SOFT`, 64 opcodes total).
+- Destructuring **assignment** also supports nested patterns
+  (`[[a], [b, c]] = ...`) and treats missing values as `nil`; defaults remain a
+  declaration-only feature.
+- 18 new tests; the suite is now 393 tests.
+
+### Changed
+
+- Parser: `parsePattern()` / `parsePatternBinding()` build a recursive pattern
+  tree; map patterns accept `key: pattern` and `key = default`.
+- Compiler: `emitPatternBinding`, `emitPatternBindValue`, `emitPatternChildren`
+  for declarations; `emitPatternAssignChildren` for assignment.
+- Docs: destructuring section rewritten, grammar updated, internals explains
+  the `DUP / CONST nil / EQ` default prologue and `INDEX_GET_SOFT`.
+
 ## 1.32.0 — 2026-12-28
 
 ### Added

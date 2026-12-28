@@ -137,6 +137,7 @@ class Chunk {
 | `MAKE_CLASS a` | 类名常量下标 | 弹出静态方法表、实例方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
 | `GET_METHOD a` | 方法名常量下标 | 弹出类值，沿继承链查找方法并压栈（用于 `super` 调用） |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
+| `INDEX_GET_SOFT` | | 同 `INDEX_GET`，但列表/字符串缺失或非整数下标返回 `nil`（解构模式使用） |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
 | `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数） |
@@ -198,7 +199,8 @@ class Chunk {
 - `for ... in` 每次迭代都执行一次 `DECLARE_LOCAL`，于是每轮得到新单元；循环中创建的闭包互不干扰。
 - `switch` 也编译为普通跳转：判别式求值一次放进隐藏局部变量，前面是一组"比较并跳到对应 case 入口"的分发代码，后面按源码顺序排列各个 case 的主体以保留贯穿语义；`break` 的目标是 switch 末尾。`do ... while` 则是"先体后条件"的循环。
 - 循环：`while`/`do`/C 风格 `for` 都直接编译为条件跳转加 `JUMP` 回边；`break` 和 `continue` 在编译期记录待修补的跳转位置。C 风格 `for` 的 `init` 在自己的作用域里编译（`let` 声明的变量挂在循环作用域上），`continue` 跳到 `update` 开始处（没有 `update` 时直接跳到回边的 `JUMP`）。C 风格 `for` 的循环变量是单个单元、迭代间共享；`for ... in` 则每轮重新 `DECLARE_LOCAL`，所以每次迭代都有新的单元。
-- 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。
+- 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET_SOFT; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。嵌套的列表/映射模式会为每一层再建一个隐藏局部并递归；`INDEX_GET_SOFT` 让缺失的列表元素返回 `nil` 而不是越界错误。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。
+- 解构声明（`let [a, {x} = {}] = ...`）同样先把右侧存进隐藏局部，再递归绑定：每个模式元素读出来（`INDEX_GET_SOFT`），如果带默认值就生成一段 `DUP; CONST nil; EQ; JUMP_IF_FALSE keep; POP; <默认表达式>; keep:` 的代码，然后绑定到变量（顶层是全局变量，局部是新建单元）。嵌套模式的值先存进一个新的隐藏局部再继续展开，因此任意深度都只是多几个隐藏局部。
 - 代价是每个局部变量一次对象分配，换来的是实现清晰与语义正确。这是有意为之的取舍。
 
 顶层声明不走局部槽：`isTopLevel()` 为真时编译为全局变量。主 chunk 的 `maxLocals` 只包含顶层块内部声明的变量。全局表是 `Map<name, {value, const}>`：把变量装进单元后，`GET_GLOBAL`/`SET_GLOBAL` 指令可以在第一次查表后把单元缓存在指令对象里（附带 VM 实例标记），后续执行直接读 `cell.value`；`DEFINE_GLOBAL` 就地改写已有单元而不是替换它，所以 REPL 里重新定义变量、或同一 chunk 多次执行，缓存都保持有效。

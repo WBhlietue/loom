@@ -116,10 +116,19 @@ let {name, age} = {name: "Loom", age: 1};   // 映射解构
 - 初始化表达式只求值一次。
 - 列表模式按索引 `0, 1, 2, ...` 取值；字符串也可以（按字符）。
 - 映射模式按键名取值，缺失的键绑定为 `nil`。
-- 多余的项被忽略；列表元素不足会触发索引越界错误。
-- 模式只支持一层变量名：不支持嵌套模式、默认值、剩余收集（`...rest`）或重命名（`{a: b}`）。
+- **缺失的列表元素也绑定为 `nil`**（不报错）；多余的项被忽略。
+- **默认值**：模式元素可以写 `= expr`，当取到的值为 `nil` 时求值该表达式（每次只求值一次，且只在需要时求值）。默认表达式可以看到前面已经绑定的变量。
+- **嵌套模式**：模式元素本身还可以是列表/映射模式，例如 `[[a, b], {x, y}]`；整个嵌套模式也可以用默认值。
+- **重命名**：映射模式支持 `key: pattern` 形式（例如 `{x: a}` 把 `x` 绑定到 `a`；`{p: {x}}` 做嵌套解构）。
+- 不支持剩余收集（`[...rest]` / `{...rest}`）。
 - `const [a] = [1];` 的每个绑定都是常量。
 - 解构声明不能被 `export`（`export` 只接受简单名字）。
+
+```loom
+let [[a, b], c] = [[1, 2], 3];
+let {x, y = 10} = {x: 1};
+let {name: n, meta: {age}} = person;
+```
 
 **解构赋值**：同样的模式也可以出现在赋值左边。右侧只求值一次，赋值表达式的结果就是右侧的值。作为语句时，映射模式需要用括号括起来（否则 `{` 会被当成块的开头）。
 
@@ -132,8 +141,10 @@ let b = 0;
 let r = ([a, b] = [7, 8]);       // r = [7, 8]
 ```
 
-- 目标只能是变量名（一层），不支持嵌套模式、默认值、剩余收集或成员表达式；`const` 变量不能被赋值；不支持复合赋值（`[a] += ...` 会报错）。
-- 右侧不是列表/映射时按普通下标规则报错；字符串也可以按字符解构。
+- 赋值目标支持一层或多层嵌套的列表/映射模式（`[[a], [b, c]] = ...`）；元素（叶子）只能是变量名。
+- 不支持默认值和剩余收集：`[a = 1] = ...` 会报“无效的解构赋值目标”。
+- `const` 变量不能被赋值；不支持复合赋值（`[a] += ...` 会报错）。
+- 右侧不是列表/映射时按普通下标规则报错；缺失的列表元素绑定为 `nil`；字符串也可以按字符解构。
 
 ```loom
 let [first, second] = [1, 2];
@@ -553,9 +564,12 @@ program    = statement* EOF ;
 statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switchStmt
            | forStmt | returnStmt | breakStmt | continueStmt | tryStmt
            | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
-letStmt    = ('let' | 'const') (IDENT | listPattern | mapPattern) '=' expr ';' ;
-listPattern = '[' (IDENT (',' IDENT)* ','?)? ']' ;
-mapPattern  = '{' (IDENT (',' IDENT)* ','?)? '}' ;
+letStmt    = ('let' | 'const') pattern '=' expr ';' ;
+pattern    = IDENT | listPattern | mapPattern ;
+patternBinding = pattern ('=' expr)? ;
+listPattern = '[' (patternBinding (',' patternBinding)* ','?)? ']' ;
+mapPattern  = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
+mapEntry   = IDENT (':' patternBinding | ('=' expr)?) ;
 fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' ('static'? IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';'

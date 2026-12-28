@@ -380,6 +380,52 @@ function declareLetBinding(c, name, isConst, line) {
   }
 }
 
+// If the value on top of the stack is nil and a default expression exists,
+// replace it with the evaluated default. Leaves exactly one value on the stack.
+function emitPatternDefault(c, defaultValue, line) {
+  if (!defaultValue) return;
+  c.emit(OP.DUP, line);
+  c.emit(OP.CONST, line, c.chunk.constant(null));
+  c.emit(OP.EQ, line);
+  const keep = c.emit(OP.JUMP_IF_FALSE, line, 0);
+  c.emit(OP.POP, line);
+  compileExpr(c, defaultValue);
+  c.chunk.code[keep].a = c.chunk.code.length;
+}
+
+// Binds one pattern element (`binding` = { pattern, default }) read from
+// `sourceSlot` under `key`.
+function emitPatternBinding(c, binding, key, sourceSlot, isConst, line) {
+  c.emit(OP.GET_LOCAL, line, sourceSlot);
+  c.emit(OP.CONST, line, c.chunk.constant(key));
+  c.emit(OP.INDEX_GET_SOFT, line);
+  emitPatternDefault(c, binding.default, line);
+  emitPatternBindValue(c, binding.pattern, isConst, line);
+}
+
+// Binds a value already on the stack to a pattern (identifier or nested).
+function emitPatternBindValue(c, pattern, isConst, line) {
+  if (pattern.kind === 'ident') {
+    declareLetBinding(c, pattern.name, isConst, line);
+    return;
+  }
+  const tempSlot = declareLocal(c, `$destructure${c.tempCounter++}`, false, line);
+  c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+  emitPatternChildren(c, pattern, tempSlot, isConst, line);
+}
+
+function emitPatternChildren(c, pattern, sourceSlot, isConst, line) {
+  if (pattern.kind === 'list') {
+    for (let i = 0; i < pattern.elements.length; i++) {
+      emitPatternBinding(c, pattern.elements[i], i, sourceSlot, isConst, line);
+    }
+    return;
+  }
+  for (const pair of pattern.pairs) {
+    emitPatternBinding(c, pair.binding, pair.key, sourceSlot, isConst, line);
+  }
+}
+
 function compileLet(c, stmt) {
   if (stmt.name !== null && stmt.name !== undefined) {
     if (isTopLevel(c)) {
@@ -400,25 +446,13 @@ function compileLet(c, stmt) {
   }
 
   // Destructuring declaration: evaluate the initializer once into a hidden
-  // local, then read each name out of it with INDEX_GET (list index or map
-  // key). The hidden local keeps a unique name so several destructuring
-  // statements in the same scope do not collide.
-  const tempName = `$destructure${c.tempCounter++}`;
-  const tempSlot = declareLocal(c, tempName, false, stmt.line);
+  // local, then bind each pattern variable recursively. Nested patterns get
+  // their own hidden locals; missing values are nil and can be replaced by
+  // default expressions.
+  const tempSlot = declareLocal(c, `$destructure${c.tempCounter++}`, false, stmt.line);
   compileExpr(c, stmt.init);
   c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
-
-  const pattern = stmt.pattern;
-  for (let i = 0; i < pattern.names.length; i++) {
-    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
-    if (pattern.kind === 'list') {
-      c.emit(OP.CONST, stmt.line, c.chunk.constant(i));
-    } else {
-      c.emit(OP.CONST, stmt.line, c.chunk.constant(pattern.names[i]));
-    }
-    c.emit(OP.INDEX_GET, stmt.line);
-    declareLetBinding(c, pattern.names[i], stmt.isConst, stmt.line);
-  }
+  emitPatternChildren(c, stmt.pattern, tempSlot, stmt.isConst, stmt.line);
 }
 
 function compileFnDecl(c, stmt) {
@@ -1192,37 +1226,46 @@ function emitIdentStore(c, name, r, line) {
 }
 
 // Destructuring assignment: `[a, b] = list` and `({x, y} = map)`. The value is
-// evaluated once into a hidden local, each target is read out with INDEX_GET,
-// and the expression evaluates to the original value.
+// evaluated once into a hidden local, each target is read out with
+// INDEX_GET_SOFT (so missing entries are nil), and the expression evaluates to
+// the original value. Nested list/map literals are supported as patterns;
+// defaults are a declaration-only feature.
 function compilePatternAssign(c, pattern, node) {
-  const tempName = `$assign${c.tempCounter++}`;
-  const tempSlot = declareLocal(c, tempName, false, node.line);
+  const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, node.line);
   compileExpr(c, node.value);
   c.emit(OP.DECLARE_LOCAL, node.line, tempSlot);
+  emitPatternAssignChildren(c, pattern, tempSlot, node.line);
+  c.emit(OP.GET_LOCAL, node.line, tempSlot);
+}
 
-  const targets = [];
+function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
   if (pattern.type === 'ListLit') {
     for (let i = 0; i < pattern.elements.length; i++) {
-      const el = pattern.elements[i];
-      if (el.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
-      targets.push({ name: el.name, key: i, line: el.line });
+      emitPatternAssignOne(c, pattern.elements[i], i, sourceSlot, line);
     }
-  } else {
-    for (const pair of pattern.pairs) {
-      if (pair.value.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
-      targets.push({ name: pair.value.name, key: pair.key.value, line: pair.value.line });
-    }
+    return;
   }
-
-  for (const t of targets) {
-    const r = resolve(c, t.name);
-    if (r.isConst) syntaxError(`cannot assign to constant '${t.name}'`, t.line);
-    c.emit(OP.GET_LOCAL, node.line, tempSlot);
-    c.emit(OP.CONST, node.line, c.chunk.constant(t.key));
-    c.emit(OP.INDEX_GET, node.line);
-    emitIdentStore(c, t.name, r, node.line);
-    c.emit(OP.POP, node.line);
+  for (const pair of pattern.pairs) {
+    emitPatternAssignOne(c, pair.value, pair.key.value, sourceSlot, line);
   }
+}
 
-  c.emit(OP.GET_LOCAL, node.line, tempSlot);
+function emitPatternAssignOne(c, target, key, sourceSlot, line) {
+  if (target.type === 'ListLit' || target.type === 'MapLit') {
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.CONST, line, c.chunk.constant(key));
+    c.emit(OP.INDEX_GET_SOFT, line);
+    const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, line);
+    c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+    emitPatternAssignChildren(c, target, tempSlot, line);
+    return;
+  }
+  if (target.type !== 'Ident') syntaxError('invalid destructuring assignment target', line);
+  const r = resolve(c, target.name);
+  if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, target.line);
+  c.emit(OP.GET_LOCAL, line, sourceSlot);
+  c.emit(OP.CONST, line, c.chunk.constant(key));
+  c.emit(OP.INDEX_GET_SOFT, line);
+  emitIdentStore(c, target.name, r, line);
+  c.emit(OP.POP, line);
 }

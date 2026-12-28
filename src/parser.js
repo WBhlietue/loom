@@ -173,17 +173,8 @@ class Parser {
 
   parseLet() {
     const kw = this.advance();
-    let name = null;
-    let pattern;
-    if (this.at('op', '[')) {
-      pattern = this.parseListPattern();
-    } else if (this.at('op', '{')) {
-      pattern = this.parseMapPattern();
-    } else {
-      const ident = this.expect('ident', undefined, 'variable name');
-      name = ident.value;
-      pattern = { kind: 'ident', names: [name], line: ident.line };
-    }
+    const pattern = this.parsePattern();
+    const name = pattern.kind === 'ident' ? pattern.name : null;
     this.expect('op', '=', "'='");
     const init = this.parseExpression();
     this.expectSemi();
@@ -197,13 +188,28 @@ class Parser {
     };
   }
 
+  // A binding pattern: IDENT, [pattern, ...], or { key: pattern | IDENT }.
+  // `name` on a Let node is only set for the simple `let x = ...` form.
+  parsePattern() {
+    if (this.at('op', '[')) return this.parseListPattern();
+    if (this.at('op', '{')) return this.parseMapPattern();
+    const ident = this.expect('ident', undefined, 'variable name');
+    return { kind: 'ident', name: ident.value, line: ident.line };
+  }
+
+  parsePatternBinding() {
+    const pattern = this.parsePattern();
+    let defaultValue = null;
+    if (this.match('op', '=')) defaultValue = this.parseExpression();
+    return { pattern, default: defaultValue };
+  }
+
   parseListPattern() {
     const open = this.expect('op', '[', "'['");
-    const names = [];
+    const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
-        const name = this.expect('ident', undefined, 'pattern variable');
-        names.push(name.value);
+        elements.push(this.parsePatternBinding());
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
           continue;
@@ -212,16 +218,27 @@ class Parser {
       }
     }
     this.expect('op', ']', "']'");
-    return { kind: 'list', names, line: open.line };
+    return { kind: 'list', elements, line: open.line };
   }
 
   parseMapPattern() {
     const open = this.expect('op', '{', "'{'");
-    const names = [];
+    const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
-        const name = this.expect('ident', undefined, 'pattern property');
-        names.push(name.value);
+        const keyTok = this.expect('ident', undefined, 'pattern property');
+        const key = typeof keyTok.value === 'string' ? keyTok.value : String(keyTok.value);
+        let binding;
+        if (this.match('op', ':')) {
+          binding = this.parsePatternBinding();
+        } else {
+          binding = {
+            pattern: { kind: 'ident', name: key, line: keyTok.line },
+            default: null,
+          };
+          if (this.match('op', '=')) binding.default = this.parseExpression();
+        }
+        pairs.push({ key, binding });
         if (this.match('op', ',')) {
           if (this.at('op', '}')) break;
           continue;
@@ -230,7 +247,7 @@ class Parser {
       }
     }
     this.expect('op', '}', "'}'");
-    return { kind: 'map', names, line: open.line };
+    return { kind: 'map', pairs, line: open.line };
   }
 
   parseFnDecl() {

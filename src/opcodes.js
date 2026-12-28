@@ -65,6 +65,7 @@ export const OP = Object.freeze({
   LIST_APPEND: 60,
   LIST_SPREAD: 61,
   MAP_MERGE: 62,
+  INDEX_GET_SOFT: 63,
 });
 
 export const OP_NAMES = Object.fromEntries(

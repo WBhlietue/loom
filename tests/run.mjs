@@ -661,7 +661,8 @@ check('destructuring assignment to globals', 'let g1 = 0; let g2 = 0; fn f() { [
 check('destructuring assignment in function locals', 'fn f() { let a = 0; let b = 0; [a, b] = [3, 4]; return a * b; } print(f());', '12\n');
 checkError('const target in destructuring assignment', 'fn f() { const a = 1; [a] = [2]; } f();', 'constant');
 checkError('global const target in destructuring assignment', 'const a = 1; [a] = [2];', 'constant');
-checkError('nested destructuring assignment unsupported', 'let a = 0; [[a]] = [[1]];', 'invalid destructuring assignment target');
+check('nested destructuring assignment', 'let a = 0; let b = 0; let c = 0; [[a], [b, c]] = [[1], [2, 3]]; print(a, b, c);', '1 2 3\n');
+checkError('destructuring assignment default is unsupported', 'let a = 0; [a = 1] = [];', 'invalid destructuring assignment target');
 checkError('destructuring assignment type error', 'let a = 0; [a] = 5;', 'cannot index');
 checkError('compound assignment to pattern', 'let a = 0; [a] += 1;', 'invalid assignment target');
 
@@ -697,6 +698,27 @@ check('method cache does not confuse instances', 'class A { init(v) { this.v = v
 check('bound method identity is stable', 'class A { m() { return 1; } } let a = A(); print(a.m == a.m);', 'true\n');
 check('deleting a shadowing field restores the method', 'class A { init() { this.v = 1; } v() { return "method"; } } let a = A(); print(a.v); del(a, "v"); print(type(a.v) == "fn" or a.v() == "method");', '1\ntrue\n');
 checkError('calling a shadowing non-callable field fails', 'class A { go() { return 1; } } let a = A(); a.go = 5; a.go();', 'cannot call');
+
+// -------------------------------------- nested patterns and defaults (1.33)
+
+check('nested list destructuring', 'let [[a, b], [c, d]] = [[1, 2], [3, 4]]; print(a + b + c + d);', '10\n');
+check('nested map destructuring', 'let {p: {x, y}, q: [a, b]} = {p: {x: 1, y: 2}, q: [3, 4]}; print(x + y + a + b);', '10\n');
+check('mixed nested destructuring', 'let [first, {x, y}] = [0, {x: 5, y: 6}]; print(first, x, y);', '0 5 6\n');
+check('list default when missing', 'let [a, b = 20] = [1]; print(a, b);', '1 20\n');
+check('list default when nil', 'let [a, b = 20] = [1, nil]; print(a, b);', '1 20\n');
+check('list default not used when present', 'let [a = 5] = [7]; print(a);', '7\n');
+check('map default when key missing', 'let {x = 1, y = 2} = {y: 20}; print(x, y);', '1 20\n');
+check('map default on nested pattern', 'let {x: {a = 9}} = {x: {}}; print(a);', '9\n');
+check('nested pattern default value', 'let {p: {x} = {x: 9}} = {}; print(x);', '9\n');
+check('default expression sees earlier bindings', 'let [a, b = a * 2] = [5]; print(a, b);', '5 10\n');
+check('default expression evaluated once', 'let n = 0; fn next() { n += 1; return n; } let [a = next(), b = next()] = []; print(a, b, n);', '1 2 2\n');
+check('default not evaluated when present', 'let n = 0; fn next() { n += 1; return n; } let [a = next()] = [9]; print(a, n);', '9 0\n');
+check('destructuring missing values bind nil', 'let [a, b] = [1]; let {x, y} = {}; print(a, b, x, y);', '1 nil nil nil\n');
+check('const nested destructuring', 'const {p: [a, b]} = {p: [1, 2]}; print(a + b);', '3\n');
+check('map pattern shorthand with default', 'let {a = 1, b} = {b: 5}; print(a, b);', '1 5\n');
+check('destructuring assignment missing value is nil', 'let a = 0; let b = 0; [a, b] = [1]; print(a, b);', '1 nil\n');
+checkError('nested duplicate pattern variable', 'fn f() { let [[a], a] = [[1], 2]; } f();', 'already declared');
+checkError('nested pattern on nil fails', 'let [a, {x}] = [1];', 'cannot index');
 
 // -------------------------------------------------------------- summary
 

@@ -70,6 +70,7 @@ const OP = Object.freeze({
   LIST_APPEND: 60,
   LIST_SPREAD: 61,
   MAP_MERGE: 62,
+  INDEX_GET_SOFT: 63,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -599,17 +600,8 @@ class Parser {
 
   parseLet() {
     const kw = this.advance();
-    let name = null;
-    let pattern;
-    if (this.at('op', '[')) {
-      pattern = this.parseListPattern();
-    } else if (this.at('op', '{')) {
-      pattern = this.parseMapPattern();
-    } else {
-      const ident = this.expect('ident', undefined, 'variable name');
-      name = ident.value;
-      pattern = { kind: 'ident', names: [name], line: ident.line };
-    }
+    const pattern = this.parsePattern();
+    const name = pattern.kind === 'ident' ? pattern.name : null;
     this.expect('op', '=', "'='");
     const init = this.parseExpression();
     this.expectSemi();
@@ -623,13 +615,28 @@ class Parser {
     };
   }
 
+  // A binding pattern: IDENT, [pattern, ...], or { key: pattern | IDENT }.
+  // `name` on a Let node is only set for the simple `let x = ...` form.
+  parsePattern() {
+    if (this.at('op', '[')) return this.parseListPattern();
+    if (this.at('op', '{')) return this.parseMapPattern();
+    const ident = this.expect('ident', undefined, 'variable name');
+    return { kind: 'ident', name: ident.value, line: ident.line };
+  }
+
+  parsePatternBinding() {
+    const pattern = this.parsePattern();
+    let defaultValue = null;
+    if (this.match('op', '=')) defaultValue = this.parseExpression();
+    return { pattern, default: defaultValue };
+  }
+
   parseListPattern() {
     const open = this.expect('op', '[', "'['");
-    const names = [];
+    const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
-        const name = this.expect('ident', undefined, 'pattern variable');
-        names.push(name.value);
+        elements.push(this.parsePatternBinding());
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
           continue;
@@ -638,16 +645,27 @@ class Parser {
       }
     }
     this.expect('op', ']', "']'");
-    return { kind: 'list', names, line: open.line };
+    return { kind: 'list', elements, line: open.line };
   }
 
   parseMapPattern() {
     const open = this.expect('op', '{', "'{'");
-    const names = [];
+    const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
-        const name = this.expect('ident', undefined, 'pattern property');
-        names.push(name.value);
+        const keyTok = this.expect('ident', undefined, 'pattern property');
+        const key = typeof keyTok.value === 'string' ? keyTok.value : String(keyTok.value);
+        let binding;
+        if (this.match('op', ':')) {
+          binding = this.parsePatternBinding();
+        } else {
+          binding = {
+            pattern: { kind: 'ident', name: key, line: keyTok.line },
+            default: null,
+          };
+          if (this.match('op', '=')) binding.default = this.parseExpression();
+        }
+        pairs.push({ key, binding });
         if (this.match('op', ',')) {
           if (this.at('op', '}')) break;
           continue;
@@ -656,7 +674,7 @@ class Parser {
       }
     }
     this.expect('op', '}', "'}'");
-    return { kind: 'map', names, line: open.line };
+    return { kind: 'map', pairs, line: open.line };
   }
 
   parseFnDecl() {
@@ -2561,6 +2579,52 @@ function declareLetBinding(c, name, isConst, line) {
   }
 }
 
+// If the value on top of the stack is nil and a default expression exists,
+// replace it with the evaluated default. Leaves exactly one value on the stack.
+function emitPatternDefault(c, defaultValue, line) {
+  if (!defaultValue) return;
+  c.emit(OP.DUP, line);
+  c.emit(OP.CONST, line, c.chunk.constant(null));
+  c.emit(OP.EQ, line);
+  const keep = c.emit(OP.JUMP_IF_FALSE, line, 0);
+  c.emit(OP.POP, line);
+  compileExpr(c, defaultValue);
+  c.chunk.code[keep].a = c.chunk.code.length;
+}
+
+// Binds one pattern element (`binding` = { pattern, default }) read from
+// `sourceSlot` under `key`.
+function emitPatternBinding(c, binding, key, sourceSlot, isConst, line) {
+  c.emit(OP.GET_LOCAL, line, sourceSlot);
+  c.emit(OP.CONST, line, c.chunk.constant(key));
+  c.emit(OP.INDEX_GET_SOFT, line);
+  emitPatternDefault(c, binding.default, line);
+  emitPatternBindValue(c, binding.pattern, isConst, line);
+}
+
+// Binds a value already on the stack to a pattern (identifier or nested).
+function emitPatternBindValue(c, pattern, isConst, line) {
+  if (pattern.kind === 'ident') {
+    declareLetBinding(c, pattern.name, isConst, line);
+    return;
+  }
+  const tempSlot = declareLocal(c, `$destructure${c.tempCounter++}`, false, line);
+  c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+  emitPatternChildren(c, pattern, tempSlot, isConst, line);
+}
+
+function emitPatternChildren(c, pattern, sourceSlot, isConst, line) {
+  if (pattern.kind === 'list') {
+    for (let i = 0; i < pattern.elements.length; i++) {
+      emitPatternBinding(c, pattern.elements[i], i, sourceSlot, isConst, line);
+    }
+    return;
+  }
+  for (const pair of pattern.pairs) {
+    emitPatternBinding(c, pair.binding, pair.key, sourceSlot, isConst, line);
+  }
+}
+
 function compileLet(c, stmt) {
   if (stmt.name !== null && stmt.name !== undefined) {
     if (isTopLevel(c)) {
@@ -2581,25 +2645,13 @@ function compileLet(c, stmt) {
   }
 
   // Destructuring declaration: evaluate the initializer once into a hidden
-  // local, then read each name out of it with INDEX_GET (list index or map
-  // key). The hidden local keeps a unique name so several destructuring
-  // statements in the same scope do not collide.
-  const tempName = `$destructure${c.tempCounter++}`;
-  const tempSlot = declareLocal(c, tempName, false, stmt.line);
+  // local, then bind each pattern variable recursively. Nested patterns get
+  // their own hidden locals; missing values are nil and can be replaced by
+  // default expressions.
+  const tempSlot = declareLocal(c, `$destructure${c.tempCounter++}`, false, stmt.line);
   compileExpr(c, stmt.init);
   c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
-
-  const pattern = stmt.pattern;
-  for (let i = 0; i < pattern.names.length; i++) {
-    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
-    if (pattern.kind === 'list') {
-      c.emit(OP.CONST, stmt.line, c.chunk.constant(i));
-    } else {
-      c.emit(OP.CONST, stmt.line, c.chunk.constant(pattern.names[i]));
-    }
-    c.emit(OP.INDEX_GET, stmt.line);
-    declareLetBinding(c, pattern.names[i], stmt.isConst, stmt.line);
-  }
+  emitPatternChildren(c, stmt.pattern, tempSlot, stmt.isConst, stmt.line);
 }
 
 function compileFnDecl(c, stmt) {
@@ -3373,39 +3425,48 @@ function emitIdentStore(c, name, r, line) {
 }
 
 // Destructuring assignment: `[a, b] = list` and `({x, y} = map)`. The value is
-// evaluated once into a hidden local, each target is read out with INDEX_GET,
-// and the expression evaluates to the original value.
+// evaluated once into a hidden local, each target is read out with
+// INDEX_GET_SOFT (so missing entries are nil), and the expression evaluates to
+// the original value. Nested list/map literals are supported as patterns;
+// defaults are a declaration-only feature.
 function compilePatternAssign(c, pattern, node) {
-  const tempName = `$assign${c.tempCounter++}`;
-  const tempSlot = declareLocal(c, tempName, false, node.line);
+  const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, node.line);
   compileExpr(c, node.value);
   c.emit(OP.DECLARE_LOCAL, node.line, tempSlot);
+  emitPatternAssignChildren(c, pattern, tempSlot, node.line);
+  c.emit(OP.GET_LOCAL, node.line, tempSlot);
+}
 
-  const targets = [];
+function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
   if (pattern.type === 'ListLit') {
     for (let i = 0; i < pattern.elements.length; i++) {
-      const el = pattern.elements[i];
-      if (el.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
-      targets.push({ name: el.name, key: i, line: el.line });
+      emitPatternAssignOne(c, pattern.elements[i], i, sourceSlot, line);
     }
-  } else {
-    for (const pair of pattern.pairs) {
-      if (pair.value.type !== 'Ident') syntaxError('invalid destructuring assignment target', node.line);
-      targets.push({ name: pair.value.name, key: pair.key.value, line: pair.value.line });
-    }
+    return;
   }
-
-  for (const t of targets) {
-    const r = resolve(c, t.name);
-    if (r.isConst) syntaxError(`cannot assign to constant '${t.name}'`, t.line);
-    c.emit(OP.GET_LOCAL, node.line, tempSlot);
-    c.emit(OP.CONST, node.line, c.chunk.constant(t.key));
-    c.emit(OP.INDEX_GET, node.line);
-    emitIdentStore(c, t.name, r, node.line);
-    c.emit(OP.POP, node.line);
+  for (const pair of pattern.pairs) {
+    emitPatternAssignOne(c, pair.value, pair.key.value, sourceSlot, line);
   }
+}
 
-  c.emit(OP.GET_LOCAL, node.line, tempSlot);
+function emitPatternAssignOne(c, target, key, sourceSlot, line) {
+  if (target.type === 'ListLit' || target.type === 'MapLit') {
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.CONST, line, c.chunk.constant(key));
+    c.emit(OP.INDEX_GET_SOFT, line);
+    const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, line);
+    c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+    emitPatternAssignChildren(c, target, tempSlot, line);
+    return;
+  }
+  if (target.type !== 'Ident') syntaxError('invalid destructuring assignment target', line);
+  const r = resolve(c, target.name);
+  if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, target.line);
+  c.emit(OP.GET_LOCAL, line, sourceSlot);
+  c.emit(OP.CONST, line, c.chunk.constant(key));
+  c.emit(OP.INDEX_GET_SOFT, line);
+  emitIdentStore(c, target.name, r, line);
+  c.emit(OP.POP, line);
 }
 
 // ==================== src/vm.js ====================
@@ -4002,6 +4063,13 @@ class VM {
           break;
         }
 
+        case OP.INDEX_GET_SOFT: {
+          const index = stack.pop();
+          const object = stack.pop();
+          stack.push(this.indexGetSoft(object, index));
+          break;
+        }
+
         case OP.INDEX_SET: {
           const value = stack.pop();
           const index = stack.pop();
@@ -4348,6 +4416,22 @@ class VM {
     if (object instanceof LoomInstance) {
       return object.fields.has(index) ? object.fields.get(index) : null;
     }
+    this.fail(`cannot index value of type ${typeName(object)}`);
+  }
+
+  // Like indexGet, but out-of-range list/string indices and non-integer
+  // indices yield nil. Used by destructuring patterns so missing elements are
+  // allowed (and can be filled by defaults).
+  indexGetSoft(object, index) {
+    if (Array.isArray(object) || typeof object === 'string') {
+      if (typeof index !== 'number' || !Number.isInteger(index)) return null;
+      let i = index;
+      if (i < 0) i += object.length;
+      if (i < 0 || i >= object.length) return null;
+      return object[i];
+    }
+    if (object instanceof Map) return object.has(index) ? object.get(index) : null;
+    if (object instanceof LoomInstance) return object.fields.has(index) ? object.fields.get(index) : null;
     this.fail(`cannot index value of type ${typeName(object)}`);
   }
 

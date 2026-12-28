@@ -601,6 +601,13 @@ export class VM {
           break;
         }
 
+        case OP.INDEX_GET_SOFT: {
+          const index = stack.pop();
+          const object = stack.pop();
+          stack.push(this.indexGetSoft(object, index));
+          break;
+        }
+
         case OP.INDEX_SET: {
           const value = stack.pop();
           const index = stack.pop();
@@ -947,6 +954,22 @@ export class VM {
     if (object instanceof LoomInstance) {
       return object.fields.has(index) ? object.fields.get(index) : null;
     }
+    this.fail(`cannot index value of type ${typeName(object)}`);
+  }
+
+  // Like indexGet, but out-of-range list/string indices and non-integer
+  // indices yield nil. Used by destructuring patterns so missing elements are
+  // allowed (and can be filled by defaults).
+  indexGetSoft(object, index) {
+    if (Array.isArray(object) || typeof object === 'string') {
+      if (typeof index !== 'number' || !Number.isInteger(index)) return null;
+      let i = index;
+      if (i < 0) i += object.length;
+      if (i < 0 || i >= object.length) return null;
+      return object[i];
+    }
+    if (object instanceof Map) return object.has(index) ? object.get(index) : null;
+    if (object instanceof LoomInstance) return object.fields.has(index) ? object.fields.get(index) : null;
     this.fail(`cannot index value of type ${typeName(object)}`);
   }
 
