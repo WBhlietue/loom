@@ -15,6 +15,16 @@ version.
   post-transfer balances because deferred expressions see exit-time values).
   Example count is now 23; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.89.0: stats (766 tests, ~180
+  assertions, 23 examples), a new landing-page snippet for multi-value case
+  labels and an account class, a `switch` example in the manual control-flow
+  section, `bank` added to the example list and manual, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (131 files / ~17,700 lines / 107
+  commits).
+
 ## 1.88.0 — 2026-12-29
 
 ### Added
