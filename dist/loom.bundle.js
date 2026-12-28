@@ -79,6 +79,7 @@ const OP = Object.freeze({
   MAP_SPREAD: 69,
   LIST_REST: 70,
   MAP_REST: 71,
+  RUN_DEFERS: 72,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -107,6 +108,7 @@ const KEYWORDS = new Set([
   'true', 'false', 'nil',
   'and', 'or', 'not',
   'try', 'catch', 'finally', 'throw',
+  'defer',
 ]);
 
 // ==================== src/lexer.js ====================
@@ -602,6 +604,12 @@ class Parser {
         }
         case 'try':
           return this.parseTry();
+        case 'defer': {
+          this.advance();
+          const expr = this.parseExpression();
+          this.expectSemi();
+          return { type: 'Defer', expr, line: t.line };
+        }
         case 'throw': {
           this.advance();
           const value = this.parseExpression();
@@ -769,6 +777,15 @@ class Parser {
         if (next.type === 'ident') kind = this.advance().value;
       }
       const m = this.expect('ident', undefined, 'method name');
+      // Field initializer: `name = expr;` inside a class body (optionally static).
+      if (this.at('op', '=')) {
+        if (kind !== 'method') this.error('accessors cannot have initializers', m);
+        this.advance();
+        const init = this.parseExpression();
+        this.expectSemi();
+        methods.push({ name: m.value, field: true, init, line: m.line, isStatic, kind: 'field' });
+        continue;
+      }
       const params = this.parseParams();
       if (kind === 'get' && params.length !== 0) {
         this.error('a getter must have no parameters', m);
@@ -1430,7 +1447,7 @@ class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 class LoomClass {
-  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null, fieldInits = null, staticFields = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
@@ -1439,6 +1456,8 @@ class LoomClass {
     this.setters = setters || new Map();
     this.staticGetters = staticGetters || new Map();
     this.staticSetters = staticSetters || new Map();
+    this.fieldInits = fieldInits || new Map();
+    this.staticFields = staticFields || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
@@ -2643,6 +2662,7 @@ class FuncCompiler {
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
     this.pendingLabel = null;
+    this.deferSlot = -1;
     this.finallyStack = [];
     this.handlerDepth = 0;
     this.moduleBase = parent ? parent.moduleBase : null;
@@ -3006,6 +3026,25 @@ function compileStmt(c, stmt) {
     case 'Try':
       compileTry(c, stmt);
       return;
+    case 'Defer': {
+      if (c.deferSlot < 0) syntaxError("'defer' is only allowed inside a function", stmt.line);
+      // Register a closure that evaluates the expression at function exit.
+      c.emit(OP.GET_LOCAL, stmt.line, c.deferSlot);
+      const thunkBody = {
+        type: 'Block',
+        body: [{ type: 'ExprStmt', expr: stmt.expr, line: stmt.line }],
+        line: stmt.line,
+      };
+      const thunk = compileFunction(c, { params: [], body: thunkBody, line: stmt.line }, '<defer>');
+      c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(thunk));
+      c.emit(OP.LIST_APPEND, stmt.line);
+      return;
+    }
+    case 'RunDefers': {
+      c.emit(OP.GET_LOCAL, stmt.line, stmt.slot);
+      c.emit(OP.RUN_DEFERS, stmt.line);
+      return;
+    }
     case 'Throw':
       compileExpr(c, stmt.value);
       c.emit(OP.THROW, stmt.line);
@@ -3195,11 +3234,52 @@ function compileFunction(c, node, name, options = {}) {
     }
   }
 
-  for (const s of node.body.body) compileStmt(f, s);
+  if (hasDefer(node.body)) {
+    // Functions with `defer` wrap their body in a synthetic try/finally; the
+    // finally body runs the deferred closures (stored in a hidden list local).
+    // Returns run it through the inline finally chain, exceptions through the
+    // handler, and normal completion through the normal-completion path.
+    const deferSlot = declareLocal(f, `$defers${f.tempCounter++}`, false, node.line);
+    f.deferSlot = deferSlot;
+    f.emit(OP.MAKE_LIST, node.line, 0);
+    f.emit(OP.DECLARE_LOCAL, node.line, deferSlot);
+    const finallyBlock = {
+      type: 'Block',
+      body: [{ type: 'RunDefers', slot: deferSlot, line: node.line }],
+      line: node.line,
+    };
+    compileStmt(f, {
+      type: 'Try',
+      tryBlock: node.body,
+      catchName: null,
+      catchBlock: null,
+      finallyBlock,
+      line: node.line,
+    });
+    f.deferSlot = -1;
+  } else {
+    for (const s of node.body.body) compileStmt(f, s);
+  }
 
   f.emit(OP.NIL, node.line);
   f.emit(OP.RETURN, node.line);
   return f.chunk;
+}
+
+// True if a function body contains a `defer` statement outside of any nested
+// function/class body (those get their own function-level defer list).
+function hasDefer(node) {
+  if (!node || typeof node !== 'object') return false;
+  if (Array.isArray(node)) return node.some(hasDefer);
+  if (node.type === 'Defer') return true;
+  if (node.type === 'FnDecl' || node.type === 'FnExpr' || node.type === 'ClassDecl' || node.type === 'ClassExpr') {
+    return false;
+  }
+  for (const key of Object.keys(node)) {
+    if (key === 'type' || key === 'line') continue;
+    if (hasDefer(node[key])) return true;
+  }
+  return false;
 }
 
 // class Name { init(..) {..} method(..) {..} }
@@ -3281,6 +3361,27 @@ function compileClassValue(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
+  // Instance field initializers are compiled as zero-argument closures (with
+  // `this` bound) and stored in a name -> closure map; instantiate() runs them
+  // before the constructor.
+  const fieldInits = stmt.methods.filter((m) => m.kind === 'field' && !m.isStatic);
+  for (const field of fieldInits) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.field ${field.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, fieldInits.length);
+
   for (const method of stmt.methods) {
     if (!method.isStatic || method.kind !== 'method') continue;
     const fnChunk = compileFunction(
@@ -3320,6 +3421,26 @@ function compileClassValue(c, stmt) {
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
   c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
+
+  // Static field initializers: zero-argument closures evaluated by MAKE_CLASS
+  // when the class is created (no `this`, like static methods).
+  const staticFields = stmt.methods.filter((m) => m.isStatic && m.kind === 'field');
+  for (const field of staticFields) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.static field ${field.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticFields.length);
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
@@ -4457,6 +4578,18 @@ class VM {
   // as its first argument. The constructor's return value is ignored.
   instantiate(cls, args) {
     const instance = new LoomInstance(cls);
+    // Field initializers run before the constructor, parent classes first.
+    const chain = [];
+    let current = cls;
+    while (current) {
+      chain.push(current);
+      current = current.superclass;
+    }
+    for (let i = chain.length - 1; i >= 0; i--) {
+      for (const [name, init] of chain[i].fieldInits) {
+        instance.fields.set(name, this.callValue(init, [instance]));
+      }
+    }
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
   }
@@ -4909,6 +5042,15 @@ class VM {
           break;
         }
 
+        case OP.RUN_DEFERS: {
+          // Run deferred closures (registered by `defer`) in reverse order.
+          const defers = stack.pop();
+          if (Array.isArray(defers)) {
+            for (let i = defers.length - 1; i >= 0; i--) this.callValue(defers[i], []);
+          }
+          break;
+        }
+
         case OP.MAP_REST: {
           // `{a, ...rest} = obj`: copy the source without the excluded keys.
           const source = stack.pop();
@@ -4949,9 +5091,11 @@ class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const staticFieldInits = stack.pop();
           const staticSetters = stack.pop();
           const staticGetters = stack.pop();
           const statics = stack.pop();
+          const fields = stack.pop();
           const setters = stack.pop();
           const getters = stack.pop();
           const methods = stack.pop();
@@ -4959,7 +5103,11 @@ class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters));
+          const staticFields = new Map();
+          for (const [name, init] of staticFieldInits) {
+            staticFields.set(name, this.callValue(init, []));
+          }
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters, fields, staticFields));
           break;
         }
 
@@ -5420,7 +5568,7 @@ class VM {
     }
     if (haystack instanceof LoomClass) {
       if (needle === 'name') return true;
-      return this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
+      return this.findStaticField(haystack, needle) !== null || this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
     }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
@@ -5482,6 +5630,16 @@ class VM {
     return null;
   }
 
+  // Static field lookup (walking the superclass chain).
+  findStaticField(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticFields.has(name)) return { value: current.staticFields.get(name) };
+      current = current.superclass;
+    }
+    return null;
+  }
+
   // Static accessor lookup (walking the superclass chain).
   findStaticGetter(cls, name) {
     let current = cls;
@@ -5520,6 +5678,8 @@ class VM {
       // Static getters run on every read; then static methods (walking the
       // superclass chain), then instance methods are exposed raw for
       // `super`-style resolution.
+      const staticField = this.findStaticField(object, name);
+      if (staticField) return staticField.value;
       const staticGetter = this.findStaticGetter(object, name);
       if (staticGetter) return this.callValue(staticGetter, []);
       const staticMethod = this.findStatic(object, name);
@@ -5567,6 +5727,11 @@ class VM {
       const setter = this.findStaticSetter(object, name);
       if (setter) {
         this.callValue(setter, [value]);
+        return;
+      }
+      if (this.findStaticField(object, name)) {
+        // Assigning an inherited static field creates an own field on this class.
+        object.staticFields.set(name, value);
         return;
       }
       this.fail(`cannot set property '${name}' on class ${object.name}`);
