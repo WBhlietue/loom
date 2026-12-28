@@ -795,6 +795,18 @@ check('nullish in map access', 'let m = {a: 1}; print(m.b ?? "missing");', 'miss
 check('nullish with function default', 'fn f(x) { return x ?? "none"; } print(f(nil), f(0));', 'none 0\n');
 check('nullish vs or', 'print(nil or 5); print(false or 5); print(false ?? 5);', '5\n5\nfalse\n');
 
+// ------------------------------------------- membership operator in (1.39)
+
+check('in map', 'print("a" in {a: 1, b: 2}); print("c" in {a: 1});', 'true\nfalse\n');
+check('in instance field', 'class A { init() { this.x = 1; } } let a = A(); print("x" in a); print("y" in a);', 'true\nfalse\n');
+check('in list deep equality', 'print([1, 2] in [[1, 2], [3]]); print(2 in [1, 2, 3]); print(4 in [1, 2]);', 'true\ntrue\nfalse\n');
+check('in string substring', 'print("ell" in "hello"); print("z" in "hello");', 'true\nfalse\n');
+check('in precedence with arithmetic', 'print(1 + 1 in [2]);', 'true\n');
+check('in with not', 'print(not ("z" in [1, 2]));', 'true\n');
+check('in with equality precedence', 'print(2 in [1, 2] == true);', 'true\n');
+checkError('in on number right side', 'print(1 in 5);', "'in' expects");
+checkError('string in with non-string needle', 'print(5 in "abc");', 'string membership expects a string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

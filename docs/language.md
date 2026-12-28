@@ -164,7 +164,7 @@ const [head] = parts;
 | 4 | `or` | 左结合 | 逻辑或，短路，返回操作数本身 |
 | 5 | `and` | 左结合 | 逻辑与，短路，返回操作数本身 |
 | 6 | `==` `!=` | 左结合 | 相等／不等 |
-| 7 | `<` `<=` `>` `>=` | 左结合 | 比较，仅支持数字与数字、字符串与字符串 |
+| 7 | `<` `<=` `>` `>=` `in` | 左结合 | 比较，仅支持数字与数字、字符串与字符串；`in` 是成员测试（见下） |
 | 8 | `\|` | 左结合 | 按位或 |
 | 9 | `^` | 左结合 | 按位异或 |
 | 10 | `&` | 左结合 | 按位与 |
@@ -175,6 +175,15 @@ const [head] = parts;
 | 15 | `f(...)` `a[i]` `a.b` | 左结合 | 调用、索引、取属性 |
 
 `??` 只把 `nil` 当作“缺失”，因此 `0 ?? 5` 是 `0`、`"" ?? "x"` 是 `""`、`false ?? true` 是 `false`；`or` 则把 `false` 与 `nil` 都当作假。二者都短路，链式写法 `a ?? b ?? c` 从左到右求值。
+
+`in` 是成员测试，优先级与比较运算相同：`needle in haystack`。右边是映射时查键是否存在，是实例时查字段是否存在，是列表时按结构相等（`==`）查找元素，是字符串时查找子串（`needle` 必须是字符串）。右边不是这四种之一、或字符串成员测试的左边不是字符串时，抛出运行时错误。
+
+```loom
+print("a" in {a: 1});          // true
+print([1, 2] in [[1, 2]]);     // true（结构相等）
+print("ell" in "hello");       // true
+print("z" in "hello");         // false
+```
 
 `+` 的多态规则：两个数字相加；只要有一边是字符串就把两边都转成字符串拼接；两个列表相加得到新列表。`*` 允许字符串乘以非负整数（`"ab" * 3`）。`/` 和 `%` 对数字工作，除数为 0 是运行时错误。
 
@@ -611,7 +620,7 @@ nullish    = orExpr ('??' orExpr)* ;
 orExpr     = andExpr ('or' andExpr)* ;
 andExpr    = equality ('and' equality)* ;
 equality   = comparison (('==' | '!=') comparison)* ;
-comparison = bitOr (('<' | '<=' | '>' | '>=') bitOr)* ;
+comparison = bitOr (('<' | '<=' | '>' | '>=' | 'in') bitOr)* ;
 bitOr      = bitXor ('|' bitXor)* ;
 bitXor     = bitAnd ('^' bitAnd)* ;
 bitAnd     = shift ('&' shift)* ;

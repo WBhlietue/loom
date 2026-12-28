@@ -41,6 +41,7 @@ function infixInfo(tok) {
   if (tok.type === 'keyword') {
     if (tok.value === 'or') return { prec: 4, rightAssoc: false, kind: 'logical' };
     if (tok.value === 'and') return { prec: 5, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'in') return { prec: 7, rightAssoc: false, kind: 'binary' };
   }
   return null;
 }

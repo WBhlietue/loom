@@ -77,6 +77,7 @@ const BINARY_OPS = {
   '^': OP.BIT_XOR,
   '<<': OP.SHL,
   '>>': OP.SHR,
+  'in': OP.IN,
 };
 
 export function compileToChunk(program, options = {}) {

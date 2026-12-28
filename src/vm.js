@@ -788,6 +788,13 @@ export class VM {
           break;
         }
 
+        case OP.IN: {
+          const haystack = stack.pop();
+          const needle = stack.pop();
+          stack.push(this.hasMember(needle, haystack));
+          break;
+        }
+
         case OP.BIT_AND:
         case OP.BIT_OR:
         case OP.BIT_XOR:
@@ -1033,6 +1040,24 @@ export class VM {
     if (object instanceof Map) return object.has(index) ? object.get(index) : null;
     if (object instanceof LoomInstance) return object.fields.has(index) ? object.fields.get(index) : null;
     this.fail(`cannot index value of type ${typeName(object)}`);
+  }
+
+  // `needle in haystack`: map key, instance field, list element (deep
+  // equality), or string substring.
+  hasMember(needle, haystack) {
+    if (haystack instanceof Map) return haystack.has(needle);
+    if (haystack instanceof LoomInstance) return haystack.fields.has(needle);
+    if (Array.isArray(haystack)) {
+      for (const item of haystack) if (equals(item, needle)) return true;
+      return false;
+    }
+    if (typeof haystack === 'string') {
+      if (typeof needle !== 'string') {
+        this.fail(`string membership expects a string, got ${typeName(needle)}`);
+      }
+      return haystack.includes(needle);
+    }
+    this.fail(`'in' expects a map, instance, list or string on the right, got ${typeName(haystack)}`);
   }
 
   indexSet(object, index, value) {

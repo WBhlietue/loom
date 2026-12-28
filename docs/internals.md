@@ -132,6 +132,7 @@ class Chunk {
 | `LIST_APPEND` | | 把栈顶值追加到其下方的列表（构建参数列表） |
 | `LIST_SPREAD` | | 把栈顶列表/字符串的元素追加到其下方的列表 |
 | `MAP_MERGE` | | 把栈顶映射合并到其下方的映射（不覆盖已有键；`export *` 使用） |
+| `IN` | | 弹出 `needle` 与 `haystack`，压入成员测试结果（映射键/实例字段/列表结构相等/字符串子串） |
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |

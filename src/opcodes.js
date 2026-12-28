@@ -70,6 +70,7 @@ export const OP = Object.freeze({
   SUB_LOCAL_IMM: 65,
   ADD_GLOBAL_IMM: 66,
   SUB_GLOBAL_IMM: 67,
+  IN: 68,
 });
 
 export const OP_NAMES = Object.fromEntries(

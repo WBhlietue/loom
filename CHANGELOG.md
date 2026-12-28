@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.39.0 — 2026-12-28
+
+### Added
+
+- **Membership operator `in`**: `needle in haystack` with comparison
+  precedence.
+  - map → key presence; instance → field presence; list → element found by
+    structural equality (`==`); string → substring containment (needle must be
+    a string).
+  - Any other right-hand type (or a non-string left-hand side for strings)
+    raises a runtime error.
+  - New opcode `IN` (69 total): pops the right operand then the left and calls
+    `hasMember()`.
+- 9 new tests; the suite is now 433 tests.
+
+### Changed
+
+- Parser treats the `in` keyword as an infix operator (outside `for ... in`
+  headers, which are parsed separately).
+- Docs: precedence table, grammar (`comparison = bitOr (('<' | '<=' | '>' |
+  '>=' | 'in') bitOr)*`), `in` explanation with examples, opcode table.
+
 ## 1.38.0 — 2026-12-28
 
 ### Added
