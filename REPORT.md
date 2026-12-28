@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.51.0** ｜ 473 条核心测试 + 21 条模块测试 + 15 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.52.0** ｜ 473 条核心测试 + 21 条模块测试 + 19 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -78,6 +78,7 @@
 | 1.49.0 | 示例 `sudoku.loom`（9×9 回溯求解）；演练场 modern 示例加入 `??`/`?.`/`??=`/`in`/标签循环；自测扩展 | 示例 18 → 19 |
 | 1.50.0 | 模糊测试程序生成器扩展：解构声明/赋值、`??=`、标签循环、默认/剩余参数与展开调用；6,000 轮零失败 | 测试数不变 |
 | 1.51.0 | 命令行/REPL 端到端测试 `tests/cli.mjs`（15 条），接入 `npm test` 与 CI（10 步） | CLI +15 |
+| 1.52.0 | CLI 新增 `loom test [dir|files...]` 命令（默认 `tests/loom`，逐文件 ok/FAIL 与汇总）；CLI 测试 +4 → 19 | CLI +4 |
 
 ---
 
@@ -103,7 +104,7 @@
 
 | 工具 | 说明 |
 | --- | --- |
-| `bin/loom.mjs` | `run` / `repl` / `disasm` / `version` / `help`；宿主模块加载器（解析相对路径、可省 `.loom`）；EPIPE 安全 |
+| `bin/loom.mjs` | `run` / `repl` / `test` / `disasm` / `version` / `help`；宿主模块加载器（解析相对路径、可省 `.loom`）；EPIPE 安全 |
 | `tools/build.mjs` | 把 10 个 ESM 模块打包成单文件经典脚本 `dist/loom.bundle.js`（约 161 KB，4,833 行） |
 | `tools/serve.mjs` | 可选的本地静态服务器（演练场也可直接 `file://` 打开） |
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
@@ -115,7 +116,7 @@
 | `tests/examples.mjs` | 19 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 21 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 149 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
-| `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
+| `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
 | `benchmarks/run.mjs` | 5 个基准并写 `benchmarks/results.json` |
 
@@ -126,7 +127,7 @@
 ```
 Loom test suite: 473 passed, 0 failed
 Loom modules:   21 passed, 0 failed
-Loom CLI:       15 passed, 0 failed
+Loom CLI:       19 passed, 0 failed
 Loom examples:  19 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~149 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -198,7 +199,7 @@ node tests/run.mjs          # 473 passed, 0 failed
 node tests/modules.mjs      # 21 passed, 0 failed
 node tests/examples.mjs     # 18 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 15 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 19 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

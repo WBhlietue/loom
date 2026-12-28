@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.52.0 — 2026-12-28
+
+### Added
+
+- `loom test [dir|files...]` CLI command: runs `.loom` test files (default
+  `tests/loom`), each in a fresh VM with the host module loader; prints
+  `ok`/`FAIL` per file (with formatted errors on failure) and a
+  `N passed, M failed` summary; exits 1 if anything fails or a target does
+  not exist.
+- 4 new CLI tests (now 19) covering `loom test` success, runtime failure,
+  syntax failure and missing targets.
+
+### Changed
+
+- `bin/loom.mjs` usage text lists the new command; README shows CLI examples.
+
 ## 1.51.0 — 2026-12-28
 
 ### Added

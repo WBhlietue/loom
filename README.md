@@ -13,7 +13,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **完整的语言实现**：`let`/`const`（含嵌套解构、模式默认值、映射简写）、函数与闭包、默认参数、剩余参数、展开调用、参数解构、递归、`if`/`else`、`while`、`do...while`、`for..in`（含双变量）、C 风格 `for`、`switch`、`break`/`continue`、`try`/`catch`（可选绑定）/`finally`、`throw`、列表、映射、字符串、深相等、类与单继承（`this`、`super`、静态方法、绑定方法缓存）、模块（`import`/`export`、命名导入、导出列表、重导出）、位运算、三目表达式、复合赋值、空值合并 `??`、可选链 `?.`、`in` 成员测试、字符串插值 `${expr}`、真正的尾调用。
 - **字节码 VM 与优化器**：69 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
-- **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。- **可验证**：473 条语言测试 + 21 条模块测试 + 15 条 CLI 测试 + 19 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 149 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
+- **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。- **可验证**：473 条语言测试 + 21 条模块测试 + 19 条 CLI 测试 + 19 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 149 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -49,6 +49,10 @@ node tools/fuzz.mjs --iterations 2000 --seed 12345
 
 # 一条命令跑完整条验证流水线
 node tools/ci.mjs
+
+# 直接用 CLI 跑 Loom 测试（默认 tests/loom，也可以传入文件或目录）
+node bin/loom.mjs test
+node bin/loom.mjs test tests/loom/basics.loom
 
 # 工程统计（文件/行数/指令/内置函数/提交数，写入 artifacts/stats.json）
 node tools/stats.mjs
@@ -114,7 +118,7 @@ dunno/
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── modules.mjs         21 条模块系统测试
 │   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
-│   ├── cli.mjs             命令行（run/disasm/repl/version）端到端测试
+│   ├── cli.mjs             命令行（run/test/disasm/repl/version）端到端测试
 │   ├── loom/               用 Loom 写的测试（断言 + 说明）
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出

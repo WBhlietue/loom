@@ -97,6 +97,33 @@ function check(name, predicate, detail) {
   check('disasm prints bytecode', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
 }
 
+// ---------------------------------------------------------------- test command
+
+{
+  const r = run(['test']);
+  const ok = r.status === 0 && r.stdout.includes('ok   tests/loom/basics.loom') && r.stdout.includes('5 passed, 0 failed');
+  check('test command runs tests/loom', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['test', 'tests/fixtures/cli-error.loom']);
+  const ok = r.status === 1 && r.stdout.includes('FAIL tests/fixtures/cli-error.loom') &&
+    r.stderr.includes('Runtime error') && r.stdout.includes('0 passed, 1 failed');
+  check('test command reports runtime failures', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['test', 'tests/fixtures/cli-syntax.loom']);
+  const ok = r.status === 1 && r.stdout.includes('FAIL') && r.stderr.includes('Syntax error');
+  check('test command reports syntax failures', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['test', 'no-such-directory']);
+  const ok = r.status === 1 && r.stderr.includes('no such file');
+  check('test command reports missing targets', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 // ---------------------------------------------------------------- repl
 
 {

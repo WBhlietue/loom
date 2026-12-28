@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Loom command line interface: run | repl | disasm | version | help
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VM, LoomRuntimeError } from '../src/vm.js';
 import { compileSource, compileModule } from '../src/index.js';
@@ -11,7 +11,7 @@ import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 
-const VERSION = '1.51.0';
+const VERSION = '1.52.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -27,6 +27,7 @@ Usage:
   loom <file.loom>            run a program
   loom run <file.loom>        run a program
   loom repl                   interactive prompt
+  loom test [dir|files...]    run .loom test files (default: tests/loom)
   loom disasm <file.loom>     print bytecode
   loom version                print version
   loom help                   show this message
@@ -92,6 +93,77 @@ function runFile(file, { disasm = false } = {}) {
     console.error(formatError(error));
     process.exitCode = 1;
   }
+}
+
+// -------------------------------------------------------------- loom test
+
+function collectLoomFiles(target) {
+  const full = resolve(process.cwd(), target);
+  let stat;
+  try {
+    stat = statSync(full);
+  } catch {
+    return null;
+  }
+  if (!stat.isDirectory()) return [full];
+  const out = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir).sort()) {
+      const p = join(dir, entry);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (entry.endsWith('.loom')) out.push(p);
+    }
+  };
+  walk(full);
+  return out;
+}
+
+function runTestFile(full) {
+  const source = readFileSync(full, 'utf8');
+  const vm = new VM({
+    stdout: () => {},
+    readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
+    writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    resolveModule,
+    compileModule,
+  });
+  const chunk = compileSource(source, { basePath: full });
+  vm.interpret(chunk);
+}
+
+function runTests(args) {
+  const targets = args.length > 0 ? args : ['tests/loom'];
+  const files = [];
+  for (const target of targets) {
+    const found = collectLoomFiles(target);
+    if (found === null) {
+      console.error(`loom test: no such file or directory '${target}'`);
+      process.exitCode = 1;
+      return;
+    }
+    files.push(...found);
+  }
+  if (files.length === 0) {
+    console.error('loom test: no .loom files found');
+    process.exitCode = 1;
+    return;
+  }
+  let passed = 0;
+  let failed = 0;
+  for (const full of files) {
+    const rel = relative(process.cwd(), full).replace(/\\/g, '/');
+    try {
+      runTestFile(full);
+      passed += 1;
+      console.log(`ok   ${rel}`);
+    } catch (error) {
+      failed += 1;
+      console.log(`FAIL ${rel}`);
+      console.error(formatError(error));
+    }
+  }
+  console.log(`\n${passed} passed, ${failed} failed`);
+  if (failed > 0) process.exitCode = 1;
 }
 
 async function repl() {
@@ -196,6 +268,8 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
   console.log(`loom ${VERSION}`);
 } else if (command === 'repl') {
   await repl();
+} else if (command === 'test') {
+  runTests(args.slice(1));
 } else if (command === 'run') {
   if (!args[1]) {
     console.error('loom run: missing file');
