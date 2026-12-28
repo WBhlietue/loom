@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.28.0 — 2026-12-28
+
+### Changed (performance)
+
+- `CALL` handles bound methods directly: the VM creates the method frame
+  itself (with `self` in local slot 0) instead of allocating an argument array
+  and re-entering `runLoop` through `callValue`.
+- `CALL_TAIL` through a bound method now rebinds the current frame to the
+  method closure too, so `return this.next()` is a proper tail call: method
+  recursion is constant-stack and no longer limited by `maxFrames`.
+- New benchmark `benchmarks/methods.loom` (500,000 method calls):
+  ~420 ms → ~350 ms here (noisy machine).
+- New tests: tail call through a method at depth 100,000, tail call through a
+  method with rest parameters, method calls with default parameters.
+  Suite is now 365 tests.
+
 ## 1.27.0 — 2026-12-28
 
 ### Added

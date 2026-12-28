@@ -269,7 +269,9 @@ const upvalues = proto.upvalues.map((u) =>
 
 ### 8.1 尾调用
 
-编译器在 `return f(args)` 且 `handlerDepth === 0`、`finallyStack` 为空时发射 `CALL_TAIL` 而不是 `CALL` + `RETURN`。运行时如果是闭包，VM 把当前帧就地"换绑"：`frame.closure = callee`、`frame.ip = 0`、重建 `locals`、清空 `handlers`，把实参单元装进去，操作数栈截断到原来的 `stackBase`，然后继续循环。帧数不增长，因此尾递归（包括互递归）不会触发 `maxFrames` 的栈溢出。非闭包（原生函数、类、绑定方法）直接调用得到结果后走与 `RETURN` 相同的返回路径。限制：在 `try`/`catch` 内或 `finally` 之前的 `return f(x)` 不做尾调用优化，因为异常需要被处理器接住、finally 需要执行；被优化掉的帧也不会出现在错误回溯里。
+编译器在 `return f(args)` 且 `handlerDepth === 0`、`finallyStack` 为空时发射 `CALL_TAIL` 而不是 `CALL` + `RETURN`。运行时如果是闭包，VM 把当前帧就地"换绑"：`frame.closure = callee`、`frame.ip = 0`、重建 `locals`、清空 `handlers`，把实参单元装进去，操作数栈截断到原来的 `stackBase`，然后继续循环。帧数不增长，因此尾递归（包括互递归）不会触发 `maxFrames` 的栈溢出。绑定方法（`this.next()`）也参与尾调用：帧换绑到方法闭包，`this` 放进第 0 个局部槽，实参从第 1 个槽开始，剩余参数照常收集。原生函数与类构造仍走普通调用得到结果后按 `RETURN` 返回。限制：在 `try`/`catch` 内或 `finally` 之前的 `return f(x)` 不做尾调用优化，因为异常需要被处理器接住、finally 需要执行；被优化掉的帧也不会出现在错误回溯里。
+
+普通 `CALL` 对绑定方法也直接建帧（把 `self` 写进第 0 个槽），不分配实参数组，也不经由 `callValue` 重新进入 `runLoop`——这显著减少了 `obj.method(...)` 的开销。
 
 ### 8.2 默认参数与剩余参数
 

@@ -680,6 +680,12 @@ check('for loop nested', 'let n = 0; for (let i = 0; i < 3; i += 1) { for (let j
 check('for loop single statement body', 'for (let i = 0; i < 2; i += 1) print(i);', '0\n1\n');
 check('for loop with destructuring init', 'let s = 0; for (let [a, b] = [1, 2]; a < 5; a += 1) { s += a + b; } print(s);', '18\n');
 
+// --------------------------------------------------- method calls (1.28)
+
+check('tail call through a method', 'class A { init(n) { this.n = n; } down() { if (this.n <= 0) return "done"; this.n -= 1; return this.down(); } } print(A(100000).down());', 'done\n');
+check('tail call through method keeps this and rest', 'class A { init() { this.t = 1; } go(n, ...xs) { if (n == 0) return len(xs) + this.t; return this.go(n - 1, "a"); } } print(A().go(100000));', '2\n');
+check('method call default parameters', 'class A { init() { this.base = 10; } add(x, y = this.base) { return x + y; } } print(A().add(5), A().add(5, 1));', '15 6\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

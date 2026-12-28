@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.27.0** ｜ 362 条核心测试 + 13 条模块测试 + 15 个黄金示例 + 9 个演练场示例，全部通过
+> 当前版本：**1.28.0** ｜ 365 条核心测试 + 13 条模块测试 + 15 个黄金示例 + 9 个演练场示例，全部通过
 
 ---
 
@@ -54,6 +54,7 @@
 | 1.25.0 | 命名导入 `import { a } from` 与导出列表 `export { a, b }`；模块测试 9 → 13 | 模块 +4 |
 | 1.26.0 | `examples/vm.loom`：用 Loom 写的迷你栈式虚拟机（汇编器 + `VM` 类），跑阶乘/素数/斐波那契 | 示例 14 → 15 |
 | 1.27.0 | C 风格 `for (init; cond; update)`（`init` 作用域覆盖循环、`continue` 跳 update） | +12 → 362 |
+| 1.28.0 | 方法调用优化：`CALL` 直接建方法帧；绑定方法也参与尾调用；新增 `methods` 基准 | +3 → 365 |
 
 ---
 
@@ -86,7 +87,7 @@
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 随机生成程序并执行、随机 token 汤喂给编译器、随机算术表达式对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
-| `tests/run.mjs` | 362 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 365 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 15 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 13 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 9 个内嵌示例 |
@@ -97,7 +98,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 362 passed, 0 failed
+Loom test suite: 365 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 Loom examples:  15 passed, 0 failed
 Loom playground: 9/9 embedded examples ran successfully
@@ -119,6 +120,7 @@ Coverage: 5698/6319 executed instructions (90.2%)
 | `benchmarks/loop.loom` | 200 万次循环 | ~506 ms | ~440 ms | ~340 ms |
 | `benchmarks/sort.loom` | 2 万个数字排序 | ~32 ms | ~27 ms | ~30 ms |
 | `benchmarks/tailrec.loom` | 100 万次尾递归求和 | 超出帧数限制 | 超出帧数限制 | ~250 ms |
+| `benchmarks/methods.loom` | 50 万次方法调用 | — | — | ~350 ms（优化前 ~420 ms） |
 
 `examples/raytrace.loom`：440×330、4 个球体 + 棋盘地面、阴影 + 反射，约 3 秒；PPM 经手写 PNG 编码器转换，并用独立解码器逐像素校验一致（145,200 像素，8,868 种颜色，亮度范围 12..255）。
 
@@ -162,7 +164,7 @@ Coverage: 5698/6319 executed instructions (90.2%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 362 passed, 0 failed
+node tests/run.mjs          # 365 passed, 0 failed
 node tests/modules.mjs      # 13 passed, 0 failed
 node tests/examples.mjs     # 13 passed, 0 failed
 node tests/playground.mjs   # 9/9 embedded examples
@@ -214,4 +216,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 362 条测试、13 条模块测试、15 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 365 条测试、13 条模块测试、15 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

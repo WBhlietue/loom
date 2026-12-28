@@ -1,0 +1,23 @@
+// Method calls in a tight loop.
+class Acc {
+  init() {
+    this.total = 0;
+  }
+
+  add(x) {
+    this.total += x;
+    return this.total;
+  }
+
+  get() {
+    return this.total;
+  }
+}
+
+let acc = Acc();
+let i = 0;
+while (i < 500000) {
+  acc.add(i % 7);
+  i = i + 1;
+}
+print(acc.get());

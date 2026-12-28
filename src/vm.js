@@ -344,9 +344,35 @@ export class VM {
             stack.length = base - 1;
             stack.push(this.instantiate(callee, args));
           } else if (callee instanceof BoundMethod) {
-            const args = stack.slice(base);
+            // Direct method frame: prepend the bound `this` instead of
+            // allocating an args array and re-entering runLoop through
+            // callValue. This is the hot path for `obj.method(...)`.
+            const target = callee.closure;
+            const calleeChunk = target.chunk;
+            const selfArgc = argc + 1;
+            if (selfArgc < calleeChunk.minArity) this.arityError(calleeChunk, selfArgc);
+            if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
+            const next = {
+              closure: target,
+              ip: 0,
+              argc: selfArgc,
+              locals: new Array(calleeChunk.maxLocals),
+              stackBase: base - 1,
+              handlers: [],
+            };
+            next.locals[0] = { value: callee.self };
+            for (let i = 1; i < calleeChunk.arity; i++) {
+              next.locals[i] = { value: i - 1 < argc ? stack[base + i - 1] : null };
+            }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < selfArgc; i++) rest.push(stack[base + i - 1]);
+              next.locals[calleeChunk.restSlot] = { value: rest };
+            }
             stack.length = base - 1;
-            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
+            this.frames.push(next);
+            frame = next;
+            chunk = calleeChunk;
           } else if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
             if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
@@ -424,6 +450,32 @@ export class VM {
           const base = stack.length - argc;
           const callee = stack[base - 1];
 
+          if (callee instanceof BoundMethod) {
+            // Tail call through a bound method: rebind this frame to the
+            // method closure with `this` as its first local.
+            const target = callee.closure;
+            const calleeChunk = target.chunk;
+            const selfArgc = argc + 1;
+            if (selfArgc < calleeChunk.minArity) this.arityError(calleeChunk, selfArgc);
+            frame.closure = target;
+            frame.ip = 0;
+            frame.argc = selfArgc;
+            frame.locals = new Array(calleeChunk.maxLocals);
+            frame.handlers = [];
+            frame.locals[0] = { value: callee.self };
+            for (let i = 1; i < calleeChunk.arity; i++) {
+              frame.locals[i] = { value: i - 1 < argc ? stack[base + i - 1] : null };
+            }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < selfArgc; i++) rest.push(stack[base + i - 1]);
+              frame.locals[calleeChunk.restSlot] = { value: rest };
+            }
+            stack.length = frame.stackBase;
+            chunk = calleeChunk;
+            break;
+          }
+
           if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
             if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
@@ -454,10 +506,6 @@ export class VM {
             const args = stack.slice(base);
             stack.length = base - 1;
             stack.push(this.instantiate(callee, args));
-          } else if (callee instanceof BoundMethod) {
-            const args = stack.slice(base);
-            stack.length = base - 1;
-            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
           } else {
             this.fail(`cannot call value of type ${typeName(callee)}`);
           }

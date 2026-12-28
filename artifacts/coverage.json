@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 7495,
-    "executed": 6645,
-    "percent": 88.65910607071382
+    "total": 7559,
+    "executed": 6705,
+    "percent": 88.70220928694272
   },
   "results": [
     {
@@ -695,6 +695,34 @@
           "name": "<main>",
           "total": 27,
           "covered": 27
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\methods.loom",
+      "total": 64,
+      "executed": 60,
+      "percent": 93.75,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 41,
+          "covered": 41
+        },
+        {
+          "name": "Acc.init",
+          "total": 6,
+          "covered": 6
+        },
+        {
+          "name": "Acc.add",
+          "total": 12,
+          "covered": 10
+        },
+        {
+          "name": "Acc.get",
+          "total": 5,
+          "covered": 3
         }
       ]
     },
