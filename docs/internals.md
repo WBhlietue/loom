@@ -232,7 +232,7 @@ class Chunk {
 - 命名空间导入：`import * as ns from "mod"` 与 `import "mod" as ns` 都编译成 `MAKE_MAP 0; IMPORT; MAP_SPREAD`，也就是把模块的导出映射**复制**成一个新的映射再绑定（`IMPORT` 压栈的是缓存的导出映射；`MAP_SPREAD` 把它的条目并入新映射）。`parseImport` 处理 `*` 形式；`parsePropertyName` 允许 `.`/`?.` 后面跟关键字，因此 `ns.default` 可读。
 - 默认 + 命名导入：`import d, { a, b as c } from "mod"` 解析成 `ImportDefaultNamed`（名字列表由 `parseImportNames` 解析，`ImportNamed` 共用它）；编译时只 `IMPORT` 一次，存进隐藏局部，再分别取 `"default"` 与各命名导出并用 `bindImportName` 绑定。
 - `toJson` 的实例支持：`convert()` 遇到 `LoomInstance` 时把它加入 `seen`（循环检测），若类（沿继承链）有 `toJson` 方法就调用它并转换返回值，否则把 `fields` 逐项转成对象；`seen` 在转换完成后移除。
-- 宿主文件钩子：VM 选项 `readFile` / `writeFile` / `appendFile` / `fileExists` 分别支撑 `readFile`、`writeFile`、`appendFile`、`exists`；没有对应钩子的宿主（如演练场、单元测试 VM）不会安装这些内置函数，或调用时得到 `... is not available in this host`。CLI、示例测试与覆盖率工具都提供了完整钩子（路径相对当前工作目录或仓库根）。
+- 宿主文件钩子：VM 选项 `readFile` / `writeFile` / `appendFile` / `fileExists` / `listDir` / `makeDir` 分别支撑 `readFile`、`writeFile`、`appendFile`、`exists`、`listDir`、`makeDir`；没有对应钩子的宿主（如演练场、单元测试 VM）不会安装这些内置函数，或调用时得到 `... is not available in this host`。CLI、示例测试与覆盖率工具都提供了完整钩子（路径相对当前工作目录或仓库根），其中 `listDir` 返回排好序的名字数组。
 - 数字字面量：`lexer.js` 的数字分支先看 `0x`/`0b`/`0o` 前缀，逐字符扫描对应数位（允许 `_`，但要求夹在数字之间），再检查紧随其后的字符是否仍是字母/数字/下划线（否则报 `invalid digit`）；十进制用宽松正则取整个记号，再用严格正则验证下划线位置，最后去掉 `_` 交给 `Number()`。
 - 带标签的块：`Labeled` 节点的子语句是 `Block` 时走 `compileLabeledBlock`，它把一个 `{ isBlock: true }` 的上下文压进 `c.loops`（复用 `breaks` 补丁表，标签由 `makeLoopContext` 从 `c.pendingLabel` 取走）；`break` 无标签时跳过 `isBlock` 项，`continue` 也不接受块标签，因此块不会改变原有循环语义。
 - `at`/`first`/`last`：直接读数组或字符串下标；`at` 把负下标换算成 `len + i`，越界返回 `nil`（不抛错），下标必须是整数。内置函数总数因此为 101。

@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.20.0 — 2026-12-29
+
+### Added
+
+- **`listDir(path)`** and **`makeDir(path)`** host builtins: `listDir` returns
+  a directory's entry names sorted lexicographically; `makeDir` creates a
+  directory recursively (already existing is fine) and returns `nil`.
+  - New VM hooks `listDir` / `makeDir` (wired in the CLI, example runner and
+    coverage tool; `runCapture` passes them through).
+  - Builtins: 102 → **104**.
+- 2 new CLI tests (now 49) and 2 new fixtures (`cli-dirs.loom`,
+  `cli-dirs-bad.loom`).
+- Docs: host I/O table rows, internals note.
+
 ## 2.19.0 — 2026-12-29
 
 ### Added

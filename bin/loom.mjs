@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Loom command line interface: run | repl | disasm | version | help
 
-import { readFileSync, writeFileSync, appendFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.19.0';
+const VERSION = '2.20.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -120,6 +120,8 @@ function runSource(source, basePath, { disasm = false } = {}) {
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
     appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
     fileExists: (p) => existsSync(resolve(process.cwd(), p)),
+    listDir: (p) => readdirSync(resolve(process.cwd(), p)).sort(),
+    makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     readLine: makeStdinReader(),
     resolveModule,
     compileModule,
@@ -169,6 +171,8 @@ function runTestFile(full) {
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
     appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
     fileExists: (p) => existsSync(resolve(process.cwd(), p)),
+    listDir: (p) => readdirSync(resolve(process.cwd(), p)).sort(),
+    makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     readLine: makeStdinReader(),
     resolveModule,
     compileModule,
@@ -226,6 +230,8 @@ async function repl() {
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
     appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
     fileExists: (p) => existsSync(resolve(process.cwd(), p)),
+    listDir: (p) => readdirSync(resolve(process.cwd(), p)).sort(),
+    makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     resolveModule,
     compileModule,
   });

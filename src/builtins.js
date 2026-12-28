@@ -941,6 +941,11 @@ export function installBuiltins(vm) {
       if (!vm.fileExists) vm.fail('exists is not available in this host');
       return vm.fileExists(target);
     });
+    def('listDir', 1, (vm, [path]) => {
+      const dir = toString(vm, path, 'listDir');
+      if (!vm.listDir) vm.fail('listDir is not available in this host');
+      return vm.listDir(dir);
+    });
   }
   if (vm.writeFile) {
     def('writeFile', 2, (vm, [path, text]) => {
@@ -950,6 +955,12 @@ export function installBuiltins(vm) {
     def('appendFile', 2, (vm, [path, text]) => {
       if (!vm.appendFile) vm.fail('appendFile is not available in this host');
       vm.appendFile(toString(vm, path, 'appendFile'), toString(vm, text, 'appendFile'));
+      return null;
+    });
+    def('makeDir', 1, (vm, [path]) => {
+      const dir = toString(vm, path, 'makeDir');
+      if (!vm.makeDir) vm.fail('makeDir is not available in this host');
+      vm.makeDir(dir);
       return null;
     });
   }

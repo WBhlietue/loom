@@ -2731,6 +2731,11 @@ function installBuiltins(vm) {
       if (!vm.fileExists) vm.fail('exists is not available in this host');
       return vm.fileExists(target);
     });
+    def('listDir', 1, (vm, [path]) => {
+      const dir = toString(vm, path, 'listDir');
+      if (!vm.listDir) vm.fail('listDir is not available in this host');
+      return vm.listDir(dir);
+    });
   }
   if (vm.writeFile) {
     def('writeFile', 2, (vm, [path, text]) => {
@@ -2740,6 +2745,12 @@ function installBuiltins(vm) {
     def('appendFile', 2, (vm, [path, text]) => {
       if (!vm.appendFile) vm.fail('appendFile is not available in this host');
       vm.appendFile(toString(vm, path, 'appendFile'), toString(vm, text, 'appendFile'));
+      return null;
+    });
+    def('makeDir', 1, (vm, [path]) => {
+      const dir = toString(vm, path, 'makeDir');
+      if (!vm.makeDir) vm.fail('makeDir is not available in this host');
+      vm.makeDir(dir);
       return null;
     });
   }
@@ -5200,6 +5211,8 @@ class VM {
     this.writeFile = options.writeFile || null;
     this.appendFile = options.appendFile || null;
     this.fileExists = options.fileExists || null;
+    this.listDir = options.listDir || null;
+    this.makeDir = options.makeDir || null;
     this.readLine = options.readLine || null;
     this.randomState = null;
     this.maxFrames = options.maxFrames || 4000;
@@ -6582,6 +6595,8 @@ function runCapture(source, options = {}) {
     writeFile: options.writeFile,
     appendFile: options.appendFile,
     fileExists: options.fileExists,
+    listDir: options.listDir,
+    makeDir: options.makeDir,
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,

@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.19.0** ｜ 961 条核心测试 + 43 条模块测试 + 47 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.20.0** ｜ 961 条核心测试 + 43 条模块测试 + 49 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**155 个工程文件、约 20,120 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**77 条字节码指令**、**102 个内置函数**、**89 个 `.loom` 源文件**、**约 6,659 行核心实现**。
+最终的量化规模：**155 个工程文件、约 20,120 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**77 条字节码指令**、**104 个内置函数**、**91 个 `.loom` 源文件**、**约 6,659 行核心实现**。
 
 ---
 
@@ -148,6 +148,7 @@
 | 2.17.0 | 优化器融合 `CONST k; INDEX_GET` → `INDEX_CONST`（指令 76 → 77）；新基准 index.loom（~137 → ~135 ms） | 核心 +6 → 952；CLI +1 → 47 |
 | 2.18.0 | 示例 `astar.loom`：A* 与 Dijkstra 对比（同一网格，代价 18，访问 30 vs 57 节点） | 示例 26 → 27 |
 | 2.19.0 | 内置 `seedRandom(n)`：让 `random()` 改用确定性 Park–Miller 生成器 | 内置 101 → 102；核心 +9 → 961 |
+| 2.20.0 | 宿主内置 `listDir(path)`（排序名字列表）与 `makeDir(path)`（递归建目录） | 内置 102 → 104；CLI 47 → 49 |
 
 ---
 
@@ -162,7 +163,7 @@
 - **类**：`init` 构造器、方法、`this`（可在闭包中捕获）、单继承、`extends`、`super(...)`、`super.method(...)`、静态方法（独立方法表、沿继承链查找）、字段遮蔽方法、实例绑定方法缓存、实例支持 `len/keys/values/has/del/下标/for..in`。
 - **模块**：`import "path" as name;`、`import { a, b } from "path"`、`export let/const/fn/class`、`export { a, b }`、重导出 `export { a } from` 与 `export * from`、模块局部作用域、按路径缓存且只执行一次、循环导入检测、相对路径、省略 `.loom` 扩展名。
 - **字符串**：单引号纯字符串、双引号模板 `${expr}`（任意表达式、嵌套模板、跨行、`\$` 转义）、7 种转义。
-- **标准库**（102 个内置）：核心（含 `assert`/`error`、`parseJson`/`toJson`）、集合与高阶函数（`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`）、字符串（`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd` 等）、数学（`toFixed/clamp/trunc/sign/...`）、宿主 I/O。
+- **标准库**（104 个内置）：核心（含 `assert`/`error`、`parseJson`/`toJson`）、集合与高阶函数（`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`）、字符串（`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd` 等）、数学（`toFixed/clamp/trunc/sign/...`）、宿主 I/O。
 - **错误报告**：`Syntax error at line N: ...`、`Runtime error: ...` 后附 `at <fn> (line N)` 调用栈。
 - **单行/多行 REPL**：`repl` 模式把最后一条表达式编译成返回值、未闭合结构自动续行、全局变量跨语句保留。
 - **优化**：常量折叠（不折叠会抛错的表达式，且不跨跳转目标）、`CONST;POP` 删除、跳转串联、删除跳转到下一条指令的无条件跳转、增量赋值融合（`ADD/SUB_LOCAL_IMM`/`ADD/SUB_GLOBAL_IMM`）；所有跳转目标（包括 `TRY` 的捕获目标）在代码缩短后重映射。
@@ -197,7 +198,7 @@
 ```
 Loom test suite: 961 passed, 0 failed
 Loom modules:   43 passed, 0 failed
-Loom CLI:       47 passed, 0 failed
+Loom CLI:       49 passed, 0 failed
 Loom examples:  27 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~198 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -275,7 +276,7 @@ node tests/run.mjs          # 961 passed, 0 failed
 node tests/modules.mjs      # 43 passed, 0 failed
 node tests/examples.mjs     # 27 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 47 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 49 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json
@@ -306,7 +307,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 命令行 `bin/` | 1 个文件，约 400 行 |
 | 基准 `benchmarks/` | 12 个文件，约 172 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 155 个文件，约 20,120 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 77 / 102 / 89 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 77 / 104 / 91 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 229 KB |
 | git 提交 | 164 次（v1.0.0 → v2.19.0） |
 

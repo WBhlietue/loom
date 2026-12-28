@@ -32,6 +32,8 @@ for (const file of files) {
     writeFile: (p, text) => writeFileSync(path.resolve(root, p), text, 'utf8'),
     appendFile: (p, text) => appendFileSync(path.resolve(root, p), text, 'utf8'),
     fileExists: (p) => existsSync(path.resolve(root, p)),
+    listDir: (p) => readdirSync(path.resolve(root, p)).sort(),
+    makeDir: (p) => mkdirSync(path.resolve(root, p), { recursive: true }),
   });
 
   let text;

@@ -3,7 +3,7 @@
 // Runs each program in a fresh VM with `coverage: true` and aggregates the
 // executed-instruction bitmaps per chunk.
 
-import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { VM } from '../src/vm.js';
@@ -31,6 +31,8 @@ function runFile(file) {
     writeFile: (p, text) => writeFileSync(path.resolve(root, p), text, 'utf8'),
     appendFile: (p, text) => appendFileSync(path.resolve(root, p), text, 'utf8'),
     fileExists: (p) => existsSync(path.resolve(root, p)),
+    listDir: (p) => readdirSync(path.resolve(root, p)).sort(),
+    makeDir: (p) => mkdirSync(path.resolve(root, p), { recursive: true }),
   });
   vm.interpret(chunk);
 

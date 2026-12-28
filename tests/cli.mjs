@@ -330,6 +330,20 @@ const ok = r.status === 1 && r.stderr.includes('exists expects a string, got num
 check('exists rejects a non-string path', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
 }
 
+{
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'loom-cli-dirs-'));
+const r = run(['run', path.join(root, 'tests', 'fixtures', 'cli-dirs.loom')], { cwd: tmp });
+const ok = r.status === 0 && r.stdout === '["a.txt", "b.txt", "deeper"]\ntrue\n3\n1\n';
+check('makeDir and listDir', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+rmSync(tmp, { recursive: true, force: true });
+}
+
+{
+const r = run(['run', 'tests/fixtures/cli-dirs-bad.loom']);
+const ok = r.status === 1 && r.stderr.includes('listDir expects a string, got number');
+check('listDir rejects a non-string path', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

@@ -1,0 +1,9 @@
+// Exercises listDir/makeDir; run with the cwd set to a temp directory.
+makeDir("sub/deeper");
+writeFile("sub/a.txt", "a");
+writeFile("sub/b.txt", "b");
+print(listDir("sub"));
+print(exists("sub/deeper"));
+makeDir("sub");
+print(len(listDir("sub")));
+print(len(listDir(".")));

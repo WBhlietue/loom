@@ -45,6 +45,8 @@ export class VM {
     this.writeFile = options.writeFile || null;
     this.appendFile = options.appendFile || null;
     this.fileExists = options.fileExists || null;
+    this.listDir = options.listDir || null;
+    this.makeDir = options.makeDir || null;
     this.readLine = options.readLine || null;
     this.randomState = null;
     this.maxFrames = options.maxFrames || 4000;
