@@ -723,7 +723,15 @@ export class VM {
 
         case OP.GET_PROP: {
           const object = stack.pop();
-          stack.push(this.getProp(object, chunk.constants[ins.a]));
+          const name = chunk.constants[ins.a];
+          if (object instanceof Map) {
+            // One hash lookup instead of has()+get() (Loom values are never
+            // JS `undefined`, so `undefined` means "missing").
+            const value = object.get(name);
+            stack.push(value === undefined ? null : value);
+            break;
+          }
+          stack.push(this.getProp(object, name));
           break;
         }
 
@@ -1155,10 +1163,12 @@ export class VM {
       return object[i];
     }
     if (object instanceof Map) {
-      return object.has(index) ? object.get(index) : null;
+      const value = object.get(index);
+      return value === undefined ? null : value;
     }
     if (object instanceof LoomInstance) {
-      return object.fields.has(index) ? object.fields.get(index) : null;
+      const value = object.fields.get(index);
+      return value === undefined ? null : value;
     }
     this.fail(`cannot index value of type ${typeName(object)}`);
   }

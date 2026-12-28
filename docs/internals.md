@@ -235,6 +235,7 @@ class Chunk {
 - 数字字面量：`lexer.js` 的数字分支先看 `0x`/`0b`/`0o` 前缀，逐字符扫描对应数位（允许 `_`，但要求夹在数字之间），再检查紧随其后的字符是否仍是字母/数字/下划线（否则报 `invalid digit`）；十进制用宽松正则取整个记号，再用严格正则验证下划线位置，最后去掉 `_` 交给 `Number()`。
 - 带标签的块：`Labeled` 节点的子语句是 `Block` 时走 `compileLabeledBlock`，它把一个 `{ isBlock: true }` 的上下文压进 `c.loops`（复用 `breaks` 补丁表，标签由 `makeLoopContext` 从 `c.pendingLabel` 取走）；`break` 无标签时跳过 `isBlock` 项，`continue` 也不接受块标签，因此块不会改变原有循环语义。
 - `at`/`first`/`last`：直接读数组或字符串下标；`at` 把负下标换算成 `len + i`，越界返回 `nil`（不抛错），下标必须是整数。内置函数总数因此为 101。
+- 映射读取单次哈希：`GET_PROP` 对映射（以及 `indexGet` 对映射/实例字段）只做一次 `Map.get`，用 `undefined` 表示“缺失”再换成 `nil`（Loom 值里不会出现 JS `undefined`），省掉原来的 `has` + `get` 两次哈希查找。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

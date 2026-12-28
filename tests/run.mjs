@@ -1467,6 +1467,14 @@ checkError('at expects a list or string', 'at(1, 0);', 'at expects a list or str
 checkError('first expects a list or string', 'first(1);', 'first expects a list or string, got number');
 checkError('last expects a list or string', 'last({});', 'last expects a list or string, got map');
 
+// ------------------------------------------- single-lookup map access (2.16)
+
+check('nil map values stay nil', 'let m = {a: nil}; print(m.a, m["a"], m.a == nil);', 'nil nil true\n');
+check('missing map keys stay nil', 'let m = {a: 1}; print(m.zz, m["zz"]);', 'nil nil\n');
+check('nil instance fields stay nil', 'class A { x = nil; } print(A().x, A().x == nil);', 'nil true\n');
+check('has still sees nil values', 'print(has({a: nil}, "a"), has({}, "a"));', 'true false\n');
+check('map keys of other types still work', 'let m = {}; m[1] = "one"; m[true] = "yes"; print(m[1], m[true], m[2]);', 'one yes nil\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

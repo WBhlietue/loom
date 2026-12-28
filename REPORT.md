@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.15.0** ｜ 941 条核心测试 + 43 条模块测试 + 46 条 CLI 测试 + 26 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.16.0** ｜ 946 条核心测试 + 43 条模块测试 + 46 条 CLI 测试 + 26 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -144,6 +144,7 @@
 | 2.13.0 | 数字字面量：`0x`/`0b`/`0o` 进制前缀与 `_` 分隔符（十进制、进制、指数都可用） | +15 → 921 |
 | 2.14.0 | 带标签的块 `name: { ... break name; }`（块不算循环，`continue` 跳过块） | +9 → 930 |
 | 2.15.0 | 内置 `at(x, i)`（支持负下标）、`first(x)`、`last(x)` | 内置 98 → 101；核心 +11 → 941 |
+| 2.16.0 | 映射读取单次哈希（`GET_PROP`/`indexGet` 用 `Map.get` + undefined 判定）：props 基准 ~159 → ~140 ms | +5 → 946 |
 
 ---
 
@@ -178,7 +179,7 @@
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（16 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行；接入 CI 第 11 步 |
-| `tests/run.mjs` | 941 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 946 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 26 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 43 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 197 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
@@ -191,7 +192,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 941 passed, 0 failed
+Loom test suite: 946 passed, 0 failed
 Loom modules:   43 passed, 0 failed
 Loom CLI:       46 passed, 0 failed
 Loom examples:  26 passed, 0 failed
@@ -219,7 +220,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 | `benchmarks/tailrec.loom` | 100 万次尾递归求和 | 超出帧数限制 | 超出帧数限制 | ~250 ms |
 | `benchmarks/methods.loom` | 50 万次方法调用 | — | — | ~350 ms（优化前 ~420 ms） |
 | `benchmarks/forin.loom` | `for..in` 遍历 100 万个元素求和 | — | — | ~250 ms |
-| `benchmarks/props.loom` | 50 万次映射属性读取（200 万次 GET_PROP） | — | — | ~180 ms |
+| `benchmarks/props.loom` | 50 万次映射属性读取（200 万次 GET_PROP） | — | — | ~140 ms（best of 9；单次哈希查找） |
 | `benchmarks/concat.loom` | 20 万次字符串拼接 | — | — | ~24 ms（best of 7） |
 | `benchmarks/native.loom` | 40 万次 `len` 内置调用 | — | — | ~82 ms（best of 7） |
 | `benchmarks/mapiter.loom` | 遍历 1 万个键的映射（快照迭代，O(n)） | — | — | ~15 ms（best of 3） |
@@ -266,7 +267,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 941 passed, 0 failed
+node tests/run.mjs          # 946 passed, 0 failed
 node tests/modules.mjs      # 43 passed, 0 failed
 node tests/examples.mjs     # 26 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)

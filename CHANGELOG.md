@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.16.0 — 2026-12-29
+
+### Changed (performance)
+
+- **Map property/index reads do one hash lookup instead of two**: `GET_PROP`
+  on a map now uses a single `Map.get` and treats `undefined` as "missing"
+  (Loom values never are JS `undefined`); `indexGet` does the same for maps
+  and instance fields.
+  - A/B (best of 9): `benchmarks/props.loom` 156.5–159.0 ms → **134.4–141.3
+    ms** (~12%); an ad-hoc 500k-iteration `m["a"]` loop 154.5–156.3 ms →
+    147.0–148.1 ms (~5%).
+  - Tried and reverted: inlining the instance path of `GET_PROP` and caching
+    getter lookups per class — no measurable change on `methods.loom`
+    (267–270 ms baseline vs 269–276 ms with the change).
+- 5 new core tests (now 946) guarding nil values, missing keys and non-string
+  keys.
+- Docs: internals note, benchmark table.
+
 ## 2.15.0 — 2026-12-29
 
 ### Added
