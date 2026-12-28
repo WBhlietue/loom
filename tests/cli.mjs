@@ -359,6 +359,18 @@ check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JS
 // ---------------------------------------------------------------- time
 
 {
+  const r = run(['test', 'tests/fixtures/cli-asserts.loom']);
+  const ok = r.status === 0 && r.stdout.includes('ok   tests/fixtures/cli-asserts.loom (3 asserts)') && r.stdout.includes('1 passed, 0 failed');
+  check('test reports the executed assert count', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['test', 'tests/loom']);
+  const ok = r.status === 0 && /ok   tests\/loom\/basics\.loom \(\d+ asserts\)/.test(r.stdout) && r.stdout.includes('5 passed, 0 failed');
+  check('test reports assert counts for the self-test suite', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
+}
+
+{
   const r = run(['time', 'examples/fib.loom']);
   const ok = r.status === 0 && r.stdout.includes('fib(78) = 8944394323791464') && /loom time: [0-9]+\.[0-9] ms/.test(r.stderr);
   check('time command runs the file and reports ms on stderr', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);

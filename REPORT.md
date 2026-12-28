@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.51.0** ｜ 1096 条核心测试 + 46 条模块测试 + 64 条 CLI 测试 + 33 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.52.0** ｜ 1096 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 33 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -180,6 +180,7 @@
 | 2.49.0 | 内置 `stackTrace()`：当前调用栈（最内层在前，`at name (line N)`，与错误帧同格式）；内置 113 → 114 | +6 → 1096 |
 | 2.50.0 | 食谱新增 2 个（运算符小抄、调试与栈回溯），共 18 个食谱 / 16 个可运行 `loom` 代码块 | 文档 +2 食谱 |
 | 2.51.0 | 示例 `csv.loom`：CSV 解析（引号/转义）与对齐报表（列宽、`-+-` 分隔线、合计与平均） | 示例 32 → 33 |
+| 2.52.0 | `loom test` 与 Loom 自测报告实际执行的断言数（`vm.assertCount`；`runCapture` 返回 vm） | CLI 64 → 66 |
 
 ---
 
@@ -217,7 +218,7 @@
 | `tests/run.mjs` | 1096 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 33 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 46 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出、副作用导入） |
-| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 212 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
+| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、211 个 `assert(...)`（VM 计数的实际执行数），覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
 | `benchmarks/run.mjs` | 12 个基准并写 `benchmarks/results.json`；`--repeat N` 取 N 次最好成绩（`results.json` 记录 `repeat`） |
@@ -229,9 +230,9 @@
 ```
 Loom test suite: 1096 passed, 0 failed
 Loom modules:   46 passed, 0 failed
-Loom CLI:       64 passed, 0 failed
+Loom CLI:       66 passed, 0 failed
 Loom examples:  33 passed, 0 failed
-Loom self-tests: 6 files passed, 0 failed (~212 assert calls)
+Loom self-tests: 6 files passed, 0 failed (211 assertions executed)
 Loom playground: 11/11 embedded examples ran successfully
 
 Fuzz report (seed 12345, 2000 iterations)
@@ -308,7 +309,7 @@ node tests/run.mjs          # 1096 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 33 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 64 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 66 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

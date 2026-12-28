@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.52.0 — 2026-12-29
+
+### Added
+
+- **Assert counts in the test runners**: the `assert` builtin increments
+  `vm.assertCount`; `loom test` prints `ok   <file> (N asserts)` per file
+  (`(exit 0)` for files that end with `exit(0)`), and `tests/loom.mjs` reports
+  the executed assertion count (`211 assertions executed in the suite`) instead
+  of a source-text estimate. `runCapture` now also returns the `vm`.
+- 2 new CLI tests (now 66) and 1 new fixture (`cli-asserts.loom`).
+- Docs: internals note, README/REPORT counts.
+
 ## 2.51.0 — 2026-12-29
 
 ### Added

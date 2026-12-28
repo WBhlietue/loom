@@ -196,6 +196,7 @@ export function installBuiltins(vm) {
   });
 
   def('assert', -1, (vm, args) => {
+    vm.assertCount += 1;
     if (args.length < 1) vm.fail('assert expects at least one argument');
     if (!truthy(args[0])) vm.fail(args.length > 1 ? show(args[1]) : 'assertion failed');
     return null;

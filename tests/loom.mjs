@@ -49,8 +49,8 @@ for (const file of files) {
     failures.push(`${file}: ${result.error.name}: ${result.error.message}`);
   } else {
     passed++;
-    // An approximate count: at least one assertion per assert( in the source.
-    assertionsRun += (source.match(/\bassert\(/g) || []).length;
+    // The VM counts the `assert` builtin calls it executed.
+    assertionsRun += result.vm ? result.vm.assertCount : 0;
     if (verbose) console.log(`  ok   ${file} (${source.split('\n').length} lines)`);
   }
 }
@@ -65,6 +65,6 @@ if (!negative.error || !String(negative.error.message).includes('one is not two'
 }
 
 console.log(`\nLoom self-tests: ${passed} files passed, ${failed} failed`);
-if (assertionsRun > 0) console.log(`  (about ${assertionsRun} assert() calls in the suite)`);
+if (assertionsRun > 0) console.log(`  (${assertionsRun} assertions executed in the suite)`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

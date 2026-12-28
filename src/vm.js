@@ -56,6 +56,7 @@ export class VM {
     this.compileModule = options.compileModule || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
+    this.assertCount = 0;
     this.noopInit = new NativeFn('init', -1, () => null);
     installBuiltins(this);
   }

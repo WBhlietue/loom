@@ -2078,6 +2078,7 @@ function installBuiltins(vm) {
   });
 
   def('assert', -1, (vm, args) => {
+    vm.assertCount += 1;
     if (args.length < 1) vm.fail('assert expects at least one argument');
     if (!truthy(args[0])) vm.fail(args.length > 1 ? show(args[1]) : 'assertion failed');
     return null;
@@ -5536,6 +5537,7 @@ class VM {
     this.compileModule = options.compileModule || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
+    this.assertCount = 0;
     this.noopInit = new NativeFn('init', -1, () => null);
     installBuiltins(this);
   }
@@ -7004,9 +7006,9 @@ function runCapture(source, options = {}) {
   });
   try {
     const value = vm.interpret(compileSource(source));
-    return { value, output: chunks.join(''), error: null };
+    return { value, output: chunks.join(''), error: null, vm };
   } catch (error) {
-    return { value: undefined, output: chunks.join(''), error };
+    return { value: undefined, output: chunks.join(''), error, vm };
   }
 }
 

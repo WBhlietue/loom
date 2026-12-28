@@ -42,8 +42,8 @@ export function runCapture(source, options = {}) {
   });
   try {
     const value = vm.interpret(compileSource(source));
-    return { value, output: chunks.join(''), error: null };
+    return { value, output: chunks.join(''), error: null, vm };
   } catch (error) {
-    return { value: undefined, output: chunks.join(''), error };
+    return { value: undefined, output: chunks.join(''), error, vm };
   }
 }
