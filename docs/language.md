@@ -37,6 +37,8 @@ node bin/loom.mjs disasm examples/fizzbuzz.loom # 查看字节码
 node tests/run.mjs                             # 运行测试
 ```
 
+REPL 命令：`.help`、`.globals`、`.load FILE`、`.time`（切换每次求值的计时输出）、`.clear`、`.exit`。
+
 ---
 
 ## 1. 词法

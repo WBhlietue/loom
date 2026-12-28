@@ -211,6 +211,24 @@ function check(name, predicate, detail) {
   check('repl .help mentions .load', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
+{
+  const r = run(['repl'], { input: '.time\n1 + 1\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('timing: on') && r.stdout.includes('2') && /\d+\.\d ms/.test(r.stdout);
+  check('repl .time toggles timing output', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['repl'], { input: '.time\n.time\n1 + 1\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('timing: off') && !/\d+\.\d ms/.test(r.stdout);
+  check('repl .time can be turned off again', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['repl'], { input: '.help\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('.time');
+  check('repl .help mentions .time', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
 // ------------------------------------------------------------------ exit
 
 {

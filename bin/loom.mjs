@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -232,6 +232,7 @@ async function repl() {
   });
 
   let buffer = '';
+  let timing = false;
   rl.prompt();
 
   rl.on('line', (line) => {
@@ -243,7 +244,13 @@ async function repl() {
         return;
       }
       if (trimmed === '.help') {
-        console.log('  .exit      quit\n  .globals   list global names\n  .load FILE load and run a file in this session\n  .clear     clear the input buffer');
+        console.log('  .exit      quit\n  .globals   list global names\n  .load FILE load and run a file in this session\n  .time      toggle timing of each evaluation\n  .clear     clear the input buffer');
+        rl.prompt();
+        return;
+      }
+      if (trimmed === '.time') {
+        timing = !timing;
+        console.log(`timing: ${timing ? 'on' : 'off'}`);
         rl.prompt();
         return;
       }
@@ -317,8 +324,10 @@ async function repl() {
     buffer = '';
 
     try {
+      const started = timing ? performance.now() : 0;
       const value = vm.interpret(chunk);
       if (value !== null && value !== undefined) console.log(show(value));
+      if (timing) console.log(`(${(performance.now() - started).toFixed(1)} ms)`);
     } catch (error) {
       if (error instanceof LoomExit) {
         rl.close();

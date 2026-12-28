@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.2.0** ｜ 861 条核心测试 + 30 条模块测试 + 41 条 CLI 测试 + 25 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.3.0** ｜ 861 条核心测试 + 30 条模块测试 + 44 条 CLI 测试 + 25 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -131,6 +131,7 @@
 | 2.0.0 | 里程碑发布（纯增量、无破坏性改动）：类字段/静态/访问器/`super`/`str()`/`iter()`/`defer`/解构 catch/多值 case/`++`/`||=`/多声明符/`format`/`input`/`exit` 等；审计工具与站点 | 测试数不变 |
 | 2.1.0 | `format` 宽度/对齐说明（`{:>6}`/`{:<6}`/`{:^6}`/`{:04}`，可与索引组合） | +14 → 861 |
 | 2.2.0 | 示例 `fractal.loom`：递归二叉树 → SVG（cos/sin、format、writeFile） | 示例 24 → 25 |
+| 2.3.0 | REPL `.time` 命令：切换每次求值的计时输出（`.help` 列出） | CLI 41 → 44 |
 
 ---
 
@@ -180,7 +181,7 @@
 ```
 Loom test suite: 861 passed, 0 failed
 Loom modules:   30 passed, 0 failed
-Loom CLI:       41 passed, 0 failed
+Loom CLI:       44 passed, 0 failed
 Loom examples:  25 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~187 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -256,7 +257,7 @@ node tests/run.mjs          # 861 passed, 0 failed
 node tests/modules.mjs      # 30 passed, 0 failed
 node tests/examples.mjs     # 25 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 41 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 44 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

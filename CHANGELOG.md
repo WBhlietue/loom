@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.3.0 — 2026-12-29
+
+### Added
+
+- **REPL `.time` command**: toggles timing output; each evaluated input then
+  prints `(<n> ms)` after its value. `.help` lists it; `.time` twice turns it
+  off again.
+- 3 new CLI tests (now 44).
+- Docs: README REPL command list, language reference quick-run note.
+
 ## 2.2.0 — 2026-12-29
 
 ### Added
