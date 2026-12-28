@@ -77,6 +77,8 @@ const OP = Object.freeze({
   SUB_GLOBAL_IMM: 67,
   IN: 68,
   MAP_SPREAD: 69,
+  LIST_REST: 70,
+  MAP_REST: 71,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -661,6 +663,18 @@ class Parser {
     const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
+        if (this.at('op', '...')) {
+          this.advance();
+          const name = this.expect('ident', undefined, 'rest binding name');
+          elements.push({
+            rest: true,
+            pattern: { kind: 'ident', name: name.value, line: name.line },
+            default: null,
+          });
+          this.match('op', ',');
+          if (!this.at('op', ']')) this.error('a rest element must be the last pattern element', name);
+          break;
+        }
         elements.push(this.parsePatternBinding());
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
@@ -678,6 +692,17 @@ class Parser {
     const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
+        if (this.at('op', '...')) {
+          this.advance();
+          const name = this.expect('ident', undefined, 'rest binding name');
+          pairs.push({
+            rest: true,
+            binding: { pattern: { kind: 'ident', name: name.value, line: name.line }, default: null },
+          });
+          this.match('op', ',');
+          if (!this.at('op', '}')) this.error('a rest element must be the last pattern element', name);
+          break;
+        }
         const keyTok = this.expect('ident', undefined, 'pattern property');
         const key = typeof keyTok.value === 'string' ? keyTok.value : String(keyTok.value);
         let binding;
@@ -1319,6 +1344,19 @@ class Parser {
         if (this.match('op', '...')) {
           const argument = this.parseExpression();
           pairs.push({ spread: true, argument, line: argument.line });
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
+        if (this.at('op', '[')) {
+          this.advance();
+          const key = this.parseExpression();
+          this.expect('op', ']', "']'");
+          this.expect('op', ':', "':'");
+          const value = this.parseExpression();
+          pairs.push({ key, value, computed: true });
           if (this.match('op', ',')) {
             if (this.at('op', '}')) break;
             continue;
@@ -2959,6 +2997,14 @@ function emitPatternDefault(c, defaultValue, line) {
 // Binds one pattern element (`binding` = { pattern, default }) read from
 // `sourceSlot` under `key`.
 function emitPatternBinding(c, binding, key, sourceSlot, isConst, line) {
+  if (binding.rest) {
+    // `[a, ...rest] = xs`: the rest binding gets the slice of the source from
+    // this position onwards (a list, or a string when destructuring a string).
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.LIST_REST, line, key);
+    emitPatternBindValue(c, binding.pattern, isConst, line);
+    return;
+  }
   c.emit(OP.GET_LOCAL, line, sourceSlot);
   c.emit(OP.CONST, line, c.chunk.constant(key));
   c.emit(OP.INDEX_GET_SOFT, line);
@@ -2984,7 +3030,18 @@ function emitPatternChildren(c, pattern, sourceSlot, isConst, line) {
     }
     return;
   }
+  const excluded = [];
   for (const pair of pattern.pairs) {
+    if (!pair.rest) excluded.push(pair.key);
+  }
+  for (const pair of pattern.pairs) {
+    if (pair.rest) {
+      // `{a, ...rest} = obj`: copy the source without the explicitly named keys.
+      c.emit(OP.GET_LOCAL, line, sourceSlot);
+      c.emit(OP.MAP_REST, line, c.chunk.constant(excluded));
+      emitPatternBindValue(c, pair.binding.pattern, isConst, line);
+      continue;
+    }
     emitPatternBinding(c, pair.binding, pair.key, sourceSlot, isConst, line);
   }
 }
@@ -4152,12 +4209,73 @@ function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
     }
     return;
   }
+  const excluded = [];
   for (const pair of pattern.pairs) {
+    if (pair.spread) continue;
+    if (pair.key.type !== 'StringLit' && pair.key.type !== 'NumberLit') {
+      syntaxError('computed keys are not supported in destructuring assignment', pattern.line);
+    }
+    excluded.push(pair.key.value);
+  }
+  for (const pair of pattern.pairs) {
+    if (pair.spread) {
+      // Rest target in a map destructuring assignment: `({a, ...rest} = obj)`.
+      const inner = pair.argument;
+      if (inner.type !== 'Ident') syntaxError('rest element target must be a variable', line);
+      const r = resolve(c, inner.name);
+      if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+      c.emit(OP.GET_LOCAL, line, sourceSlot);
+      c.emit(OP.MAP_REST, line, c.chunk.constant(excluded));
+      emitIdentStore(c, inner.name, r, line);
+      c.emit(OP.POP, line);
+      continue;
+    }
     emitPatternAssignOne(c, pair.value, pair.key.value, sourceSlot, line);
   }
 }
 
 function emitPatternAssignOne(c, target, key, sourceSlot, line) {
+  // Default value in a destructuring assignment: `[a, b = 5] = [1]` — the
+  // right-hand side is evaluated only when the element is nil.
+  if (target.type === 'Assign' && !target.op) {
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.CONST, line, c.chunk.constant(key));
+    c.emit(OP.INDEX_GET_SOFT, line);
+    c.emit(OP.DUP, line);
+    c.emit(OP.CONST, line, c.chunk.constant(null));
+    c.emit(OP.EQ, line);
+    const jumpKeep = c.emit(OP.JUMP_IF_FALSE, line, 0);
+    c.emit(OP.POP, line);
+    compileExpr(c, target.value);
+    c.chunk.code[jumpKeep].a = c.chunk.code.length;
+    const inner = target.target;
+    if (inner.type === 'Ident') {
+      const r = resolve(c, inner.name);
+      if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+      emitIdentStore(c, inner.name, r, line);
+      c.emit(OP.POP, line);
+      return;
+    }
+    if (inner.type === 'ListLit' || inner.type === 'MapLit') {
+      const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, line);
+      c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+      emitPatternAssignChildren(c, inner, tempSlot, line);
+      return;
+    }
+    syntaxError('invalid destructuring assignment target', line);
+  }
+  if (target.type === 'Spread') {
+    // Rest element in a destructuring assignment: `[a, ...rest] = xs`.
+    const inner = target.argument;
+    if (inner.type !== 'Ident') syntaxError('rest element target must be a variable', line);
+    const r = resolve(c, inner.name);
+    if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.LIST_REST, line, key);
+    emitIdentStore(c, inner.name, r, line);
+    c.emit(OP.POP, line);
+    return;
+  }
   if (target.type === 'ListLit' || target.type === 'MapLit') {
     c.emit(OP.GET_LOCAL, line, sourceSlot);
     c.emit(OP.CONST, line, c.chunk.constant(key));
@@ -4736,6 +4854,28 @@ class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.LIST_REST: {
+          // `[a, ...rest] = xs`: slice the source from index `a` onwards.
+          const value = stack.pop();
+          if (Array.isArray(value)) stack.push(value.slice(ins.a));
+          else if (typeof value === 'string') stack.push(value.slice(ins.a));
+          else this.fail(`rest element expects a list or string, got ${typeName(value)}`);
+          break;
+        }
+
+        case OP.MAP_REST: {
+          // `{a, ...rest} = obj`: copy the source without the excluded keys.
+          const source = stack.pop();
+          if (!(source instanceof Map)) this.fail(`map rest expects a map, got ${typeName(source)}`);
+          const excluded = chunk.constants[ins.a];
+          const out = new Map();
+          for (const [key, value] of source) {
+            if (!excluded.includes(key)) out.set(key, value);
+          }
+          stack.push(out);
           break;
         }
 
