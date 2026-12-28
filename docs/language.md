@@ -459,14 +459,22 @@ print(math.helper);                    // nil（未导出）
 | `map(list, fn)` | 对每个元素调用 `fn(元素, 下标)`，返回新列表 |
 | `filter(list, fn)` | 保留 `fn(元素, 下标)` 为真的元素 |
 | `reduce(list, fn, init?)` | `fn(累加值, 元素, 下标)`，缺少 `init` 时使用第一个元素 |
-| `find(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项／任一／全部 |
+| `find(list, fn)` / `findIndex(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项（值或下标）／任一／全部 |
+| `unique(list)` | 去重，保留首次出现的顺序 |
+| `sortBy(list, fn)` | 按 `fn(元素, 下标)` 计算出的数字/字符串键排序，返回新列表（稳定） |
+| `groupBy(list, fn)` | 按键分组，返回 `键 -> 列表` 的映射 |
+| `chunk(list, size)` | 把列表切成大小固定的小列表 |
+| `zip(list, list, ...)` | 把多个列表按最短长度配对成 `[元素...]` 列表 |
+| `take(x, n)` / `drop(x, n)` | 取前 n 个／去掉前 n 个（列表或字符串；n 会被夹在范围内） |
+| `merge(map, map, ...)` | 合并多个映射为新映射（后者覆盖前者） |
 | `sum(list)` | 数字列表求和（空列表为 0） |
 | `flatten(list, depth?)` | 展平嵌套列表，默认展开一层 |
 | `entries(map)` / `fromEntries(pairs)` | 映射 ↔ `[键, 值]` 列表 |
 | `reverse(list\|string)` | 返回反转后的新列表／字符串 |
 | `join(list, sep?)` | 用 `str()` 转换每个元素并拼接 |
 | `split(str, sep)` | 按分隔符拆分；空分隔符按字符拆分 |
-| `upper` `lower` `trim` `chars` | 字符串处理；`chars` 返回字符列表 |
+| `upper` `lower` `trim` `trimStart` `trimEnd` `chars` | 字符串处理；`chars` 返回字符列表 |
+| `padStart(str, len, pad?)` / `padEnd(str, len, pad?)` | 用 `pad`（默认空格）补到指定长度；pad 不能为空 |
 | `ord(s)` / `chr(n)` | 码点与字符互转 |
 | `starts` `ends` `contains` | 前缀／后缀／子串测试 |
 | `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |

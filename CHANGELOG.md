@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.23.0 — 2026-12-28
+
+### Added (standard library)
+
+- Collections: `findIndex(list, fn)`, `unique(list)`, `sortBy(list, fn)`
+  (stable, numeric/string keys), `groupBy(list, fn)`, `chunk(list, size)`,
+  `zip(list, ...lists)`, `take(x, n)`, `drop(x, n)` (lists or strings, clamped),
+  `merge(map, ...maps)`.
+- Strings: `trimStart`, `trimEnd`, `padStart(str, len, pad?)`,
+  `padEnd(str, len, pad?)` (non-empty pad required).
+- 13 new builtins; the standard library now has 74 functions (including the
+  two host I/O functions).
+- 18 new tests; the suite is now 337 tests.
+
+### Changed
+
+- Standard-library tables in the language reference updated.
+
 ## 1.22.0 — 2026-12-28
 
 ### Added

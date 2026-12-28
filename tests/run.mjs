@@ -628,6 +628,27 @@ check('static method with rest', 'class A { static sum(...xs) { return sum(xs); 
 checkError('static method not on instance', 'class A { static s() { return 1; } } A().s();', 'no property');
 checkError('static method cannot use this', 'class A { static f() { return this.x; } } A.f();', "undefined variable 'this'");
 
+// -------------------------------------------------------- stdlib extras (1.23)
+
+check('findIndex builtin', 'print(findIndex([1, 2, 3, 4], fn(x) { return x > 2; })); print(findIndex([1, 2], fn(x) { return x > 9; }));', '2\n-1\n');
+check('unique builtin', 'print(unique([1, 2, 1, 3, 2])); print(unique(["a", "b", "a"]));', '[1, 2, 3]\n["a", "b"]\n');
+check('sortBy builtin', 'print(sortBy(["bbb", "a", "cc"], fn(s) { return len(s); })); print(sortBy([3, 1, 2], fn(x) { return x; }));', '["a", "cc", "bbb"]\n[1, 2, 3]\n');
+check('sortBy is stable', 'print(sortBy([[1, "a"], [0, "b"], [1, "c"]], fn(p) { return p[0]; }));', '[[0, "b"], [1, "a"], [1, "c"]]\n');
+check('groupBy builtin', 'let g = groupBy(["apple", "ant", "bee", "bat"], fn(w) { return w[0]; }); print(g.a); print(g.b);', '["apple", "ant"]\n["bee", "bat"]\n');
+check('chunk builtin', 'print(chunk([1, 2, 3, 4, 5], 2)); print(chunk([], 2)); print(chunk([1], 5));', '[[1, 2], [3, 4], [5]]\n[]\n[[1]]\n');
+check('zip builtin', 'print(zip([1, 2, 3], ["a", "b"])); print(zip([1, 2], [3, 4], [5, 6]));', '[[1, "a"], [2, "b"]]\n[[1, 3, 5], [2, 4, 6]]\n');
+check('take and drop builtin', 'print(take([1, 2, 3, 4], 2)); print(drop([1, 2, 3, 4], 2)); print(take("hello", 3)); print(drop("hello", 3));', '[1, 2]\n[3, 4]\nhel\nlo\n');
+check('take and drop clamp', 'print(take([1, 2], 10)); print(drop([1, 2], 10)); print(take([1, 2], -1));', '[1, 2]\n[]\n[]\n');
+check('merge builtin', 'let m = merge({a: 1}, {b: 2}, {a: 3}); print(m); print(len(m));', '{"a": 3, "b": 2}\n2\n');
+check('padStart padEnd builtin', 'print(padStart("7", 3, "0")); print(padEnd("x", 4, ".")); print(padStart("abc", 2));', '007\nx...\nabc\n');
+check('pad with multi-char fill', 'print(padStart("a", 6, "xy")); print(padEnd("a", 6, "xy"));', 'xyxyxa\naxyxyx\n');
+check('trimStart trimEnd', 'print("[" + trimStart("  hi  ") + "]"); print("[" + trimEnd("  hi  ") + "]");', '[hi  ]\n[  hi]\n');
+checkError('chunk size must be positive', 'print(chunk([1, 2], 0));', 'positive integer');
+checkError('zip needs lists', 'print(zip([1], 5));', 'expects a list');
+checkError('merge needs maps', 'print(merge({a: 1}, 5));', 'expects maps');
+checkError('padStart empty pad', 'print(padStart("a", 3, ""));', 'must not be empty');
+checkError('sortBy key type', 'print(sortBy([1, 2], fn(x) { return [x]; }));', 'keys must be');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

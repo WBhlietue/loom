@@ -295,6 +295,101 @@ export function installBuiltins(vm) {
     return map;
   });
 
+  def('findIndex', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'findIndex');
+    if (!isCallable(fn)) vm.fail('findIndex expects a function');
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return i;
+    }
+    return -1;
+  });
+
+  def('unique', 1, (vm, [list]) => {
+    toList(vm, list, 'unique');
+    const out = [];
+    const seen = new Set();
+    for (const value of list) {
+      if (!seen.has(value)) {
+        seen.add(value);
+        out.push(value);
+      }
+    }
+    return out;
+  });
+
+  def('sortBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'sortBy');
+    if (!isCallable(keyFn)) vm.fail('sortBy expects a function');
+    const keyed = list.map((value, i) => ({ value, key: vm.callValue(keyFn, [value, i]) }));
+    keyed.sort((a, b) => {
+      if (typeof a.key === 'number' && typeof b.key === 'number') return a.key - b.key;
+      if (typeof a.key === 'string' && typeof b.key === 'string') {
+        return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+      }
+      vm.fail(`sortBy keys must be numbers or strings, got ${typeName(a.key)} and ${typeName(b.key)}`);
+    });
+    return keyed.map((entry) => entry.value);
+  });
+
+  def('groupBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'groupBy');
+    if (!isCallable(keyFn)) vm.fail('groupBy expects a function');
+    const out = new Map();
+    for (let i = 0; i < list.length; i++) {
+      const key = vm.callValue(keyFn, [list[i], i]);
+      let bucket = out.get(key);
+      if (!bucket) {
+        bucket = [];
+        out.set(key, bucket);
+      }
+      bucket.push(list[i]);
+    }
+    return out;
+  });
+
+  def('chunk', 2, (vm, [list, rawSize]) => {
+    toList(vm, list, 'chunk');
+    const size = toNumber(vm, rawSize, 'chunk');
+    if (!Number.isInteger(size) || size <= 0) vm.fail('chunk size must be a positive integer');
+    const out = [];
+    for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+    return out;
+  });
+
+  def('zip', -1, (vm, args) => {
+    if (args.length < 2) vm.fail('zip expects at least two lists');
+    for (const arg of args) toList(vm, arg, 'zip');
+    let len = args[0].length;
+    for (const arg of args) if (arg.length < len) len = arg.length;
+    const out = [];
+    for (let i = 0; i < len; i++) out.push(args.map((arg) => arg[i]));
+    return out;
+  });
+
+  def('take', 2, (vm, [value, rawCount]) => {
+    const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;
+    if (len < 0) vm.fail(`take expects a list or string, got ${typeName(value)}`);
+    const n = Math.max(0, Math.min(len, Math.trunc(toNumber(vm, rawCount, 'take'))));
+    return value.slice(0, n);
+  });
+
+  def('drop', 2, (vm, [value, rawCount]) => {
+    const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;
+    if (len < 0) vm.fail(`drop expects a list or string, got ${typeName(value)}`);
+    const n = Math.max(0, Math.min(len, Math.trunc(toNumber(vm, rawCount, 'drop'))));
+    return value.slice(n);
+  });
+
+  def('merge', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('merge expects at least one map');
+    const out = new Map();
+    for (const map of args) {
+      if (!(map instanceof Map)) vm.fail(`merge expects maps, got ${typeName(map)}`);
+      for (const [key, value] of map) out.set(key, value);
+    }
+    return out;
+  });
+
   // -------------------------------------------------------------- strings
 
   def('join', -1, (vm, args) => {
@@ -314,6 +409,34 @@ export function installBuiltins(vm) {
   def('upper', 1, (vm, [value]) => toString(vm, value, 'upper').toUpperCase());
   def('lower', 1, (vm, [value]) => toString(vm, value, 'lower').toLowerCase());
   def('trim', 1, (vm, [value]) => toString(vm, value, 'trim').trim());
+  def('trimStart', 1, (vm, [value]) => toString(vm, value, 'trimStart').trimStart());
+  def('trimEnd', 1, (vm, [value]) => toString(vm, value, 'trimEnd').trimEnd());
+
+  def('padStart', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('padStart expects 2 or 3 arguments');
+    const value = toString(vm, args[0], 'padStart');
+    const target = toNumber(vm, args[1], 'padStart');
+    const pad = args.length === 3 ? toString(vm, args[2], 'padStart') : ' ';
+    if (pad === '') vm.fail('padStart pad must not be empty');
+    if (!Number.isInteger(target) || target < 0) vm.fail('padStart length must be a non-negative integer');
+    if (value.length >= target) return value;
+    let filler = '';
+    while (filler.length < target - value.length) filler += pad;
+    return filler.slice(0, target - value.length) + value;
+  });
+
+  def('padEnd', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('padEnd expects 2 or 3 arguments');
+    const value = toString(vm, args[0], 'padEnd');
+    const target = toNumber(vm, args[1], 'padEnd');
+    const pad = args.length === 3 ? toString(vm, args[2], 'padEnd') : ' ';
+    if (pad === '') vm.fail('padEnd pad must not be empty');
+    if (!Number.isInteger(target) || target < 0) vm.fail('padEnd length must be a non-negative integer');
+    if (value.length >= target) return value;
+    let filler = '';
+    while (filler.length < target - value.length) filler += pad;
+    return value + filler.slice(0, target - value.length);
+  });
 
   def('chars', 1, (vm, [value]) => Array.from(toString(vm, value, 'chars')));
 
