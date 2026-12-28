@@ -22,6 +22,13 @@ version.
 - Docs: for-in snapshot note, opcode table rows, internals note; benchmark
   tables updated (10 benchmarks).
 
+### Notes
+
+- Also tried inlining `LEN`/`ITER_GET` for arrays/strings: no measurable
+  change on `forin` (195.2–196.2 ms vs 195.9–197.0 ms best of 7), so it was
+  left in place as a harmless simplification (map loops now feed arrays to
+  `ITER_GET`).
+
 ## 2.5.0 — 2026-12-29
 
 ### Added
