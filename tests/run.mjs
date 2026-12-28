@@ -1054,6 +1054,23 @@ checkError('repeat negative count', 'repeat("a", -1);', 'repeat count must be a 
 checkError('repeat too large', 'repeat("a", 20000000);', 'repeat result is too large');
 checkError('insert non-integer index', 'let xs = [1]; insert(xs, 1.5, 2);', 'insert index must be an integer');
 
+// ------------------------------------------- class field initializers (1.76)
+
+check('field initializers', 'class P { x = 1; y = 2; } let p = P(); print(p.x, p.y);', '1 2\n');
+check('field initializer expression sees globals', 'let n = 10; class C { a = n + 1; } print(C().a);', '11\n');
+check('field initializer runs before init', 'class Q { x = 1; init(v) { this.x = v; } } print(Q(5).x);', '5\n');
+check('field initializer can use this', 'class R { a = 2; b = this.a * 3; } print(R().b);', '6\n');
+check('field initializer order', 'class F { a = 1; b = this.a + 1; c = this.b + 1; } print(F().c);', '3\n');
+check('inherited field initializers', 'class A { x = 1; } class B extends A { y = 2; } let b = B(); print(b.x, b.y);', '1 2\n');
+check('child field overrides parent field', 'class A2 { x = 1; } class B2 extends A2 { x = 9; } print(B2().x);', '9\n');
+check('field initializer in class expression', 'let CE = class { v = 7; }; print(CE().v);', '7\n');
+check('field initializer creates fresh values per instance', 'class G { list = []; } let g1 = G(); let g2 = G(); push(g1.list, 1); print(len(g2.list), len(g1.list));', '0 1\n');
+check('field plus getter', 'class H { n = 2; get double() { return this.n * 2; } } print(H().double);', '4\n');
+check('field initializer can call a method', 'class M { v = this.make(); make() { return 5; } } print(M().v);', '5\n');
+check('init without fields still works', 'class N { init() { this.x = 3; } } print(N().x);', '3\n');
+checkError('static fields are not supported', 'class C { static x = 1; }', 'static fields are not supported');
+checkError('accessors cannot have initializers', 'class C { get x = 1; }', 'accessors cannot have initializers');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

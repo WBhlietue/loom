@@ -197,3 +197,9 @@ let Anon = class {
 assert(Anon().m() == 7, "class expression");
 assert((class Named { }).name == "Named", "named class expression");
 
+class Fields {
+  a = 1;
+  b = this.a + 1;
+}
+assert(Fields().b == 2, "class field initializers");
+

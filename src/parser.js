@@ -334,6 +334,16 @@ class Parser {
         if (next.type === 'ident') kind = this.advance().value;
       }
       const m = this.expect('ident', undefined, 'method name');
+      // Field initializer: `name = expr;` inside a class body.
+      if (this.at('op', '=')) {
+        if (isStatic) this.error('static fields are not supported', m);
+        if (kind !== 'method') this.error('accessors cannot have initializers', m);
+        this.advance();
+        const init = this.parseExpression();
+        this.expectSemi();
+        methods.push({ name: m.value, field: true, init, line: m.line, isStatic, kind: 'field' });
+        continue;
+      }
       const params = this.parseParams();
       if (kind === 'get' && params.length !== 0) {
         this.error('a getter must have no parameters', m);

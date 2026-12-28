@@ -126,6 +126,18 @@ export class VM {
   // as its first argument. The constructor's return value is ignored.
   instantiate(cls, args) {
     const instance = new LoomInstance(cls);
+    // Field initializers run before the constructor, parent classes first.
+    const chain = [];
+    let current = cls;
+    while (current) {
+      chain.push(current);
+      current = current.superclass;
+    }
+    for (let i = chain.length - 1; i >= 0; i--) {
+      for (const [name, init] of chain[i].fieldInits) {
+        instance.fields.set(name, this.callValue(init, [instance]));
+      }
+    }
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
   }
@@ -621,6 +633,7 @@ export class VM {
           const staticSetters = stack.pop();
           const staticGetters = stack.pop();
           const statics = stack.pop();
+          const fields = stack.pop();
           const setters = stack.pop();
           const getters = stack.pop();
           const methods = stack.pop();
@@ -628,7 +641,7 @@ export class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters, fields));
           break;
         }
 

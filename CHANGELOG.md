@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.76.0 — 2026-12-29
+
+### Added
+
+- **Class field initializers**: `name = expr;` inside a class body.
+  - Fields are initialized on instance creation, parent classes first (a child
+    field with the same name overrides the parent's), before `init` runs;
+    initializers may read `this` (earlier fields, methods, getters) and outer
+    scope, and are re-evaluated per instance (`list = []` gives every instance
+    a fresh list).
+  - `static` fields are rejected with `static fields are not supported`;
+    accessors cannot have initializers.
+  - Implementation: field initializers compile to zero-argument closures with
+    a hidden `this` parameter (`return expr`), stored in
+    `LoomClass.fieldInits`; `instantiate()` runs them along the superclass
+    chain (root first) before calling the constructor. `MAKE_CLASS` now pops
+    one more map (fields).
+- 14 new core tests (now 640) and 1 new self-test assertion.
+- Docs: "字段初始化" section with examples, grammar (`methodDecl`), internals
+  note.
+
 ## 1.75.0 — 2026-12-29
 
 ### Added

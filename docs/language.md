@@ -511,6 +511,29 @@ print(Vec.zero().x);       // 0
 - 实例上不能访问静态方法（`A().s()` 会报没有这个属性）。静态方法和实例方法可以同名，互不影响。
 - 构造器 `init` 始终是实例方法；静态方法里可以调用 `A(...)` 创建实例。
 
+### 字段初始化
+
+类体里可以写 `名字 = 表达式;` 声明实例字段的初始值：创建实例时，先按**父类到子类**的顺序执行所有字段初始化（同名时子类覆盖父类），再执行 `init`。每个实例都会重新求值，所以 `list = []` 之类的表达式会得到独立的新值。初始化表达式里可以读 `this`（前面已初始化的字段、方法、getter 都可用），也可以引用外层作用域。`static` 字段暂不支持；访问器不能带初始化器。
+
+```loom
+class Point {
+  x = 0;
+  y = 0;
+  label = "point";
+  sum() { return this.x + this.y; }
+}
+let p = Point();
+p.x = 2;
+p.y = 3;
+print(p.label, p.sum());        // point 5
+
+class Counter {
+  n = 0;
+  step = this.n + 1;
+}
+print(Counter().step);          // 1
+```
+
 ### 类表达式
 
 类也可以写成表达式：`class { ... }`、`class 名字 { ... }`、`class extends 父类 { ... }`。它返回一个类值，可以赋给变量、作为参数传递、放进列表，或从函数里返回。表达式里的名字只用作类的显示名（`C.name`），不会在作用域里绑定（要引用它就把类赋给变量）；匿名类的 `name` 是 `"anonymous"`。
@@ -746,7 +769,8 @@ fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' methodDecl* '}' ;
 methodDecl = 'static'? IDENT params block
            | 'static'? 'get' IDENT '(' ')' block
-           | 'static'? 'set' IDENT '(' IDENT ')' block ;
+           | 'static'? 'set' IDENT '(' IDENT ')' block
+           | IDENT '=' expr ';' ;
 importStmt = 'import' STRING 'as' IDENT ';'
            | 'import' '{' ((IDENT | 'default') ('as' IDENT)? (',' (IDENT | 'default') ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';' ;

@@ -680,6 +680,27 @@ function compileClassValue(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
+  // Field initializers are compiled as zero-argument closures (with `this`
+  // bound) and stored in a name -> closure map; instantiate() runs them
+  // before the constructor.
+  const fieldInits = stmt.methods.filter((m) => m.kind === 'field');
+  for (const field of fieldInits) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.field ${field.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, fieldInits.length);
+
   for (const method of stmt.methods) {
     if (!method.isStatic || method.kind !== 'method') continue;
     const fnChunk = compileFunction(

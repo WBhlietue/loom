@@ -769,6 +769,16 @@ class Parser {
         if (next.type === 'ident') kind = this.advance().value;
       }
       const m = this.expect('ident', undefined, 'method name');
+      // Field initializer: `name = expr;` inside a class body.
+      if (this.at('op', '=')) {
+        if (isStatic) this.error('static fields are not supported', m);
+        if (kind !== 'method') this.error('accessors cannot have initializers', m);
+        this.advance();
+        const init = this.parseExpression();
+        this.expectSemi();
+        methods.push({ name: m.value, field: true, init, line: m.line, isStatic, kind: 'field' });
+        continue;
+      }
       const params = this.parseParams();
       if (kind === 'get' && params.length !== 0) {
         this.error('a getter must have no parameters', m);
@@ -1430,7 +1440,7 @@ class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 class LoomClass {
-  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null, fieldInits = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
@@ -1439,6 +1449,7 @@ class LoomClass {
     this.setters = setters || new Map();
     this.staticGetters = staticGetters || new Map();
     this.staticSetters = staticSetters || new Map();
+    this.fieldInits = fieldInits || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
@@ -3281,6 +3292,27 @@ function compileClassValue(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
+  // Field initializers are compiled as zero-argument closures (with `this`
+  // bound) and stored in a name -> closure map; instantiate() runs them
+  // before the constructor.
+  const fieldInits = stmt.methods.filter((m) => m.kind === 'field');
+  for (const field of fieldInits) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.field ${field.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, fieldInits.length);
+
   for (const method of stmt.methods) {
     if (!method.isStatic || method.kind !== 'method') continue;
     const fnChunk = compileFunction(
@@ -4457,6 +4489,18 @@ class VM {
   // as its first argument. The constructor's return value is ignored.
   instantiate(cls, args) {
     const instance = new LoomInstance(cls);
+    // Field initializers run before the constructor, parent classes first.
+    const chain = [];
+    let current = cls;
+    while (current) {
+      chain.push(current);
+      current = current.superclass;
+    }
+    for (let i = chain.length - 1; i >= 0; i--) {
+      for (const [name, init] of chain[i].fieldInits) {
+        instance.fields.set(name, this.callValue(init, [instance]));
+      }
+    }
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
   }
@@ -4952,6 +4996,7 @@ class VM {
           const staticSetters = stack.pop();
           const staticGetters = stack.pop();
           const statics = stack.pop();
+          const fields = stack.pop();
           const setters = stack.pop();
           const getters = stack.pop();
           const methods = stack.pop();
@@ -4959,7 +5004,7 @@ class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters, fields));
           break;
         }
 
