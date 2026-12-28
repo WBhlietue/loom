@@ -14,6 +14,13 @@ version.
   produces the same first sentence. Example count is now 35; golden output
   added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.55.0: `markov` added to the example
+  chips and manual table (35 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (179 files / ~22,800 lines / 239
+  commits).
+
 ## 2.54.0 — 2026-12-29
 
 ### Changed
