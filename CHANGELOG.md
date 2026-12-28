@@ -19,6 +19,14 @@ version.
 - 17 new core tests (now 694) and 3 new self-test assertions.
 - Docs: stdlib tables updated.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.81.0: stats (92 builtins, 694 tests,
+  ~175 assertions), a new landing-page snippet for `++`/`--` and the new
+  higher-order builtins, manual notes for both, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (124 files / ~17,180 lines / 94 commits).
+
 ## 1.80.0 — 2026-12-29
 
 ### Added
