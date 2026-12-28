@@ -2404,6 +2404,27 @@ function installBuiltins(vm) {
     return out;
   });
 
+  // `at` supports negative indices (from the end); out of range yields nil.
+  def('at', 2, (vm, [value, rawIndex]) => {
+    const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;
+    if (len < 0) vm.fail(`at expects a list or string, got ${typeName(value)}`);
+    const index = toNumber(vm, rawIndex, 'at');
+    if (!Number.isInteger(index)) vm.fail('at expects an integer index');
+    const i = index < 0 ? len + index : index;
+    if (i < 0 || i >= len) return null;
+    return value[i];
+  });
+
+  def('first', 1, (vm, [value]) => {
+    if (Array.isArray(value) || typeof value === 'string') return value.length > 0 ? value[0] : null;
+    vm.fail(`first expects a list or string, got ${typeName(value)}`);
+  });
+
+  def('last', 1, (vm, [value]) => {
+    if (Array.isArray(value) || typeof value === 'string') return value.length > 0 ? value[value.length - 1] : null;
+    vm.fail(`last expects a list or string, got ${typeName(value)}`);
+  });
+
   def('take', 2, (vm, [value, rawCount]) => {
     const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;
     if (len < 0) vm.fail(`take expects a list or string, got ${typeName(value)}`);
