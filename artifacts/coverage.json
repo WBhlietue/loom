@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 13323,
-    "executed": 12331,
-    "percent": 92.55422952788412
+    "total": 13647,
+    "executed": 12640,
+    "percent": 92.62108888400381
   },
   "results": [
     {
@@ -260,6 +260,29 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\diff.loom",
+      "total": 324,
+      "executed": 309,
+      "percent": 95.37037037037037,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 57,
+          "covered": 57
+        },
+        {
+          "name": "lcsTable",
+          "total": 134,
+          "covered": 132
+        },
+        {
+          "name": "diff",
+          "total": 133,
+          "covered": 120
         }
       ]
     },

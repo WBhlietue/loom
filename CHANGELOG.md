@@ -4,6 +4,15 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.42.0 — 2026-12-29
+
+### Added
+
+- `examples/diff.loom`: a line-based diff built on a longest-common-subsequence
+  table — the table is filled bottom-up, then walked to emit `-` (removed),
+  `+` (added) and space-prefixed (kept) lines. Output: 6 changed lines, LCS
+  length 3. Example count is now 31; golden output added.
+
 ## 2.41.0 — 2026-12-29
 
 ### Added

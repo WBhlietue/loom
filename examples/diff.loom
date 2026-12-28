@@ -1,0 +1,56 @@
+// Line-based diff: build a longest-common-subsequence table, then walk it to
+// print the removed (`-`) and added (`+`) lines.
+
+fn lcsTable(a, b) {
+  let n = len(a);
+  let m = len(b);
+  let table = [];
+  for (let i = 0; i <= n; i += 1) {
+    let row = [];
+    for (let j = 0; j <= m; j += 1) push(row, 0);
+    push(table, row);
+  }
+  for (let i = n - 1; i >= 0; i -= 1) {
+    for (let j = m - 1; j >= 0; j -= 1) {
+      if (a[i] == b[j]) table[i][j] = table[i + 1][j + 1] + 1;
+      else table[i][j] = max(table[i + 1][j], table[i][j + 1]);
+    }
+  }
+  return table;
+}
+
+fn diff(a, b) {
+  let table = lcsTable(a, b);
+  let out = [];
+  let i = 0;
+  let j = 0;
+  while (i < len(a) and j < len(b)) {
+    if (a[i] == b[j]) {
+      push(out, "  " + a[i]);
+      i += 1;
+      j += 1;
+    } else if (table[i + 1][j] >= table[i][j + 1]) {
+      push(out, "- " + a[i]);
+      i += 1;
+    } else {
+      push(out, "+ " + b[j]);
+      j += 1;
+    }
+  }
+  while (i < len(a)) {
+    push(out, "- " + a[i]);
+    i += 1;
+  }
+  while (j < len(b)) {
+    push(out, "+ " + b[j]);
+    j += 1;
+  }
+  return out;
+}
+
+let before = split("alpha\nbeta\ngamma\ndelta", "\n");
+let after = split("alpha\nBETA\ngamma\ndelta\nepsilon", "\n");
+
+let lines = diff(before, after);
+print(format("{} changed line(s), LCS length {}", len(lines), lcsTable(before, after)[0][0]));
+for (line in lines) print(line);
