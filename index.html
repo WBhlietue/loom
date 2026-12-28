@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v2.35.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v2.36.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -65,9 +65,9 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 
 <div class="wrap">
   <div class="stats">
-    <div class="stat"><b>78</b><span>字节码指令</span></div>
+    <div class="stat"><b>79</b><span>字节码指令</span></div>
     <div class="stat"><b>113</b><span>内置函数</span></div>
-    <div class="stat"><b>1032</b><span>核心测试</span></div>
+    <div class="stat"><b>1038</b><span>核心测试</span></div>
     <div class="stat"><b>24</b><span>示例程序</span></div>
     <div class="stat"><b>11</b><span>CI 步骤</span></div>
     <div class="stat"><b>92%</b><span>指令覆盖率</span></div>
@@ -94,7 +94,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       <div class="card">
         <span class="tag">lexer → parser → compiler → vm</span>
         <h3>完整流水线</h3>
-        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 78 条指令。</p>
+        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 79 条指令。</p>
       </div>
       <div class="card">
         <span class="tag">optimizer</span>
@@ -109,7 +109,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       <div class="card">
         <span class="tag">classes</span>
         <h3>类与对象</h3>
-        <p>构造器 <code>init</code>、实例字段初始化、静态字段、方法、静态方法、getter/setter（含静态访问器）、单继承、<code>super(...)</code>/<code>super.method(...)</code>/<code>super.name</code>、实例方法缓存、字段与方法遮蔽规则。</p>
+        <p>构造器 <code>init</code>、实例字段初始化、静态字段、方法、静态方法、getter/setter（含静态访问器）、单继承、<code>super(...)</code>/<code>super.method(...)</code>/<code>super.name</code>/<code>super.name = v</code>、实例方法缓存、字段与方法遮蔽规则。</p>
       </div>
       <div class="card">
         <span class="tag">exceptions</span>
@@ -538,7 +538,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.35.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.36.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
