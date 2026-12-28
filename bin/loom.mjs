@@ -11,7 +11,7 @@ import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.

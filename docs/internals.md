@@ -114,7 +114,7 @@ class Chunk {
 | `DECLARE_LOCAL a` | 槽号 | 弹出值，新建单元 `{value}` 放进槽 |
 | `GET_LOCAL a` / `SET_LOCAL a` | 槽号 | 读取／写入单元（写入不弹栈） |
 | `GET_UPVALUE a` / `SET_UPVALUE a` | upvalue 下标 | 通过闭包持有的单元读写 |
-| `GET_GLOBAL a` / `DEFINE_GLOBAL a b` / `SET_GLOBAL a` | 名字常量下标；`b`=是否 const | 全局表读写；读取不存在报错，`SET` 检查 const |
+| `GET_GLOBAL a` / `DEFINE_GLOBAL a b` / `SET_GLOBAL a` | 名字常量下标；`b`=是否 const | 全局表读写。名字映射到 `{value, const}` 单元；`GET`/`SET` 指令在首次查表后缓存该单元（带 VM 实例标记，避免跨 VM 复用），`DEFINE` 就地更新已有单元的值与 const 标志，因此重新定义不会使缓存失效 |
 | `CLOSURE a` | 函数原型常量下标 | 收集 upvalue 单元，压入新闭包 |
 | `CALL a` | 实参个数 | 弹出被调者与实参，调用并压入返回值 |
 | `CALL_TAIL a` | 实参个数 | 尾调用：闭包直接复用当前帧；其他可调用值调用后按 `RETURN` 处理 |
@@ -186,7 +186,7 @@ class Chunk {
 - `switch` 也编译为普通跳转：判别式求值一次放进隐藏局部变量，前面是一组"比较并跳到对应 case 入口"的分发代码，后面按源码顺序排列各个 case 的主体以保留贯穿语义；`break` 的目标是 switch 末尾。`do ... while` 则是"先体后条件"的循环，`continue` 的目标是条件判断处。
 - 代价是每个局部变量一次对象分配，换来的是实现清晰与语义正确。这是有意为之的取舍。
 
-顶层声明不走局部槽：`isTopLevel()` 为真时编译为全局变量。主 chunk 的 `maxLocals` 只包含顶层块内部声明的变量。全局表是 `Map`，`constGlobals` 集合记录不可赋值的名字。
+顶层声明不走局部槽：`isTopLevel()` 为真时编译为全局变量。主 chunk 的 `maxLocals` 只包含顶层块内部声明的变量。全局表是 `Map<name, {value, const}>`：把变量装进单元后，`GET_GLOBAL`/`SET_GLOBAL` 指令可以在第一次查表后把单元缓存在指令对象里（附带 VM 实例标记），后续执行直接读 `cell.value`；`DEFINE_GLOBAL` 就地改写已有单元而不是替换它，所以 REPL 里重新定义变量、或同一 chunk 多次执行，缓存都保持有效。
 
 ### 5.1 为什么局部变量要在初始化器之前创建单元
 

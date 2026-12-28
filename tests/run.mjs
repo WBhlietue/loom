@@ -533,6 +533,49 @@ check('tail call does not bypass finally', 'fn g() { return 1; } fn f() { try { 
 checkError('non-tail recursion still overflows', 'fn bad(n) { if (n == 0) return 0; return 1 + bad(n - 1); } bad(20000);', 'stack overflow');
 checkError('tail call wrong arity', 'fn f(a, b) { return a; } fn g() { return f(1); } g();', 'expects 2');
 
+// ------------------------------------------------- global cell cache (1.18)
+
+check('global read after redefinition', 'let x = 1; print(x); let x = 2; print(x); print(x);', '1\n2\n2\n');
+checkError('global const assignment', 'const c = 1; c += 1;', 'constant');
+
+{
+  // A compiled chunk must not reuse a cached global cell from another VM.
+  const out1 = [];
+  const vm1 = new VM({ stdout: (s) => out1.push(s) });
+  vm1.interpret(compileSource('let x = 7;'));
+  const chunk = compileSource('print(x);');
+  vm1.interpret(chunk);
+
+  const out2 = [];
+  const vm2 = new VM({ stdout: (s) => out2.push(s) });
+  let error = null;
+  try {
+    vm2.interpret(chunk);
+  } catch (e) {
+    error = e;
+  }
+  if (out1.join('') === '7\n' && error instanceof LoomRuntimeError && error.message.includes("undefined variable 'x'")) {
+    passed++;
+  } else {
+    failed++;
+    failures.push(`global cache is per VM: out1=${JSON.stringify(out1.join(''))} error=${error && error.message}`);
+  }
+}
+
+{
+  // REPL-style: globals persist across separate compilations.
+  const out = [];
+  const vm = new VM({ stdout: (s) => out.push(s) });
+  vm.interpret(compileSource('let y = 1;', { repl: true }));
+  vm.interpret(compileSource('let y = 2;', { repl: true }));
+  vm.interpret(compileSource('print(y);', { repl: true }));
+  if (out.join('') === '2\n') passed++;
+  else {
+    failed++;
+    failures.push(`REPL global redefinition: output=${JSON.stringify(out.join(''))}`);
+  }
+}
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.18.0 — 2026-12-28
+
+### Changed (performance)
+
+- Globals are now stored as cells: `Map<name, { value, const }>`. The
+  `GET_GLOBAL`/`SET_GLOBAL` instructions cache the cell after the first lookup
+  (the cache is stamped with the VM instance so a compiled chunk stays safe to
+  run in several VMs). `DEFINE_GLOBAL` mutates an existing cell instead of
+  replacing it, so cached reads stay valid across redefinitions and in the REPL.
+- `const` is now a flag on the global cell; the separate `constGlobals` set is
+  gone. Builtins install their cells via `globals.set(name, { value, const })`.
+- New tests: read-after-redefinition, REPL-style redefinition across chunks,
+  per-VM cache isolation, const assignment. Suite is now 279 tests.
+- Benchmarks (same machine, indicative): 2M-iteration loop ~385 → ~337 ms;
+  `fib(28)` ~290 ms; tail-recursive sum 1M ~252 ms.
+
 ## 1.17.0 — 2026-12-28
 
 ### Added

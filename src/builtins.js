@@ -47,7 +47,7 @@ function flattenMinMax(vm, args) {
 
 export function installBuiltins(vm) {
   const def = (name, arity, fn) => {
-    vm.globals.set(name, new NativeFn(name, arity, fn));
+    vm.globals.set(name, { value: new NativeFn(name, arity, fn), const: false });
   };
 
   // ------------------------------------------------------------- core
@@ -424,7 +424,7 @@ export function installBuiltins(vm) {
 
   // ------------------------------------------------------------ host I/O
 
-  vm.globals.set('PI', Math.PI);
+  vm.globals.set('PI', { value: Math.PI, const: false });
 
   if (vm.readFile) {
     def('readFile', 1, (vm, [path]) => vm.readFile(toString(vm, path, 'readFile')));

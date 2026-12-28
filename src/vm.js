@@ -36,8 +36,7 @@ export class LoomThrown {
 
 export class VM {
   constructor(options = {}) {
-    this.globals = new Map();
-    this.constGlobals = new Set();
+    this.globals = new Map(); // name -> { value, const }
     this.frames = [];
     this.stack = [];
     this.stdout = options.stdout || ((s) => process.stdout.write(s));
@@ -254,26 +253,47 @@ export class VM {
           break;
 
         case OP.GET_GLOBAL: {
-          const name = chunk.constants[ins.a];
-          const value = this.globals.get(name);
-          if (value === undefined) this.fail(`undefined variable '${name}'`);
-          stack.push(value);
+          // Globals live in cells ({ value, const }) so that this instruction
+          // can cache the cell after the first lookup. The vm stamp makes a
+          // chunk safe to run in more than one VM.
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            const name = chunk.constants[ins.a];
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          stack.push(cell.value);
           break;
         }
 
         case OP.DEFINE_GLOBAL: {
           const name = chunk.constants[ins.a];
-          this.globals.set(name, stack.pop());
-          if (ins.b) this.constGlobals.add(name);
-          else this.constGlobals.delete(name);
+          const value = stack.pop();
+          let cell = this.globals.get(name);
+          if (cell === undefined) {
+            cell = { value, const: false };
+            this.globals.set(name, cell);
+          } else {
+            // Mutate the existing cell so previously cached reads stay valid.
+            cell.value = value;
+          }
+          cell.const = ins.b === 1;
           break;
         }
 
         case OP.SET_GLOBAL: {
           const name = chunk.constants[ins.a];
-          if (this.constGlobals.has(name)) this.fail(`cannot assign to constant '${name}'`);
-          if (!this.globals.has(name)) this.fail(`undefined variable '${name}'`);
-          this.globals.set(name, stack[stack.length - 1]);
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          if (cell.const) this.fail(`cannot assign to constant '${name}'`);
+          cell.value = stack[stack.length - 1];
           break;
         }
 
