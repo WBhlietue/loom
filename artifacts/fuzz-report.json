@@ -2,14 +2,14 @@
   "seed": 12345,
   "iterations": 400,
   "programs": {
-    "ok": 65,
+    "ok": 104,
     "syntax": 0,
-    "runtime": 335,
+    "runtime": 296,
     "internal": 0
   },
   "source": {
-    "ok": 0,
-    "syntax": 400,
+    "ok": 1,
+    "syntax": 399,
     "internal": 0
   },
   "arithmetic": {

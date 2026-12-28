@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.79.0 — 2026-12-29
+
+### Added (fuzzing)
+
+- The random program generator now also emits:
+  - class expressions with field initializers, a static field and a getter
+    (`x = …; y = this.x; static n = …; get sum()`), instantiated and read;
+  - functions with `defer` (LIFO at exit) and `defer` + `throw` inside a
+    `try/catch` in the caller.
+- Verified with 2,000 iterations (seed 12345), 6,000 iterations (seed 777)
+  and 3,000 iterations (seed 4242): all five passes clean — 0 syntax errors,
+  0 internal errors, 0 mismatches, 0 saved failures.
+
 ## 1.78.0 — 2026-12-29
 
 ### Added

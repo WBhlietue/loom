@@ -117,7 +117,7 @@ function genProgram(r) {
   const stmtCount = 3 + int(r, 8);
 
   for (let i = 0; i < stmtCount; i++) {
-    const kind = int(r, 20);
+    const kind = int(r, 23);
 
     if (kind < 3 || (vars.length === 0 && fns.length === 0)) {
       const name = newName();
@@ -211,6 +211,21 @@ function genProgram(r) {
       // JSON builtins
       lines.push(`print(toJson({a: ${genExpr(r, vars, 0)}}));`);
       lines.push(`print(parseJson("[1, 2]")[1]);`);
+    } else if (kind === 19) {
+      // class expression with field initializers, a static field and a getter
+      const cn = `fc${i}`;
+      lines.push(`let ${cn} = class { x = ${genExpr(r, vars, 0)}; y = this.x; static n = ${genExpr(r, vars, 0)}; get sum() { return this.x + this.y; } };`);
+      lines.push(`print(${cn}().sum, ${cn}.n);`);
+    } else if (kind === 20) {
+      // defer inside a function (LIFO at exit)
+      const fn = `df${i}`;
+      lines.push(`fn ${fn}() { defer print(${genExpr(r, vars, 0)}); defer print("end${i}"); print("body${i}"); }`);
+      lines.push(`${fn}();`);
+    } else if (kind === 21) {
+      // defer plus an exception propagating out of the function
+      const fn = `dt${i}`;
+      lines.push(`fn ${fn}() { defer print("cleanup${i}"); throw ${genExpr(r, vars, 0)}; }`);
+      lines.push(`try { ${fn}(); } catch (e) { print("caught${i} " + str(e)); }`);
     } else if (fns.length === 0 && r() < 0.5) {
       const fname = `f${i}`;
       const body = genExpr(r, ['a', 'b'], 2);
