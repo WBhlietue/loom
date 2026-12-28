@@ -1019,6 +1019,21 @@ checkError('map rest must be last', 'let {...r, a} = {a: 1};', 'rest element mus
 checkError('map rest target must be a variable', 'let a = 0; ({a, ...[b]} = {a: 1, b: 2});', 'rest element target must be a variable');
 checkError('map rest expects a map', 'let {a, ...rest} = [1, 2];', 'map rest expects a map');
 
+// ------------------------------------------- computed map keys (1.69)
+
+check('computed key in map literal', 'let k = "x"; print({[k]: 1});', '{"x": 1}\n');
+check('computed key expression', 'print({["a" + "b"]: 2});', '{"ab": 2}\n');
+check('computed numeric keys', 'let n = 3; print({[n]: "num", [n + 1]: "next"});', '{3: "num", 4: "next"}\n');
+check('computed boolean key', 'let key = true; print({[key]: 1});', '{true: 1}\n');
+check('computed key evaluated once', 'let calls = 0; fn key() { calls += 1; return "k"; } let m = {[key()]: 1}; print(m.k, calls);', '1 1\n');
+check('computed key with spread', 'let base = {a: 1}; let k = "b"; print({...base, [k]: 2});', '{"a": 1, "b": 2}\n');
+check('computed key overrides earlier', 'let k = "a"; print({a: 1, [k]: 2});', '{"a": 2}\n');
+check('literal key overrides computed', 'let k = "a"; print({[k]: 2, a: 1});', '{"a": 1}\n');
+check('shorthand still works next to computed keys', 'let x = 5; let k = "y"; print({x, [k]: 6});', '{"x": 5, "y": 6}\n');
+check('destructuring with renamed keys still works', 'let a1 = 0; let b1 = 0; ({a: a1, b: b1} = {a: 1, b: 2}); print(a1, b1);', '1 2\n');
+check('map literal without computed keys unchanged', 'print({a: 1, b: 2});', '{"a": 1, "b": 2}\n');
+checkError('computed key in destructuring assignment', 'let x = 0; let k = "a"; ({[k]: x} = {a: 1});', 'computed keys are not supported in destructuring assignment');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -1653,7 +1653,11 @@ function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
   }
   const excluded = [];
   for (const pair of pattern.pairs) {
-    if (!pair.spread) excluded.push(pair.key.value);
+    if (pair.spread) continue;
+    if (pair.key.type !== 'StringLit' && pair.key.type !== 'NumberLit') {
+      syntaxError('computed keys are not supported in destructuring assignment', pattern.line);
+    }
+    excluded.push(pair.key.value);
   }
   for (const pair of pattern.pairs) {
     if (pair.spread) {

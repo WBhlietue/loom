@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.69.0 — 2026-12-29
+
+### Added
+
+- **Computed keys in map literals**: `{[k]: 1}`, `{["a" + "b"]: 2}`,
+  `{[n]: "num"}`. The key expression is evaluated once, entries are inserted
+  in source order (later wins) and computed keys mix with spread and
+  shorthand. Computed keys are rejected in destructuring assignment targets
+  (`({[k]: x} = obj)`) with a compile-time error.
+  - No new opcode: `MAKE_MAP n` already evaluates key/value pairs in order.
+- 12 new core tests (now 609) and 1 new self-test assertion.
+
+### Changed
+
+- Parser: `parseMapLit` accepts `[expr]: value` entries; the destructuring
+  assignment compiler checks keys are literals.
+- Docs: lists/maps section, grammar (`mapEntry`), internals note.
+
 ## 1.68.0 — 2026-12-29
 
 ### Added

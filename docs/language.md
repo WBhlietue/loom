@@ -403,6 +403,7 @@ let m = {a: 1, "b c": 2, 3: "x"}; // 映射字面量：标识符键会变成字�
 - 字符串支持 `s[i]`（返回单字符字符串）、负索引与 `s.length`。
 - 列表与映射是引用语义：赋值给另一个变量不会复制，`sort(list)` 返回新列表而不修改原列表。
 - 映射字面量支持简写：`{x, y}` 等价于 `{x: x, y: y}`（键是标识符且后面没有 `:` 时）。简写也配合解构赋值使用：`({x, y} = point);`。
+- **计算键**：映射字面量里可以用 `[表达式]: 值` 写计算键：`{[k]: 1}`、`{["a" + "b"]: 2}`、`{[n]: "num"}`。键表达式只求值一次，按书写顺序插入（后写的覆盖先写的），可以和展开、简写混用。计算键只用于映射字面量，不能用作解构赋值目标（`({[k]: x} = obj)` 会在编译期报错）。
 - **字面量展开**：列表里可以写 `...expr`（列表或字符串），映射里可以写 `...expr`（映射）。`[0, ...xs, 9]` 把 `xs` 的元素依次放进新列表；`{...base, b: 3}` 先复制 `base` 的所有键，再按书写顺序覆盖——后面的项（包括后面的展开与显式键）优先。展开源每次出现只求值一次；非列表/字符串（列表展开）或非映射（映射展开）会报错。
 
 ```loom
@@ -794,7 +795,8 @@ listLit    = '[' (listItem (',' listItem)* ','?)? ']' ;
 listItem   = expr | '...' expr ;
 mapLit     = '{' (mapItem (',' mapItem)* ','?)? '}' ;
 mapItem    = '...' expr | mapEntry ;
-mapEntry   = IDENT (':' expr)? | (KEYWORD | STRING | NUMBER) ':' expr ;
+mapEntry   = IDENT (':' expr)? | (KEYWORD | STRING | NUMBER) ':' expr
+           | '[' expr ']' ':' expr ;
 fnExpr     = 'fn' IDENT? params block ;
 classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 ```

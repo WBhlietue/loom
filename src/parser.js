@@ -915,6 +915,19 @@ class Parser {
           }
           break;
         }
+        if (this.at('op', '[')) {
+          this.advance();
+          const key = this.parseExpression();
+          this.expect('op', ']', "']'");
+          this.expect('op', ':', "':'");
+          const value = this.parseExpression();
+          pairs.push({ key, value, computed: true });
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
         const keyTok = this.peek();
         let key;
         if (keyTok.type === 'string') {
