@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.32.0 · 开始手册</div>
+  <div class="badge">Loom v2.33.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -80,7 +80,7 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.32.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.33.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -232,7 +232,7 @@ print(r.w);                               <span class="tok-c">// 5</span></pre>
   <code>exit(code?)</code>（结束程序并设置退出码，默认 0；不能被 <code>try/catch</code> 捕获）、
   <code>input()</code>（按行读取标准输入，EOF 返回 <code>nil</code>）、<code>argv()</code>（命令行额外参数，副本）、
   <code>split(str, sep, limit?)</code>（限制分段数）、<code>contains</code>（字符串子串／列表深相等／映射按键），
-  以及 <code>avg</code>/<code>count</code>/<code>minBy</code>/<code>maxBy</code>/<code>mapValues</code>/<code>mapKeys</code>、
+  以及 <code>avg</code>/<code>count</code>（列表计数或子串次数）/<code>starts</code>/<code>ends</code>（字符串前缀后缀，或列表的前缀/后缀列表）/<code>minBy</code>/<code>maxBy</code>/<code>mapValues</code>/<code>mapKeys</code>、
   <code>flatMap</code>/<code>partition</code>/<code>findLast</code>/<code>findLastIndex</code>/<code>sumBy</code>、
 <code>unique(list)</code>（去重，容器按深相等比较）、
 <code>at(x, i)</code>（支持负下标）、<code>first</code>/<code>last</code>、
@@ -292,11 +292,11 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1013 条核心测试
+node tests/run.mjs           # 1023 条核心测试
 node tests/modules.mjs       # 43 条模块测试
 node tests/cli.mjs           # 57 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 29 个示例的黄金输出（--update 重新生成）
-node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 201 个 assert）
+node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 202 个 assert）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
 node tools/coverage.mjs      # 指令覆盖率 → artifacts/coverage.json
@@ -400,7 +400,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.32.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.33.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
