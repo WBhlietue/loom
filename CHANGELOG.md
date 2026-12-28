@@ -18,6 +18,14 @@ version.
 - 9 new core tests (now 961) and 1 new self-test assertion.
 - Docs: math section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.19.0: stats (102 builtins, 961
+  tests, ~198 assertions), the manual stdlib paragraph mentions
+  `seedRandom(n)`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (155 files / ~20,120 lines / 164
+  commits).
+
 ## 2.18.0 — 2026-12-29
 
 ### Added
