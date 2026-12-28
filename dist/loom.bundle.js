@@ -5292,8 +5292,9 @@ class VM {
         case OP.ADD: {
           const b = stack.pop();
           const a = stack.pop();
-          // Numeric fast path avoids the helper call for the common case.
+          // Numeric and string fast paths avoid the helper call for the common cases.
           if (typeof a === 'number' && typeof b === 'number') stack.push(a + b);
+          else if (typeof a === 'string' && typeof b === 'string') stack.push(a + b);
           else stack.push(this.add(a, b));
           break;
         }

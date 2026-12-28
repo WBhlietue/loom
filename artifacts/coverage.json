@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 9544,
-    "executed": 8659,
-    "percent": 90.72715842414082
+    "total": 9598,
+    "executed": 8713,
+    "percent": 90.77932902688059
   },
   "results": [
     {
@@ -841,6 +841,19 @@
       ]
     },
     {
+      "file": "benchmarks\\concat.loom",
+      "total": 26,
+      "executed": 26,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 26,
+          "covered": 26
+        }
+      ]
+    },
+    {
       "file": "benchmarks\\fib.loom",
       "total": 30,
       "executed": 28,
@@ -909,6 +922,19 @@
           "name": "Acc.get",
           "total": 5,
           "covered": 3
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\native.loom",
+      "total": 28,
+      "executed": 28,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 28,
+          "covered": 28
         }
       ]
     },

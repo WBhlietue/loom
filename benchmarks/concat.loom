@@ -1,0 +1,6 @@
+// 200,000 string concatenations via +=.
+let s = "";
+for (let i = 0; i < 200000; i += 1) {
+  s += "ab";
+}
+print(len(s));

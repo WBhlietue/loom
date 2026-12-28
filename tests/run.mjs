@@ -1134,6 +1134,13 @@ checkError('partition expects a function', 'partition([1], 2);', 'partition expe
 checkError('findLastIndex expects a function', 'findLastIndex([1], 2);', 'findLastIndex expects a function');
 checkError('sumBy expects numbers from the callback', 'sumBy([1], fn(x) { return "a"; });', 'sumBy expects fn to return numbers');
 
+// ------------------------------------------- string concat fast path (1.82)
+
+check('string plus string', 'print("a" + "b");', 'ab\n');
+check('string plus number still stringifies', 'print("x" + 1, 1 + "x");', 'x1 1x\n');
+check('list concatenation still works', 'print([1] + [2]);', '[1, 2]\n');
+check('string concatenation in a loop', 'let s = ""; for (let i = 0; i < 3; i += 1) s += "ab"; print(s);', 'ababab\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -153,7 +153,7 @@ class Chunk {
 | `ADD_LOCAL_IMM a b` / `SUB_LOCAL_IMM a b` | 局部槽号、立即数 | `x = x + b` / `x = x - b` 融合指令（仅语句形式）；`ADD` 对非数字回退到通用加法 |
 | `ADD_GLOBAL_IMM a b` / `SUB_GLOBAL_IMM a b` | 名字常量下标、立即数 | 同上，针对全局变量；带单元缓存与 `const` 检查 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
-| `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
+| `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复。`ADD` 对「数字+数字」与「字符串+字符串」都有内联快速路径，其他组合回退到 `add()`（含类型转换与错误） |
 | `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数） |
 | `NOT` | | 逻辑非（真值规则见语言文档） |
 | `EQ` `NEQ` `LT` `LE` `GT` `GE` | | 深比较与有序比较 |

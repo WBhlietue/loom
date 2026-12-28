@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.82.0 — 2026-12-29
+
+### Changed (performance)
+
+- `ADD` now has a string+string fast path next to the numeric one, so `s +=
+  "ab"` in a loop avoids the generic `add()` helper. A/B with the new
+  `benchmarks/concat.loom` (best of 7, three rounds each): 22.3–23.3 ms with
+  the fast path vs 23.6–24.4 ms before (~5% on this benchmark).
+- Two new benchmarks: `concat.loom` (200,000 string concatenations) and
+  `native.loom` (400,000 `len` calls); benchmark count is now 9.
+- 4 new core tests (now 698) for string concatenation paths.
+
+### Notes
+
+- Also tried inlining the `NativeFn` call path in `OP.CALL` (skipping
+  `callNative`). A/B with `native.loom` showed no measurable difference
+  (81.2–82.4 ms inline vs 81.0–81.9 ms baseline), so that change was reverted;
+  `native.loom` stays as a baseline benchmark.
+
 ## 1.81.0 — 2026-12-29
 
 ### Added (stdlib)

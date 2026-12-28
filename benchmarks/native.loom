@@ -1,0 +1,7 @@
+// 400,000 calls to the `len` builtin.
+let s = "abcdef";
+let total = 0;
+for (let i = 0; i < 400000; i += 1) {
+  total += len(s);
+}
+print(total);
