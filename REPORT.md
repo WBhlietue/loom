@@ -86,6 +86,22 @@
 | 1.55.0 | 标准库新增 `parseJson`/`toJson`（缩进、循环引用与非有限数字检查）；新增 `benchmarks/forin.loom` | +16 → 498 |
 | 1.56.0 | 默认导出支持带名字的声明 `export default fn f() {}` / `export default class C {}`；模块测试 21 → 23 | 模块 +2 |
 | 1.57.0 | 类支持 getter/setter（继承、get-only 写入报错、in 可见）；自测加 4 条断言 | +15 → 513 |
+| 1.58.0 | 导入/导出别名：`import { a as b }`、`export { a as b }`、`export { a as b } from` | 模块 +3 → 26 |
+| 1.59.0 | 示例 `sortviz.loom`：插入排序 4 个快照渲染为 `artifacts/sort.svg` | 示例 19 → 20 |
+| 1.60.0 | 静态访问器 `static get/set`（继承、`in` 支持类、无 setter 写入仍报错） | +7 → 520 |
+| 1.61.0 | GitHub Pages 站点：`pages` 分支的产品介绍页 + 开始手册 + 在线演练场 | 站点发布 |
+| 1.62.0 | 类表达式 `class { ... }` / `class Named { ... }` / `class extends Base`；自测加 2 条断言 | +8 → 528 |
+| 1.63.0 | 标准库新增 `avg`/`count`/`minBy`/`maxBy`/`mapValues`/`mapKeys`（内置 76 → 82） | +12 → 540 |
+| 1.64.0 | 命名函数表达式 `fn fact(n) { ... }`（名字绑定在当前作用域，可递归） | +8 → 548 |
+| 1.65.0 | 列表/映射字面量展开（`[0, ...xs]`、`{...base, a: 1}`）；新增 `MAP_SPREAD`（69 → 70 指令） | +14 → 562 |
+| 1.66.0 | 解构赋值支持默认值 `[a, b = 5] = [1]`（懒求值、可嵌套、映射重命名形式） | +9 → 571 |
+| 1.67.0 | 解构剩余收集 `let [a, ...rest] = xs`（声明/赋值/for-in/参数模式）；新增 `LIST_REST`（70 → 71 指令） | +13 → 584 |
+| 1.68.0 | 映射模式剩余收集 `let {a, ...rest} = obj`（声明/赋值/for-in/参数）；新增 `MAP_REST`（71 → 72 指令） | +13 → 597 |
+| 1.69.0 | 映射字面量计算键 `{[k]: v}`（顺序覆盖、与展开/简写混用、解构目标拒绝） | +12 → 609 |
+| 1.70.0 | 模糊测试生成器扩展到新语法（默认/剩余解构、展开字面量、计算键、类表达式与访问器、命名函数表达式、JSON）；11,000 轮零失败 | 测试数不变 |
+| 1.71.0 | 默认导出别名 `export { x as default }` 与 `import { default as x }`；新增 `props.loom` 基准；模块测试 26 → 29 | 模块 +3 |
+| 1.72.0 | 标准库新增 `replaceFirst`/`lines`/`repeat`/`insert`/`removeAt`（内置 82 → 87） | +17 → 626 |
+| 1.73.0 | CLI 新增 `loom eval "code"`（别名 `-e`）；CLI 测试 22 → 29 | CLI +7 |
 
 ---
 
