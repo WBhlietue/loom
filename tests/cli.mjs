@@ -1,0 +1,134 @@
+// CLI tests: spawn `node bin/loom.mjs ...` and check stdout/stderr/exit codes.
+// Run with `node tests/cli.mjs`.
+
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bin = path.join(root, 'bin', 'loom.mjs');
+const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function run(args, options = {}) {
+  const result = spawnSync(process.execPath, [bin, ...args], {
+    cwd: root,
+    input: options.input,
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+  return { status: result.status, stdout: result.stdout || '', stderr: result.stderr || '' };
+}
+
+function check(name, predicate, detail) {
+  if (predicate) {
+    passed += 1;
+  } else {
+    failed += 1;
+    failures.push(`${name}: ${detail}`);
+  }
+}
+
+// ---------------------------------------------------------------- basic commands
+
+{
+  const r = run(['version']);
+  check('version command', r.status === 0 && r.stdout.trim() === `loom ${pkg.version}`, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['help']);
+  check('help command', r.status === 0 && r.stdout.includes('Usage:') && r.stdout.includes('loom repl'), `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run([]);
+  check('no arguments prints usage', r.status === 0 && r.stdout.includes('Usage:'), `status=${r.status}`);
+}
+
+{
+  const r = run(['run']);
+  check('run without a file', r.status === 1 && r.stderr.includes('missing file'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['definitely-missing.loom']);
+  check('missing file', r.status === 1 && r.stderr.includes('no such file'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+// ---------------------------------------------------------------- run
+
+{
+  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8');
+  const r = run(['run', 'examples/fib.loom']);
+  check('run example output matches golden', r.status === 0 && r.stdout === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8');
+  const r = run(['examples/fib.loom']);
+  check('file argument without run', r.status === 0 && r.stdout === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-error.loom']);
+  const ok = r.status === 1 &&
+    r.stdout === 'before error\n' &&
+    r.stderr.includes('Runtime error: list index 3 out of range') &&
+    r.stderr.includes('at boom (line 2)');
+  check('runtime error formatting and exit code', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-syntax.loom']);
+  const ok = r.status === 1 && r.stderr.includes('Syntax error at line 1');
+  check('syntax error formatting and exit code', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+// ---------------------------------------------------------------- disasm
+
+{
+  const r = run(['disasm', 'examples/fib.loom']);
+  const ok = r.status === 0 && r.stdout.includes('==') && r.stdout.includes('CALL') && r.stdout.includes('RETURN');
+  check('disasm prints bytecode', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
+}
+
+// ---------------------------------------------------------------- repl
+
+{
+  const r = run(['repl'], { input: '1 + 2\nprint("hi")\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('3') && r.stdout.includes('hi') && r.stdout.includes('loom>');
+  check('repl evaluates expressions and statements', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: 'fn add(a, b) {\nreturn a + b;\n}\nadd(2, 3)\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('5');
+  check('repl multi-line function definition', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: 'let = 1\n1 + 1\n.exit\n' });
+  const ok = r.status === 0 && r.stderr.includes('Syntax error') && r.stdout.includes('2');
+  check('repl recovers from syntax error', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: 'let zz = 5\n.globals\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('zz');
+  check('repl .globals lists bindings', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['repl'], { input: '1 + 1\n' });
+  const ok = r.status === 0 && r.stdout.includes('2');
+  check('repl exits cleanly on EOF', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
+for (const f of failures) console.log(`  FAIL ${f}`);
+if (failed > 0) process.exitCode = 1;

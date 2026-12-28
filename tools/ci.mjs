@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const steps = [
   { name: 'core tests', args: ['tests/run.mjs'] },
   { name: 'module tests', args: ['tests/modules.mjs'] },
+  { name: 'CLI tests', args: ['tests/cli.mjs'] },
   { name: 'example goldens', args: ['tests/examples.mjs'] },
   { name: 'Loom self-tests', args: ['tests/loom.mjs'] },
   { name: 'playground smoke', args: ['tests/playground.mjs'] },

@@ -1,0 +1,6 @@
+fn boom() {
+  return [][3];
+}
+
+print("before error");
+boom();

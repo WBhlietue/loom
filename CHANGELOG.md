@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.51.0 — 2026-12-28
+
+### Added
+
+- `tests/cli.mjs`: end-to-end CLI tests that spawn `node bin/loom.mjs`:
+  version/help/no-args, missing file, `run` with and without the subcommand,
+  syntax and runtime error formatting with exit codes, `disasm`, and REPL
+  behaviour (expression values, multi-line function definition, syntax error
+  recovery, `.globals`, clean EOF exit). 15 checks.
+  - Fixtures `tests/fixtures/cli-error.loom` and `cli-syntax.loom`.
+  - Part of `npm test` (`test:cli` script) and `tools/ci.mjs` (now 10 steps).
+
 ## 1.50.0 — 2026-12-28
 
 ### Added (fuzzing)
