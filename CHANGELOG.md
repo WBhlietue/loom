@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.21.0 — 2026-12-29
+
+### Changed
+
+- **`unique` now uses deep equality for containers**: `unique([[1, 2], [1, 2],
+  [3]])` → `[[1, 2], [3]]` and `unique([{a: 1}, {a: 1}])` → `[{a: 1}]`, matching
+  `==`; primitives still go through a `Set` and instances/functions are still
+  compared by reference. Previously all values used JS `Set` identity, so
+  structurally equal lists/maps were kept twice.
+- 7 new core tests (now 968) and 1 new self-test assertion.
+- Docs: `unique` row, internals note.
+
 ## 2.20.0 — 2026-12-29
 
 ### Added

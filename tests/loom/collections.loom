@@ -100,3 +100,5 @@ assert(trunc(-2.9) == -2 and sign(-4) == -1, "trunc/sign");
 assert(toFixed(3.14159, 2) == "3.14", "toFixed");
 
 assert(at([1, 2, 3], -1) == 3 and first([1, 2]) == 1 and last("ab") == "b", "at/first/last");
+
+assert(unique([[1, 2], [1, 2], [3]]) == [[1, 2], [3]], "unique uses deep equality");

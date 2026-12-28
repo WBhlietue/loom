@@ -1496,6 +1496,16 @@ check('seedRandom returns nil', 'print(seedRandom(1));', 'nil\n');
 checkError('seedRandom expects an integer', 'seedRandom(1.5);', 'seedRandom expects an integer');
 checkError('seedRandom expects a number', 'seedRandom("x");', 'seedRandom expects a number, got string');
 
+// ------------------------------------------- unique uses deep equality (2.21)
+
+check('unique dedupes primitives', 'print(unique([1, 2, 2, 3, 1]));', '[1, 2, 3]\n');
+check('unique compares lists deeply', 'print(unique([[1, 2], [1, 2], [3]]));', '[[1, 2], [3]]\n');
+check('unique compares maps deeply', 'print(unique([{a: 1}, {a: 1}, {b: 2}]));', '[{"a": 1}, {"b": 2}]\n');
+check('unique keeps nil/false/0 distinct', 'print(unique([nil, nil, false, 0]));', '[nil, false, 0]\n');
+check('unique keeps distinct instances', 'class P { x = 1; } print(len(unique([P(), P()])));', '2\n');
+check('unique keeps the first occurrence order', 'print(unique(["b", "a", "b", "c"]));', '["b", "a", "c"]\n');
+check('unique handles strings', 'print(unique(["a", "b", "a"]));', '["a", "b"]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

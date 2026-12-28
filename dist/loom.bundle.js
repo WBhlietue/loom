@@ -2347,9 +2347,18 @@ function installBuiltins(vm) {
     toList(vm, list, 'unique');
     const out = [];
     const seen = new Set();
+    const objects = [];
     for (const value of list) {
-      if (!seen.has(value)) {
+      // Primitives go through a Set; lists/maps are compared with `equals`
+      // (deep, matching `==`), instances/functions by reference.
+      const primitive = value === null || typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean';
+      if (primitive) {
+        if (seen.has(value)) continue;
         seen.add(value);
+        out.push(value);
+      } else {
+        if (objects.some((item) => equals(item, value))) continue;
+        objects.push(value);
         out.push(value);
       }
     }
