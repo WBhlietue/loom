@@ -122,7 +122,7 @@
 | `tests/run.mjs` | 626 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 20 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 29 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
-| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 163 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
+| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 168 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
 | `benchmarks/run.mjs` | 7 个基准并写 `benchmarks/results.json` |
@@ -136,7 +136,7 @@ Loom test suite: 626 passed, 0 failed
 Loom modules:   29 passed, 0 failed
 Loom CLI:       22 passed, 0 failed
 Loom examples:  20 passed, 0 failed
-Loom self-tests: 6 files passed, 0 failed (~163 assert calls)
+Loom self-tests: 6 files passed, 0 failed (~168 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
 
 Fuzz report (seed 12345, 2000 iterations)
