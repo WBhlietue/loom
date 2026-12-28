@@ -267,6 +267,7 @@ h3 { font-size: 19px; margin: 26px 0 10px; }
   overflow: hidden;
 }
 .figure img { display: block; width: 100%; height: auto; background: #06090d; }
+.figure pre { padding: 12px; font-size: 11.5px; line-height: 1.35; background: #06090d; color: #9fe3b0; }
 .figure figcaption { padding: 12px 14px; color: var(--muted); font-size: 13.5px; }
 .figure figcaption b { color: var(--text); }
 
