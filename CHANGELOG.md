@@ -17,6 +17,14 @@ version.
 - 6 new core tests (now 1044) and 1 new self-test assertion.
 - Docs: class section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.37.0: stats (1044 tests, ~205
+  assertions), the manual class section mentions `super.v++` and
+  `super.v ??= x`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (164 files / ~21,580 lines / 201
+  commits).
+
 ## 2.36.0 — 2026-12-29
 
 ### Added
