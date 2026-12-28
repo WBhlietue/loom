@@ -1920,20 +1920,23 @@ function installBuiltins(vm) {
         }
         let text = vm.stringify(value);
         if (spec !== '') {
-          let fill = ' ';
-          let align = '>';
-          let widthText;
-          const zero = spec.match(/^0(\d+)$/);
-          if (zero) {
-            fill = '0';
-            widthText = zero[1];
-          } else {
-            const m = spec.match(/^([<>^])?(\d+)$/);
-            if (!m) vm.fail(`format: bad format spec '${spec}'`);
-            if (m[1]) align = m[1];
-            widthText = m[2];
+          // spec = [0][align][width][.precision]
+          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?$/);
+          if (!m) vm.fail(`format: bad format spec '${spec}'`);
+          const fill = m[1] === '0' ? '0' : ' ';
+          const align = m[2] || '>';
+          const widthText = m[3];
+          const precisionText = m[4];
+          if (widthText === '' && precisionText === undefined) {
+            vm.fail(`format: bad format spec '${spec}'`);
           }
-          const width = Number(widthText);
+          if (precisionText !== undefined) {
+            if (typeof value !== 'number') vm.fail('format: precision requires a number');
+            const digits = Number(precisionText);
+            if (digits > 100) vm.fail('format: precision must be at most 100');
+            text = value.toFixed(digits);
+          }
+          const width = widthText === '' ? 0 : Number(widthText);
           if (width > text.length) {
             const pad = width - text.length;
             if (align === '<') text = text + fill.repeat(pad);

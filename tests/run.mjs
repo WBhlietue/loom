@@ -1541,6 +1541,21 @@ checkError('inherited getter-only properties still reject assignment', 'class Ba
 check('assigning a field invalidates the cached bound method', 'class A { m() { return 1; } } let a = A(); print(a.m()); a.m = fn() { return 2; }; print(a.m());', '1\n2\n');
 check('field writes keep their value', 'class A { x = 0; } let a = A(); a.x = 7; a.x += 1; print(a.x);', '8\n');
 
+// ------------------------------------------- format precision (2.31)
+
+check('format precision', 'print(format("{:.2}", 3.14159));', '3.14\n');
+check('format precision rounds', 'print(format("{:.0}", 2.5));', '3\n');
+check('format precision on an integer', 'print(format("{:.2}", 1));', '1.00\n');
+check('format width and precision', 'print("[" + format("{:8.2}", 3.14159) + "]");', '[    3.14]\n');
+check('format left align with precision', 'print("[" + format("{:<8.2}", 3.14159) + "]");', '[3.14    ]\n');
+check('format zero fill with precision', 'print("[" + format("{:08.2}", 3.14159) + "]");', '[00003.14]\n');
+check('format center with precision', 'print("[" + format("{:^8.2}", 3.14159) + "]");', '[  3.14  ]\n');
+check('format width and zero fill still work', 'print("[" + format("{:>6}", "ab") + "]", "[" + format("{:04}", 42) + "]");', '[    ab] [0042]\n');
+checkError('format precision needs a number', 'format("{:.2}", "abc");', 'format: precision requires a number');
+checkError('format precision rejects nil', 'format("{:.2}", nil);', 'format: precision requires a number');
+checkError('format spec without width or precision', 'format("{:0}", 1);', "format: bad format spec '0'");
+checkError('format spec with a bare dot', 'format("{:.}", 1);', "format: bad format spec '.'");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.31.0 — 2026-12-29
+
+### Added
+
+- **Decimal precision in `format`**: `{:.2}` formats a number with
+  `toFixed(2)`, and combines with width/alignment/fill —
+  `{:8.2}`, `{:<8.2}`, `{:08.2}`, `{:^8.2}`, `{0:.2}`. Non-numeric values with
+  a precision fail with `format: precision requires a number`; more than 100
+  digits fails; `{:0}` and `{:.}` are rejected as bad specs.
+- 12 new core tests (now 1003).
+- Docs: `format` row, internals note.
+
 ## 2.30.0 — 2026-12-29
 
 ### Changed (performance)
