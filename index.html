@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v1.83.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v1.85.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -67,7 +67,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
   <div class="stats">
     <div class="stat"><b>73</b><span>字节码指令</span></div>
     <div class="stat"><b>92</b><span>内置函数</span></div>
-    <div class="stat"><b>713</b><span>核心测试</span></div>
+    <div class="stat"><b>734</b><span>核心测试</span></div>
     <div class="stat"><b>20</b><span>示例程序</span></div>
     <div class="stat"><b>10</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
@@ -282,6 +282,21 @@ print(<span class="tok-s">"point = "</span> + p);  <span class="tok-c">// point 
       </div>
 
       <div class="code-card">
+        <div class="code-head">短路赋值 · 哈希</div>
+<pre><span class="tok-k">let</span> name = nil;
+name ||= <span class="tok-s">"anonymous"</span>;      <span class="tok-c">// anonymous</span>
+<span class="tok-k">let</span> count = <span class="tok-n">0</span>;
+count ||= <span class="tok-n">10</span>;             <span class="tok-c">// 保持 0（0 在 Loom 里为真）</span>
+
+<span class="tok-k">fn</span> <span class="tok-f">djb2</span>(text) {
+  <span class="tok-k">let</span> h = <span class="tok-n">5381</span>;
+  <span class="tok-k">for</span> (ch <span class="tok-k">in</span> chars(text)) h = (h * <span class="tok-n">33</span> + ord(ch)) % <span class="tok-n">4294967296</span>;
+  <span class="tok-k">return</span> h;
+}
+print(djb2(<span class="tok-s">"hello"</span>));              <span class="tok-c">// 261238937</span></pre>
+      </div>
+
+      <div class="code-card">
         <div class="code-head">JSON · 标准库</div>
 <pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
 print(cfg.name, len(cfg.tags));
@@ -319,7 +334,7 @@ print(toJson({ok: <span class="tok-k">true</span>, items: [<span class="tok-n">1
 
 <section id="examples">
   <div class="wrap">
-    <h2>21 个示例程序</h2>
+    <h2>22 个示例程序</h2>
     <p class="section-lead">
       每个示例都有黄金输出测试（<code>tests/expected/*.out</code>），并接入覆盖率统计。
       点击名字跳到 GitHub 上的源码。
@@ -346,6 +361,7 @@ print(toJson({ok: <span class="tok-k">true</span>, items: [<span class="tok-n">1
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sudoku.loom">sudoku</a>
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sortviz.loom">sortviz</a>
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/calc.loom">calc</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/hash.loom">hash</a>
     </div>
   </div>
 </section>
@@ -380,7 +396,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.83.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v1.85.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
