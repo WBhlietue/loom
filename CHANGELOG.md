@@ -15,6 +15,14 @@ version.
 - 10 new core tests (now 1083) and 2 new self-test assertions.
 - Docs: operator table (`**=`, `not in`), note on `not in`.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.47.0: stats (1083 tests, ~211
+  assertions), the manual operator table lists `not in` and `**=`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,340 lines / 222
+  commits).
+
 ## 2.46.0 — 2026-12-29
 
 ### Added
