@@ -113,7 +113,7 @@ class Chunk {
 
 重导出：`export { a } from "路径";` 像命名导入一样 `IMPORT` 后逐个取出，但取出的值放进隐藏局部槽并加入 `c.exports`（导出时再写入映射）；`export * from "路径";` 把导入的模块映射存进隐藏局部槽并记录到 `c.reexportSlots`，模块末尾在 `MAKE_MAP` 之后对每个槽发射 `GET_LOCAL; MAP_MERGE`。`MAP_MERGE` 只补充目标映射里还没有的键，因此显式导出优先于 `export *`，多个 `export *` 之间先出现的优先。
 
-默认导出：`export default expr;` 求值后存进隐藏局部 `$defaultN`，以名字 `"default"` 加入 `c.exports`，所以它就是一个普通的导出映射键；`import name from "路径";` 编译为 `IMPORT` 后 `GET_LOCAL; CONST "default"; INDEX_GET;` 再声明绑定。`export default fn f() {}` / `export default class C {}` 则先把声明当普通声明编译（名字照常绑定在模块局部作用域，递归函数因此可以引用自己），再把该局部槽以 `"default"` 加入 `c.exports`。每个模块只允许一个默认导出（编译期检查 `c.exports` 里是否已有 `default`）。
+默认导出：`export default expr;` 求值后存进隐藏局部 `$defaultN`，以名字 `"default"` 加入 `c.exports`，所以它就是一个普通的导出映射键；`import name from "路径";` 编译为 `IMPORT` 后 `GET_LOCAL; CONST "default"; INDEX_GET;` 再声明绑定。`export default fn f() {}` / `export default class C {}` 则先把声明当普通声明编译（名字照常绑定在模块局部作用域，递归函数因此可以引用自己），再把该局部槽以 `"default"` 加入 `c.exports`。别名形式 `export { x as default }` 走普通列表导出路径（导出键就是 `"default"`）；`import { default as x }` 走命名导入路径（导入键 `"default"`，绑定名 `x`；不带别名的 `import { default }` 在解析期报错）。每个模块只允许一个默认导出（编译期检查 `c.exports` 里是否已有 `default`）。
 
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 

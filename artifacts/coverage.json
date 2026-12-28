@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 9111,
-    "executed": 8266,
-    "percent": 90.72549665239819
+    "total": 9155,
+    "executed": 8310,
+    "percent": 90.77007099945385
   },
   "results": [
     {
@@ -861,6 +861,19 @@
           "name": "Acc.get",
           "total": 5,
           "covered": 3
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\props.loom",
+      "total": 44,
+      "executed": 44,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 44,
+          "covered": 44
         }
       ]
     },

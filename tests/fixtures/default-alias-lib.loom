@@ -1,0 +1,6 @@
+// Exports a local function as the default export via an alias.
+fn hello(x) {
+  return "hello " + x;
+}
+
+export { hello as default };

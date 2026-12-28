@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.71.0 — 2026-12-29
+
+### Added
+
+- **Default export aliases**:
+  - `export { hello as default };` exports a local under the `"default"` key;
+  - `import { default as greet } from "path";` imports the default export
+    under a local name (`import { default }` without an alias is a parse
+    error); a second default export through an alias is still rejected.
+  - 3 new module tests (now 29) with fixtures `default-alias-lib.loom` and
+    `default-alias-main.loom`.
+- `benchmarks/props.loom`: 500,000 iterations of map property reads
+  (2,000,000 `GET_PROP`, ~180 ms); benchmark count is now 7.
+
+### Notes
+
+- Tried inlining the Map fast path of `GET_PROP` / `SET_PROP` into the VM
+  loop. Alternating A/B runs (best of 7, three rounds each) showed no
+  measurable difference (inline 152–154 ms vs baseline 148–154 ms), so the
+  change was reverted and the new `props.loom` benchmark keeps the baseline.
+
 ## 1.70.0 — 2026-12-29
 
 ### Added (fuzzing)

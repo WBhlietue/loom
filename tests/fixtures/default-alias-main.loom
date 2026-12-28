@@ -1,0 +1,5 @@
+import { default as greet } from "./default-alias-lib.loom";
+import { default as Point } from "./default-class.loom";
+
+print(greet("loom"));
+print(Point(2, 3).sum());

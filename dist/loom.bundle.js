@@ -801,11 +801,13 @@ class Parser {
       const names = [];
       if (!this.at('op', '}')) {
         for (;;) {
-          const n = this.expect('ident', undefined, 'imported name');
+          const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
           let local = n.value;
           if (this.at('ident', 'as')) {
             this.advance();
             local = this.expect('ident', undefined, 'import binding name').value;
+          } else if (n.value === 'default') {
+            this.error("the default import needs an alias: 'default as name'", n);
           }
           names.push({ name: n.value, local });
           if (this.match('op', ',')) {
@@ -867,7 +869,9 @@ class Parser {
           let exported = n.value;
           if (this.at('ident', 'as')) {
             this.advance();
-            exported = this.expect('ident', undefined, 'export name').value;
+            exported = this.at('keyword', 'default')
+              ? this.advance().value
+              : this.expect('ident', undefined, 'export name').value;
           }
           names.push({ name: n.value, exported });
           if (this.match('op', ',')) {

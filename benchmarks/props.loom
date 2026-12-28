@@ -1,0 +1,7 @@
+// 500,000 iterations of map property reads (2,000,000 GET_PROP in total).
+let rec = {a: 1, b: 2, c: 3, d: 4};
+let total = 0;
+for (let i = 0; i < 500000; i += 1) {
+  total += rec.a + rec.b + rec.c + rec.d;
+}
+print(total);
