@@ -21,6 +21,14 @@ version.
   assignment errors, bound-method cache invalidation and compound field writes.
 - Docs: internals note, benchmark tables (12 benchmarks).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.30.0: stats (991 tests, 12
+  benchmarks), the manual benchmark list includes `setprop`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (163 files / ~20,860 lines / 186
+  commits).
+
 ## 2.29.0 — 2026-12-29
 
 ### Added
