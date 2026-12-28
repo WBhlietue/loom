@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.47.0 · 开始手册</div>
+  <div class="badge">Loom v2.48.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.47.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.48.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -182,7 +182,7 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
     <tbody>
       <tr><td>算术</td><td><code>+ - * / %</code>（<code>+</code> 重载字符串/列表，<code>*</code> 可重复字符串）；<code>**</code> 幂运算（右结合，比 <code>*</code> 优先级高，<code>-2 ** 2</code> 是 -4）</td></tr>
       <tr><td>比较</td><td><code>== != &lt; &lt;= &gt; &gt;=</code>（深相等，带环保护）；同级可以连写：<code>0 &lt;= n &lt;= 10</code>、<code>a == b == c</code>（中间操作数只求值一次、短路）</td></tr>
-      <tr><td>逻辑</td><td><code>and or not</code>（短路，返回操作数）</td></tr>
+      <tr><td>逻辑</td><td><code>and or not</code>（短路，返回操作数）；<code>&amp;&amp;</code> / <code>||</code> 是 <code>and</code> / <code>or</code> 的别名</td></tr>
       <tr><td>空值 / 短路赋值</td><td><code>??</code>、<code>??=</code>、<code>||=</code>、<code>&&=</code>、可选链 <code>?.</code> / <code>?.[i]</code> / 可选调用 <code>f?.(args)</code></td></tr>
       <tr><td>位运算</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td></tr>
       <tr><td>其他</td><td><code>in</code>/<code>not in</code> 成员测试、<code>...expr</code> 展开、三目 <code>? :</code>、12 种复合赋值（含 <code>**=</code>）</td></tr>
@@ -301,7 +301,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1083 条核心测试
+node tests/run.mjs           # 1090 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 64 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 32 个示例的黄金输出（--update 重新生成）
@@ -412,7 +412,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.47.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.48.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
