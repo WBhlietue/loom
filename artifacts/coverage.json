@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 9155,
-    "executed": 8310,
-    "percent": 90.77007099945385
+    "total": 9540,
+    "executed": 8655,
+    "percent": 90.72327044025157
   },
   "results": [
     {
@@ -20,6 +20,54 @@
           "name": "runBrainfuck",
           "total": 320,
           "covered": 295
+        }
+      ]
+    },
+    {
+      "file": "examples\\calc.loom",
+      "total": 385,
+      "executed": 345,
+      "percent": 89.6103896103896,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 69,
+          "covered": 66
+        },
+        {
+          "name": "tokenize",
+          "total": 106,
+          "covered": 95
+        },
+        {
+          "name": "peek",
+          "total": 7,
+          "covered": 5
+        },
+        {
+          "name": "advance",
+          "total": 12,
+          "covered": 10
+        },
+        {
+          "name": "parseFactor",
+          "total": 57,
+          "covered": 50
+        },
+        {
+          "name": "parseTerm",
+          "total": 51,
+          "covered": 49
+        },
+        {
+          "name": "parseExpression",
+          "total": 51,
+          "covered": 49
+        },
+        {
+          "name": "evaluate",
+          "total": 32,
+          "covered": 21
         }
       ]
     },

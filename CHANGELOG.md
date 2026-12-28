@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.75.0 — 2026-12-29
+
+### Added
+
+- `examples/calc.loom`: a small arithmetic calculator — tokenizer (numbers
+  with decimals, `+ - * / ( )`), recursive-descent `parseExpression` /
+  `parseTerm` / `parseFactor` with unary minus and parentheses, and a
+  `try/catch` demo for a trailing-operator error. Prints 7 evaluated
+  expressions and `error: unexpected token 'eof'`.
+- Example count is now 21; golden output added.
+
 ## 1.74.0 — 2026-12-29
 
 ### Added (tooling)

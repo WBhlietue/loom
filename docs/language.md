@@ -842,3 +842,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/dijkstra.loom` | 加权图上的 Dijkstra 最短路径（映射 + 列表 + 优先选择） |
 | `examples/sudoku.loom` | 9×9 数独求解（回溯 + 行列宫检查） |
 | `examples/sortviz.loom` | 插入排序可视化：记录 4 个快照并写出 `artifacts/sort.svg` |
+| `examples/calc.loom` | 四则运算计算器：分词器 + 递归下降解析/求值（支持括号、一元负号、小数） |

@@ -1,0 +1,103 @@
+// A tiny arithmetic calculator: tokenizer + recursive-descent parser/evaluator.
+// Supports + - * /, parentheses, unary minus and decimal numbers.
+
+fn tokenize(text) {
+  let tokens = [];
+  let i = 0;
+  while (i < len(text)) {
+    let ch = text[i];
+    if (ch == " ") {
+      i += 1;
+      continue;
+    }
+    if (contains("0123456789", ch)) {
+      let start = i;
+      while (i < len(text) and contains("0123456789.", text[i])) i += 1;
+      push(tokens, {kind: "num", value: num(slice(text, start, i))});
+      continue;
+    }
+    if (contains("+-*/()", ch)) {
+      push(tokens, {kind: ch});
+      i += 1;
+      continue;
+    }
+    error("unexpected character '" + ch + "'");
+  }
+  push(tokens, {kind: "eof"});
+  return tokens;
+}
+
+let tokens = [];
+let pos = 0;
+
+fn peek() {
+  return tokens[pos].kind;
+}
+
+fn advance() {
+  let token = tokens[pos];
+  pos += 1;
+  return token;
+}
+
+fn parseFactor() {
+  let token = advance();
+  if (token.kind == "num") return token.value;
+  if (token.kind == "(") {
+    let value = parseExpression();
+    if (advance().kind != ")") error("expected ')'");
+    return value;
+  }
+  if (token.kind == "-") return -parseFactor();
+  error("unexpected token '" + token.kind + "'");
+}
+
+fn parseTerm() {
+  let value = parseFactor();
+  while (peek() == "*" or peek() == "/") {
+    let op = advance().kind;
+    let rhs = parseFactor();
+    if (op == "*") value = value * rhs;
+    else value = value / rhs;
+  }
+  return value;
+}
+
+fn parseExpression() {
+  let value = parseTerm();
+  while (peek() == "+" or peek() == "-") {
+    let op = advance().kind;
+    let rhs = parseTerm();
+    if (op == "+") value = value + rhs;
+    else value = value - rhs;
+  }
+  return value;
+}
+
+fn evaluate(text) {
+  tokens = tokenize(text);
+  pos = 0;
+  let value = parseExpression();
+  if (peek() != "eof") error("unexpected token '" + peek() + "'");
+  return value;
+}
+
+let cases = [
+  "1 + 2 * 3",
+  "(1 + 2) * 3",
+  "10 / 4",
+  "2 * (3 + 4) - 5",
+  "-3 + 10",
+  "1.5 * 2",
+  "8 / (2 * 2)",
+];
+
+for (expr in cases) {
+  print(expr + " = " + str(evaluate(expr)));
+}
+
+try {
+  evaluate("1 + ");
+} catch (e) {
+  print("error: " + e);
+}
