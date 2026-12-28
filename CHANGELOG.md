@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.30.0 — 2026-12-28
+
+### Added
+
+- Two new playground examples showcasing the recent language work:
+  - `modern`: destructuring (declaration and assignment, including strings and
+    map shorthand), default parameters, rest parameters, spread calls, C-style
+    `for`, static factory methods, and tail recursion at depth 100,000.
+  - `inheritance`: `extends`, `super(...)`, method overriding, inherited and
+    own static methods (`Shape.unit()`, `Square.of()`, `Rect.unit()`).
+- Playground smoke test now covers 11/11 embedded examples.
+
 ## 1.29.0 — 2026-12-28
 
 ### Added (fuzzing)

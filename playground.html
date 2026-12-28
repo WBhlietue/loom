@@ -130,6 +130,8 @@
       <option value="classes">类与继承</option>
       <option value="templates">字符串插值</option>
       <option value="controlflow">switch / do-while / finally</option>
+      <option value="modern">现代语法：解构 / 默认参数 / 展开 / C 风格 for</option>
+      <option value="inheritance">继承与静态工厂</option>
     </select>
     <button class="primary" id="run">▶ 运行</button>
     <button id="clear">清空输出</button>
@@ -405,6 +407,86 @@ try {
 } finally {
   print("finally always runs");
 }
+`;
+
+      examples.modern = `// 1.15 以后新增的语法一览
+let point = {x: 3, y: 4};
+let {x, y} = point;
+print("映射解构: " + x + ", " + y);
+
+let [a, b, c] = "hi!";
+print("字符串解构: " + a + b + c);
+
+let p = 0;
+let q = 0;
+[p, q] = [8, 9];
+print("解构赋值: " + p + "," + q);
+
+print("简写映射: " + {x, y});
+
+fn greet(name, greeting = "Hello", suffix = "!") {
+  return greeting + ", " + name + suffix;
+}
+print(greet("Loom"));
+print(greet("Loom", "Hi"));
+
+fn sum(...xs) {
+  let total = 0;
+  for (v in xs) total += v;
+  return total;
+}
+print("剩余参数: " + sum(1, 2, 3, 4));
+let nums = [5, 6, 7];
+print("展开调用: " + sum(0, ...nums));
+
+let total = 0;
+for (let i = 1; i <= 10; i += 1) {
+  if (i % 2 == 0) continue;
+  if (i > 7) break;
+  total += i;
+}
+print("C 风格 for: " + total);
+
+class Counter {
+  init(start = 0) { this.n = start; }
+  add(k = 1) { this.n += k; return this.n; }
+  static fromList(xs) { return Counter(len(xs)); }
+  get() { return this.n; }
+}
+let counter = Counter.fromList([1, 2, 3]);
+print("静态工厂: " + counter.get());
+print("默认参数: " + counter.add() + ", " + counter.add(10));
+
+fn sumTo(n, acc = 0) {
+  if (n == 0) return acc;
+  return sumTo(n - 1, acc + n);
+}
+print("尾递归 100000: " + sumTo(100000));
+`;
+
+      examples.inheritance = `// 继承、super 与静态工厂
+class Shape {
+  init(name) { this.name = name; }
+  area() { return 0; }
+  describe() { return this.name + " area=" + this.area(); }
+  static unit() { return Shape("shape"); }
+}
+
+class Rect extends Shape {
+  init(w, h) { super("rect"); this.w = w; this.h = h; }
+  area() { return this.w * this.h; }
+}
+
+class Square extends Rect {
+  init(side) { super(side, side); this.name = "square"; }
+  static of(side) { return Square(side); }
+  describe() { return "[" + this.name + "] " + this.area(); }
+}
+
+let shapes = [Rect(3, 4), Square(5), Shape.unit()];
+for (s in shapes) print(s.describe() + " (" + type(s) + ")");
+print("static: " + Square.of(2).area());
+print("static inherited: " + Rect.unit().describe());
 `;
 
       var editor = document.getElementById('editor');
