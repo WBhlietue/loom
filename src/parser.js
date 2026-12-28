@@ -744,6 +744,10 @@ class Parser {
 
   parseUnary() {
     const t = this.peek();
+    if (t.type === 'op' && (t.value === '++' || t.value === '--')) {
+      this.advance();
+      return { type: 'Update', op: t.value, prefix: true, target: this.parseUnary(), line: t.line };
+    }
     if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
       return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
@@ -809,6 +813,12 @@ class Parser {
         }
         const name = this.expect('ident', undefined, 'property name');
         expr = { type: 'OptionalProp', object: expr, name: name.value, line: t.line };
+        continue;
+      }
+
+      if (t.type === 'op' && (t.value === '++' || t.value === '--')) {
+        this.advance();
+        expr = { type: 'Update', op: t.value, prefix: false, target: expr, line: t.line };
         continue;
       }
 

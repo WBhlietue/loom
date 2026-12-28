@@ -197,4 +197,9 @@ fn withDefer() {
 withDefer();
 assert(deferred == [2, 1], "defer LIFO");
 
+let inc = 0;
+inc++;
+++inc;
+assert(inc == 2, "increment operators");
+
 

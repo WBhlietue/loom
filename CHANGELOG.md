@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.80.0 — 2026-12-29
+
+### Added
+
+- **Increment/decrement operators**: `x++`, `x--` (postfix, yield the old
+  value), `++x`, `--x` (prefix, yield the new value). Targets can be
+  variables, properties (`m.n++`) or indices (`list[i]--`); object/index
+  expressions are evaluated once; `const` targets and non-targets are
+  compile-time errors. Works in `for` update clauses (`for (; k < 3; k++)`).
+  - Implementation: `Update` AST node from prefix `parseUnary` and postfix
+    `parsePostfix`; the compiler uses hidden locals for index/property targets
+    so the old value can be kept while the new value is stored. No new
+    opcode.
+- 17 new core tests (now 677) and 1 new self-test assertion.
+- Docs: operator section with example, grammar, internals note.
+
 ## 1.79.0 — 2026-12-29
 
 ### Added (fuzzing)

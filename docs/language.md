@@ -223,6 +223,16 @@ print(a > b ? a : b);
 
 `? :` 是右结合的，可以嵌套：`a ? b : c ? d : e` 解析为 `a ? b : (c ? d : e)`。只求值被选中的分支。
 
+**自增/自减**：`++x` / `--x` 先加减再返回**新值**；`x++` / `x--` 返回**旧值**再加减。目标是变量、索引或属性（`m.n++`、`list[i]--`）；`const` 目标编译期报错；其他目标报 `invalid update target`。`x++` 等价于 `x += 1` 但表达式值是旧值；索引/属性目标只求值一次。
+
+```loom
+let i = 0;
+while (i < 3) { print(i++); }   // 0 1 2（打印旧值）
+print(i);                       // 3
+let m = {n: 1};
+print(m.n++, m.n, ++m.n);       // 1 2 3
+```
+
 赋值的目标只能是变量、索引或属性；复合赋值是 `目标 op= 值` 的简写，等价于 `目标 = 目标 op 值`，但索引/属性目标只求值一次：
 
 ```loom
@@ -851,8 +861,8 @@ bitAnd     = shift ('&' shift)* ;
 shift      = term (('<<' | '>>') term)* ;
 term       = factor (('+' | '-') factor)* ;
 factor     = unary (('*' | '/' | '%') unary)* ;
-unary      = ('-' | '!' | '~' | 'not') unary | postfix ;
-postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT | '?.' IDENT | '?.' '[' expr ']' )* ;
+unary      = ('-' | '!' | '~' | 'not' | '++' | '--') unary | postfix ;
+postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT | '?.' IDENT | '?.' '[' expr ']' | '++' | '--' )* ;
 assignOp   = '=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|=' | '^=' | '<<=' | '>>=' | '??=' ;
 args       = (arg (',' arg)* ','?)? ;
 arg        = '...'? expr ;

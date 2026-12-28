@@ -1094,6 +1094,26 @@ checkError('defer at top level is rejected', 'defer print("x");', 'only allowed 
 check('defer expression is not evaluated at registration', 'let n = 0; fn bump() { n += 1; return n; } fn f() { defer bump(); print("body " + str(n)); } f(); print(n);', 'body 0\n1\n');
 check('multiple defers with a return value', 'fn f() { defer print("d1"); defer print("d2"); return 5; } print(f());', 'd2\nd1\n5\n');
 
+// ------------------------------------------- ++/-- operators (1.80)
+
+check('postfix increment returns the old value', 'let x = 1; print(x++, x);', '1 2\n');
+check('prefix increment returns the new value', 'let x = 1; print(++x, x);', '2 2\n');
+check('postfix and prefix decrement', 'let y = 5; print(y--, y, --y);', '5 4 3\n');
+check('increment in while loop', 'let i = 0; let total = 0; while (i < 5) { total += i; i++; } print(total, i);', '10 5\n');
+check('postfix operands evaluated left to right', 'let a = 0; let b = a++ + a++; print(a, b);', '2 1\n');
+check('postfix on a map property', 'let m = {n: 1}; print(m.n++, m.n, ++m.n);', '1 2 3\n');
+check('postfix on a list element', 'let xs = [1]; print(xs[0]++, xs[0], ++xs[0]);', '1 2 3\n');
+check('increment through a closure (upvalue)', 'let u = 0; let f = fn() { u++; return u; }; print(f(), f());', '1 2\n');
+check('increment in for update clause', 'let k = 0; for (; k < 3; k++) print(k);', '0\n1\n2\n');
+check('postfix on property returns old value', 'let o = {n: 2}; let r = o.n++; print(r, o.n);', '2 3\n');
+check('decrement property', 'let o = {n: 2}; o.n--; print(o.n);', '1\n');
+check('increment as a statement', 'let x = 1; x++; x++; x++; print(x);', '4\n');
+check('increment compound expression', 'let q = 1; print(q++ + q++);', '3\n');
+check('increment local inside function', 'fn f() { let x = 10; x--; return x; } print(f());', '9\n');
+check('increment property in loop', 'let m = {n: 0}; for (let i = 0; i < 3; i++) m.n++; print(m.n);', '3\n');
+checkError('increment of a constant', 'const k = 1; k++;', 'cannot assign to constant');
+checkError('increment of a non-target', '1++;', 'invalid update target');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
