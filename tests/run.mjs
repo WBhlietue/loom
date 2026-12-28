@@ -1650,6 +1650,19 @@ check('power matches pow()', 'print(2 ** 10 == pow(2, 10), 2.5 ** 2);', 'true 6.
 checkError('power needs numbers', 'print("a" ** 2);', 'cannot raise string to the power of number');
 checkError('power rejects a string exponent', 'print(2 ** "a");', 'cannot raise number to the power of string');
 
+// ------------------------------------------- power assignment and not-in (2.47)
+
+check('power assignment', 'let x = 3; x **= 2; print(x);', '9\n');
+check('power assignment on a property', 'let m = {n: 2}; m.n **= 3; print(m.n);', '8\n');
+check('power assignment on an index', 'let xs = [2]; xs[0] **= 4; print(xs[0]);', '16\n');
+check('power assignment yields the value', 'let x = 2; print(x **= 3);', '8\n');
+check('not in for lists', 'print(2 not in [1, 3], 2 not in [1, 2]);', 'true false\n');
+check('not in for strings', 'print("a" not in "abc", "z" not in "abc");', 'false true\n');
+check('not in for maps', 'print("a" not in {a: 1}, "b" not in {a: 1});', 'false true\n');
+check('not in binds looser than arithmetic', 'print(1 + 2 not in [1, 2]);', 'true\n');
+check('not in inside a condition', 'let out = []; for (x in [1, 2, 3]) if (x not in [2]) push(out, x); print(out);', '[1, 3]\n');
+check('not in with a computed right side', 'let xs = [1, 2]; let ys = [3]; print(2 not in xs, 2 not in ys);', 'false true\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

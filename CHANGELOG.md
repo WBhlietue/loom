@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.47.0 — 2026-12-29
+
+### Added
+
+- **`**=` compound assignment**: works on variables, properties and indices
+  (`x **= 2`, `m.n **= 3`, `xs[0] **= 4`) and yields the assigned value.
+- **`x not in y` operator**: sugar for `!(x in y)` at the comparison level,
+  for lists, maps (by key) and strings (substring).
+- 10 new core tests (now 1083) and 2 new self-test assertions.
+- Docs: operator table (`**=`, `not in`), note on `not in`.
+
 ## 2.46.0 — 2026-12-29
 
 ### Added

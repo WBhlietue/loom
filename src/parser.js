@@ -17,6 +17,7 @@ const INFIX = {
   '??=': { prec: 1, rightAssoc: true, kind: 'assign', op: '??' },
   '||=': { prec: 1, rightAssoc: true, kind: 'assign', op: '||' },
   '&&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&&' },
+  '**=': { prec: 1, rightAssoc: true, kind: 'assign', op: '**' },
   '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
   '==': { prec: 6, rightAssoc: false, kind: 'binary' },
   '!=': { prec: 6, rightAssoc: false, kind: 'binary' },
@@ -877,6 +878,24 @@ class Parser {
         this.expect('op', ':', "':'");
         const elseExpr = this.parseExpression(1);
         left = { type: 'Conditional', cond: left, then: thenExpr, else: elseExpr, line: t.line };
+        continue;
+      }
+
+      // `x not in y`: a negated membership test at the comparison level.
+      if (
+        t.type === 'keyword' && t.value === 'not' &&
+        this.peek(1).type === 'keyword' && this.peek(1).value === 'in' &&
+        7 >= minPrec
+      ) {
+        this.advance();
+        this.advance();
+        const right = this.parseExpression(8);
+        left = {
+          type: 'Unary',
+          op: '!',
+          operand: { type: 'Binary', op: 'in', left, right, line: t.line },
+          line: t.line,
+        };
         continue;
       }
 
