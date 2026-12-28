@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开始手册 — Loom</title>
+<meta name="description" content="Loom 开始手册：安装、CLI 与 REPL、语言速览、模块、工具链、项目结构与常见问题。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">L</span>Loom</a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="#install">安装</a>
+      <a href="#cli">CLI</a>
+      <a href="#language">语言</a>
+      <a href="#tooling">工具链</a>
+      <a href="#structure">结构</a>
+      <a href="#faq">FAQ</a>
+      <a class="active" href="manual.html">开始手册</a>
+      <a href="playground.html">演练场</a>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap manual">
+
+  <div class="badge">Loom v1.60.0 · 开始手册</div>
+  <h1>开始手册</h1>
+  <p>
+    Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
+    标准库、CLI、REPL、反汇编器与浏览器演练场。它不依赖任何第三方库，只需要 Node.js。
+    这份手册覆盖从第一次运行到读懂整个工程的路径。
+  </p>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#install">1. 安装与第一条命令</a>
+    <a href="#cli">2. CLI 与 REPL</a>
+    <a href="#language">3. 语言速览</a>
+    <a href="#modules">4. 模块</a>
+    <a href="#tooling">5. 工具链与验证</a>
+    <a href="#structure">6. 项目结构</a>
+    <a href="#examples">7. 示例程序一览</a>
+    <a href="#faq">8. 常见问题</a>
+  </nav>
+
+  <!-- ============================================================ install -->
+  <h2 id="install">1. 安装与第一条命令</h2>
+  <p>只需要 Node.js（开发环境是 Node 24，较新的 Node 18+ 也可以）。没有 <code>npm install</code> 这一步。</p>
+  <div class="code-card">
+    <div class="code-head">终端</div>
+<pre>git clone https://github.com/WBhlietue/loom.git
+cd loom
+
+node bin/loom.mjs run examples/fizzbuzz.loom
+node bin/loom.mjs run examples/raytrace.loom
+node bin/loom.mjs repl</pre>
+  </div>
+  <p>
+    <code>examples/fizzbuzz.loom</code> 会打印 FizzBuzz；<code>raytrace.loom</code> 会在
+    <code>artifacts/</code> 下生成 <code>raytrace.ppm</code>（可用 <code>node tools/ppm2png.mjs</code> 转成 PNG）。
+    REPL 里可以输入表达式、语句、多行函数定义，用 <code>.help</code> 查看命令。
+  </p>
+
+  <!-- ============================================================ cli -->
+  <h2 id="cli">2. CLI 与 REPL</h2>
+  <p>所有命令都在 <code>bin/loom.mjs</code> 里：</p>
+  <table>
+    <thead><tr><th>命令</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>loom &lt;file.loom&gt;</code></td><td>直接运行一个文件（等价于 <code>loom run</code>）</td></tr>
+      <tr><td><code>loom run &lt;file.loom&gt;</code></td><td>运行程序；顶层 <code>let</code> 是全局变量，REPL 友好</td></tr>
+      <tr><td><code>loom repl</code></td><td>交互式 REPL：自动续行、保留全局变量、<code>.load</code> 载入文件</td></tr>
+      <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
+      <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 1.60.0</code>）</td></tr>
+      <tr><td><code>loom help</code></td><td>用法说明</td></tr>
+    </tbody>
+  </table>
+
+  <h3>REPL 命令</h3>
+  <table>
+    <thead><tr><th>命令</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>.help</code></td><td>列出 REPL 命令</td></tr>
+      <tr><td><code>.globals</code></td><td>列出当前全局名字（隐藏的 <code>$</code> 内部名除外）</td></tr>
+      <tr><td><code>.load &lt;file&gt;</code></td><td>在当前会话里编译并运行文件（函数与变量会留下来）</td></tr>
+      <tr><td><code>.clear</code></td><td>清空当前未完成的多行输入</td></tr>
+      <tr><td><code>.exit</code> / <code>.quit</code></td><td>退出</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    错误格式：语法错误是 <code>Syntax error at line N: ...</code>，运行时错误是
+    <code>Runtime error: ...</code> 后附 <code>at &lt;fn&gt; (line N)</code> 调用栈；两者都可用 <code>try/catch</code> 捕获运行时错误。
+  </div>
+
+  <!-- ============================================================ language -->
+  <h2 id="language">3. 语言速览</h2>
+
+  <h3>变量与值</h3>
+  <p>值类型：number、string、bool、nil、list、map、function、class、instance。只有 <code>false</code> 和 <code>nil</code> 为假。</p>
+<pre><span class="tok-k">let</span> count = <span class="tok-n">0</span>;
+<span class="tok-k">const</span> name = <span class="tok-s">"loom"</span>;
+<span class="tok-k">let</span> items = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>];
+<span class="tok-k">let</span> user = {name: <span class="tok-s">"ada"</span>, tags: [<span class="tok-s">"math"</span>]};
+print(name, len(items), user.name, user.tags[<span class="tok-n">0</span>]);</pre>
+
+  <h3>函数、默认参数、剩余参数与闭包</h3>
+<pre><span class="tok-k">fn</span> <span class="tok-f">greet</span>(who, prefix = <span class="tok-s">"hello"</span>) {
+  <span class="tok-k">return</span> prefix + <span class="tok-s">" "</span> + who;
+}
+<span class="tok-k">fn</span> <span class="tok-f">sum</span>(...nums) {
+  <span class="tok-k">let</span> total = <span class="tok-n">0</span>;
+  <span class="tok-k">for</span> (n <span class="tok-k">in</span> nums) total += n;
+  <span class="tok-k">return</span> total;
+}
+print(greet(<span class="tok-s">"world"</span>), sum(<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>));
+print(greet(...[<span class="tok-s">"loom"</span>, <span class="tok-s">"hi"</span>]));  <span class="tok-c">// 展开调用</span>
+
+<span class="tok-k">fn</span> <span class="tok-f">makeCounter</span>() {
+  <span class="tok-k">let</span> n = <span class="tok-n">0</span>;
+  <span class="tok-k">return</span> <span class="tok-k">fn</span>() { n += <span class="tok-n">1</span>; <span class="tok-k">return</span> n; };
+}
+<span class="tok-k">let</span> next = makeCounter();
+print(next(), next());  <span class="tok-c">// 1 2</span></pre>
+  <p>
+    尾调用（<code>return f(...)</code> 与 <code>return this.m(...)</code>）是真正的尾调用：
+    复用当前栈帧，<code>sumTo(1000000)</code> 不会栈溢出。
+  </p>
+
+  <h3>控制流</h3>
+<pre><span class="tok-k">if</span> (x &gt; <span class="tok-n">10</span>) print(<span class="tok-s">"big"</span>);
+<span class="tok-k">while</span> (x &gt; <span class="tok-n">0</span>) x -= <span class="tok-n">1</span>;
+<span class="tok-k">do</span> { x += <span class="tok-n">1</span>; } <span class="tok-k">while</span> (x &lt; <span class="tok-n">3</span>);
+<span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) print(i);
+<span class="tok-k">for</span> (v <span class="tok-k">in</span> items) print(v);
+<span class="tok-k">for</span> (i, v <span class="tok-k">in</span> items) print(i, v);
+<span class="tok-k">for</span> ([a, b] <span class="tok-k">in</span> [[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]]) print(a + b);
+
+<span class="tok-t">outer</span>: <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) {
+  <span class="tok-k">for</span> (<span class="tok-k">let</span> j = <span class="tok-n">0</span>; j &lt; <span class="tok-n">3</span>; j += <span class="tok-n">1</span>) {
+    <span class="tok-k">if</span> (j == <span class="tok-n">1</span>) <span class="tok-k">continue</span> outer;
+  }
+}</pre>
+
+  <h3>运算符</h3>
+  <table>
+    <thead><tr><th>类别</th><th>运算符</th></tr></thead>
+    <tbody>
+      <tr><td>算术</td><td><code>+ - * / %</code>（<code>+</code> 重载字符串/列表，<code>*</code> 可重复字符串）</td></tr>
+      <tr><td>比较</td><td><code>== != &lt; &lt;= &gt; &gt;=</code>（深相等，带环保护）</td></tr>
+      <tr><td>逻辑</td><td><code>and or not</code>（短路，返回操作数）</td></tr>
+      <tr><td>空值</td><td><code>??</code>、<code>??=</code>、可选链 <code>?.</code> / <code>?.[i]</code> / 可选调用</td></tr>
+      <tr><td>位运算</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td></tr>
+      <tr><td>其他</td><td><code>in</code> 成员测试、<code>...expr</code> 展开、三目 <code>? :</code>、11 种复合赋值</td></tr>
+    </tbody>
+  </table>
+
+  <h3>字符串与插值</h3>
+<pre><span class="tok-k">let</span> who = <span class="tok-s">"loom"</span>;
+print(<span class="tok-s">"hello ${who}, 1 + 2 = ${1 + 2}"</span>);   <span class="tok-c">// 模板字符串（双引号）</span>
+print(<span class="tok-s">'single quotes are plain'</span>);</pre>
+
+  <h3>解构</h3>
+<pre><span class="tok-k">let</span> [first, second = <span class="tok-s">"default"</span>] = [<span class="tok-n">1</span>];
+<span class="tok-k">let</span> {x, y: renamed, z = <span class="tok-n">3</span>} = {x: <span class="tok-n">10</span>, y: <span class="tok-n">20</span>};
+[first, second] = [second, first];            <span class="tok-c">// 解构赋值（交换）</span>
+<span class="tok-k">fn</span> <span class="tok-f">dist</span>({x, y}) { <span class="tok-k">return</span> x * x + y * y; }  <span class="tok-c">// 参数解构</span></pre>
+
+  <h3>类、继承与访问器</h3>
+<pre><span class="tok-k">class</span> <span class="tok-t">Shape</span> {
+  <span class="tok-f">init</span>(name) { <span class="tok-k">this</span>.name = name; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-n">0</span>; }
+  <span class="tok-k">static</span> <span class="tok-f">kind</span>() { <span class="tok-k">return</span> <span class="tok-s">"shape"</span>; }
+}
+
+<span class="tok-k">class</span> <span class="tok-t">Rect</span> <span class="tok-k">extends</span> Shape {
+  <span class="tok-f">init</span>(w, h) { <span class="tok-k">super</span>(<span class="tok-s">"rect"</span>); <span class="tok-k">this</span>.w = w; <span class="tok-k">this</span>.h = h; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-k">this</span>.w * <span class="tok-k">this</span>.h; }
+  <span class="tok-k">get</span> square() { <span class="tok-k">return</span> <span class="tok-k">this</span>.w == <span class="tok-k">this</span>.h; }
+  <span class="tok-k">set</span> width(v) { <span class="tok-k">this</span>.w = v; }
+}
+
+<span class="tok-k">let</span> r = Rect(<span class="tok-n">3</span>, <span class="tok-n">4</span>);
+print(r.area(), r.square, Shape.kind());  <span class="tok-c">// 12 false shape</span>
+r.width = <span class="tok-n">5</span>;
+print(r.w);                               <span class="tok-c">// 5</span></pre>
+  <p>实例方法与静态方法沿父类链查找；字段遮蔽同名方法；绑定方法有缓存（<code>a.m == a.m</code>）。</p>
+
+  <h3>异常</h3>
+<pre><span class="tok-k">try</span> {
+  <span class="tok-k">throw</span> {code: <span class="tok-n">42</span>};          <span class="tok-c">// 可以抛任意值</span>
+} <span class="tok-k">catch</span> (e) {
+  print(e.code);
+} <span class="tok-k">finally</span> {
+  print(<span class="tok-s">"always"</span>);
+}
+
+<span class="tok-k">try</span> { error(<span class="tok-s">"boom"</span>); } <span class="tok-k">catch</span> { print(<span class="tok-s">"no binding needed"</span>); }</pre>
+
+  <!-- ============================================================ modules -->
+  <h2 id="modules">4. 模块</h2>
+<pre><span class="tok-c">// shapes.loom</span>
+<span class="tok-k">export</span> <span class="tok-k">let</span> MAX = <span class="tok-n">100</span>;
+<span class="tok-k">export</span> <span class="tok-k">fn</span> <span class="tok-f">square</span>(x) { <span class="tok-k">return</span> x * x; }
+<span class="tok-k">export</span> <span class="tok-k">default</span> <span class="tok-k">fn</span> <span class="tok-f">cube</span>(x) { <span class="tok-k">return</span> x * x * x; }
+
+<span class="tok-c">// main.loom</span>
+<span class="tok-k">import</span> cube <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;                  <span class="tok-c">// 默认导入</span>
+<span class="tok-k">import</span> {square <span class="tok-k">as</span> sq, MAX} <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;  <span class="tok-c">// 命名导入 + 别名</span>
+<span class="tok-k">import</span> <span class="tok-s">"./shapes.loom"</span> <span class="tok-k">as</span> shapes;                  <span class="tok-c">// 命名空间导入</span>
+print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX, shapes.MAX);</pre>
+  <ul class="clean">
+    <li><b>导出形式</b>：<code>export let/const/fn/class</code>、<code>export { a, b }</code>、<code>export { a as b }</code>、<code>export { a } from "path"</code>、<code>export * from "path"</code>、<code>export default expr</code>、<code>export default fn/class</code>。</li>
+    <li><b>缓存与隔离</b>：模块按路径缓存且只执行一次；模块顶层是模块自己的局部作用域；循环导入会报错。</li>
+    <li><b>宿主加载</b>：CLI/REPL 提供模块加载器（相对路径、可省 <code>.loom</code>）；浏览器演练场里没有宿主加载器，<code>import</code> 会给出明确错误。</li>
+  </ul>
+
+  <!-- ============================================================ tooling -->
+  <h2 id="tooling">5. 工具链与验证</h2>
+  <p>仓库自带一整套验证工具，全部零依赖：</p>
+  <div class="code-card">
+    <div class="code-head">终端</div>
+<pre>node tools/ci.mjs            # 10 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像
+node tests/run.mjs           # 520 条核心测试
+node tests/modules.mjs       # 26 条模块测试
+node tests/cli.mjs           # 22 条 CLI + REPL 端到端测试
+node tests/examples.mjs      # 20 个示例的黄金输出（--update 重新生成）
+node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 154 个 assert）
+node tests/playground.mjs    # 11 个内嵌演练场示例
+node tools/fuzz.mjs --iterations 2000 --seed 12345
+node tools/coverage.mjs      # 指令覆盖率 → artifacts/coverage.json
+node benchmarks/run.mjs      # 6 个基准 → benchmarks/results.json
+node tools/stats.mjs         # 工程统计 → artifacts/stats.json
+node tools/build.mjs         # 打包 dist/loom.bundle.js
+node tools/serve.mjs 8080    # 本地静态服务器</pre>
+  </div>
+  <ul class="clean">
+    <li><b>模糊测试</b>：五路（随机程序、随机 token 汤、算术差分、集合内建差分、逻辑/空值表达式差分），失败写入 <code>artifacts/fuzz-failures/</code>。</li>
+    <li><b>覆盖率</b>：跑全部示例与基准，统计每条字节码指令是否执行，当前约 91%。</li>
+    <li><b>基准</b>：<code>fib</code>、<code>forin</code>、<code>loop</code>、<code>methods</code>、<code>sort</code>、<code>tailrec</code>。</li>
+    <li><b>工程统计</b>：文件数/行数/指令数/内置数/示例数/提交数。</li>
+  </ul>
+
+  <!-- ============================================================ structure -->
+  <h2 id="structure">6. 项目结构</h2>
+<pre>src/
+  opcodes.js     指令表（69 条）
+  lexer.js       词法分析器
+  parser.js      递归下降 + Pratt 解析器
+  compiler.js    字节码编译器
+  optimizer.js   窥孔优化器
+  values.js      值类型（LoomClass / LoomInstance / BoundMethod…）
+  builtins.js    76 个内置函数
+  vm.js          栈式虚拟机
+  disasm.js      反汇编器
+  index.js       对外入口
+bin/loom.mjs     命令行（run/repl/test/disasm/version/help）
+tests/           520 核心 + 26 模块 + 22 CLI 测试、黄金输出、Loom 自测
+examples/        20 个 Loom 示例程序
+benchmarks/      6 个基准
+tools/           ci / fuzz / coverage / build / stats / serve / ppm2png / verify-image
+docs/            language.md（语言参考）、internals.md（实现笔记）
+artifacts/       生成的图像、统计与报告
+dist/loom.bundle.js  打包后的浏览器版本</pre>
+
+  <!-- ============================================================ examples -->
+  <h2 id="examples">7. 示例程序一览</h2>
+  <table>
+    <thead><tr><th>示例</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>fizzbuzz.loom</code></td><td>FizzBuzz</td></tr>
+      <tr><td><code>fib.loom</code></td><td>递归斐波那契</td></tr>
+      <tr><td><code>closures.loom</code></td><td>闭包与计数器</td></tr>
+      <tr><td><code>quicksort.loom</code></td><td>快速排序</td></tr>
+      <tr><td><code>mandelbrot.loom</code></td><td>曼德勃罗集合（ASCII）</td></tr>
+      <tr><td><code>primechart.loom</code></td><td>质数统计 → SVG 图表</td></tr>
+      <tr><td><code>raytrace.loom</code></td><td>光线追踪（阴影 + 反射）→ PNG</td></tr>
+      <tr><td><code>markdown.loom</code></td><td>Markdown → HTML 渲染器</td></tr>
+      <tr><td><code>json.loom</code></td><td>JSON 解析与打印</td></tr>
+      <tr><td><code>lisp.loom</code></td><td>迷你 Lisp 解释器</td></tr>
+      <tr><td><code>brainfuck.loom</code></td><td>Brainfuck 解释器</td></tr>
+      <tr><td><code>wordcount.loom</code></td><td>词频统计</td></tr>
+      <tr><td><code>life.loom</code></td><td>康威生命游戏</td></tr>
+      <tr><td><code>regex.loom</code></td><td>正则引擎</td></tr>
+      <tr><td><code>vm.loom</code></td><td>迷你栈式虚拟机 + 汇编器</td></tr>
+      <tr><td><code>nbody.loom</code></td><td>N 体模拟 → SVG 轨迹</td></tr>
+      <tr><td><code>queens.loom</code></td><td>N 皇后回溯求解</td></tr>
+      <tr><td><code>dijkstra.loom</code></td><td>Dijkstra 最短路径</td></tr>
+      <tr><td><code>sudoku.loom</code></td><td>9×9 数独求解</td></tr>
+      <tr><td><code>sortviz.loom</code></td><td>插入排序可视化 → SVG</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ faq -->
+  <h2 id="faq">8. 常见问题</h2>
+
+  <h3>为什么 <code>assert(cond, msg)</code> 的消息像是错误文本？</h3>
+  <p><code>assert</code> 在条件为假时把第二个参数当作错误消息抛出（默认 <code>"assertion failed"</code>）。所以自测里写 <code>assert(x == 1, "x should be 1")</code>，失败时会看到 <code>x should be 1</code>。</p>
+
+  <h3>怎样在 REPL 里试一个文件？</h3>
+  <p>用 <code>.load path/to/file.loom</code>：文件会在当前会话里执行，顶层函数与变量会留下来供后续输入使用。</p>
+
+  <h3>浏览器里能跑吗？</h3>
+  <p>可以。仓库把 <code>src/</code> 打包成单文件 <code>dist/loom.bundle.js</code>，<code>playground.html</code> 直接引用它。这个站点也带上了演练场：<a href="playground.html">打开演练场</a>。注意浏览器里没有宿主模块加载器，<code>import</code> 不可用。</p>
+
+  <h3>性能怎么样？</h3>
+  <p>这是解释器而非 JIT：<code>fib(28)</code> 约 0.3–0.4 秒，200 万次循环约 0.3 秒，100 万次尾递归约 0.25 秒。优化器做常量折叠、死代码删除、跳转清理和增量赋值融合；VM 对数字运算有快速路径。基准数字随机器波动，用 <code>node benchmarks/run.mjs</code> 复现。</p>
+
+  <h3>怎么验证我改的东西没坏？</h3>
+  <p><code>node tools/ci.mjs</code> 一条命令跑完 10 步：核心测试、模块测试、CLI 测试、示例黄金输出、Loom 自测、演练场烟雾测试、固定种子模糊测试、覆盖率、基准、图像检查。</p>
+
+  <div class="note">
+    想继续深入？读 <a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">docs/language.md</a>（完整语言参考）
+    与 <a href="https://github.com/WBhlietue/loom/blob/master/docs/internals.md">docs/internals.md</a>（编译器与 VM 的实现笔记），
+    再看 <a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a> 了解每一轮迭代做了什么。
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Loom v1.60.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>
+      <a href="index.html">首页</a> ·
+      <a href="manual.html">开始手册</a> ·
+      <a href="playground.html">演练场</a> ·
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

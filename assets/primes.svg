@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+<rect width="960" height="420" fill="#0f1115"/>
+<text x="50" y="28" fill="#d7dce5" font-family="ui-monospace,Consolas,monospace" font-size="15">Prime counts per block of 100 up to 10000 (rendered by Loom)</text>
+<line x1="50" y1="50" x2="940" y2="50" stroke="#2a2f3a" stroke-width="1"/>
+<text x="42" y="54" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11" text-anchor="end">25</text>
+<line x1="50" y1="132.5" x2="940" y2="132.5" stroke="#2a2f3a" stroke-width="1"/>
+<text x="42" y="136.5" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11" text-anchor="end">18</text>
+<line x1="50" y1="215" x2="940" y2="215" stroke="#2a2f3a" stroke-width="1"/>
+<text x="42" y="219" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11" text-anchor="end">12</text>
+<line x1="50" y1="297.5" x2="940" y2="297.5" stroke="#2a2f3a" stroke-width="1"/>
+<text x="42" y="301.5" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11" text-anchor="end">6</text>
+<line x1="50" y1="380" x2="940" y2="380" stroke="#2a2f3a" stroke-width="1"/>
+<text x="42" y="384" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11" text-anchor="end">0</text>
+<rect x="50" y="50" width="7.4" height="330" fill="#6ea8fe" opacity="0.9"><title>0-99: 25</title></rect>
+<rect x="58.9" y="102.80000000000001" width="7.4" height="277.2" fill="#6ea8fe" opacity="0.9"><title>100-199: 21</title></rect>
+<rect x="67.8" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>200-299: 16</title></rect>
+<rect x="76.7" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>300-399: 16</title></rect>
+<rect x="85.6" y="155.6" width="7.4" height="224.4" fill="#6ea8fe" opacity="0.9"><title>400-499: 17</title></rect>
+<rect x="94.5" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>500-599: 14</title></rect>
+<rect x="103.4" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>600-699: 16</title></rect>
+<rect x="112.30000000000001" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>700-799: 14</title></rect>
+<rect x="121.2" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>800-899: 15</title></rect>
+<rect x="130.10000000000002" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>900-999: 14</title></rect>
+<rect x="139" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>1000-1099: 16</title></rect>
+<rect x="147.9" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>1100-1199: 12</title></rect>
+<rect x="156.8" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>1200-1299: 15</title></rect>
+<rect x="165.7" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>1300-1399: 11</title></rect>
+<rect x="174.60000000000002" y="155.6" width="7.4" height="224.4" fill="#6ea8fe" opacity="0.9"><title>1400-1499: 17</title></rect>
+<rect x="183.5" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>1500-1599: 12</title></rect>
+<rect x="192.4" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>1600-1699: 15</title></rect>
+<rect x="201.3" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>1700-1799: 12</title></rect>
+<rect x="210.20000000000002" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>1800-1899: 12</title></rect>
+<rect x="219.1" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>1900-1999: 13</title></rect>
+<rect x="228" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>2000-2099: 14</title></rect>
+<rect x="236.9" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>2100-2199: 10</title></rect>
+<rect x="245.8" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>2200-2299: 15</title></rect>
+<rect x="254.70000000000002" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>2300-2399: 15</title></rect>
+<rect x="263.6" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>2400-2499: 10</title></rect>
+<rect x="272.5" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>2500-2599: 11</title></rect>
+<rect x="281.4" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>2600-2699: 15</title></rect>
+<rect x="290.3" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>2700-2799: 14</title></rect>
+<rect x="299.20000000000005" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>2800-2899: 12</title></rect>
+<rect x="308.1" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>2900-2999: 11</title></rect>
+<rect x="317" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>3000-3099: 12</title></rect>
+<rect x="325.90000000000003" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>3100-3199: 10</title></rect>
+<rect x="334.8" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>3200-3299: 11</title></rect>
+<rect x="343.7" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>3300-3399: 15</title></rect>
+<rect x="352.6" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>3400-3499: 11</title></rect>
+<rect x="361.5" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>3500-3599: 14</title></rect>
+<rect x="370.40000000000003" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>3600-3699: 13</title></rect>
+<rect x="379.3" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>3700-3799: 12</title></rect>
+<rect x="388.2" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>3800-3899: 11</title></rect>
+<rect x="397.1" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>3900-3999: 11</title></rect>
+<rect x="406" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>4000-4099: 15</title></rect>
+<rect x="414.90000000000003" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>4100-4199: 9</title></rect>
+<rect x="423.8" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>4200-4299: 16</title></rect>
+<rect x="432.7" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>4300-4399: 9</title></rect>
+<rect x="441.6" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>4400-4499: 11</title></rect>
+<rect x="450.5" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>4500-4599: 12</title></rect>
+<rect x="459.40000000000003" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>4600-4699: 12</title></rect>
+<rect x="468.3" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>4700-4799: 12</title></rect>
+<rect x="477.20000000000005" y="274.4" width="7.4" height="105.6" fill="#6ea8fe" opacity="0.9"><title>4800-4899: 8</title></rect>
+<rect x="486.1" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>4900-4999: 15</title></rect>
+<rect x="495" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>5000-5099: 12</title></rect>
+<rect x="503.90000000000003" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>5100-5199: 11</title></rect>
+<rect x="512.8" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>5200-5299: 10</title></rect>
+<rect x="521.7" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>5300-5399: 10</title></rect>
+<rect x="530.6" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>5400-5499: 13</title></rect>
+<rect x="539.5" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>5500-5599: 13</title></rect>
+<rect x="548.4000000000001" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>5600-5699: 12</title></rect>
+<rect x="557.3" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>5700-5799: 10</title></rect>
+<rect x="566.2" y="168.8" width="7.4" height="211.2" fill="#6ea8fe" opacity="0.9"><title>5800-5899: 16</title></rect>
+<rect x="575.1" y="287.6" width="7.4" height="92.4" fill="#6ea8fe" opacity="0.9"><title>5900-5999: 7</title></rect>
+<rect x="584" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>6000-6099: 12</title></rect>
+<rect x="592.9" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>6100-6199: 11</title></rect>
+<rect x="601.8000000000001" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>6200-6299: 13</title></rect>
+<rect x="610.7" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>6300-6399: 15</title></rect>
+<rect x="619.6" y="274.4" width="7.4" height="105.6" fill="#6ea8fe" opacity="0.9"><title>6400-6499: 8</title></rect>
+<rect x="628.5" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>6500-6599: 11</title></rect>
+<rect x="637.4" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>6600-6699: 10</title></rect>
+<rect x="646.3000000000001" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>6700-6799: 12</title></rect>
+<rect x="655.2" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>6800-6899: 12</title></rect>
+<rect x="664.1" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>6900-6999: 13</title></rect>
+<rect x="673" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>7000-7099: 9</title></rect>
+<rect x="681.9" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>7100-7199: 10</title></rect>
+<rect x="690.8000000000001" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>7200-7299: 11</title></rect>
+<rect x="699.7" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>7300-7399: 9</title></rect>
+<rect x="708.6" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>7400-7499: 11</title></rect>
+<rect x="717.5" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>7500-7599: 15</title></rect>
+<rect x="726.4" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>7600-7699: 12</title></rect>
+<rect x="735.3000000000001" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>7700-7799: 10</title></rect>
+<rect x="744.2" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>7800-7899: 10</title></rect>
+<rect x="753.1" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>7900-7999: 10</title></rect>
+<rect x="762" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>8000-8099: 11</title></rect>
+<rect x="770.9" y="248" width="7.4" height="132" fill="#6ea8fe" opacity="0.9"><title>8100-8199: 10</title></rect>
+<rect x="779.8000000000001" y="195.2" width="7.4" height="184.8" fill="#6ea8fe" opacity="0.9"><title>8200-8299: 14</title></rect>
+<rect x="788.7" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>8300-8399: 9</title></rect>
+<rect x="797.6" y="274.4" width="7.4" height="105.6" fill="#6ea8fe" opacity="0.9"><title>8400-8499: 8</title></rect>
+<rect x="806.5" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>8500-8599: 12</title></rect>
+<rect x="815.4" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>8600-8699: 13</title></rect>
+<rect x="824.3000000000001" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>8700-8799: 11</title></rect>
+<rect x="833.2" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>8800-8899: 13</title></rect>
+<rect x="842.1" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>8900-8999: 9</title></rect>
+<rect x="851" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>9000-9099: 11</title></rect>
+<rect x="859.9" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>9100-9199: 12</title></rect>
+<rect x="868.8000000000001" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>9200-9299: 11</title></rect>
+<rect x="877.7" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>9300-9399: 11</title></rect>
+<rect x="886.6" y="182" width="7.4" height="198" fill="#6ea8fe" opacity="0.9"><title>9400-9499: 15</title></rect>
+<rect x="895.5" y="287.6" width="7.4" height="92.4" fill="#6ea8fe" opacity="0.9"><title>9500-9599: 7</title></rect>
+<rect x="904.4000000000001" y="208.4" width="7.4" height="171.6" fill="#6ea8fe" opacity="0.9"><title>9600-9699: 13</title></rect>
+<rect x="913.3000000000001" y="234.8" width="7.4" height="145.2" fill="#6ea8fe" opacity="0.9"><title>9700-9799: 11</title></rect>
+<rect x="922.2" y="221.6" width="7.4" height="158.4" fill="#6ea8fe" opacity="0.9"><title>9800-9899: 12</title></rect>
+<rect x="931.1" y="261.2" width="7.4" height="118.8" fill="#6ea8fe" opacity="0.9"><title>9900-9999: 9</title></rect>
+<text x="50" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">0</text>
+<text x="139" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">1000</text>
+<text x="228" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">2000</text>
+<text x="317" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">3000</text>
+<text x="406" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">4000</text>
+<text x="495" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">5000</text>
+<text x="584" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">6000</text>
+<text x="673" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">7000</text>
+<text x="762" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">8000</text>
+<text x="851" y="404" fill="#7d8595" font-family="ui-monospace,Consolas,monospace" font-size="11">9000</text>
+<line x1="50" y1="380" x2="940" y2="380" stroke="#7d8595" stroke-width="1"/>
+</svg>

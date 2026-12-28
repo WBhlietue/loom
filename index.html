@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom — 从零实现的小型编程语言</title>
+<meta name="description" content="Loom 是一个零依赖、从零实现的编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、闭包与异常、标准库、CLI、REPL、反汇编器和浏览器演练场。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">L</span>Loom</a>
+    <nav class="nav">
+      <a href="#features">特性</a>
+      <a href="#language">语言速览</a>
+      <a href="#showcase">作品</a>
+      <a href="#examples">示例</a>
+      <a href="manual.html">开始手册</a>
+      <a href="playground.html">演练场</a>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="badge">v1.60.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
+      <p class="lead">
+        Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
+        字节码编译器、栈式虚拟机、闭包与异常处理、类与继承、模块系统、标准库、
+        CLI、REPL、反汇编器和浏览器演练场。核心代码全部是手写 JavaScript，连
+        PNG 编码器与 PPM 转码器都自己写。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="manual.html">开始手册 →</a>
+        <a class="btn ghost" href="playground.html">在线演练场</a>
+        <a class="btn ghost" href="https://github.com/WBhlietue/loom">GitHub 仓库</a>
+      </div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;counter.loom</div>
+<pre><span class="tok-c">// 类、访问器、可选链与空值合并</span>
+<span class="tok-k">class</span> <span class="tok-t">Counter</span> {
+  <span class="tok-f">init</span>(start = <span class="tok-n">0</span>) { <span class="tok-k">this</span>.n = start; }
+  <span class="tok-k">get</span> value() { <span class="tok-k">return</span> <span class="tok-k">this</span>.n; }
+  <span class="tok-k">set</span> value(v) { <span class="tok-k">this</span>.n = v; }
+  <span class="tok-f">add</span>(k = <span class="tok-n">1</span>) { <span class="tok-k">this</span>.n += k; <span class="tok-k">return</span> <span class="tok-k">this</span>; }
+}
+
+<span class="tok-k">let</span> c = Counter(<span class="tok-n">10</span>);
+c.add(<span class="tok-n">5</span>).add();
+print(c.value);                 <span class="tok-c">// 16</span>
+print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// none</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>69</b><span>字节码指令</span></div>
+    <div class="stat"><b>76</b><span>内置函数</span></div>
+    <div class="stat"><b>520</b><span>核心测试</span></div>
+    <div class="stat"><b>20</b><span>示例程序</span></div>
+    <div class="stat"><b>10</b><span>CI 步骤</span></div>
+    <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>一个语言实现该有的<span class="sub">都有</span></h2>
+    <p class="section-lead">
+      从源代码到字节码再到运行结果，每一层都能在仓库里读到、改到、测到。
+      每新增一个特性，都有对应的测试、文档、CHANGELOG 与 git 提交。
+    </p>
+    <div class="features">
+      <div class="card">
+        <span class="tag">lexer → parser → compiler → vm</span>
+        <h3>完整流水线</h3>
+        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令。</p>
+      </div>
+      <div class="card">
+        <span class="tag">optimizer</span>
+        <h3>窥孔优化器</h3>
+        <p>常量折叠（不折叠会抛错的表达式、不跨跳转目标）、死代码删除、跳转清理与串联、增量赋值融合（<code>ADD/SUB_LOCAL_IMM</code> 等），VM 另有数字运算快速路径。</p>
+      </div>
+      <div class="card">
+        <span class="tag">functions</span>
+        <h3>函数与闭包</h3>
+        <p>一等函数、递归/互递归、默认参数、剩余参数、展开调用、参数解构、闭包捕获堆上的单元、每轮循环独立捕获，以及真正的尾调用（<code>CALL_TAIL</code>）。</p>
+      </div>
+      <div class="card">
+        <span class="tag">classes</span>
+        <h3>类与对象</h3>
+        <p>构造器 <code>init</code>、方法、静态方法、getter/setter（含静态访问器）、单继承、<code>super(...)</code>/<code>super.method(...)</code>、实例方法缓存、字段与方法遮蔽规则。</p>
+      </div>
+      <div class="card">
+        <span class="tag">exceptions</span>
+        <h3>异常处理</h3>
+        <p><code>throw</code> 任意值、<code>try/catch/finally</code>、可选 catch 绑定、运行时错误可捕获、带函数名与行号的调用栈、<code>finally</code> 覆盖所有出口、重新抛出保留类型与栈。</p>
+      </div>
+      <div class="card">
+        <span class="tag">modules</span>
+        <h3>模块系统</h3>
+        <p>命名导入/导出、别名 <code>as</code>、命名空间导入、默认导入/导出、<code>export { ... } from</code>、<code>export *</code>、按路径缓存、循环导入检测、相对路径。</p>
+      </div>
+      <div class="card">
+        <span class="tag">stdlib</span>
+        <h3>76 个内置函数</h3>
+        <p>集合与高阶函数（<code>map/filter/reduce/sortBy/groupBy/chunk/zip</code>…）、字符串、数学、<code>parseJson/toJson</code>、宿主 I/O；每个内置都有文档与测试。</p>
+      </div>
+      <div class="card">
+        <span class="tag">tooling</span>
+        <h3>工具链</h3>
+        <p>CLI（<code>run/repl/test/disasm/version/help</code>）、REPL 命令（<code>.load/.globals/.help</code>）、10 步 CI、覆盖率统计、五路模糊测试器、6 个基准、工程统计脚本。</p>
+      </div>
+      <div class="card">
+        <span class="tag">playground</span>
+        <h3>浏览器演练场</h3>
+        <p>打包成单文件 <code>dist/loom.bundle.js</code>，无需服务器即可运行 11 个内嵌示例；这个页面本身也能在 GitHub Pages 上直接跑。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="language">
+  <div class="wrap">
+    <h2>语言速览</h2>
+    <p class="section-lead">下面每一段都能直接在演练场或 <code>loom repl</code> 里运行。</p>
+    <div class="snippets">
+
+      <div class="code-card">
+        <div class="code-head">解构 · 默认参数 · 剩余参数</div>
+<pre><span class="tok-k">let</span> [a, b = <span class="tok-n">2</span>] = [<span class="tok-n">1</span>];
+<span class="tok-k">let</span> {name, tag = <span class="tok-s">"?"</span>} = {name: <span class="tok-s">"loom"</span>};
+<span class="tok-k">fn</span> <span class="tok-f">greet</span>(who, prefix = <span class="tok-s">"hello"</span>) {
+  <span class="tok-k">return</span> prefix + <span class="tok-s">" "</span> + who;
+}
+print(a, b, name, tag, greet(<span class="tok-s">"world"</span>));</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">?? · ?. · ??= · in</div>
+<pre><span class="tok-k">let</span> cfg = {};
+cfg.theme ??= <span class="tok-s">"dark"</span>;
+print(cfg?.theme ?? <span class="tok-s">"light"</span>);  <span class="tok-c">// dark</span>
+print(<span class="tok-s">"theme"</span> <span class="tok-k">in</span> cfg);         <span class="tok-c">// true</span>
+print(cfg?.missing?.deep ?? <span class="tok-n">0</span>);  <span class="tok-c">// 0</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">标签循环</div>
+<pre><span class="tok-k">let</span> out = [];
+<span class="tok-t">outer</span>: <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) {
+  <span class="tok-k">for</span> (<span class="tok-k">let</span> j = <span class="tok-n">0</span>; j &lt; <span class="tok-n">3</span>; j += <span class="tok-n">1</span>) {
+    <span class="tok-k">if</span> (j == <span class="tok-n">1</span>) <span class="tok-k">continue</span> outer;
+    push(out, [i, j]);
+  }
+}
+print(out);  <span class="tok-c">// [[0, 0], [1, 0], [2, 0]]</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">异常与 finally</div>
+<pre><span class="tok-k">let</span> log = [];
+<span class="tok-k">try</span> {
+  <span class="tok-k">throw</span> <span class="tok-s">"boom"</span>;
+} <span class="tok-k">catch</span> (e) {
+  push(log, <span class="tok-s">"caught "</span> + e);
+} <span class="tok-k">finally</span> {
+  push(log, <span class="tok-s">"finally"</span>);
+}
+print(log);  <span class="tok-c">// ["caught boom", "finally"]</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">模块</div>
+<pre><span class="tok-c">// shapes.loom</span>
+<span class="tok-k">export</span> <span class="tok-k">default</span> <span class="tok-k">fn</span> <span class="tok-f">square</span>(x) { <span class="tok-k">return</span> x * x; }
+
+<span class="tok-c">// main.loom</span>
+<span class="tok-k">import</span> square <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;
+print(square(<span class="tok-n">6</span>));  <span class="tok-c">// 36</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">尾调用（常数栈）</div>
+<pre><span class="tok-k">fn</span> <span class="tok-f">sumTo</span>(n, acc = <span class="tok-n">0</span>) {
+  <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> acc;
+  <span class="tok-k">return</span> sumTo(n - <span class="tok-n">1</span>, acc + n);
+}
+print(sumTo(<span class="tok-n">1000000</span>));  <span class="tok-c">// 500000500000</span></pre>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="showcase">
+  <div class="wrap">
+    <h2>用 Loom 写的<span class="sub">作品</span></h2>
+    <p class="section-lead">这些图不是截图：它们由仓库里的 Loom 程序生成，产物在 <code>artifacts/</code>。</p>
+    <div class="showcase">
+      <figure class="figure">
+        <img src="assets/raytrace.png" alt="Loom 光线追踪渲染结果" loading="lazy">
+        <figcaption><b>raytrace.loom</b> — 440×330 光线追踪：4 个球体、棋盘地面、阴影与反射；PPM 由手写 PNG 编码器转换，并用独立解码器逐像素校验。</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/nbody.svg" alt="N 体模拟轨迹" loading="lazy">
+        <figcaption><b>nbody.loom</b> — N 体模拟（太阳 + 两颗行星，辛欧拉积分），输出 SVG 轨迹图。</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/sort.svg" alt="插入排序可视化" loading="lazy">
+        <figcaption><b>sortviz.loom</b> — 插入排序的 4 个快照（初始、1/3、2/3、已排序）渲染成 SVG 条形图。</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/primes.svg" alt="质数统计图" loading="lazy">
+        <figcaption><b>primechart.loom</b> — 质数统计并生成 SVG 图表。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>20 个示例程序</h2>
+    <p class="section-lead">
+      每个示例都有黄金输出测试（<code>tests/expected/*.out</code>），并接入覆盖率统计。
+      点击名字跳到 GitHub 上的源码。
+    </p>
+    <div class="chips">
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/fizzbuzz.loom">fizzbuzz</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/fib.loom">fib</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/closures.loom">closures</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/quicksort.loom">quicksort</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/mandelbrot.loom">mandelbrot</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/primechart.loom">primechart</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/raytrace.loom">raytrace</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/markdown.loom">markdown</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/json.loom">json</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/lisp.loom">lisp</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/brainfuck.loom">brainfuck</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/wordcount.loom">wordcount</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/life.loom">life</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/regex.loom">regex</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/vm.loom">vm</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/nbody.loom">nbody</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/queens.loom">queens</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/dijkstra.loom">dijkstra</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sudoku.loom">sudoku</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sortviz.loom">sortviz</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>怎么开始</h2>
+    <p class="section-lead">只需要 Node.js（开发环境 Node 24）。克隆仓库后，四条命令就能跑起来：</p>
+    <div class="two-col">
+      <div class="code-card">
+        <div class="code-head">终端</div>
+<pre>git clone https://github.com/WBhlietue/loom.git
+cd loom
+
+node bin/loom.mjs run examples/fizzbuzz.loom
+node bin/loom.mjs repl
+node tools/ci.mjs</pre>
+      </div>
+      <div>
+        <ul class="clean">
+          <li><b><a href="manual.html">开始手册</a></b>：安装、CLI、语言速览、工具链、项目结构与常见问题。</li>
+          <li><b><a href="playground.html">在线演练场</a></b>：直接在浏览器里运行 11 个内嵌示例。</li>
+          <li><b><a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a></b>：从 v1.0.0 到 v1.60.0 的每一轮迭代记录。</li>
+          <li><b><a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">语言参考</a></b> 与 <b><a href="https://github.com/WBhlietue/loom/blob/master/docs/internals.md">实现笔记</a></b>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Loom v1.60.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
+      <a href="manual.html">开始手册</a> ·
+      <a href="playground.html">演练场</a> ·
+      <a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
