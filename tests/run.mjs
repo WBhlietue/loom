@@ -1624,6 +1624,18 @@ check('multi-line string with interpolation at both ends', 'let a = "a"; let b =
 checkError('single-quoted strings cannot span lines', "let s = 'a\nb';", 'unterminated string');
 checkError('unterminated multi-line string', 'let s = """abc\ndef";', 'unterminated string');
 
+// ------------------------------------------- chained comparisons (2.45)
+
+check('chained ordering comparisons', 'print(1 < 2 < 3, 3 < 2 < 1, 1 < 2 > 3, 1 <= 1 <= 1);', 'true false false true\n');
+check('chained equality comparisons', 'print(1 == 1 == 1, 1 == 2 == 3, 1 != 2 != 3);', 'true false true\n');
+check('chained comparisons evaluate the middle operand once', 'let calls = 0; fn bump() { calls += 1; return 2; } print(1 < bump() < 5, calls);', 'true 1\n');
+check('chained comparisons short-circuit', 'let calls = 0; fn bump() { calls += 1; return 2; } print(5 < bump() < 9, calls);', 'false 1\n');
+check('chained comparisons with variables', 'let x = 5; print(1 < x < 10);', 'true\n');
+check('mixed precedence is unchanged', 'print(1 < 2 == true, 1 < 5 == true);', 'true true\n');
+check('chained string comparisons', 'print("a" < "b" < "c", "b" < "a" < "c");', 'true false\n');
+check('chained comparisons inside a function', 'fn between(n) { return 0 <= n <= 10; } print(between(5), between(11), between(-1));', 'true false false\n');
+check('chained comparisons in a condition', 'let out = []; for (i in [0, 1, 2, 3]) if (0 < i < 3) push(out, i); print(out);', '[1, 2]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

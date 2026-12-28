@@ -1604,6 +1604,34 @@ function compileExpr(c, node) {
       c.chunk.code[jumpEnd].a = c.chunk.code.length;
       return;
     }
+    case 'CompareChain': {
+      // `a < b < c`: every operand is evaluated once, the comparisons are
+      // short-circuiting, and the result is a boolean.
+      const slots = [];
+      const emitOperand = (operand) => {
+        compileExpr(c, operand);
+        const slot = declareLocal(c, `$cmp${c.tempCounter++}`, false, node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, slot);
+        slots.push(slot);
+      };
+      emitOperand(node.operands[0]);
+      const falseJumps = [];
+      for (let i = 0; i < node.ops.length; i++) {
+        emitOperand(node.operands[i + 1]);
+        c.emit(OP.GET_LOCAL, node.line, slots[i]);
+        c.emit(OP.GET_LOCAL, node.line, slots[i + 1]);
+        c.emit(BINARY_OPS[node.ops[i]], node.line);
+        falseJumps.push(c.emit(OP.JUMP_IF_FALSE, node.line, 0));
+      }
+      c.emit(OP.CONST, node.line, c.chunk.constant(true));
+      const endJump = c.emit(OP.JUMP, node.line, 0);
+      const falseLabel = c.chunk.code.length;
+      c.emit(OP.CONST, node.line, c.chunk.constant(false));
+      c.chunk.code[endJump].a = c.chunk.code.length;
+      for (const jump of falseJumps) c.chunk.code[jump].a = falseLabel;
+      return;
+    }
+
     case 'Call': {
       const callee = node.callee;
       const hasSpread = node.args.some((arg) => arg.type === 'Spread');

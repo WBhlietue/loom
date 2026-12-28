@@ -39,6 +39,17 @@ const INFIX = {
 // The conditional operator sits between assignment (1) and `??` (3).
 const CONDITIONAL_PREC = 2;
 
+// Comparison operators and their precedence; chains only merge operators from
+// the same precedence level (`a < b == c` keeps its old `(a < b) == c` shape).
+const COMPARISON_PREC = {
+  '==': 6,
+  '!=': 6,
+  '<': 7,
+  '<=': 7,
+  '>': 7,
+  '>=': 7,
+};
+
 function infixInfo(tok) {
   if (tok.type === 'op') return INFIX[tok.value] || null;
   if (tok.type === 'keyword') {
@@ -878,6 +889,27 @@ class Parser {
         left = { type: 'Logical', op: t.value, left, right, line: t.line };
       } else if (info.kind === 'nullish') {
         left = { type: 'Nullish', left, right, line: t.line };
+      } else if (info.kind === 'binary' && COMPARISON_PREC[t.value] !== undefined) {
+        // Chained comparisons (`a < b < c`, `a == b == c`): operands are
+        // evaluated once and the comparisons short-circuit.
+        const prec = info.prec;
+        if (left.type === 'CompareChain' && left.prec === prec) {
+          left.operands.push(right);
+          left.ops.push(t.value);
+        } else if (
+          left.type === 'Binary' &&
+          COMPARISON_PREC[left.op] === prec
+        ) {
+          left = {
+            type: 'CompareChain',
+            operands: [left.left, left.right, right],
+            ops: [left.op, t.value],
+            prec,
+            line: t.line,
+          };
+        } else {
+          left = { type: 'Binary', op: t.value, left, right, line: t.line };
+        }
       } else {
         left = { type: 'Binary', op: t.value, left, right, line: t.line };
       }

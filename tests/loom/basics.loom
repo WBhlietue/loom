@@ -258,3 +258,8 @@ switch (7) {
   default: guardHit = "no";
 }
 assert(guardHit == "yes", "switch guard");
+
+let chainCalls = 0;
+fn chainBump() { chainCalls += 1; return 2; }
+assert(1 < chainBump() < 5 and chainCalls == 1, "chained comparison");
+assert(0 <= 3 <= 10 and not (1 < 2 < 1), "chained comparisons");

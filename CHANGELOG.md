@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.45.0 — 2026-12-29
+
+### Added
+
+- **Chained comparisons**: `a < b < c` means `a < b and b < c` — the middle
+  operand is evaluated once, the comparisons short-circuit, and the result is
+  a boolean. Works for `<`/`<=`/`>`/`>=` and for `==`/`!=` chains
+  (`0 <= n <= 10`, `a == b == c`). Operators from different precedence levels
+  keep their old shape (`a < b == c` is still `(a < b) == c`).
+  - Implementation: the Pratt loop builds a `CompareChain` node; the compiler
+    stores each operand in a temporary local and jumps to a shared `false`
+    block.
+- 9 new core tests (now 1062) and 1 new self-test assertion.
+- Docs: comparison section (the old "chained comparisons are not supported"
+  note is replaced), internals note.
+
 ## 2.44.0 — 2026-12-29
 
 ### Added
