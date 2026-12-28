@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.66.0 — 2026-12-29
+
+### Added
+
+- **Defaults in destructuring assignment**: `[a, b = 5] = [1]` assigns the
+  default when the element is `nil` (and only then — the expression is lazy);
+  works with nested patterns (`[[a], [b = 7]] = ...`), map patterns using the
+  rename form (`({x, y: z = 9} = obj)`) and defaults that reference variables
+  bound earlier. Shorthand `{y = 5}` remains declaration-only.
+  - `const` targets still fail at compile time.
+  - Implementation: `emitPatternAssignOne` handles `Assign` nodes with a
+    `DUP; CONST nil; EQ; JUMP_IF_FALSE` keep-or-default sequence.
+- 10 new core tests replacing the old "default is unsupported" check
+  (now 571 tests) and 1 new self-test assertion.
+
+### Changed
+
+- Docs: destructuring assignment section (defaults + example), internals note.
+
 ## 1.65.0 — 2026-12-29
 
 ### Added

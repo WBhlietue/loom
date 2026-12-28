@@ -178,5 +178,8 @@ outer: for (let i = 0; i < 3; i += 1) {
 assert(loopOut == [[0, 0], [1, 0], [2, 0]], "labeled continue");
 let countdown = fn rec(n) { return n == 0 ? 0 : rec(n - 1); };
 assert(countdown(5) == 0, "named function expression");
+let d1 = 0; let d2 = 0;
+[d1, d2 = 8] = [1];
+assert(d1 == 1 and d2 == 8, "destructuring assignment default");
 
 

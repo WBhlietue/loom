@@ -4158,6 +4158,35 @@ function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
 }
 
 function emitPatternAssignOne(c, target, key, sourceSlot, line) {
+  // Default value in a destructuring assignment: `[a, b = 5] = [1]` — the
+  // right-hand side is evaluated only when the element is nil.
+  if (target.type === 'Assign' && !target.op) {
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.CONST, line, c.chunk.constant(key));
+    c.emit(OP.INDEX_GET_SOFT, line);
+    c.emit(OP.DUP, line);
+    c.emit(OP.CONST, line, c.chunk.constant(null));
+    c.emit(OP.EQ, line);
+    const jumpKeep = c.emit(OP.JUMP_IF_FALSE, line, 0);
+    c.emit(OP.POP, line);
+    compileExpr(c, target.value);
+    c.chunk.code[jumpKeep].a = c.chunk.code.length;
+    const inner = target.target;
+    if (inner.type === 'Ident') {
+      const r = resolve(c, inner.name);
+      if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+      emitIdentStore(c, inner.name, r, line);
+      c.emit(OP.POP, line);
+      return;
+    }
+    if (inner.type === 'ListLit' || inner.type === 'MapLit') {
+      const tempSlot = declareLocal(c, `$assign${c.tempCounter++}`, false, line);
+      c.emit(OP.DECLARE_LOCAL, line, tempSlot);
+      emitPatternAssignChildren(c, inner, tempSlot, line);
+      return;
+    }
+    syntaxError('invalid destructuring assignment target', line);
+  }
   if (target.type === 'ListLit' || target.type === 'MapLit') {
     c.emit(OP.GET_LOCAL, line, sourceSlot);
     c.emit(OP.CONST, line, c.chunk.constant(key));

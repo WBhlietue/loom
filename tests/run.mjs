@@ -662,7 +662,18 @@ check('destructuring assignment in function locals', 'fn f() { let a = 0; let b 
 checkError('const target in destructuring assignment', 'fn f() { const a = 1; [a] = [2]; } f();', 'constant');
 checkError('global const target in destructuring assignment', 'const a = 1; [a] = [2];', 'constant');
 check('nested destructuring assignment', 'let a = 0; let b = 0; let c = 0; [[a], [b, c]] = [[1], [2, 3]]; print(a, b, c);', '1 2 3\n');
-checkError('destructuring assignment default is unsupported', 'let a = 0; [a = 1] = [];', 'invalid destructuring assignment target');
+// ------------------------------------------- destructuring assignment defaults (1.66)
+
+check('destructuring assignment default when missing', 'let a = 0; let b = 0; [a, b = 5] = [1]; print(a, b);', '1 5\n');
+check('destructuring assignment default when present', 'let a = 0; let b = 0; [a, b = 5] = [1, 2]; print(a, b);', '1 2\n');
+check('destructuring assignment default triggers on nil', 'let a = 0; let b = 0; [a, b = 5] = [1, nil]; print(a, b);', '1 5\n');
+check('destructuring assignment default keeps false', 'let a = 0; let b = 0; [a, b = 5] = [1, false]; print(a, b);', '1 false\n');
+check('destructuring assignment default in map pattern', 'let x = 0; let z = 0; ({x, y: z = 9} = {x: 1}); print(x, z);', '1 9\n');
+check('destructuring assignment default is lazy', 'let a = 0; let b = 0; let n = 0; fn bump() { n += 1; return 42; } [a, b = bump()] = [7]; print(b, n); [a, b = bump()] = [7, 8]; print(b, n);', '42 1\n8 1\n');
+check('destructuring assignment default can use earlier variables', 'let c = 3; let d = 0; [c, d = c * 2] = [3]; print(c, d);', '3 6\n');
+check('nested destructuring assignment defaults', 'let c = 0; let d = 0; [[c], [d = 11]] = [[4], []]; print(c, d);', '4 11\n');
+checkError('destructuring assignment default const target', 'const c = 1; let a = 0; [a, c = 2] = [1, 2];', 'cannot assign to constant');
+check('destructuring declaration defaults still work', 'let [a, b = 5] = [1]; print(a, b);', '1 5\n');
 checkError('destructuring assignment type error', 'let a = 0; [a] = 5;', 'cannot index');
 checkError('compound assignment to pattern', 'let a = 0; [a] += 1;', 'invalid assignment target');
 
