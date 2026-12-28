@@ -14,6 +14,14 @@ version.
   `4/4 training examples classified correctly` summary. Example count is now
   34; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.53.0: `perceptron` added to the
+  example chips and manual table (34 examples), and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (177 files / ~22,700 lines / 235
+  commits).
+
 ## 2.52.0 — 2026-12-29
 
 ### Added
