@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.55.0** ｜ 1103 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 35 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.56.0** ｜ 1109 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 35 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -184,6 +184,7 @@
 | 2.53.0 | 示例 `perceptron.loom`：感知机学习 AND（6 轮收敛，权重 [0.2, 0.1]，偏置 -0.2，4/4 正确） | 示例 33 → 34 |
 | 2.54.0 | 内置函数忽略多余实参（与用户函数一致，实参不足仍报错）；`map(xs, str)` 等可直接用内置函数作回调 | +7 → 1103 |
 | 2.55.0 | 示例 `markov.loom`：二元马尔可夫链（学习词转移 + `seedRandom` 可复现生成） | 示例 34 → 35 |
+| 2.56.0 | `sortBy` 支持列表键（逐项比较、多关键字排序） | +6 → 1109 |
 
 ---
 
@@ -218,7 +219,7 @@
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（21 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
-| `tests/run.mjs` | 1103 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 1109 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 35 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 46 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出、副作用导入） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、211 个 `assert(...)`（VM 计数的实际执行数），覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
@@ -231,7 +232,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 1103 passed, 0 failed
+Loom test suite: 1109 passed, 0 failed
 Loom modules:   46 passed, 0 failed
 Loom CLI:       66 passed, 0 failed
 Loom examples:  35 passed, 0 failed
@@ -308,7 +309,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 1103 passed, 0 failed
+node tests/run.mjs          # 1109 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 35 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)

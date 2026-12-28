@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.56.0 — 2026-12-29
+
+### Added
+
+- **`sortBy` accepts list keys**: keys are compared element by element (shorter
+  list first), so `sortBy(people, fn(p) { return [p.last, p.first]; })` is a
+  multi-key sort. Numbers and strings still work; mixing types in one list
+  key fails with `sortBy keys must be numbers, strings or lists of those`.
+- 6 new core tests (now 1109); the old "sortBy key type" test now uses mixed
+  number/string keys.
+- Docs: stdlib row, internals note.
+
 ## 2.55.0 — 2026-12-29
 
 ### Added

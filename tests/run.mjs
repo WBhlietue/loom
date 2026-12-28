@@ -647,7 +647,7 @@ checkError('chunk size must be positive', 'print(chunk([1, 2], 0));', 'positive 
 checkError('zip needs lists', 'print(zip([1], 5));', 'expects a list');
 checkError('merge needs maps', 'print(merge({a: 1}, 5));', 'expects maps');
 checkError('padStart empty pad', 'print(padStart("a", 3, ""));', 'must not be empty');
-checkError('sortBy key type', 'print(sortBy([1, 2], fn(x) { return [x]; }));', 'keys must be');
+checkError('sortBy key type', 'print(sortBy([1, "a"], fn(x) { return x; }));', 'keys must be');
 
 // ------------------------------- destructuring assignment / shorthand (1.24)
 
@@ -1691,6 +1691,15 @@ check('map with num', 'print(map(["1", "2"], num));', '[1, 2]\n');
 checkError('missing builtin arguments still fail', 'str();', "'str' expects 1 argument(s) but got 0");
 checkError('len without arguments still fails', 'len();', "'len' expects 1 argument(s) but got 0");
 check('assert with its message still works', 'assert(1 == 1, "ok"); print("done");', 'done\n');
+
+// ------------------------------------------- sortBy with list keys (2.56)
+
+check('sortBy compares list keys element by element', 'print(sortBy([[2, "b"], [1, "z"], [1, "a"]], fn(x) { return x; }));', '[[1, "a"], [1, "z"], [2, "b"]]\n');
+check('sortBy multi-key sort', 'let people = [{last: "B", first: "x"}, {last: "A", first: "y"}, {last: "A", first: "b"}]; print(map(sortBy(people, fn(p) { return [p.last, p.first]; }), fn(p) { return p.last + p.first; }));', '["Ab", "Ay", "Bx"]\n');
+check('sortBy shorter list key comes first', 'print(sortBy([[1], [1, 2], [0, 9]], fn(x) { return x; }));', '[[0, 9], [1], [1, 2]]\n');
+check('sortBy nested list keys', 'print(sortBy([[[2]], [[1, 5]]], fn(x) { return x; }));', '[[[1, 5]], [[2]]]\n');
+check('sortBy still sorts numbers and strings', 'print(sortBy([3, 1, 2], fn(x) { return x; }), sortBy(["b", "a"], fn(x) { return x; }));', '[1, 2, 3] ["a", "b"]\n');
+checkError('sortBy rejects mixed list key types', 'print(sortBy([[1], ["a"]], fn(x) { return x; }));', 'sortBy keys must be numbers, strings or lists of those');
 
 // -------------------------------------------------------------- summary
 

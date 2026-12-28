@@ -609,14 +609,27 @@ export function installBuiltins(vm) {
   def('sortBy', 2, (vm, [list, keyFn]) => {
     toList(vm, list, 'sortBy');
     if (!isCallable(keyFn)) vm.fail('sortBy expects a function');
-    const keyed = list.map((value, i) => ({ value, key: vm.callValue(keyFn, [value, i]) }));
-    keyed.sort((a, b) => {
-      if (typeof a.key === 'number' && typeof b.key === 'number') return a.key - b.key;
-      if (typeof a.key === 'string' && typeof b.key === 'string') {
-        return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+    // Keys are numbers, strings, or lists of those compared element by
+    // element (so `[last, first]` gives a multi-key sort).
+    const compareKeys = (a, b) => {
+      if (Array.isArray(a) && Array.isArray(b)) {
+        const n = Math.min(a.length, b.length);
+        for (let i = 0; i < n; i++) {
+          const r = compareKeys(a[i], b[i]);
+          if (r !== 0) return r;
+        }
+        return a.length - b.length;
       }
-      vm.fail(`sortBy keys must be numbers or strings, got ${typeName(a.key)} and ${typeName(b.key)}`);
-    });
+      if (typeof a === 'number' && typeof b === 'number') return a - b;
+      if (typeof a === 'string' && typeof b === 'string') {
+        return a < b ? -1 : a > b ? 1 : 0;
+      }
+      vm.fail(
+        `sortBy keys must be numbers, strings or lists of those, got ${typeName(a)} and ${typeName(b)}`,
+      );
+    };
+    const keyed = list.map((value, i) => ({ value, key: vm.callValue(keyFn, [value, i]) }));
+    keyed.sort((a, b) => compareKeys(a.key, b.key));
     return keyed.map((entry) => entry.value);
   });
 
