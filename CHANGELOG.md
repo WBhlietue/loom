@@ -18,6 +18,15 @@ version.
 - 1 new core test (now 837), 4 new CLI tests (now 41), 2 new fixtures.
 - Docs: stdlib table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.98.0: stats (96 builtins, 837 tests,
+  41 CLI checks, 24 examples), `base64` added to the example list and manual,
+  manual notes for `input()` (CLI section + stdlib paragraph), and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (141 files / ~18,440 lines / 123
+  commits).
+
 ## 1.97.0 — 2026-12-29
 
 ### Added
