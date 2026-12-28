@@ -72,6 +72,7 @@ const OP_NAMES = Object.fromEntries(
 const TT = Object.freeze({
   NUMBER: 'number',
   STRING: 'string',
+  TEMPLATE: 'template',
   IDENT: 'ident',
   KEYWORD: 'keyword',
   OP: 'op',
@@ -124,6 +125,64 @@ function lex(source) {
   const fail = (message, l = line, c = col) => {
     throw new LoomSyntaxError(message, l, c);
   };
+
+  // Skip over a quoted string starting at `index` (the quote character).
+  // Double-quoted strings may contain `${ ... }` interpolations; nested
+  // templates are handled by calling back into scanExpression.
+  function skipQuoted(index) {
+    const quote = src[index];
+    let j = index + 1;
+    while (j < n) {
+      const ch = src[j];
+      if (ch === '\\') { j += 2; continue; }
+      if (ch === quote) return j + 1;
+      if (ch === '\n') return -1;
+      if (quote === '"' && ch === '$' && src[j + 1] === '{') {
+        const after = scanExpression(j + 2);
+        if (after < 0) return -1;
+        j = after;
+        continue;
+      }
+      j++;
+    }
+    return -1;
+  }
+
+  // Scan an expression starting just after `${`; returns the index just past
+  // the matching `}` (brace depth 0) or -1 if the input ends first. Strings
+  // and comments inside the expression are skipped so braces in them do not
+  // confuse the depth counter.
+  function scanExpression(index) {
+    let j = index;
+    let depth = 0;
+    while (j < n) {
+      const ch = src[j];
+      if (ch === '"' || ch === "'") {
+        const after = skipQuoted(j);
+        if (after < 0) return -1;
+        j = after;
+        continue;
+      }
+      if (ch === '/' && src[j + 1] === '/') {
+        while (j < n && src[j] !== '\n') j++;
+        continue;
+      }
+      if (ch === '/' && src[j + 1] === '*') {
+        j += 2;
+        while (j < n && !(src[j] === '*' && src[j + 1] === '/')) j++;
+        if (j >= n) return -1;
+        j += 2;
+        continue;
+      }
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        if (depth === 0) return j + 1;
+        depth--;
+      }
+      j++;
+    }
+    return -1;
+  }
 
   while (i < n) {
     const c = src[i];
@@ -180,18 +239,65 @@ function lex(source) {
       continue;
     }
 
-    // strings
+    // strings: single-quoted strings are plain; double-quoted strings support
+    // `${expr}` interpolation.
     if (c === '"' || c === "'") {
       const quote = c;
       const startLine = line;
       const startCol = col;
       i++;
       col++;
-      let value = '';
+
+      if (quote === "'") {
+        let value = '';
+        let closed = false;
+        while (i < n) {
+          const ch = src[i];
+          if (ch === "'") {
+            i++;
+            col++;
+            closed = true;
+            break;
+          }
+          if (ch === '\n') fail('unterminated string', startLine, startCol);
+          if (ch === '\\') {
+            i++;
+            col++;
+            if (i >= n) fail('unterminated string', startLine, startCol);
+            const esc = src[i];
+            i++;
+            col++;
+            switch (esc) {
+              case 'n': value += '\n'; break;
+              case 't': value += '\t'; break;
+              case 'r': value += '\r'; break;
+              case '\\': value += '\\'; break;
+              case '"': value += '"'; break;
+              case "'": value += "'"; break;
+              case '$': value += '$'; break;
+              case '0': value += '\0'; break;
+              default: fail(`unknown escape sequence '\\${esc}'`, line, col - 2);
+            }
+            continue;
+          }
+          value += ch;
+          i++;
+          col++;
+        }
+        if (!closed) fail('unterminated string', startLine, startCol);
+        tokens.push({ type: TT.STRING, value, line: startLine, col: startCol });
+        continue;
+      }
+
+      // double-quoted string / template literal
+      let buf = '';
+      const parts = [];
+      let hasExpr = false;
       let closed = false;
+
       while (i < n) {
         const ch = src[i];
-        if (ch === quote) {
+        if (ch === '"') {
           i++;
           col++;
           closed = true;
@@ -206,23 +312,69 @@ function lex(source) {
           i++;
           col++;
           switch (esc) {
-            case 'n': value += '\n'; break;
-            case 't': value += '\t'; break;
-            case 'r': value += '\r'; break;
-            case '\\': value += '\\'; break;
-            case '"': value += '"'; break;
-            case "'": value += "'"; break;
-            case '0': value += '\0'; break;
+            case 'n': buf += '\n'; break;
+            case 't': buf += '\t'; break;
+            case 'r': buf += '\r'; break;
+            case '\\': buf += '\\'; break;
+            case '"': buf += '"'; break;
+            case "'": buf += "'"; break;
+            case '$': buf += '$'; break;
+            case '0': buf += '\0'; break;
             default: fail(`unknown escape sequence '\\${esc}'`, line, col - 2);
           }
           continue;
         }
-        value += ch;
+
+        if (ch === '$' && src[i + 1] === '{') {
+          hasExpr = true;
+          if (buf.length > 0) {
+            parts.push({ kind: 'literal', value: buf });
+            buf = '';
+          }
+          i += 2;
+          col += 2;
+
+          const exprStartIndex = i;
+          const exprStartLine = line;
+          const end = scanExpression(i);
+          if (end < 0) fail('unterminated string interpolation', startLine, startCol);
+
+          const exprText = src.slice(exprStartIndex, end - 1); // without the closing '}'
+          const consumed = src.slice(exprStartIndex, end); // including it
+          for (let k = 0; k < consumed.length; k++) {
+            if (consumed[k] === '\n') {
+              line++;
+              col = 1;
+            } else {
+              col++;
+            }
+          }
+
+          let exprTokens;
+          try {
+            exprTokens = lex(exprText);
+          } catch (e) {
+            if (e instanceof LoomSyntaxError) e.line += exprStartLine - 1;
+            throw e;
+          }
+          for (const tok of exprTokens) tok.line += exprStartLine - 1;
+          parts.push({ kind: 'expr', tokens: exprTokens });
+          i = end;
+          continue;
+        }
+
+        buf += ch;
         i++;
         col++;
       }
       if (!closed) fail('unterminated string', startLine, startCol);
-      tokens.push({ type: TT.STRING, value, line: startLine, col: startCol });
+
+      if (!hasExpr) {
+        tokens.push({ type: TT.STRING, value: buf, line: startLine, col: startCol });
+      } else {
+        if (buf.length > 0) parts.push({ kind: 'literal', value: buf });
+        tokens.push({ type: TT.TEMPLATE, value: parts, line: startLine, col: startCol });
+      }
       continue;
     }
 
@@ -701,6 +853,10 @@ class Parser {
       this.advance();
       return { type: 'StringLit', value: t.value, line: t.line };
     }
+    if (t.type === 'template') {
+      this.advance();
+      return this.parseTemplate(t);
+    }
     if (t.type === 'ident') {
       this.advance();
       return { type: 'Ident', name: t.value, line: t.line };
@@ -735,6 +891,23 @@ class Parser {
     }
 
     this.error(`unexpected ${describe(t)}`, t);
+  }
+
+  // A template token carries alternating literal parts and pre-lexed
+  // expression token streams (the lexer splits them so nested templates work).
+  parseTemplate(tok) {
+    const parts = [];
+    for (const part of tok.value) {
+      if (part.kind === 'literal') {
+        parts.push({ type: 'StringLit', value: part.value, line: tok.line });
+      } else {
+        const sub = new Parser(part.tokens);
+        const expr = sub.parseExpression();
+        if (!sub.at('eof')) sub.error('unexpected token in string interpolation');
+        parts.push(expr);
+      }
+    }
+    return { type: 'Template', parts, line: tok.line };
   }
 
   parseListLit() {
@@ -1828,6 +2001,15 @@ function compileExpr(c, node) {
     case 'StringLit':
       c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
       return;
+    case 'Template': {
+      // "" + part1 + part2 ... ; ADD stringifies any non-string operand.
+      c.emit(OP.CONST, node.line, c.chunk.constant(''));
+      for (const part of node.parts) {
+        compileExpr(c, part);
+        c.emit(OP.ADD, node.line);
+      }
+      return;
+    }
     case 'BoolLit':
       c.emit(node.value ? OP.TRUE : OP.FALSE, node.line);
       return;

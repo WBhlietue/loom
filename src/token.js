@@ -3,6 +3,7 @@
 export const TT = Object.freeze({
   NUMBER: 'number',
   STRING: 'string',
+  TEMPLATE: 'template',
   IDENT: 'ident',
   KEYWORD: 'keyword',
   OP: 'op',

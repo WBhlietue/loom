@@ -591,6 +591,15 @@ function compileExpr(c, node) {
     case 'StringLit':
       c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
       return;
+    case 'Template': {
+      // "" + part1 + part2 ... ; ADD stringifies any non-string operand.
+      c.emit(OP.CONST, node.line, c.chunk.constant(''));
+      for (const part of node.parts) {
+        compileExpr(c, part);
+        c.emit(OP.ADD, node.line);
+      }
+      return;
+    }
     case 'BoolLit':
       c.emit(node.value ? OP.TRUE : OP.FALSE, node.line);
       return;

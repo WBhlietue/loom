@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.5.0 — 2026-12-28
+
+### Added
+
+- **String interpolation** in double-quoted strings: `"${expr}"`.
+  - The expression can be arbitrary Loom syntax, including calls, map
+    literals, conditionals, and nested template strings.
+  - Expressions may span multiple lines; token line numbers are adjusted so
+    errors still point at the right line.
+  - `\$` produces a literal `$` (so `"\${x}"` is the text `${x}`).
+  - Single-quoted strings remain plain literals without interpolation.
+- The lexer now scans `${...}` with a brace-depth helper that skips strings,
+  comments and nested templates; the parser parses each expression fragment
+  with a sub-parser.
+- 17 new tests; the suite is now 189 tests.
+
+### Changed
+
+- New token type `TEMPLATE` (alternating literal and expression fragments).
+- The `Template` AST node compiles to `"" + part1 + part2 …` using `ADD`.
+
 ## 1.4.0 — 2026-12-28
 
 ### Added

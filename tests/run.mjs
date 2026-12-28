@@ -329,6 +329,35 @@ check('empty switch', 'switch (1) {} print("ok");', 'ok\n');
 checkError('duplicate default', 'switch (1) { default: print(1); default: print(2); }', 'duplicate default');
 checkError('continue inside switch outside loop', 'switch (1) { case 1: continue; }', "'continue' outside of a loop");
 
+// -------------------------------------------------- string interpolation (1.5)
+
+check('template basic', 'let name = "Loom"; print("hello ${name}!");', 'hello Loom!\n');
+check('template expressions', 'let a = 2; let b = 3; print("${a} + ${b} = ${a + b}");', '2 + 3 = 5\n');
+check('template nested calls', 'fn sq(x) { return x * x; } print("sq=${sq(4)}");', 'sq=16\n');
+check('template multiple and literals', 'let s = "x"; print("a${s}b${s}c");', 'axbxc\n');
+check('template converts values', 'print("${[1, 2]} ${nil} ${true}");', '[1, 2] nil true\n');
+check('template with map literal', 'let m = {a: 5}; print("${m.a}");', '5\n');
+check('template with conditional', 'let n = 3; print("${n % 2 == 0 ? "even" : "odd"}");', 'odd\n');
+check('template with escaped dollar', 'print("\\${not} ${1}");', '${not} 1\n');
+check('template nested template', 'let x = "X"; print("outer ${"inner ${x}"} end");', 'outer inner X end\n');
+check('template with newline in expression', 'print("${1 +\n2}");', '3\n');
+check('template with braces inside expression', 'let m = {a: 1}; print("${{a: 2}.a} ${m.a}");', '2 1\n');
+check('template with comments in expression', 'print("${1 + /* c */ 2} ${3 // x\n}");', '3 3\n');
+check('single-quoted strings do not interpolate', "let x = 1; print('${x}');", '${x}\n');
+check('dollar without brace is literal', 'print("$ {} $x");', '$ {} $x\n');
+checkError('template empty expression', 'print("${}");', 'unexpected end of input');
+checkError('template unterminated expression', 'print("a ${1 + 2");', 'unterminated');
+
+{
+  const r = runCapture('let a = 1;\nlet b = "${missing}";');
+  const line = r.error && r.error.trace && r.error.trace[0] && r.error.trace[0].line;
+  if (r.error instanceof LoomRuntimeError && line === 2) passed++;
+  else {
+    failed++;
+    failures.push(`template error line: expected runtime error at line 2, got ${r.error && r.error.message} line ${line}`);
+  }
+}
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

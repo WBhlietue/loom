@@ -439,6 +439,10 @@ class Parser {
       this.advance();
       return { type: 'StringLit', value: t.value, line: t.line };
     }
+    if (t.type === 'template') {
+      this.advance();
+      return this.parseTemplate(t);
+    }
     if (t.type === 'ident') {
       this.advance();
       return { type: 'Ident', name: t.value, line: t.line };
@@ -473,6 +477,23 @@ class Parser {
     }
 
     this.error(`unexpected ${describe(t)}`, t);
+  }
+
+  // A template token carries alternating literal parts and pre-lexed
+  // expression token streams (the lexer splits them so nested templates work).
+  parseTemplate(tok) {
+    const parts = [];
+    for (const part of tok.value) {
+      if (part.kind === 'literal') {
+        parts.push({ type: 'StringLit', value: part.value, line: tok.line });
+      } else {
+        const sub = new Parser(part.tokens);
+        const expr = sub.parseExpression();
+        if (!sub.at('eof')) sub.error('unexpected token in string interpolation');
+        parts.push(expr);
+      }
+    }
+    return { type: 'Template', parts, line: tok.line };
   }
 
   parseListLit() {
