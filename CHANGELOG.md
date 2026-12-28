@@ -19,6 +19,15 @@ version.
 - 14 new core tests (now 861) and 1 new self-test assertion.
 - Docs: stdlib table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.1.0: stats (861 tests, ~187
+  assertions), a new landing-page snippet for `format` alignment, the manual
+  stdlib paragraph now lists the width/alignment specs, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (141 files / ~18,590 lines / 129
+  commits).
+
 ## 2.0.0 — 2026-12-29
 
 ### Milestone
