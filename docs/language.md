@@ -812,9 +812,11 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 
 ### 数学
 
-`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random` `sign` `trunc`，
+`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random` `seedRandom(n)` `sign` `trunc`，
 `clamp(x, low, high)`（`low <= high`），`toFixed(x, digits)`（返回定点小数字符串），
 以及变参的 `min` / `max`（也接受单个列表参数）。全局常量 `PI`。
+
+`random()` 默认用宿主的随机源（`Math.random`）；调用 `seedRandom(n)`（整数种子）之后，`random()` 改用确定性的 Park–Miller 生成器（`state = state * 48271 % 2147483647`），同一 VM 里同一种子给出同一序列，返回 `[0, 1)` 的浮点数；`seedRandom` 返回 `nil`，`n` 取模到 `1..2147483646`（0 归一化为 1）。
 
 ### 宿主 I/O
 

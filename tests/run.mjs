@@ -1484,6 +1484,18 @@ check('nested constant indices', 'print([[1, 2], [3, 4]][1][0]);', '3\n');
 checkError('constant index out of range still fails', '[1, 2][5];', 'list index 5 out of range');
 check('map constant keys', 'let m = {a: 1}; print(m["a"], m["b"]);', '1 nil\n');
 
+// ------------------------------------------- seeded random (2.19)
+
+check('seeded random is deterministic', 'seedRandom(12345); print(toFixed(random(), 6), toFixed(random(), 6), toFixed(random(), 6));', '0.277490 0.725585 0.697913\n');
+check('reseeding repeats the sequence', 'seedRandom(12345); let a = random(); seedRandom(12345); let b = random(); print(a == b);', 'true\n');
+check('different seeds differ', 'seedRandom(7); let c = random(); seedRandom(8); let d = random(); print(c == d);', 'false\n');
+check('random stays in [0, 1)', 'seedRandom(99); let ok = true; for (let i = 0; i < 100; i += 1) { let r = random(); if (r < 0 or r >= 1) ok = false; } print(ok);', 'true\n');
+check('negative seeds work', 'seedRandom(-5); print(toFixed(random(), 4));', '0.9999\n');
+check('zero seed is normalized', 'seedRandom(0); print(toFixed(random(), 4));', '0.0000\n');
+check('seedRandom returns nil', 'print(seedRandom(1));', 'nil\n');
+checkError('seedRandom expects an integer', 'seedRandom(1.5);', 'seedRandom expects an integer');
+checkError('seedRandom expects a number', 'seedRandom("x");', 'seedRandom expects a number, got string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

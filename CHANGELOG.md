@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.19.0 — 2026-12-29
+
+### Added
+
+- **`seedRandom(n)`**: after calling it, `random()` switches to a
+  deterministic Park–Miller generator (`state = state * 48271 % 2147483647`,
+  returns `state / 2147483647` in `[0, 1)`), so simulations and tests become
+  reproducible. Without seeding, `random()` still uses `Math.random`.
+  - Seeds are normalized into `1..2147483646` (`0` → 1); non-integers fail
+    with `seedRandom expects an integer`; it returns `nil`.
+  - Builtins: 101 → **102**.
+- 9 new core tests (now 961) and 1 new self-test assertion.
+- Docs: math section, internals note.
+
 ## 2.18.0 — 2026-12-29
 
 ### Added

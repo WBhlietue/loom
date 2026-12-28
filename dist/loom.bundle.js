@@ -2670,7 +2670,22 @@ function installBuiltins(vm) {
   def('cos', 1, (vm, [x]) => Math.cos(toNumber(vm, x, 'cos')));
   def('tan', 1, (vm, [x]) => Math.tan(toNumber(vm, x, 'tan')));
   def('atan2', 2, (vm, [y, x]) => Math.atan2(toNumber(vm, y, 'atan2'), toNumber(vm, x, 'atan2')));
-  def('random', 0, () => Math.random());
+  // `random()` is Math.random unless `seedRandom(n)` installed a deterministic
+  // Park–Miller generator on the VM (products stay below 2^53).
+  def('random', 0, (vm) => {
+    if (vm.randomState === null || vm.randomState === undefined) return Math.random();
+    vm.randomState = (vm.randomState * 48271) % 2147483647;
+    return vm.randomState / 2147483647;
+  });
+
+  def('seedRandom', 1, (vm, [seed]) => {
+    const n = toNumber(vm, seed, 'seedRandom');
+    if (!Number.isInteger(n)) vm.fail('seedRandom expects an integer');
+    let state = ((n % 2147483647) + 2147483647) % 2147483647;
+    if (state === 0) state = 1;
+    vm.randomState = state;
+    return null;
+  });
 
   def('sign', 1, (vm, [x]) => Math.sign(toNumber(vm, x, 'sign')));
   def('trunc', 1, (vm, [x]) => Math.trunc(toNumber(vm, x, 'trunc')));
@@ -5186,6 +5201,7 @@ class VM {
     this.appendFile = options.appendFile || null;
     this.fileExists = options.fileExists || null;
     this.readLine = options.readLine || null;
+    this.randomState = null;
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;

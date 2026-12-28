@@ -244,3 +244,8 @@ lbl: {
   lblOut = 2;
 }
 assert(lblOut == 1, "labeled block break");
+
+seedRandom(42);
+let r1 = random();
+seedRandom(42);
+assert(random() == r1, "seeded random repeats");
