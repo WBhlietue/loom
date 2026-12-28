@@ -645,6 +645,8 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `reduce(list, fn, init?)` | `fn(累加值, 元素, 下标)`，缺少 `init` 时使用第一个元素 |
 | `find(list, fn)` / `findIndex(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项（值或下标）／任一／全部 |
 | `unique(list)` | 去重，保留首次出现的顺序 |
+| `count(list, value)` | 统计与 `value` 深度相等的元素个数 |
+| `minBy(list, fn)` / `maxBy(list, fn)` | 按 `fn(元素, 下标)` 的键取最小/最大元素（空列表返回 `nil`） |
 | `sortBy(list, fn)` | 按 `fn(元素, 下标)` 计算出的数字/字符串键排序，返回新列表（稳定） |
 | `groupBy(list, fn)` | 按键分组，返回 `键 -> 列表` 的映射 |
 | `chunk(list, size)` | 把列表切成大小固定的小列表 |
@@ -652,6 +654,9 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `take(x, n)` / `drop(x, n)` | 取前 n 个／去掉前 n 个（列表或字符串；n 会被夹在范围内） |
 | `merge(map, map, ...)` | 合并多个映射为新映射（后者覆盖前者） |
 | `sum(list)` | 数字列表求和（空列表为 0） |
+| `avg(list)` | 数字列表平均值（空列表报错） |
+| `mapValues(map, fn)` | 对每个值调用 `fn(值, 键)`，返回新映射（键不变） |
+| `mapKeys(map, fn)` | 对每个键调用 `fn(键, 值)`，返回新映射（值不变） |
 | `flatten(list, depth?)` | 展平嵌套列表，默认展开一层 |
 | `entries(map)` / `fromEntries(pairs)` | 映射 ↔ `[键, 值]` 列表 |
 | `reverse(list\|string)` | 返回反转后的新列表／字符串 |

@@ -933,6 +933,21 @@ check('class expression in list', 'let cs = [class { m() { return 1; } }, class 
 check('class expression with getters and statics', 'let C = class { init(n) { this._n = n; } get n() { return this._n; } static zero() { return C(0); } }; print(C.zero().n, C(5).n);', '0 5\n');
 checkError('class expression name is not bound', 'let C = class Named { }; print(Named);', 'undefined variable');
 
+// ------------------------------------------- more builtins (1.63)
+
+check('avg', 'print(avg([1, 2, 3, 4]));', '2.5\n');
+check('count', 'print(count([1, 2, 1, 3, 1], 1), count(["a", "b"], "a"), count([[1], [2]], [2]));', '3 1 1\n');
+check('minBy', 'print(minBy([{n: 3}, {n: 1}, {n: 2}], fn(x) { return x.n; }).n);', '1\n');
+check('maxBy', 'print(maxBy(["aa", "b", "cccc"], fn(s) { return len(s); }));', 'cccc\n');
+check('minBy on empty list is nil', 'print(minBy([], fn(x) { return x; }));', 'nil\n');
+check('mapValues', 'let m = mapValues({a: 1, b: 2}, fn(v, k) { return k + str(v * 10); }); print(m.a, m.b);', 'a10 b20\n');
+check('mapKeys', 'let m = mapKeys({a: 1, b: 2}, fn(k) { return upper(k); }); print(m.A, m.B, len(keys(m)));', '1 2 2\n');
+check('minBy/maxBy call callback with index', 'print(minBy([5, 1], fn(v, i) { return i; }), maxBy([5, 1], fn(v, i) { return i; }));', '5 1\n');
+checkError('avg of empty list', 'avg([]);', 'avg of empty list');
+checkError('avg expects a list', 'avg(1);', 'avg expects a list');
+checkError('mapValues expects a map', 'mapValues([1], fn(v) { return v; });', 'mapValues expects a map');
+checkError('minBy expects a function', 'minBy([1], 2);', 'minBy expects a function');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

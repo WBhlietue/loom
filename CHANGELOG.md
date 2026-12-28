@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.63.0 — 2026-12-29
+
+### Added (stdlib)
+
+- 6 new builtins (76 → 82 total):
+  - `avg(list)` — arithmetic mean, errors on an empty list;
+  - `count(list, value)` — number of deeply equal elements;
+  - `minBy(list, fn)` / `maxBy(list, fn)` — element with the smallest /
+    largest `fn(element, index)` key (`nil` for an empty list);
+  - `mapValues(map, fn)` — new map with `fn(value, key)` applied to values;
+  - `mapKeys(map, fn)` — new map with `fn(key, value)` applied to keys.
+- 12 new core tests (now 540) and 2 new self-test assertions.
+- Docs: stdlib tables updated.
+
 ## 1.62.0 — 2026-12-29
 
 ### Added

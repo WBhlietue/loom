@@ -1816,6 +1816,21 @@ function installBuiltins(vm) {
     return total;
   });
 
+  def('avg', 1, (vm, [list]) => {
+    toList(vm, list, 'avg');
+    if (list.length === 0) vm.fail('avg of empty list');
+    let total = 0;
+    for (const value of list) total += toNumber(vm, value, 'avg');
+    return total / list.length;
+  });
+
+  def('count', 2, (vm, [list, value]) => {
+    toList(vm, list, 'count');
+    let n = 0;
+    for (const item of list) if (equals(item, value)) n += 1;
+    return n;
+  });
+
   def('flatten', -1, (vm, args) => {
     if (args.length < 1 || args.length > 2) vm.fail('flatten expects 1 or 2 arguments');
     const list = toList(vm, args[0], 'flatten');
@@ -1933,6 +1948,40 @@ function installBuiltins(vm) {
     return value.slice(n);
   });
 
+  def('minBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'minBy');
+    if (!isCallable(keyFn)) vm.fail('minBy expects a function');
+    let best = null;
+    let bestKey = null;
+    let first = true;
+    for (let i = 0; i < list.length; i++) {
+      const key = vm.callValue(keyFn, [list[i], i]);
+      if (first || key < bestKey) {
+        best = list[i];
+        bestKey = key;
+        first = false;
+      }
+    }
+    return best;
+  });
+
+  def('maxBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'maxBy');
+    if (!isCallable(keyFn)) vm.fail('maxBy expects a function');
+    let best = null;
+    let bestKey = null;
+    let first = true;
+    for (let i = 0; i < list.length; i++) {
+      const key = vm.callValue(keyFn, [list[i], i]);
+      if (first || key > bestKey) {
+        best = list[i];
+        bestKey = key;
+        first = false;
+      }
+    }
+    return best;
+  });
+
   def('merge', -1, (vm, args) => {
     if (args.length < 1) vm.fail('merge expects at least one map');
     const out = new Map();
@@ -1940,6 +1989,22 @@ function installBuiltins(vm) {
       if (!(map instanceof Map)) vm.fail(`merge expects maps, got ${typeName(map)}`);
       for (const [key, value] of map) out.set(key, value);
     }
+    return out;
+  });
+
+  def('mapValues', 2, (vm, [map, fn]) => {
+    if (!(map instanceof Map)) vm.fail(`mapValues expects a map, got ${typeName(map)}`);
+    if (!isCallable(fn)) vm.fail('mapValues expects a function');
+    const out = new Map();
+    for (const [key, value] of map) out.set(key, vm.callValue(fn, [value, key]));
+    return out;
+  });
+
+  def('mapKeys', 2, (vm, [map, fn]) => {
+    if (!(map instanceof Map)) vm.fail(`mapKeys expects a map, got ${typeName(map)}`);
+    if (!isCallable(fn)) vm.fail('mapKeys expects a function');
+    const out = new Map();
+    for (const [key, value] of map) out.set(vm.callValue(fn, [key, value]), value);
     return out;
   });
 
