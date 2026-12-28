@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | 语言核心 | 词法、解析、编译器、VM、标准库 | `src/` |
 | 命令行 | `run` / `repl` / `disasm` / `version` | `bin/loom.mjs` |
-| 测试 | 249 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 6 个演练场示例 | `tests/` |
+| 测试 | 249 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 9 个演练场示例 | `tests/` |
 | 示例 | FizzBuzz、fib、闭包、快排、生命游戏、Mandelbrot、词频、JSON、质数图表、光线追踪 | `examples/` |
 | 基准 | fib、循环、排序 + `results.json` | `benchmarks/` |
 | 浏览器 | 单文件 bundle + 交互式演练场 | `dist/loom.bundle.js`、`playground.html` |
@@ -76,7 +76,7 @@
 
 - `tests/run.mjs`：**249 条**断言式测试，覆盖字面量、算术与优先级、字符串、真值、作用域与遮蔽、`const`、闭包（计数器、共享单元、嵌套、参数捕获、循环独立）、递归（含互递归）、列表/映射操作、索引越界、异常（嵌套、跨函数、跨原生回调、`break` 穿 `try`）、标准库、语法错误消息、运行时错误消息、调用栈内容、REPL 编译模式。
 - `tests/examples.mjs`：**13 个**示例程序的输出与 `tests/expected/*.out` 逐字节比较。
-- `tests/playground.mjs`：在 `node:vm` 沙箱里用假 DOM 加载 bundle 与页面脚本，**6/6** 嵌入式示例运行成功。
+- `tests/playground.mjs`：在 `node:vm` 沙箱里用假 DOM 加载 bundle 与页面脚本，**9/9** 嵌入式示例运行成功。
 
 ### 3.4 示例：用 Loom 写 Loom 程序
 
@@ -118,7 +118,7 @@ Loom examples: 13 passed, 0 failed
   ok   playground example 'mandelbrot' (2310 chars)
   ok   playground example 'life' (1452 chars)
 
-Loom playground: 6/6 embedded examples ran successfully
+Loom playground: 9/9 embedded examples ran successfully
 ```
 
 基准（Node v24.22.2，Windows；每次运行会有波动）：
@@ -236,7 +236,7 @@ node tools/serve.mjs 8080
 
 - 工作目录：`D:\Desktop\dunno`（所有产物都在里面）。
 - 没有一个外部依赖；`package.json` 只有 scripts 与元数据。
-- 测试：**249 + 9 + 13 + 6** 全部通过；基准与图像校验可复现。
+- 测试：**249 + 9 + 13 + 9** 全部通过；基准与图像校验可复现。
 - 文档：`README.md`、`docs/language.md`、`docs/internals.md`、本报告。
 - 磁盘上的成品：`artifacts/raytrace.png`、`artifacts/raytrace.ppm`、`artifacts/primes.svg`。
 

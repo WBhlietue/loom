@@ -4,6 +4,15 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.14.0 — 2026-12-28
+
+### Added (playground)
+
+- Three new embedded examples in `playground.html`: classes + inheritance with
+  `super`, string interpolation plus the new string/collection/math builtins,
+  and control flow (`switch`, `do ... while`, two-variable `for`,
+  `try/catch/finally`). The playground smoke test now runs 9/9 examples.
+
 ## 1.13.0 — 2026-12-28
 
 ### Added
