@@ -4,6 +4,8 @@
 //   * constant folding for primitive operands, never folding an expression
 //     that would throw at runtime (e.g. division by zero, type errors);
 //   * deletion of "push constant-like value; pop" pairs;
+//   * increment fusion: GET x; CONST k; ADD/SUB; SET x; POP -> x +=/-= k
+//     (ADD/SUB_LOCAL_IMM / ADD/SUB_GLOBAL_IMM);
 //   * jump threading (jump -> jump) and removal of jumps to the next
 //     instruction.
 //
@@ -142,6 +144,34 @@ function isJumpOp(ins) {
   return ins.op === OP.JUMP || ins.op === OP.JUMP_IF_FALSE || ins.op === OP.JUMP_IF_TRUE;
 }
 
+// Matches `GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP` and returns the
+// fused instruction, or null. `k` must be a number.
+function fuseIncrement(chunk, code, i) {
+  if (i + 4 >= code.length) return null;
+  const load = code[i];
+  const constant = code[i + 1];
+  const arithmetic = code[i + 2];
+  const store = code[i + 3];
+  const pop = code[i + 4];
+
+  if (load.op !== OP.GET_LOCAL && load.op !== OP.GET_GLOBAL) return null;
+  if (arithmetic.op !== OP.ADD && arithmetic.op !== OP.SUB) return null;
+  if (load.op === OP.GET_LOCAL && store.op !== OP.SET_LOCAL) return null;
+  if (load.op === OP.GET_GLOBAL && store.op !== OP.SET_GLOBAL) return null;
+  if (store.a !== load.a) return null;
+  if (pop.op !== OP.POP) return null;
+
+  const k = constValueOf(chunk, constant);
+  if (!k.ok || typeof k.value !== 'number') return null;
+
+  const isAdd = arithmetic.op === OP.ADD;
+  const isLocal = load.op === OP.GET_LOCAL;
+  const op = isLocal
+    ? (isAdd ? OP.ADD_LOCAL_IMM : OP.SUB_LOCAL_IMM)
+    : (isAdd ? OP.ADD_GLOBAL_IMM : OP.SUB_GLOBAL_IMM);
+  return { op, a: load.a, b: k.value, line: load.line };
+}
+
 // Instructions whose `a` operand is an absolute instruction index. TRY and
 // TRY_FINALLY also carry a catch target there and must be remapped whenever
 // the code shrinks, otherwise a catch handler would jump into the middle of
@@ -167,9 +197,33 @@ export function optimizeChunk(chunk) {
     let changed = false;
     let i = 0;
 
+    // Instruction indices that are jump/handler targets. A fusion must not
+    // swallow a target in the middle of its pattern (jumping into the middle
+    // of x = x + 1 would otherwise change behaviour).
+    const targets = new Set();
+    for (const ins of old) {
+      if (hasTarget(ins)) targets.add(ins.a);
+    }
+
     while (i < old.length) {
       const ins = old[i];
       const va = constValueOf(chunk, ins);
+
+      // GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP  ->  x +=/-= k
+      if (
+        (ins.op === OP.GET_LOCAL || ins.op === OP.GET_GLOBAL) &&
+        i + 4 < old.length &&
+        !targets.has(i + 1) && !targets.has(i + 2) && !targets.has(i + 3) && !targets.has(i + 4)
+      ) {
+        const fused = fuseIncrement(chunk, old, i);
+        if (fused !== null) {
+          for (let k = i; k <= i + 4; k++) map[k] = next.length;
+          next.push(fused);
+          i += 5;
+          changed = true;
+          continue;
+        }
+      }
 
       // `push constant-like; pop` has no observable effect.
       if (va.ok && i + 1 < old.length && old[i + 1].op === OP.POP) {

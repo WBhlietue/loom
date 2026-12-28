@@ -11,7 +11,7 @@ src/
   lexer.js     词法分析器（LoomSyntaxError 也定义在这里）
   parser.js    递归下降 + Pratt 表达式解析器 -> AST
   compiler.js  AST -> Chunk（字节码、常量池、upvalue 描述）
-  optimizer.js 字节码窥孔优化（常量折叠、死指令删除、跳转清理）
+  optimizer.js 字节码窥孔优化（常量折叠、死指令删除、增量融合、跳转清理）
   values.js    运行时值：Closure、NativeFn、truthy、相等、字符串化
   builtins.js  标准库（每个内置函数都是 NativeFn）
   vm.js        栈式虚拟机、调用帧、异常展开
@@ -70,11 +70,12 @@ class Chunk {
 
 ### 2.5 窥孔优化
 
-`optimizeChunk()` 在编译完成后运行（并递归处理常量池里的函数 chunk），做三类互相独立的改写：
+`optimizeChunk()` 在编译完成后运行（并递归处理常量池里的函数 chunk），做四类互相独立的改写：
 
 1. **常量折叠**：识别 `常量; 常量; 二元运算` 与 `常量; 一元运算`，且只折叠不会在运行时抛错的情形——数字算术（除零/模零不折）、字符串拼接、位运算（仅整数）、原始值的相等与比较、`!`、`-`、`~`。例如 `1 + 2 * 3` 最终只剩一个 `CONST 7`。`CONST x; POP` 这类无副作用对会被直接删除。
-2. **跳转串联**：跳转目标若是一条无条件 `JUMP`，直接改指最终目标。
-3. **删除跳转到下一指令的 `JUMP`**。
+2. **增量融合**：`GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP`（`x = x + k`、`x += k`、`x = x - k` 的语句形式）融合成一条 `ADD/SUB_LOCAL_IMM` 或 `ADD/SUB_GLOBAL_IMM`，`k` 放在操作数 `b` 里。若 `k` 是数字但 `x` 是字符串，`ADD` 仍然按通用加法拼接；`SUB` 仍按原语义报类型错误。融合会跳过中间指令是跳转目标的情形，`return x = x + 1` 这种需要保留值的写法也不会被融合（模式要求结尾是 `POP`）。
+3. **跳转串联**：跳转目标若是一条无条件 `JUMP`，直接改指最终目标。
+4. **删除跳转到下一指令的 `JUMP`**。
 
 折叠/删除会缩短代码，而跳转目标用的是绝对指令下标，所以每一遍都要先建立"旧下标 → 新下标"的映射，再重写所有跳转操作数——**`TRY` 与 `TRY_FINALLY` 的 `a` 操作数（catch 目标）也算跳转目标**，否则 catch 会跳到错位的代码里（这是 fuzzer 抓到并修复的问题）。折叠与删除反复执行直到不动点（最多 16 轮），之后再做跳跃清理（最多 8 轮）。优化是语义保持的：会抛错的表达式（如 `1 / 0`）保留原样，`CONST; POP` 只删除已证明无副作用的推栈。代价是编译时间略增（基准里的编译列从 ~1–2 ms 变成 ~2–3 ms）。
 
@@ -138,6 +139,8 @@ class Chunk {
 | `GET_METHOD a` | 方法名常量下标 | 弹出类值，沿继承链查找方法并压栈（用于 `super` 调用） |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `INDEX_GET_SOFT` | | 同 `INDEX_GET`，但列表/字符串缺失或非整数下标返回 `nil`（解构模式使用） |
+| `ADD_LOCAL_IMM a b` / `SUB_LOCAL_IMM a b` | 局部槽号、立即数 | `x = x + b` / `x = x - b` 融合指令（仅语句形式）；`ADD` 对非数字回退到通用加法 |
+| `ADD_GLOBAL_IMM a b` / `SUB_GLOBAL_IMM a b` | 名字常量下标、立即数 | 同上，针对全局变量；带单元缓存与 `const` 检查 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
 | `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数） |
@@ -323,7 +326,7 @@ const upvalues = proto.upvalues.map((u) =>
 
 ## 11. 测试策略
 
-- `tests/run.mjs`：模块级与集成级测试（350 条），涵盖字面量、运算、作用域、闭包、循环、异常、类与继承、默认/剩余/展开参数、解构、尾调用、优化器、标准库、语法错误、运行时错误消息、调用栈、REPL 编译模式。
+- `tests/run.mjs`：模块级与集成级测试（414 条），涵盖字面量、运算、作用域、闭包、循环、异常、类与继承、默认/剩余/展开参数、解构、尾调用、优化器、标准库、语法错误、运行时错误消息、调用栈、REPL 编译模式。
 - `tests/examples.mjs`：运行每个 `examples/*.loom`，输出与 `tests/expected/*.out` 精确比较；`--update` 重新生成基准输出。
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。

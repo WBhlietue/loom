@@ -71,6 +71,10 @@ const OP = Object.freeze({
   LIST_SPREAD: 61,
   MAP_MERGE: 62,
   INDEX_GET_SOFT: 63,
+  ADD_LOCAL_IMM: 64,
+  SUB_LOCAL_IMM: 65,
+  ADD_GLOBAL_IMM: 66,
+  SUB_GLOBAL_IMM: 67,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -1949,6 +1953,8 @@ function installBuiltins(vm) {
 //   * constant folding for primitive operands, never folding an expression
 //     that would throw at runtime (e.g. division by zero, type errors);
 //   * deletion of "push constant-like value; pop" pairs;
+//   * increment fusion: GET x; CONST k; ADD/SUB; SET x; POP -> x +=/-= k
+//     (ADD/SUB_LOCAL_IMM / ADD/SUB_GLOBAL_IMM);
 //   * jump threading (jump -> jump) and removal of jumps to the next
 //     instruction.
 //
@@ -2086,6 +2092,34 @@ function isJumpOp(ins) {
   return ins.op === OP.JUMP || ins.op === OP.JUMP_IF_FALSE || ins.op === OP.JUMP_IF_TRUE;
 }
 
+// Matches `GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP` and returns the
+// fused instruction, or null. `k` must be a number.
+function fuseIncrement(chunk, code, i) {
+  if (i + 4 >= code.length) return null;
+  const load = code[i];
+  const constant = code[i + 1];
+  const arithmetic = code[i + 2];
+  const store = code[i + 3];
+  const pop = code[i + 4];
+
+  if (load.op !== OP.GET_LOCAL && load.op !== OP.GET_GLOBAL) return null;
+  if (arithmetic.op !== OP.ADD && arithmetic.op !== OP.SUB) return null;
+  if (load.op === OP.GET_LOCAL && store.op !== OP.SET_LOCAL) return null;
+  if (load.op === OP.GET_GLOBAL && store.op !== OP.SET_GLOBAL) return null;
+  if (store.a !== load.a) return null;
+  if (pop.op !== OP.POP) return null;
+
+  const k = constValueOf(chunk, constant);
+  if (!k.ok || typeof k.value !== 'number') return null;
+
+  const isAdd = arithmetic.op === OP.ADD;
+  const isLocal = load.op === OP.GET_LOCAL;
+  const op = isLocal
+    ? (isAdd ? OP.ADD_LOCAL_IMM : OP.SUB_LOCAL_IMM)
+    : (isAdd ? OP.ADD_GLOBAL_IMM : OP.SUB_GLOBAL_IMM);
+  return { op, a: load.a, b: k.value, line: load.line };
+}
+
 // Instructions whose `a` operand is an absolute instruction index. TRY and
 // TRY_FINALLY also carry a catch target there and must be remapped whenever
 // the code shrinks, otherwise a catch handler would jump into the middle of
@@ -2111,9 +2145,33 @@ function optimizeChunk(chunk) {
     let changed = false;
     let i = 0;
 
+    // Instruction indices that are jump/handler targets. A fusion must not
+    // swallow a target in the middle of its pattern (jumping into the middle
+    // of x = x + 1 would otherwise change behaviour).
+    const targets = new Set();
+    for (const ins of old) {
+      if (hasTarget(ins)) targets.add(ins.a);
+    }
+
     while (i < old.length) {
       const ins = old[i];
       const va = constValueOf(chunk, ins);
+
+      // GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP  ->  x +=/-= k
+      if (
+        (ins.op === OP.GET_LOCAL || ins.op === OP.GET_GLOBAL) &&
+        i + 4 < old.length &&
+        !targets.has(i + 1) && !targets.has(i + 2) && !targets.has(i + 3) && !targets.has(i + 4)
+      ) {
+        const fused = fuseIncrement(chunk, old, i);
+        if (fused !== null) {
+          for (let k = i; k <= i + 4; k++) map[k] = next.length;
+          next.push(fused);
+          i += 5;
+          changed = true;
+          continue;
+        }
+      }
 
       // `push constant-like; pop` has no observable effect.
       if (va.ok && i + 1 < old.length && old[i + 1].op === OP.POP) {
@@ -4131,7 +4189,9 @@ class VM {
         case OP.ADD: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.add(a, b));
+          // Numeric fast path avoids the helper call for the common case.
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a + b);
+          else stack.push(this.add(a, b));
           break;
         }
 
@@ -4145,10 +4205,61 @@ class VM {
           break;
         }
 
+        case OP.ADD_LOCAL_IMM: {
+          const cell = frame.locals[ins.a];
+          if (!cell) this.fail('uninitialized local');
+          if (typeof cell.value === 'number') cell.value += ins.b;
+          else cell.value = this.add(cell.value, ins.b);
+          break;
+        }
+
+        case OP.SUB_LOCAL_IMM: {
+          const cell = frame.locals[ins.a];
+          if (!cell) this.fail('uninitialized local');
+          if (typeof cell.value !== 'number') {
+            this.fail(`cannot subtract ${typeName(ins.b)} from ${typeName(cell.value)}`);
+          }
+          cell.value -= ins.b;
+          break;
+        }
+
+        case OP.ADD_GLOBAL_IMM: {
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            const name = chunk.constants[ins.a];
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          if (cell.const) this.fail(`cannot assign to constant '${chunk.constants[ins.a]}'`);
+          if (typeof cell.value === 'number') cell.value += ins.b;
+          else cell.value = this.add(cell.value, ins.b);
+          break;
+        }
+
+        case OP.SUB_GLOBAL_IMM: {
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            const name = chunk.constants[ins.a];
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          if (cell.const) this.fail(`cannot assign to constant '${chunk.constants[ins.a]}'`);
+          if (typeof cell.value !== 'number') {
+            this.fail(`cannot subtract ${typeName(ins.b)} from ${typeName(cell.value)}`);
+          }
+          cell.value -= ins.b;
+          break;
+        }
+
         case OP.MUL: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.multiply(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a * b);
+          else stack.push(this.multiply(a, b));
           break;
         }
 
@@ -4190,14 +4301,16 @@ class VM {
         case OP.EQ: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(equals(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a === b);
+          else stack.push(equals(a, b));
           break;
         }
 
         case OP.NEQ: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(!equals(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a !== b);
+          else stack.push(!equals(a, b));
           break;
         }
 
@@ -4207,7 +4320,14 @@ class VM {
         case OP.GE: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.compare(a, b, ins.op));
+          if (typeof a === 'number' && typeof b === 'number') {
+            if (ins.op === OP.LT) stack.push(a < b);
+            else if (ins.op === OP.LE) stack.push(a <= b);
+            else if (ins.op === OP.GT) stack.push(a > b);
+            else stack.push(a >= b);
+          } else {
+            stack.push(this.compare(a, b, ins.op));
+          }
           break;
         }
 

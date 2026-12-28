@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.37.0 — 2026-12-28
+
+### Changed (performance)
+
+- Numeric fast paths in the VM for `ADD`, `MUL`, `EQ`, `NEQ` and the four
+  comparisons: when both operands are numbers the helper call is skipped; all
+  other operand combinations still go through the generic helpers.
+- New peephole fusion in `optimizeChunk()`:
+  `GET_LOCAL/GLOBAL x; CONST k; ADD/SUB; SET x; POP` becomes a single
+  `ADD_LOCAL_IMM` / `SUB_LOCAL_IMM` / `ADD_GLOBAL_IMM` / `SUB_GLOBAL_IMM`
+  instruction (4 new opcodes, 68 total). `x = x + 1`, `x += k`, `x = x - k` in
+  statement form all match. Jumps targeting the middle of the pattern and the
+  value-producing `return x = x + 1` form are left alone.
+- A/B best-of-5 on this machine (previous HEAD vs this round): `loop.loom`
+  404 ms → 307 ms (~24%, main chunk 27 → 23 instructions); `fib.loom`
+  ~338 → ~311 ms (the numeric fast paths are included in the same A/B, so the
+  split between the two changes is not isolated).
+- 8 new tests (optimizer inspection for local/global fusion, value-preserving
+  `return x = x + 1`, string concatenation fallback, subtraction, loop, type
+  error and const-assignment errors). Suite is now 414 tests.
+- Docs: optimizer section and opcode table updated; optimizer header comment.
+
 ## 1.36.0 — 2026-12-28
 
 ### Added

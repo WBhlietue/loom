@@ -646,7 +646,9 @@ export class VM {
         case OP.ADD: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.add(a, b));
+          // Numeric fast path avoids the helper call for the common case.
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a + b);
+          else stack.push(this.add(a, b));
           break;
         }
 
@@ -660,10 +662,61 @@ export class VM {
           break;
         }
 
+        case OP.ADD_LOCAL_IMM: {
+          const cell = frame.locals[ins.a];
+          if (!cell) this.fail('uninitialized local');
+          if (typeof cell.value === 'number') cell.value += ins.b;
+          else cell.value = this.add(cell.value, ins.b);
+          break;
+        }
+
+        case OP.SUB_LOCAL_IMM: {
+          const cell = frame.locals[ins.a];
+          if (!cell) this.fail('uninitialized local');
+          if (typeof cell.value !== 'number') {
+            this.fail(`cannot subtract ${typeName(ins.b)} from ${typeName(cell.value)}`);
+          }
+          cell.value -= ins.b;
+          break;
+        }
+
+        case OP.ADD_GLOBAL_IMM: {
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            const name = chunk.constants[ins.a];
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          if (cell.const) this.fail(`cannot assign to constant '${chunk.constants[ins.a]}'`);
+          if (typeof cell.value === 'number') cell.value += ins.b;
+          else cell.value = this.add(cell.value, ins.b);
+          break;
+        }
+
+        case OP.SUB_GLOBAL_IMM: {
+          let cell = ins.cell;
+          if (cell === undefined || ins.cellVm !== this) {
+            const name = chunk.constants[ins.a];
+            cell = this.globals.get(name);
+            if (!cell) this.fail(`undefined variable '${name}'`);
+            ins.cell = cell;
+            ins.cellVm = this;
+          }
+          if (cell.const) this.fail(`cannot assign to constant '${chunk.constants[ins.a]}'`);
+          if (typeof cell.value !== 'number') {
+            this.fail(`cannot subtract ${typeName(ins.b)} from ${typeName(cell.value)}`);
+          }
+          cell.value -= ins.b;
+          break;
+        }
+
         case OP.MUL: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.multiply(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a * b);
+          else stack.push(this.multiply(a, b));
           break;
         }
 
@@ -705,14 +758,16 @@ export class VM {
         case OP.EQ: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(equals(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a === b);
+          else stack.push(equals(a, b));
           break;
         }
 
         case OP.NEQ: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(!equals(a, b));
+          if (typeof a === 'number' && typeof b === 'number') stack.push(a !== b);
+          else stack.push(!equals(a, b));
           break;
         }
 
@@ -722,7 +777,14 @@ export class VM {
         case OP.GE: {
           const b = stack.pop();
           const a = stack.pop();
-          stack.push(this.compare(a, b, ins.op));
+          if (typeof a === 'number' && typeof b === 'number') {
+            if (ins.op === OP.LT) stack.push(a < b);
+            else if (ins.op === OP.LE) stack.push(a <= b);
+            else if (ins.op === OP.GT) stack.push(a > b);
+            else stack.push(a >= b);
+          } else {
+            stack.push(this.compare(a, b, ins.op));
+          }
           break;
         }
 

@@ -736,6 +736,52 @@ checkError('pattern parameter wrong type', 'fn f([a]) { return a; } f(5);', 'can
 checkError('duplicate variable in pattern parameter', 'fn f([a, a]) { return a; } f([1, 2]);', 'already declared');
 checkError('rest parameter must be an identifier', 'fn f(...[a]) { return a; }', 'rest parameter name');
 
+// ------------------------------------------ increment fusion (1.37)
+
+{
+  const chunk = compileSource('let n = 0; n = n + 1; n += 2; n = n - 1; print(n);');
+  const ops = new Set(chunk.code.map((ins) => ins.op));
+  const ok = ops.has(OP.ADD_GLOBAL_IMM) && ops.has(OP.SUB_GLOBAL_IMM) &&
+    !ops.has(OP.ADD) && !ops.has(OP.SUB);
+  if (ok) passed++;
+  else {
+    failed++;
+    failures.push(`optimizer fuses global increments: ops=${[...ops].join(',')}`);
+  }
+}
+
+{
+  const chunk = compileSource('fn f() { let x = 0; x = x + 1; return x; } print(f());');
+  let fused = false;
+  for (const c of chunk.constants) {
+    if (c && Array.isArray(c.code)) {
+      for (const ins of c.code) if (ins.op === OP.ADD_LOCAL_IMM) fused = true;
+    }
+  }
+  if (fused) passed++;
+  else {
+    failed++;
+    failures.push('optimizer fuses local increments');
+  }
+}
+
+{
+  // `return x = x + 1` keeps the value: the fusion only applies to statement
+  // form (followed by POP), so the value must still be produced.
+  const r = runCapture('fn f(x) { return x = x + 1; } print(f(4));');
+  if (!r.error && r.output === '5\n') passed++;
+  else {
+    failed++;
+    failures.push(`fused increment keeps value: output=${JSON.stringify(r.output)} error=${r.error && r.error.message}`);
+  }
+}
+
+check('increment fusion string concat', 'let s = "x"; s = s + 1; print(s);', 'x1\n');
+check('increment fusion subtraction', 'let n = 5; n = n - 2; print(n);', '3\n');
+check('increment fusion in loop', 'let out = []; for (let i = 0; i < 3; i = i + 1) { push(out, i); } print(out);', '[0, 1, 2]\n');
+checkError('fused subtraction type error', 'let s = "a"; s = s - 1;', 'cannot subtract number from string');
+checkError('fused global const assignment', 'const c = 1; c = c + 1;', 'constant');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
