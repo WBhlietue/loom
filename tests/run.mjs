@@ -857,7 +857,7 @@ check('labeled loop with finally', 'let log = []; outer: for (let i = 0; i < 3; 
 check('unlabeled break still works', 'let n = 0; for (let i = 0; i < 5; i += 1) { if (i == 2) break; n += 1; } print(n);', '2\n');
 checkError('undefined label in break', 'while (false) { } break nope;', "undefined label 'nope'");
 checkError('undefined label in continue', 'for (let i = 0; i < 1; i += 1) { continue nope; }', "undefined label 'nope'");
-checkError('label only on loops', 'label: let x = 1;', 'labels can only be used on loops');
+checkError('label only on loops or blocks', 'label: let x = 1;', 'labels can only be used on loops or blocks');
 
 // ------------------------------------------- nullish assignment (1.48)
 
@@ -1440,6 +1440,18 @@ checkError('separator at the end is rejected', '1_;', 'invalid numeric separator
 checkError('double separator is rejected', '1__0;', 'invalid numeric separator');
 checkError('separator before the dot is rejected', '1_.5;', 'invalid numeric separator');
 checkError('separator right after the prefix is rejected', '0x_1;', 'invalid numeric separator');
+
+// ------------------------------------------- labeled blocks (2.14)
+
+check('labeled block breaks out', 'lbl: { print("in"); break lbl; print("unreachable"); } print("after");', 'in\nafter\n');
+check('labeled block break from a loop', 'lbl: { for (let k = 0; k < 5; k += 1) { if (k == 2) break lbl; print(k); } print("unreachable"); } print("done");', '0\n1\ndone\n');
+check('nested labeled blocks', 'outer: { inner: { print("a"); break outer; } print("b"); } print("c");', 'a\nc\n');
+check('labeled loop still works', 'outer: for (let i = 0; i < 3; i += 1) { for (let j = 0; j < 3; j += 1) { if (j == 1) break outer; print(i, j); } }', '0 0\n');
+check('break inside a labeled block inside a loop', 'for (let i = 0; i < 2; i += 1) { blk: { if (i == 1) break blk; print("i=" + str(i)); } print("tail " + str(i)); }', 'i=0\ntail 0\ntail 1\n');
+check('switch inside a labeled block keeps break semantics', 'lbl: { switch (1) { case 1: print("one"); break; } print("after switch"); break lbl; print("unreachable"); }', 'one\nafter switch\n');
+checkError('break without a label cannot target a block', 'lbl: { break; }', "'break' outside of a loop or switch");
+checkError('continue cannot target a block label', 'lbl: { continue lbl; }', "'continue' cannot target block label 'lbl'");
+checkError('continue without a label skips blocks', 'lbl: { continue; }', "'continue' outside of a loop");
 
 // -------------------------------------------------------------- summary
 

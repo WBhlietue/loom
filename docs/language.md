@@ -307,7 +307,7 @@ for ({name, tag = "?"} in [{name: "a"}, {name: "b", tag: "x"}]) {
 - **C 风格 `for`**：`for (init; cond; update) body`。`init` 可以是 `let`/`const` 声明或表达式（也可以省略）；`cond` 在每轮开始前求值（省略表示永远为真）；`update` 在每轮结束后求值（省略则不执行）。`init` 里声明的变量作用域覆盖 `cond`、`update` 和循环体。`continue` 跳到 `update`，`break` 跳出循环。注意 C 风格 `for` 的循环变量在迭代之间**共享同一个单元**（类似 JS 的 `var`）；若想让每轮闭包捕获不同的值，在循环体里再写 `let x = i;`。
 - `do { ... } while (cond);` 先执行一次循环体再判断条件；循环体中的 `continue` 跳到条件判断处，`break` 直接结束循环。
 - `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器并执行相关的 `finally`。
-- **带标签的循环**：`name: for (...) { ... }` 可以给循环起标签，然后用 `break name;` 从多层嵌套中直接跳出，或 `continue name;` 跳到外层循环的下一轮。标签只能加在循环上（`while`/`do`/`for`/`for...in`），循环结束后标签不再可见；循环体内的 `finally` 仍会按需执行。同一函数里不能有同名标签处于嵌套关系。
+- **带标签的循环与块**：`name: for (...) { ... }` 可以给循环起标签，然后用 `break name;` 从多层嵌套中直接跳出，或 `continue name;` 跳到外层循环的下一轮。标签也可以加在块上：`name: { ... break name; }` 会跳到块结束处（块不是循环，`continue` 不能以它为标签；不带标签的 `break` 也会跳过块去找循环或 `switch`）。标签只能加在循环（`while`/`do`/`for`/`for...in`）或块上，循环/块结束后标签不再可见；循环体内的 `finally` 仍会按需执行。同一函数里不能有同名标签处于嵌套关系。
 
 ```loom
 let out = [];

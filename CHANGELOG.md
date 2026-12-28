@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.14.0 — 2026-12-29
+
+### Added
+
+- **Labeled blocks**: `name: { ... break name; }` jumps past the end of the
+  block, so nested loops/blocks can be left early. Blocks are not loops:
+  `continue` (labeled or not) skips them, an unlabeled `break` still targets
+  the innermost loop/switch, and `continue name` / `break` without a label on
+  a block are compile errors (`'continue' cannot target block label '...'`,
+  `'break' outside of a loop or switch`). Labels on other statements still
+  fail with `labels can only be used on loops or blocks`.
+  - Implementation: `compileLabeledBlock` pushes a `{ isBlock: true }` context
+    into `c.loops`; `Break`/`Continue` skip `isBlock` entries.
+- 9 new core tests (now 930) and 1 new self-test assertion.
+- Docs: labeled-loop bullet, internals note.
+
 ## 2.13.0 — 2026-12-29
 
 ### Added

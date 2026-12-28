@@ -236,3 +236,11 @@ assert(uninit == nil, "uninitialized let");
 
 assert(0xFF == 255 and 0b1010 == 10 and 0o17 == 15, "radix literals");
 assert(1_000_000 == 1000000, "numeric separators");
+
+let lblOut = 0;
+lbl: {
+  lblOut = 1;
+  break lbl;
+  lblOut = 2;
+}
+assert(lblOut == 1, "labeled block break");

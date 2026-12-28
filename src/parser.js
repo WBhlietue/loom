@@ -120,15 +120,21 @@ class Parser {
   parseStatement() {
     const t = this.peek();
 
-    // Labeled loop: `name: for (...) ...` (labels are only allowed on loops).
+    // Labeled statement: `name: for (...) ...` or `name: { ... }`.
     if (t.type === 'ident') {
       const next = this.peek(1);
       if (next.type === 'op' && next.value === ':') {
         const label = this.advance();
         this.advance(); // ':'
         const stmt = this.parseStatement();
-        if (stmt.type !== 'While' && stmt.type !== 'DoWhile' && stmt.type !== 'ForIn' && stmt.type !== 'For') {
-          this.error('labels can only be used on loops', label);
+        if (
+          stmt.type !== 'While' &&
+          stmt.type !== 'DoWhile' &&
+          stmt.type !== 'ForIn' &&
+          stmt.type !== 'For' &&
+          stmt.type !== 'Block'
+        ) {
+          this.error('labels can only be used on loops or blocks', label);
         }
         return { type: 'Labeled', label: label.value, stmt, line: label.line };
       }
