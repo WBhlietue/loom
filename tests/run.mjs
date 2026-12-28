@@ -1663,6 +1663,16 @@ check('not in binds looser than arithmetic', 'print(1 + 2 not in [1, 2]);', 'tru
 check('not in inside a condition', 'let out = []; for (x in [1, 2, 3]) if (x not in [2]) push(out, x); print(out);', '[1, 3]\n');
 check('not in with a computed right side', 'let xs = [1, 2]; let ys = [3]; print(2 not in xs, 2 not in ys);', 'false true\n');
 
+// ------------------------------------------- && and || aliases (2.48)
+
+check('&& and || aliases', 'print(true && false, true || false, nil || 5, false || "x");', 'false true 5 x\n');
+check('&& and || return operands', 'let a = 1; let b = 0; print(a && b, a || b);', '0 1\n');
+check('&& short-circuits', 'let calls = 0; fn bump() { calls += 1; return true; } print(false && bump(), calls);', 'false 0\n');
+check('|| short-circuits', 'let calls = 0; fn bump() { calls += 1; return true; } print(true || bump(), calls);', 'true 0\n');
+check('&& and || precedence', 'print(true && false || true);', 'true\n');
+check('&& with comparisons', 'print(1 < 2 && 2 < 3, 1 > 2 || 3 > 2);', 'true true\n');
+check('! works with &&', 'print(!(true && false));', 'true\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

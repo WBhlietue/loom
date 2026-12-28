@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.48.0 — 2026-12-29
+
+### Added
+
+- **`&&` and `||` operator aliases** for `and` / `or`: same precedence, same
+  short-circuit behaviour, same operand-returning semantics (`false && bump()`
+  does not call `bump`), and `&&` / `||` mix with comparisons
+  (`1 < 2 && 2 < 3`). The parser normalises them to `and` / `or`.
+- 7 new core tests (now 1090).
+- Docs: operator table rows, short-circuit note, internals note.
+
 ## 2.47.0 — 2026-12-29
 
 ### Added

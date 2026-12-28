@@ -138,7 +138,7 @@ const OPERATORS = [
   '...',
   '||=', '&&=',
   '<<=', '>>=', '**=',
-  '==', '!=', '<=', '>=', '??=', '??', '?.',
+  '==', '!=', '<=', '>=', '??=', '??', '?.', '||', '&&',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
   '<<', '>>', '**',
   '++', '--',
@@ -516,6 +516,8 @@ const INFIX = {
   '&&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&&' },
   '**=': { prec: 1, rightAssoc: true, kind: 'assign', op: '**' },
   '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
+  '||': { prec: 4, rightAssoc: false, kind: 'logical' },
+  '&&': { prec: 5, rightAssoc: false, kind: 'logical' },
   '==': { prec: 6, rightAssoc: false, kind: 'binary' },
   '!=': { prec: 6, rightAssoc: false, kind: 'binary' },
   '<': { prec: 7, rightAssoc: false, kind: 'binary' },
@@ -1403,7 +1405,9 @@ class Parser {
       if (info.kind === 'assign') {
         left = { type: 'Assign', target: left, value: right, op: info.op || null, line: t.line };
       } else if (info.kind === 'logical') {
-        left = { type: 'Logical', op: t.value, left, right, line: t.line };
+        // `&&` / `||` are spellings of `and` / `or`.
+        const op = t.value === '&&' ? 'and' : t.value === '||' ? 'or' : t.value;
+        left = { type: 'Logical', op, left, right, line: t.line };
       } else if (info.kind === 'nullish') {
         left = { type: 'Nullish', left, right, line: t.line };
       } else if (info.kind === 'binary' && COMPARISON_PREC[t.value] !== undefined) {
