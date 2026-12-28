@@ -10,7 +10,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**72 个工程文件、约 9,100 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**57 条字节码指令**、**61 个内置函数**、**25 个 `.loom` 源文件**、**4,000+ 行核心实现**。
+最终的量化规模：**73 个工程文件、约 9,290 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**57 条字节码指令**、**61 个内置函数**、**25 个 `.loom` 源文件**、**4,000+ 行核心实现**。
 
 ---
 
@@ -149,7 +149,7 @@ Coverage: 5698/6319 executed instructions (90.2%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 249 passed, 0 failed
+node tests/run.mjs          # 264 passed, 0 failed
 node tests/modules.mjs      # 9 passed, 0 failed
 node tests/examples.mjs     # 13 passed, 0 failed
 node tests/playground.mjs   # 9/9 embedded examples
@@ -181,10 +181,10 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 文档 `docs/` | 2 个文件，约 800 行（语言参考 + 实现笔记） |
 | 命令行 `bin/` | 1 个文件，约 225 行 |
 | 基准 `benchmarks/` | 4 个文件，约 65 行 |
-| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 72 个文件，约 9,100 行 |
+| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 73 个文件，约 9,290 行 |
 | 字节码指令 / 内置函数 / `.loom` 文件 | 57 / 61 / 25 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 114 KB |
-| git 提交 | 15 次（v1.0.0 → v1.14.0） |
+| git 提交 | 17 次（v1.0.0 → v1.15.0） |
 
 ---
 
@@ -201,4 +201,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 249 条测试、9 条模块测试、13 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 264 条测试、9 条模块测试、13 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
