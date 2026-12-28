@@ -2,15 +2,15 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.44.0** ｜ 449 条核心测试 + 18 条模块测试 + 18 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.45.0** ｜ 449 条核心测试 + 18 条模块测试 + 18 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
 ## 0. 一句话总结
 
-你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
+你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**87 个工程文件、约 11,980 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**69 条字节码指令**、**74 个内置函数**、**39 个 `.loom` 源文件**、**4,600+ 行核心实现**。
+最终的量化规模：**99 个工程文件、约 13,650 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**69 条字节码指令**、**74 个内置函数**、**44 个 `.loom` 源文件**、**约 4,900 行核心实现**。
 
 ---
 
@@ -22,7 +22,7 @@
 
 ---
 
-## 2. 迭代记录（v1.0 → v1.14）
+## 2. 迭代记录（v1.0 → v1.45）
 
 | 版本 | 主题 | 新增测试 |
 | --- | --- | --- |
@@ -71,24 +71,25 @@
 | 1.42.0 | 可选 catch 绑定 `catch { ... }`；修复优化器跨跳转目标折叠常量的 bug；自测扩展覆盖新特性 | +6 → 449 |
 | 1.43.0 | 模糊测试第五路：布尔/空值/条件表达式（`??`、`and`、`or`、`?:`）对比 JS 参考实现；程序生成器加入 `??`/`in`/`?.` | 测试数不变 |
 | 1.44.0 | 示例 `queens.loom`（N 皇后回溯）与 `dijkstra.loom`（最短路径） | 示例 16 → 18 |
+| 1.45.0 | 报告与 README 全面刷新（能力清单、验证块、最终数字、后续方向） | 测试数不变 |
 
 ---
 
 ## 3. 当前语言能力
 
 - **值类型**：number、string、bool、nil、list、map、function、class、instance；深相等（带环保护）、真值规则（只有 `false`/`nil` 为假）。
-- **声明与作用域**：`let`/`const`、块级作用域、遮蔽、顶层全局（REPL 友好）、闭包捕获堆上的单元、`const` 编译期/运行时检查。
-- **运算符**：`+ - * / %`、`== != < <= > >=`、`and or not`、位运算 `& | ^ ~ << >>`、三目 `? :`、赋值与 11 种复合赋值、`+` 的字符串/列表重载、`*` 的字符串重复。
-- **控制流**：`if/else`、`while`、`do...while`、`for...in`（单变量与双变量）、`switch/case/default`（贯穿）、`break/continue`、`return`。
-- **函数**：声明/匿名/递归/互递归、一等函数、多余实参忽略、`name`/`arity` 属性、闭包共享与每轮独立捕获、循环变量独立单元。
-- **异常**：`throw` 任意值、`try/catch/finally`、运行时错误可捕获、错误消息与带函数名+行号的调用栈、`finally` 覆盖所有出口、重新抛出保留类型与栈。
-- **类**：`init` 构造器、方法、`this`（可在闭包中捕获）、单继承、`extends`、`super(...)`、`super.method(...)`、字段遮蔽方法、实例支持 `len/keys/values/has/del/下标/for..in`。
-- **模块**：`import "path" as name;`、`import { a, b } from "path"`、`export let/const/fn/class`、`export { a, b }`、模块局部作用域、按路径缓存且只执行一次、循环导入检测、相对路径、省略 `.loom` 扩展名。
+- **声明与作用域**：`let`/`const`、块级作用域、遮蔽、顶层全局（REPL 友好）、闭包捕获堆上的单元、`const` 编译期/运行时检查；解构声明与解构赋值（嵌套模式、映射重命名 `{x: a}`、模式默认值、缺失列表元素绑定 `nil`）、映射字面量简写 `{x, y}`。
+- **运算符**：`+ - * / %`、`== != < <= > >=`、`and or not`、位运算 `& | ^ ~ << >>`、三目 `? :`、空值合并 `??`、可选链 `?.`/`?.[i]`/可选调用、成员测试 `in`、展开 `...expr`、赋值与 11 种复合赋值、`+` 的字符串/列表重载、`*` 的字符串重复。
+- **控制流**：`if/else`、`while`、`do...while`、`for...in`（单变量与双变量，每轮新单元）、C 风格 `for (init; cond; update)`、`switch/case/default`（贯穿）、`break/continue`、`return`。
+- **函数**：声明/匿名/递归/互递归、一等函数、默认参数（调用时求值、可引用前面参数与 `this`）、剩余参数 `...rest`、展开调用 `f(...list)`、参数解构、多余实参忽略、`name`/`arity` 属性、闭包共享与每轮独立捕获；`return f(args)` 与 `return this.method()` 是真正尾调用（`CALL_TAIL`，常数栈）。
+- **异常**：`throw` 任意值、`try/catch/finally`、可选 catch 绑定 `catch { }`、运行时错误可捕获、错误消息与带函数名+行号的调用栈、`finally` 覆盖所有出口、重新抛出保留类型与栈。
+- **类**：`init` 构造器、方法、`this`（可在闭包中捕获）、单继承、`extends`、`super(...)`、`super.method(...)`、静态方法（独立方法表、沿继承链查找）、字段遮蔽方法、实例绑定方法缓存、实例支持 `len/keys/values/has/del/下标/for..in`。
+- **模块**：`import "path" as name;`、`import { a, b } from "path"`、`export let/const/fn/class`、`export { a, b }`、重导出 `export { a } from` 与 `export * from`、模块局部作用域、按路径缓存且只执行一次、循环导入检测、相对路径、省略 `.loom` 扩展名。
 - **字符串**：单引号纯字符串、双引号模板 `${expr}`（任意表达式、嵌套模板、跨行、`\$` 转义）、7 种转义。
-- **标准库**（61 个内置）：核心、集合、高阶函数、字符串、数学、宿主 I/O；`map/filter/reduce/find/any/all/sort`（回调）、`range/slice/flatten/sum/entries/fromEntries`、`replace/indexOf/lastIndexOf/reverse`、`toFixed/clamp/trunc/sign` 等。
+- **标准库**（74 个内置）：核心（含 `assert`/`error`）、集合与高阶函数（`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`）、字符串（`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd` 等）、数学（`toFixed/clamp/trunc/sign/...`）、宿主 I/O。
 - **错误报告**：`Syntax error at line N: ...`、`Runtime error: ...` 后附 `at <fn> (line N)` 调用栈。
 - **单行/多行 REPL**：`repl` 模式把最后一条表达式编译成返回值、未闭合结构自动续行、全局变量跨语句保留。
-- **优化**：常量折叠（不折叠会抛错的表达式）、`CONST;POP` 删除、跳转串联、删除跳转到下一条指令的无条件跳转；所有跳转目标（包括 `TRY` 的捕获目标）在代码缩短后重映射。
+- **优化**：常量折叠（不折叠会抛错的表达式，且不跨跳转目标）、`CONST;POP` 删除、跳转串联、删除跳转到下一条指令的无条件跳转、增量赋值融合（`ADD/SUB_LOCAL_IMM`/`ADD/SUB_GLOBAL_IMM`）；所有跳转目标（包括 `TRY` 的捕获目标）在代码缩短后重映射。
 
 ---
 
@@ -97,7 +98,7 @@
 | 工具 | 说明 |
 | --- | --- |
 | `bin/loom.mjs` | `run` / `repl` / `disasm` / `version` / `help`；宿主模块加载器（解析相对路径、可省 `.loom`）；EPIPE 安全 |
-| `tools/build.mjs` | 把 11 个 ESM 模块打包成单文件经典脚本 `dist/loom.bundle.js`（约 114 KB，3,640 行） |
+| `tools/build.mjs` | 把 10 个 ESM 模块打包成单文件经典脚本 `dist/loom.bundle.js`（约 161 KB，4,833 行） |
 | `tools/serve.mjs` | 可选的本地静态服务器（演练场也可直接 `file://` 打开） |
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
@@ -107,9 +108,9 @@
 | `tests/run.mjs` | 449 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 18 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 18 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
-| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 135 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
+| `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 146 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
-| `benchmarks/run.mjs` | 3 个基准并写 `benchmarks/results.json` |
+| `benchmarks/run.mjs` | 5 个基准并写 `benchmarks/results.json` |
 
 ---
 
@@ -117,17 +118,20 @@
 
 ```
 Loom test suite: 449 passed, 0 failed
-Loom modules:    9 passed, 0 failed
+Loom modules:   18 passed, 0 failed
 Loom examples:  18 passed, 0 failed
+Loom self-tests: 6 files passed, 0 failed (~146 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
 
 Fuzz report (seed 12345, 2000 iterations)
-  random programs : ok 257, runtime errors 1743, syntax errors 0, internal 0
-  source soup     : ok 3, syntax errors 1997, internal 0
+  random programs : ok ~260, runtime errors ~1740, syntax errors 0, internal 0
+  source soup     : ok ~1, syntax errors ~1999, internal 0
   arithmetic      : ok 1000, mismatches 0, internal 0
+  collections     : ok 1000, mismatches 0, internal 0
+  logic           : ok 1000, mismatches 0, internal 0
   saved failures  : 0
 
-Coverage: 5698/6319 executed instructions (90.2%)
+Coverage: 8517/9355 executed instructions (91.0%)
 ```
 
 基准（Node v24.22.2，Windows；会有波动）：
@@ -184,12 +188,12 @@ cd D:\Desktop\dunno
 
 node tests/run.mjs          # 449 passed, 0 failed
 node tests/modules.mjs      # 18 passed, 0 failed
-node tests/examples.mjs     # 15 passed, 0 failed
+node tests/examples.mjs     # 18 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json
-node tools/coverage.mjs     # 写 artifacts/coverage.json（当前 90.2%）
+node tools/coverage.mjs     # 写 artifacts/coverage.json（当前 91.0%）
 node tools/fuzz.mjs --iterations 2000 --seed 12345
 
 node bin/loom.mjs run examples/fizzbuzz.loom
@@ -208,31 +212,31 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | 项目 | 数值 |
 | --- | --- |
-| 核心实现 `src/` | 11 个文件，约 3,700 行 |
-| 测试 `tests/` | 26 个文件，约 1,140 行（含期望输出与 fixtures） |
-| 示例 `examples/` | 15 个文件，约 1,210 行 |
-| 工具 `tools/` | 6 个文件，约 670 行 |
-| 文档 `docs/` | 2 个文件，约 800 行（语言参考 + 实现笔记） |
-| 命令行 `bin/` | 1 个文件，约 225 行 |
-| 基准 `benchmarks/` | 4 个文件，约 65 行 |
-| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 87 个文件，约 11,980 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 69 / 74 / 39 |
-| 生成的 bundle | `dist/loom.bundle.js`，约 114 KB |
-| git 提交 | 38 次（v1.0.0 → v1.34.0） |
+| 核心实现 `src/` | 11 个文件，约 4,890 行 |
+| 测试 `tests/` | 44 个文件，约 2,300 行（含期望输出、fixtures 与 Loom 自测） |
+| 示例 `examples/` | 20 个文件，约 1,940 行 |
+| 工具 `tools/` | 8 个文件，约 1,090 行 |
+| 文档 `docs/` | 2 个文件，约 1,040 行（语言参考 + 实现笔记） |
+| 命令行 `bin/` | 1 个文件，约 226 行 |
+| 基准 `benchmarks/` | 6 个文件，约 101 行 |
+| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 99 个文件，约 13,650 行 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 69 / 74 / 44 |
+| 生成的 bundle | `dist/loom.bundle.js`，约 161 KB |
+| git 提交 | 50 次（v1.0.0 → v1.45.0） |
 
 ---
 
 ## 10. 如果还要继续
 
-1. **性能第三轮**：字节码改成紧凑数值编码、指令快路径、内联缓存、尾调用消除；把 `fib` 压到 100 ms 以内并重跑基准。
-2. **更多语言特性**：`finally` 已完成；可加异常对象（`catch` 绑定错误对象而非字符串）、解构赋值、`match`/模式匹配、管道运算符、字符串原始字面量。
-3. **更多模块能力**：包入口、`export *`、懒加载、模块级 `const` 检查、浏览器端的虚拟文件系统加载器（让演练场也能 `import`）。
-4. **更多用 Loom 写的作品**：正则引擎、Markdown 编辑器、N 体模拟、排序可视化 SVG 动画、简单 HTTP 路由器、贪吃蛇等。
-5. **工程化**：CI 脚本（跑测试 + 基准 + fuzz + 覆盖率）、JSDoc/类型声明、覆盖率 HTML 报告、fuzz 的更多性质（列表/映射操作、异常传播、REPL 持久化）。
-6. **更深的测试**：针对优化器的差分测试（关闭优化 vs 开启优化跑同一随机程序，比较输出与错误）、针对 GC/闭包单元的内存行为测试。
+1. **性能第四轮**：把指令编码成整数数组、给 `GET_LOCAL`/`SET_LOCAL`/属性访问做内联缓存、局部变量数组特化；把 `fib` 压到 100 ms 以内并重跑基准。
+2. **异常对象**：`catch` 绑定结构化错误对象（`message`/`kind`/`trace`）而不是消息字符串，同时保持现有字符串比较兼容。
+3. **更多模块能力**：默认导出、动态 `import()`、浏览器端的虚拟文件系统加载器（让演练场也能 `import`）。
+4. **更多用 Loom 写的作品**：排序可视化 SVG 动画、简单 HTTP 路由器、贪吃蛇、Sudoku 求解器。
+5. **工程化**：JSDoc/TypeScript 类型声明、覆盖率 HTML 报告、fuzz 的“优化器开/关”差分测试（同一随机程序比较输出与错误）、长跑稳定性测试。
+6. **更深的测试**：闭包单元与内存行为、更多组合场景的性质测试（异常传播、模块缓存失效等）。
 
 ---
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 449 条测试、18 条模块测试、18 个黄金示例、11 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器、正则引擎、迷你虚拟机、N 体模拟器和 N 皇后/Dijkstra 求解器的小语言；有 449 条核心测试、18 条模块测试、18 个黄金示例、11 个演练场示例、6 个用 Loom 自己写的自测文件、五路模糊测试器、覆盖率工具、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

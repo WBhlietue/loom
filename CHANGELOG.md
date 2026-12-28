@@ -4,6 +4,26 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.45.0 — 2026-12-28
+
+### Changed (documentation)
+
+- REPORT refreshed end to end after the v1.15–v1.44 feature rounds:
+  - capability list now covers destructuring (nested/defaults/params), default
+    and rest parameters, spread calls, C-style `for`, optional catch, static
+    methods, method cache, re-exports, `??`/`?.`/`in`, tail calls, the 74
+    builtins and the optimizer fusion;
+  - tool table: 10 source modules, ~161 KB / 4,833-line bundle, 5 benchmarks,
+    ~146 self-test assertions;
+  - verification block: 18 module tests, 18 examples, 6 self-test files,
+    five fuzz passes, coverage 8517/9355 (91.0%);
+  - final numbers table: 99 files / ~13,650 lines, 69 opcodes / 74 builtins /
+    44 `.loom` files, ~161 KB bundle, 50 commits;
+  - "what next" rewritten around the current remaining work (numeric bytecode
+    encoding, exception objects, default/dynamic exports, more examples);
+  - iteration title now reads v1.0 → v1.45.
+- README highlights updated to the current feature set and numbers.
+
 ## 1.44.0 — 2026-12-28
 
 ### Added
