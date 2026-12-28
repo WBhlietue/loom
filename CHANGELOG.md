@@ -4,6 +4,30 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.35.0 — 2026-12-28
+
+### Added
+
+- **Destructuring parameters**: function/method/lambda parameters may be
+  list or map patterns, including nested patterns, renaming and defaults:
+  `fn f([a, b], {x, y = 1}) { ... }`, `fn f([a] = []) { ... }`.
+  - A pattern parameter occupies a hidden `$paramN` slot in the frame; the
+    prologue destructures it into the named locals.
+  - Parameter defaults and destructuring are emitted per parameter in order,
+    so later defaults can reference earlier destructured names
+    (`fn f([a], b = a * 2)`).
+  - `arity`/`f.arity` still counts parameters normally; `...rest` must still
+    be a plain name.
+- 13 new tests; the suite is now 406 tests.
+
+### Changed
+
+- Parser: `parseParams()` uses `parsePattern()` for each parameter.
+- Compiler: pattern parameters are hidden locals until the prologue binds
+  them; duplicate names are caught by `declareLocal`.
+- Docs: functions section (parameter destructuring + example), grammar
+  (`param = '...' IDENT | pattern ('=' expr)?`), internals 8.2.
+
 ## 1.34.0 — 2026-12-28
 
 ### Added

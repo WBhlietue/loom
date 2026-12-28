@@ -61,6 +61,7 @@
 | 1.32.0 | 重导出：`export { a } from` / `export * from`（`MAP_MERGE`）；模块测试 13 → 18 | 模块 +5 |
 | 1.33.0 | 嵌套解构模式、映射重命名 `{x: a}`、模式默认值、缺失元素绑定 `nil`（`INDEX_GET_SOFT`） | +18 → 393 |
 | 1.34.0 | `tools/stats.mjs` 工程统计工具 + README/REPORT 数字刷新（87 文件 / ~11,980 行 / 64 指令 / 74 内置） | 测试数不变 |
+| 1.35.0 | 参数解构（列表/映射/嵌套模式与默认值），解构参数与默认值序言按顺序交错生成 | +13 → 406 |
 
 ---
 
@@ -94,7 +95,7 @@
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 四路：随机程序执行、随机 token 汤喂编译器、随机算术表达式对比 JS 参考实现、随机集合内建流水线对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
-| `tests/run.mjs` | 393 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 406 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 15 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 18 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
@@ -105,7 +106,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 393 passed, 0 failed
+Loom test suite: 406 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 Loom examples:  15 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
@@ -171,7 +172,7 @@ Coverage: 5698/6319 executed instructions (90.2%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 393 passed, 0 failed
+node tests/run.mjs          # 406 passed, 0 failed
 node tests/modules.mjs      # 18 passed, 0 failed
 node tests/examples.mjs     # 13 passed, 0 failed
 node tests/playground.mjs   # 11/11 embedded examples
@@ -223,4 +224,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 393 条测试、18 条模块测试、15 个黄金示例、11 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 406 条测试、18 条模块测试、15 个黄金示例、11 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

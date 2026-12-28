@@ -290,10 +290,15 @@ let nums = [1, 2, 3];
 print(sum(...nums));                  // 6
 print(sum(0, ...nums, 10));           // 16
 print(max(...nums), min(...nums));    // 3 1
+```
 
-let pair = [2, 3];
-fn add(a, b) { return a + b; }
-print(add(...pair));                  // 5
+- **参数解构**：形参也可以是列表/映射模式（以及嵌套模式和默认值），例如 `fn f([a, b], {x, y = 1}) { ... }`。模式参数的默认值（`fn f([a] = [])`）作用于整个模式；参数解构在函数入口执行，后面的参数默认值可以引用前面解构出来的变量。`...rest` 仍然只能是普通名字。
+
+```loom
+fn dist([x1, y1], [x2, y2]) { return abs(x1 - x2) + abs(y1 - y2); }
+fn label({name, tag = "?"}) { return name + ":" + tag; }
+print(dist([0, 0], [3, 4]));       // 7
+print(label({name: "Loom"}));      // Loom:?
 ```
 - 递归：顶层 `fn` 与局部 `fn` 都支持自递归，也支持同一作用域内已声明函数的相互递归。
 - 匿名递归可以写成 `let f = fn(n) { ... f(n - 1) ... };`，因为局部变量单元在初始化表达式求值前就已创建。
@@ -579,7 +584,7 @@ exportStmt = 'export' (letStmt | fnDecl | classDecl)
            | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';'
            | 'export' '*' 'from' STRING ';' ;
 params     = '(' (param (',' param)* ','?)? ')' ;
-param      = '...' IDENT | IDENT ('=' expr)? ;
+param      = '...' IDENT | pattern ('=' expr)? ;
 block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
 body       = block | statement ;

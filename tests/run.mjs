@@ -720,6 +720,22 @@ check('destructuring assignment missing value is nil', 'let a = 0; let b = 0; [a
 checkError('nested duplicate pattern variable', 'fn f() { let [[a], a] = [[1], 2]; } f();', 'already declared');
 checkError('nested pattern on nil fails', 'let [a, {x}] = [1];', 'cannot index');
 
+// ---------------------------------------- destructuring parameters (1.35)
+
+check('list pattern parameter', 'fn f([a, b]) { return a + b; } print(f([1, 2]));', '3\n');
+check('map pattern parameter', 'fn f({x, y = 5}) { return x + y; } print(f({x: 1}));', '6\n');
+check('lambda pattern parameter', 'let h = fn([a], {b}) { return a * b; }; print(h([3], {b: 4}));', '12\n');
+check('nested pattern parameter', 'fn f([[a], b]) { return a + b; } print(f([[1], 2]));', '3\n');
+check('pattern parameter default value', 'fn f([a, b] = [1, 2]) { return a + b; } print(f()); print(f([10, 20]));', '3\n30\n');
+check('pattern parameter in method', 'class A { init([x, y]) { this.v = x + y; } } print(A([1, 2]).v);', '3\n');
+check('default sees destructured earlier parameter', 'fn f([a], b = a * 2) { return a + b; } print(f([3]));', '9\n');
+check('pattern parameter with rest', 'fn f([a], ...rest) { return [a, rest]; } print(f([1], 2, 3));', '[1, [2, 3]]\n');
+check('pattern parameter arity', 'fn f([a], b) { return a + b; } print(f.arity);', '2\n');
+checkError('pattern parameter missing arg errors', 'fn f([a]) { return a; } f();', 'expects 1');
+checkError('pattern parameter wrong type', 'fn f([a]) { return a; } f(5);', 'cannot index');
+checkError('duplicate variable in pattern parameter', 'fn f([a, a]) { return a; } f([1, 2]);', 'already declared');
+checkError('rest parameter must be an identifier', 'fn f(...[a]) { return a; }', 'rest parameter name');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

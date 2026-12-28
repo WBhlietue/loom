@@ -372,16 +372,26 @@ class Parser {
         if (this.at('op', '...')) {
           this.advance();
           const rest = this.expect('ident', undefined, 'rest parameter name');
-          params.push({ name: rest.value, default: null, rest: true });
+          params.push({
+            name: rest.value,
+            pattern: { kind: 'ident', name: rest.value, line: rest.line },
+            default: null,
+            rest: true,
+          });
           if (this.match('op', ',')) {
             if (!this.at('op', ')')) this.error('rest parameter must be the last parameter');
           }
           break;
         }
-        const p = this.expect('ident', undefined, 'parameter name');
+        const pattern = this.parsePattern();
         let defaultValue = null;
         if (this.match('op', '=')) defaultValue = this.parseExpression();
-        params.push({ name: p.value, default: defaultValue, rest: false });
+        params.push({
+          name: pattern.kind === 'ident' ? pattern.name : null,
+          pattern,
+          default: defaultValue,
+          rest: false,
+        });
         if (this.match('op', ',')) {
           if (this.at('op', ')')) break;
           continue;

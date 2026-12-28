@@ -494,29 +494,42 @@ function compileFunction(c, node, name, options = {}) {
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
   }
 
-  for (const p of params) {
-    for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
-      if (f.locals[i].name === p.name) syntaxError(`duplicate parameter '${p.name}'`, node.line);
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    const isPattern = p.pattern && p.pattern.kind !== 'ident';
+    if (!isPattern) {
+      for (let j = f.locals.length - 1; j >= 0 && f.locals[j].depth === f.scopeDepth; j--) {
+        if (f.locals[j].name === p.name) syntaxError(`duplicate parameter '${p.name}'`, node.line);
+      }
     }
-    f.locals.push({ name: p.name, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
+    // Pattern parameters live in a hidden local slot until they are
+    // destructured in the prologue below.
+    const localName = isPattern ? `$param${i}` : p.name;
+    f.locals.push({ name: localName, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
   }
 
   // Default-parameter prologue. `argc > offset + i` means the caller supplied
   // parameter i; otherwise evaluate the default expression (which may refer to
   // earlier parameters or `this`) and store it into the parameter's cell.
+  // Pattern parameters are destructured right after their default so that later
+  // defaults can refer to their bindings.
   for (let i = 0; i < params.length; i++) {
     const p = params[i];
-    if (p.default === null) continue;
     const slot = offset + i;
-    f.emit(OP.ARG_COUNT, node.line);
-    f.emit(OP.CONST, node.line, f.chunk.constant(offset + i));
-    f.emit(OP.GT, node.line);
-    const skip = f.emit(OP.JUMP_IF_TRUE, node.line, 0);
-    compileExpr(f, p.default);
-    f.emit(OP.SET_LOCAL, node.line, slot);
-    f.emit(OP.POP, node.line);
-    f.chunk.code[skip].a = f.chunk.code.length;
+    if (p.default !== null) {
+      f.emit(OP.ARG_COUNT, node.line);
+      f.emit(OP.CONST, node.line, f.chunk.constant(slot));
+      f.emit(OP.GT, node.line);
+      const skip = f.emit(OP.JUMP_IF_TRUE, node.line, 0);
+      compileExpr(f, p.default);
+      f.emit(OP.SET_LOCAL, node.line, slot);
+      f.emit(OP.POP, node.line);
+      f.chunk.code[skip].a = f.chunk.code.length;
+    }
+    if (p.pattern && p.pattern.kind !== 'ident') {
+      emitPatternChildren(f, p.pattern, slot, false, node.line);
+    }
   }
 
   for (const s of node.body.body) compileStmt(f, s);
