@@ -1,10 +1,73 @@
 {
   "overall": {
-    "total": 9811,
-    "executed": 8920,
-    "percent": 90.91835694628479
+    "total": 10101,
+    "executed": 9185,
+    "percent": 90.93159093159093
   },
   "results": [
+    {
+      "file": "examples\\bank.loom",
+      "total": 290,
+      "executed": 265,
+      "percent": 91.37931034482759,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 126,
+          "covered": 123
+        },
+        {
+          "name": "Account.init",
+          "total": 25,
+          "covered": 25
+        },
+        {
+          "name": "Account.deposit",
+          "total": 30,
+          "covered": 24
+        },
+        {
+          "name": "Account.withdraw",
+          "total": 31,
+          "covered": 28
+        },
+        {
+          "name": "Account.str",
+          "total": 21,
+          "covered": 19
+        },
+        {
+          "name": "Account.field balance",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "Account.field history",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "Account.static field nextId",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "Account.static field count",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "transfer",
+          "total": 25,
+          "covered": 22
+        },
+        {
+          "name": "<defer>",
+          "total": 16,
+          "covered": 16
+        }
+      ]
+    },
     {
       "file": "examples\\brainfuck.loom",
       "total": 357,

@@ -1,0 +1,7 @@
+#1 Ada: 100 #2 Bob: 20
+transfer complete: #1 Ada: 70 -> #2 Bob: 50
+#1 Ada: 70 #2 Bob: 50
+error: insufficient funds
+accounts: 2, next id: 3
+ada is Account: true
+history entries: 2 / 2

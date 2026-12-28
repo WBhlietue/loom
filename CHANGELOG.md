@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.89.0 — 2026-12-29
+
+### Added
+
+- `examples/bank.loom`: a small bank ledger that exercises instance fields
+  (`balance = 0`, `history = []`), static counters (`nextId`, `count`),
+  methods with error handling, a custom `str()` used by `print` and
+  `defer`, `instanceOf`, and `defer` inside `transfer` (which prints the
+  post-transfer balances because deferred expressions see exit-time values).
+  Example count is now 23; golden output added.
+
 ## 1.88.0 — 2026-12-29
 
 ### Added

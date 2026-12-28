@@ -1,0 +1,59 @@
+// A tiny bank ledger: instance fields, static counters, getters-free methods,
+// a custom str() representation, defer and instanceOf.
+
+class Account {
+  static nextId = 1;
+  static count = 0;
+  balance = 0;
+  history = [];
+
+  init(owner) {
+    this.id = Account.nextId;
+    Account.nextId += 1;
+    Account.count += 1;
+    this.owner = owner;
+  }
+
+  deposit(amount) {
+    if (amount <= 0) error("deposit must be positive");
+    this.balance += amount;
+    push(this.history, {kind: "deposit", amount});
+    return this.balance;
+  }
+
+  withdraw(amount) {
+    if (amount > this.balance) error("insufficient funds");
+    this.balance -= amount;
+    push(this.history, {kind: "withdraw", amount});
+    return this.balance;
+  }
+
+  str() {
+    return "#" + str(this.id) + " " + this.owner + ": " + str(this.balance);
+  }
+}
+
+fn transfer(from, to, amount) {
+  defer print("transfer complete: " + str(from) + " -> " + str(to));
+  from.withdraw(amount);
+  to.deposit(amount);
+}
+
+let ada = Account("Ada");
+let bob = Account("Bob");
+ada.deposit(100);
+bob.deposit(20);
+print(ada, bob);
+
+transfer(ada, bob, 30);
+print(ada, bob);
+
+try {
+  bob.withdraw(1000);
+} catch (e) {
+  print("error: " + e);
+}
+
+print("accounts: " + str(Account.count) + ", next id: " + str(Account.nextId));
+print("ada is Account: " + str(instanceOf(ada, Account)));
+print("history entries: " + str(len(ada.history)) + " / " + str(len(bob.history)));

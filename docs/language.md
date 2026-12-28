@@ -950,3 +950,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/sortviz.loom` | 插入排序可视化：记录 4 个快照并写出 `artifacts/sort.svg` |
 | `examples/calc.loom` | 四则运算计算器：分词器 + 递归下降解析/求值（支持括号、一元负号、小数） |
 | `examples/hash.loom` | djb2 字符串哈希：`chars`/`ord`、十六进制格式化、哈希桶分组 |
+| `examples/bank.loom` | 银行账本：实例字段、静态计数、自定义 `str()`、`defer`、`instanceOf` |
