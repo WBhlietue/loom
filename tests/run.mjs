@@ -836,6 +836,18 @@ check(
   'true\n5\ntrue\n',
 );
 
+// ------------------------------------------- labeled loops (1.47)
+
+check('labeled break from nested loops', 'let out = []; outer: for (let i = 0; i < 3; i += 1) { for (let j = 0; j < 3; j += 1) { if (i == 1 and j == 1) break outer; push(out, [i, j]); } } print(out);', '[[0, 0], [0, 1], [0, 2], [1, 0]]\n');
+check('labeled continue', 'let out = []; outer: for (let i = 0; i < 3; i += 1) { for (let j = 0; j < 3; j += 1) { if (j == 1) continue outer; push(out, [i, j]); } } print(out);', '[[0, 0], [1, 0], [2, 0]]\n');
+check('labeled while', 'let i = 0; outer: while (i < 5) { i += 1; if (i == 3) break outer; } print(i);', '3\n');
+check('labeled for-in', 'let found = []; outer: for (a in [[1, 2], [3, 4], [5]]) { for (b in a) { if (b == 4) break outer; push(found, b); } } print(found);', '[1, 2, 3]\n');
+check('labeled loop with finally', 'let log = []; outer: for (let i = 0; i < 3; i += 1) { try { for (let j = 0; j < 2; j += 1) { if (i == 1 and j == 1) break outer; push(log, i * 10 + j); } } finally { push(log, "f" + str(i)); } } print(log);', '[0, 1, "f0", 10, "f1"]\n');
+check('unlabeled break still works', 'let n = 0; for (let i = 0; i < 5; i += 1) { if (i == 2) break; n += 1; } print(n);', '2\n');
+checkError('undefined label in break', 'while (false) { } break nope;', "undefined label 'nope'");
+checkError('undefined label in continue', 'for (let i = 0; i < 1; i += 1) { continue nope; }', "undefined label 'nope'");
+checkError('label only on loops', 'label: let x = 1;', 'labels can only be used on loops');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

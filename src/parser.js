@@ -117,6 +117,20 @@ class Parser {
   parseStatement() {
     const t = this.peek();
 
+    // Labeled loop: `name: for (...) ...` (labels are only allowed on loops).
+    if (t.type === 'ident') {
+      const next = this.peek(1);
+      if (next.type === 'op' && next.value === ':') {
+        const label = this.advance();
+        this.advance(); // ':'
+        const stmt = this.parseStatement();
+        if (stmt.type !== 'While' && stmt.type !== 'DoWhile' && stmt.type !== 'ForIn' && stmt.type !== 'For') {
+          this.error('labels can only be used on loops', label);
+        }
+        return { type: 'Labeled', label: label.value, stmt, line: label.line };
+      }
+    }
+
     if (t.type === 'keyword') {
       switch (t.value) {
         case 'let':
@@ -145,8 +159,10 @@ class Parser {
         case 'break':
         case 'continue': {
           this.advance();
+          let label = null;
+          if (this.at('ident')) label = this.advance().value;
           this.expectSemi();
-          return { type: t.value === 'break' ? 'Break' : 'Continue', line: t.line };
+          return { type: t.value === 'break' ? 'Break' : 'Continue', label, line: t.line };
         }
         case 'try':
           return this.parseTry();

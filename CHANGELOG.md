@@ -4,6 +4,29 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.47.0 — 2026-12-28
+
+### Added
+
+- **Labeled loops**: `name: for (...)` / `name: while (...)` / `name: do ...`
+  with `break name;` and `continue name;`.
+  - Labels may only be attached to loops (`while`, `do`, `for`, `for...in`);
+    a label is not visible after its loop ends, and a duplicate label in an
+    enclosing loop is a compile-time error.
+  - `break label` unwinds `finally` blocks and handlers up to the labeled
+    loop exactly like an unlabeled break; `continue label` jumps to the
+    labeled loop's update/condition.
+  - Implementation: `pendingLabel` on the compiler is attached to the next
+    loop context via `makeLoopContext()`; break/continue look the label up in
+    the `loops` stack.
+- 9 new tests; the suite is now 458 tests.
+
+### Changed
+
+- Parser: `IDENT ':'` statement prefix produces a `Labeled` node; `break` and
+  `continue` accept an optional label identifier.
+- Docs: control-flow section, grammar, internals loop notes.
+
 ## 1.46.0 — 2026-12-28
 
 ### Added

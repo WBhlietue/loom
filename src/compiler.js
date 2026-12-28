@@ -41,6 +41,7 @@ class FuncCompiler {
     this.locals = []; // { name, depth, slot, isConst }
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
+    this.pendingLabel = null;
     this.finallyStack = [];
     this.handlerDepth = 0;
     this.moduleBase = parent ? parent.moduleBase : null;
@@ -305,9 +306,29 @@ function compileStmt(c, stmt) {
     case 'Switch':
       compileSwitch(c, stmt);
       return;
+    case 'Labeled': {
+      for (const active of c.loops) {
+        if (active.label === stmt.label) syntaxError(`duplicate label '${stmt.label}'`, stmt.line);
+      }
+      c.pendingLabel = stmt.label;
+      compileStmt(c, stmt.stmt);
+      c.pendingLabel = null;
+      return;
+    }
     case 'Break': {
-      const loop = c.loops[c.loops.length - 1];
-      if (!loop) syntaxError("'break' outside of a loop or switch", stmt.line);
+      let loop = null;
+      if (stmt.label) {
+        for (let i = c.loops.length - 1; i >= 0; i--) {
+          if (c.loops[i].label === stmt.label) {
+            loop = c.loops[i];
+            break;
+          }
+        }
+        if (!loop) syntaxError(`undefined label '${stmt.label}'`, stmt.line);
+      } else {
+        loop = c.loops[c.loops.length - 1];
+        if (!loop) syntaxError("'break' outside of a loop or switch", stmt.line);
+      }
       const savedDepth = c.handlerDepth;
       const count = finallyCountInside(c, loop.handlerDepth);
       if (count > 0) compileFinallyChain(c, count, stmt.line);
@@ -319,13 +340,23 @@ function compileStmt(c, stmt) {
     }
     case 'Continue': {
       let loop = null;
-      for (let i = c.loops.length - 1; i >= 0; i--) {
-        if (!c.loops[i].isSwitch) {
-          loop = c.loops[i];
-          break;
+      if (stmt.label) {
+        for (let i = c.loops.length - 1; i >= 0; i--) {
+          if (c.loops[i].label === stmt.label) {
+            loop = c.loops[i];
+            break;
+          }
         }
+        if (!loop) syntaxError(`undefined label '${stmt.label}'`, stmt.line);
+      } else {
+        for (let i = c.loops.length - 1; i >= 0; i--) {
+          if (!c.loops[i].isSwitch) {
+            loop = c.loops[i];
+            break;
+          }
+        }
+        if (!loop) syntaxError("'continue' outside of a loop", stmt.line);
       }
-      if (!loop) syntaxError("'continue' outside of a loop", stmt.line);
       const savedDepth = c.handlerDepth;
       const count = finallyCountInside(c, loop.handlerDepth);
       if (count > 0) compileFinallyChain(c, count, stmt.line);
@@ -780,12 +811,23 @@ function compileIf(c, stmt) {
   }
 }
 
+// Creates a loop/switch context. If the loop was preceded by `label:`, the
+// pending label is attached so `break label` / `continue label` can find it.
+function makeLoopContext(c, handlerDepth, continueTarget, extra = null) {
+  const ctx = { breaks: [], continues: [], handlerDepth, continueTarget, ...(extra || {}) };
+  if (c.pendingLabel !== null) {
+    ctx.label = c.pendingLabel;
+    c.pendingLabel = null;
+  }
+  return ctx;
+}
+
 function compileWhile(c, stmt) {
   const start = c.chunk.code.length;
   compileExpr(c, stmt.cond);
   const jumpFalse = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
 
-  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: start };
+  const ctx = makeLoopContext(c, c.handlerDepth, start);
   c.loops.push(ctx);
   compileStmt(c, stmt.body);
   c.loops.pop();
@@ -811,7 +853,7 @@ function compileFor(c, stmt) {
     jumpFalse = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
   }
 
-  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  const ctx = makeLoopContext(c, c.handlerDepth, null);
   c.loops.push(ctx);
   compileStmt(c, stmt.body);
   c.loops.pop();
@@ -833,7 +875,7 @@ function compileFor(c, stmt) {
 
 function compileDoWhile(c, stmt) {
   const start = c.chunk.code.length;
-  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  const ctx = makeLoopContext(c, c.handlerDepth, null);
   c.loops.push(ctx);
   compileStmt(c, stmt.body);
   c.loops.pop();
@@ -880,7 +922,7 @@ function compileSwitch(c, stmt) {
   }
   const fallbackJump = c.emit(OP.JUMP, stmt.line, 0);
 
-  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null, isSwitch: true };
+  const ctx = makeLoopContext(c, c.handlerDepth, null, { isSwitch: true });
   c.loops.push(ctx);
   const entryIndex = new Array(stmt.cases.length).fill(-1);
   for (let i = 0; i < stmt.cases.length; i++) {
@@ -939,7 +981,7 @@ function compileForIn(c, stmt) {
     c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
   }
 
-  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  const ctx = makeLoopContext(c, c.handlerDepth, null);
   c.loops.push(ctx);
   compileStmt(c, stmt.body);
   c.loops.pop();
