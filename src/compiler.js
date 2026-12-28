@@ -340,6 +340,8 @@ function compileStmt(c, stmt) {
         value !== null &&
         value.type === 'Call' &&
         value.args.every((arg) => arg.type !== 'Spread') &&
+        value.callee.type !== 'OptionalProp' &&
+        value.callee.type !== 'OptionalIndex' &&
         c.handlerDepth === 0 &&
         c.finallyStack.length === 0 &&
         !isSuperCall(value)
@@ -1091,6 +1093,26 @@ function compileExpr(c, node) {
       c.chunk.code[jump].a = c.chunk.code.length;
       return;
     }
+    case 'OptionalProp':
+    case 'OptionalIndex': {
+      compileExpr(c, node.object);
+      c.emit(OP.DUP, node.line);
+      c.emit(OP.CONST, node.line, c.chunk.constant(null));
+      c.emit(OP.EQ, node.line);
+      const get = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+      c.emit(OP.POP, node.line);
+      c.emit(OP.NIL, node.line);
+      const end = c.emit(OP.JUMP, node.line, 0);
+      c.chunk.code[get].a = c.chunk.code.length;
+      if (node.type === 'OptionalProp') {
+        c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
+      } else {
+        compileExpr(c, node.index);
+        c.emit(OP.INDEX_GET, node.line);
+      }
+      c.chunk.code[end].a = c.chunk.code.length;
+      return;
+    }
     case 'Assign':
       compileAssign(c, node);
       return;
@@ -1134,6 +1156,45 @@ function compileExpr(c, node) {
         c.emit(OP.CALL, node.line, node.args.length + 1);
         return;
       }
+      if (callee.type === 'OptionalProp' || callee.type === 'OptionalIndex') {
+        // Optional call: if the base is nil the whole call (including argument
+        // evaluation) is skipped and the result is nil.
+        compileExpr(c, callee.object);
+        c.emit(OP.DUP, node.line);
+        c.emit(OP.CONST, node.line, c.chunk.constant(null));
+        c.emit(OP.EQ, node.line);
+        const doCall = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+        c.emit(OP.POP, node.line);
+        c.emit(OP.NIL, node.line);
+        const endCall = c.emit(OP.JUMP, node.line, 0);
+        c.chunk.code[doCall].a = c.chunk.code.length;
+
+        if (callee.type === 'OptionalProp') {
+          c.emit(OP.GET_PROP, node.line, c.chunk.constant(callee.name));
+        } else {
+          compileExpr(c, callee.index);
+          c.emit(OP.INDEX_GET, node.line);
+        }
+        if (hasSpread) {
+          c.emit(OP.MAKE_LIST, node.line, 0);
+          for (const arg of node.args) {
+            if (arg.type === 'Spread') {
+              compileExpr(c, arg.argument);
+              c.emit(OP.LIST_SPREAD, arg.line);
+            } else {
+              compileExpr(c, arg);
+              c.emit(OP.LIST_APPEND, node.line);
+            }
+          }
+          c.emit(OP.CALL_SPREAD, node.line, 0);
+        } else {
+          for (const arg of node.args) compileExpr(c, arg);
+          c.emit(OP.CALL, node.line, node.args.length);
+        }
+        c.chunk.code[endCall].a = c.chunk.code.length;
+        return;
+      }
+
       if (hasSpread) {
         // Build the argument list at runtime: [callee, list] + CALL_SPREAD.
         compileExpr(c, node.callee);

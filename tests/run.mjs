@@ -807,6 +807,18 @@ check('in with equality precedence', 'print(2 in [1, 2] == true);', 'true\n');
 checkError('in on number right side', 'print(1 in 5);', "'in' expects");
 checkError('string in with non-string needle', 'print(5 in "abc");', 'string membership expects a string');
 
+// ------------------------------------------- optional chaining (1.41)
+
+check('optional property on map', 'let m = {a: 1}; print(m?.a); print({}?.a);', '1\nnil\n');
+check('optional property on nil', 'let m = nil; print(m?.a);', 'nil\n');
+check('optional chaining chain', 'let c = {db: {host: "x"}}; print(c?.db?.host); print({}?.db?.host);', 'x\nnil\n');
+check('optional method call', 'class A { init() { this.v = 5; } get() { return this.v; } } let a = A(); print(a?.get()); let n = nil; print(n?.get() ?? "none");', '5\nnone\n');
+check('optional call skips args when nil', 'let calls = 0; fn bump() { calls += 1; return 0; } class A { init() { this.v = 5; } get(x) { return this.v + x; } } let n = nil; print(n?.get(bump()) ?? "none", calls); print(A()?.get(1));', 'none 0\n6\n');
+check('optional index', 'let xs = [10, 20]; print(xs?.[1]); let n = nil; print(n?.[0]); print(n?.[0] ?? "none");', '20\nnil\nnone\n');
+check('optional call with spread', 'class A { init() { this.v = 2; } add(a, b) { return this.v + a + b; } } let xs = [3, 4]; print(A()?.add(...xs)); let n = nil; print(n?.add(...xs) ?? "none");', '9\nnone\n');
+check('optional index on string', 'let s = "abc"; print(s?.[1]);', 'b\n');
+checkError('optional access on non-nil wrong type', 'let n = 5; print(n?.x);', 'has no property');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

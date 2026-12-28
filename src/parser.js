@@ -671,6 +671,20 @@ class Parser {
         continue;
       }
 
+      if (t.type === 'op' && t.value === '?.') {
+        this.advance();
+        if (this.at('op', '[')) {
+          this.advance();
+          const index = this.parseExpression();
+          this.expect('op', ']', "']'");
+          expr = { type: 'OptionalIndex', object: expr, index, line: t.line };
+          continue;
+        }
+        const name = this.expect('ident', undefined, 'property name');
+        expr = { type: 'OptionalProp', object: expr, name: name.value, line: t.line };
+        continue;
+      }
+
       break;
     }
     return expr;

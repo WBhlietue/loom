@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.41.0 — 2026-12-28
+
+### Added
+
+- **Optional chaining `?.`** for property and index access, and optional calls:
+  - `a?.b` yields `nil` when `a` is `nil`, otherwise behaves like `a.b`;
+    `a?.[i]` likewise.
+  - `a?.m(args)` / `a?.[i](args)` skip argument evaluation entirely when the
+    base is nil; works with spread arguments too.
+  - "Near protection": `a?.b.c` still fails at `.c` if `a` is nil; write
+    `a?.b?.c` to protect the whole chain.
+  - No new opcode: compiled with `DUP; CONST nil; EQ; JUMP_IF_FALSE` around the
+    access/call; tail-call optimisation is disabled for optional calls.
+- 9 new tests; the suite is now 442 tests.
+
+### Notes
+
+- A botched no-op edit temporarily glued `compileExpr(c, node.callee)` onto a
+  comment line, which silently broke every spread call; the spread tests
+  caught it immediately and the line was restored.
+
 ## 1.40.0 — 2026-12-28
 
 ### Added
