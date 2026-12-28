@@ -249,6 +249,7 @@ class Chunk {
 - `format` 的格式说明：用正则 `^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbof])?$` 解析成「0 填充 / 对齐 / 宽度 / 精度 / 类型」；宽度、精度、类型都为空视为非法；`f` 或带精度时对数字调用 `toFixed`（默认 6 位，非数字报 `precision requires a number`，超过 100 位报错）；`x`/`X`/`b`/`o` 要求整数并用 `toString(radix)`（`X` 再转大写）；最后按宽度补齐。
 - `count`/`starts`/`ends` 的字符串与列表双形态：`count` 在第一个参数是字符串时用 `indexOf` 循环统计不重叠子串；`starts`/`ends` 在第一个参数是列表时把第二个参数当作前缀/后缀列表，用 `equals` 逐项比较（因此嵌套列表按深相等匹配）。
 - `super.name` 读取：编译器在 `Prop` 的 `object` 是标识符 `super` 时发 `SUPER_PROP`（实例上下文先压父类再压 `this`，静态上下文只压父类）；VM 按 `b` 区分两种上下文，依次查 getter/方法（或静态 getter/字段/方法），都找不到时报 `class X has no property 'name'` / `... no static property 'name'`。
+- `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

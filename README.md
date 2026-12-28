@@ -105,7 +105,7 @@ for (x in squares) {
 print(totals);                       // {"1": 46, "0": 9}
 ```
 
-完整语言参考见 [docs/language.md](docs/language.md)，实现细节见 [docs/internals.md](docs/internals.md)。
+完整语言参考见 [docs/language.md](docs/language.md)，常见任务的做法见 [docs/cookbook.md](docs/cookbook.md)，实现细节见 [docs/internals.md](docs/internals.md)。
 
 ## 项目结构
 
@@ -143,12 +143,12 @@ dunno/
 │   ├── coverage.mjs        指令覆盖率统计（artifacts/coverage.json）
 │   ├── fuzz.mjs            随机程序 / 源码 / 算术差分 / 集合内建 / 逻辑表达式模糊测试
 │   ├── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验 + 文档审计
-│   ├── audit.mjs           文档/代码一致性审计（指令、内置、计数、版本、CHANGELOG/REPORT 对齐）
+│   ├── audit.mjs           文档/代码一致性审计（21 项：指令、内置、计数、版本、CHANGELOG/REPORT 对齐、cookbook 代码块可运行）
 │   └── stats.mjs           工程统计（文件、行数、指令、内置函数、提交数）
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg / sort.svg
 ├── playground.html         浏览器演练场
-├── docs/                   language.md / internals.md
+├── docs/                   language.md / cookbook.md / internals.md
 ├── package.json
 ├── REPORT.md               本次会话的完整报告
 └── README.md

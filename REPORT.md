@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.34.0** ｜ 1032 条核心测试 + 43 条模块测试 + 57 条 CLI 测试 + 29 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.35.0** ｜ 1032 条核心测试 + 43 条模块测试 + 57 条 CLI 测试 + 29 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -163,6 +163,7 @@
 | 2.32.0 | `format` 支持 `x`/`X`/`b`/`o` 进制与 `f` 定点类型（`{:x}`、`{:04x}`、`{:.2f}`） | +10 → 1013 |
 | 2.33.0 | `count(str, pattern)` 统计子串（不重叠）；`starts`/`ends` 支持列表前缀/后缀（深相等） | +10 → 1023 |
 | 2.34.0 | `super.name` 读取（getter 用 `this` 调用、方法返回绑定方法；静态上下文查静态 getter/字段/方法）；新指令 `SUPER_PROP`（77 → 78 指令） | +9 → 1032 |
+| 2.35.0 | `docs/cookbook.md`（16 个食谱、14 个可运行 `loom` 代码块）；审计新增「cookbook 代码块可编译并运行」检查（20 → 21 项） | 文档 +1，审计 +1 |
 
 ---
 
@@ -196,7 +197,7 @@
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
-| `tools/audit.mjs` | 文档/代码一致性审计（20 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到；接入 CI 第 11 步 |
+| `tools/audit.mjs` | 文档/代码一致性审计（21 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
 | `tests/run.mjs` | 1032 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 29 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 43 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出） |
@@ -318,7 +319,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 测试 `tests/` | 89 个文件，约 4,161 行（含期望输出、fixtures 与 Loom 自测） |
 | 示例 `examples/` | 31 个文件，约 2,699 行 |
 | 工具 `tools/` | 9 个文件，约 1,340 行 |
-| 文档 `docs/` | 2 个文件，约 1,389 行（语言参考 + 实现笔记） |
+| 文档 `docs/` | 3 个文件，约 1,570 行（语言参考 + 食谱 + 实现笔记） |
 | 命令行 `bin/` | 1 个文件，约 443 行 |
 | 基准 `benchmarks/` | 13 个文件，约 179 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 163 个文件，约 21,110 行 |

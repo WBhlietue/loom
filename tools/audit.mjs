@@ -16,6 +16,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { runCapture } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -195,6 +196,20 @@ const untestedBuiltins = builtinNames.filter((name) => !new RegExp(`\\b${name}\\
 expect(
   untestedBuiltins.length === 0,
   `every builtin is exercised in tests/examples/tools${untestedBuiltins.length ? ` (missing: ${untestedBuiltins.join(', ')})` : ''}`,
+);
+
+// Every ```loom block in docs/cookbook.md must compile and run without error,
+// so the recipes cannot rot.
+const cookbook = read('docs/cookbook.md');
+const cookbookBlocks = [...cookbook.matchAll(/```loom\n([\s\S]*?)```/g)].map((m) => m[1]);
+const cookbookFailures = [];
+for (const [index, source] of cookbookBlocks.entries()) {
+  const result = runCapture(source);
+  if (result.error) cookbookFailures.push(`#${index + 1}: ${result.error.message}`);
+}
+expect(
+  cookbookBlocks.length >= 10 && cookbookFailures.length === 0,
+  `all ${cookbookBlocks.length} Loom blocks in docs/cookbook.md compile and run${cookbookFailures.length ? ` (${cookbookFailures.join('; ')})` : ''}`,
 );
 
 // ---------------------------------------------------------------- summary

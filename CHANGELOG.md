@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.35.0 — 2026-12-29
+
+### Added
+
+- **`docs/cookbook.md`**: 16 recipes (collection pipelines, string handling,
+  destructuring/defaults/spread, classes with accessors/`super`/`str()`/`iter()`,
+  error handling and `defer`, memoized recursion, seeded randomness,
+  `switch` guards and labeled blocks, custom iterables, optionals, JSON round
+  trips, `format` specs, assertions, counting with maps, modules, CLI
+  scripts). Its 14 `loom` blocks are self-contained programs.
+- **New audit check (21 total)**: every `loom` block in `docs/cookbook.md` is
+  compiled and executed with `runCapture`; any error fails the audit, so the
+  recipes cannot rot.
+- Docs: README links the cookbook, REPORT docs row (3 files) and audit
+  description, internals note.
+
 ## 2.34.0 — 2026-12-29
 
 ### Added
