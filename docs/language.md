@@ -818,6 +818,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | --- | --- |
 | `readFile(path)` | 读取 UTF-8 文本文件 |
 | `writeFile(path, text)` | 写入文本文件 |
+| `input()` | 读取标准输入的一行（不含行尾换行；EOF 时返回 `nil`）。CLI 的 `run`/`eval`/`test` 提供它；没有标准输入的宿主（浏览器演练场、REPL）报 `input is not available in this host` |
 
 CLI 中相对路径相对于**当前工作目录**。浏览器演练场不提供这两个函数。
 
