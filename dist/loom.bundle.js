@@ -1139,12 +1139,18 @@ class Parser {
       if (this.at('eof')) this.error("expected '}' but found end of input");
 
       if (this.match('keyword', 'case')) {
-        // `case a, b, c:` is sugar for several case labels sharing one body.
+        // `case a, b, c:` is sugar for several case labels sharing one body;
+        // an optional `when <expr>` guard must also be truthy for the match.
         const tests = [this.parseExpression()];
         while (this.match('op', ',')) tests.push(this.parseExpression());
+        let guard = null;
+        if (this.at('ident', 'when')) {
+          this.advance();
+          guard = this.parseExpression();
+        }
         this.expect('op', ':', "':'");
-        if (current === null || current.body.length > 0 || current.isDefault) {
-          current = { tests: [], body: [], isDefault: false };
+        if (current === null || current.body.length > 0 || current.isDefault || current.guard || guard) {
+          current = { tests: [], body: [], isDefault: false, guard };
           cases.push(current);
         }
         for (const test of tests) current.tests.push(test);
@@ -1155,7 +1161,7 @@ class Parser {
         if (sawDefault) this.error('duplicate default clause in switch');
         sawDefault = true;
         this.expect('op', ':', "':'");
-        current = { tests: [], body: [], isDefault: true };
+        current = { tests: [], body: [], isDefault: true, guard: null };
         cases.push(current);
         continue;
       }
@@ -4353,12 +4359,26 @@ function compileSwitch(c, stmt) {
 
   const testJumps = [];
   for (let i = 0; i < stmt.cases.length; i++) {
+    const guard = stmt.cases[i].guard;
     for (const test of stmt.cases[i].tests) {
       c.emit(OP.GET_LOCAL, stmt.line, discSlot);
       compileExpr(c, test);
       c.emit(OP.EQ, stmt.line);
-      const jump = c.emit(OP.JUMP_IF_TRUE, stmt.line, 0);
-      testJumps.push({ jump, caseIndex: i });
+      if (guard) {
+        // `case v when cond:`: the guard is only evaluated after the
+        // discriminant equals `v`; a false guard continues with the next test.
+        const skipGuard = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+        compileExpr(c, guard);
+        const guardFailed = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+        const jump = c.emit(OP.JUMP, stmt.line, 0);
+        testJumps.push({ jump, caseIndex: i });
+        const nextTest = c.chunk.code.length;
+        c.chunk.code[skipGuard].a = nextTest;
+        c.chunk.code[guardFailed].a = nextTest;
+      } else {
+        const jump = c.emit(OP.JUMP_IF_TRUE, stmt.line, 0);
+        testJumps.push({ jump, caseIndex: i });
+      }
     }
   }
   const fallbackJump = c.emit(OP.JUMP, stmt.line, 0);
