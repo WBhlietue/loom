@@ -14,6 +14,14 @@ version.
   the path marked by `*`, and the path coordinates. Example count is now 27;
   golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.18.0: `astar` added to the example
+  chips and manual table, the showcase gained an ASCII-output figure (with a
+  new `.figure pre` style), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (155 files / ~20,060 lines / 162
+  commits).
+
 ## 2.17.0 — 2026-12-29
 
 ### Changed (performance / optimizer)
