@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.28.0 · 开始手册</div>
+  <div class="badge">Loom v2.29.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -80,7 +80,7 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.28.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.29.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -295,7 +295,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
 node tests/run.mjs           # 985 条核心测试
 node tests/modules.mjs       # 43 条模块测试
 node tests/cli.mjs           # 57 条 CLI + REPL 端到端测试
-node tests/examples.mjs      # 28 个示例的黄金输出（--update 重新生成）
+node tests/examples.mjs      # 29 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 201 个 assert）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
@@ -368,6 +368,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>maze.loom</code></td><td>迷宫生成（回溯 + LCG）+ BFS 最短路径</td></tr>
       <tr><td><code>astar.loom</code></td><td>A*（曼哈顿启发式）与 Dijkstra 对比</td></tr>
       <tr><td><code>todo.loom</code></td><td>JSON 文件持久化的待办清单（toJson/parseJson + 文件 I/O）</td></tr>
+      <tr><td><code>idioms.loom</code></td><td>语言惯用法速查（解构/闭包/守卫/标签块/defer/类与 iter/可选链/JSON/进制）</td></tr>
     </tbody>
   </table>
 
@@ -399,7 +400,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.28.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.29.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
