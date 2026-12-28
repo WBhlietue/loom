@@ -141,13 +141,54 @@ export function lex(source) {
       continue;
     }
 
-    // numbers: 123, 1.5, .5, 1e9, 2.5e-3
+    // numbers: 123, 1.5, .5, 1e9, 2.5e-3, 0xFF, 0b1010, 0o17, 1_000_000
     if ((c >= '0' && c <= '9') || (c === '.' && src[i + 1] >= '0' && src[i + 1] <= '9')) {
-      const match = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(src.slice(i));
-      const text = match[0];
-      tokens.push({ type: TT.NUMBER, value: Number(text), line, col });
-      i += text.length;
-      col += text.length;
+      const startCol = col;
+      let value;
+      const base = c === '0' ? src[i + 1] : undefined;
+      if (base === 'x' || base === 'X' || base === 'b' || base === 'B' || base === 'o' || base === 'O') {
+        const kind = base.toLowerCase();
+        const digits = kind === 'x' ? /[0-9a-fA-F]/ : kind === 'b' ? /[01]/ : /[0-7]/;
+        const radix = kind === 'x' ? 16 : kind === 'b' ? 2 : 8;
+        const name = kind === 'x' ? 'hexadecimal' : kind === 'b' ? 'binary' : 'octal';
+        i += 2;
+        col += 2;
+        let text = '';
+        for (;;) {
+          const ch = src[i];
+          if (ch !== undefined && digits.test(ch)) {
+            text += ch;
+            i++;
+            col++;
+            continue;
+          }
+          if (ch === '_') {
+            const prev = text[text.length - 1];
+            const next = src[i + 1];
+            if (prev === undefined || !digits.test(prev) || next === undefined || !digits.test(next)) {
+              fail('invalid numeric separator', line, col);
+            }
+            i++;
+            col++;
+            continue;
+          }
+          break;
+        }
+        if (text === '') fail(`missing digits in ${name} literal`, line, startCol);
+        if (src[i] !== undefined && /[0-9A-Za-z_]/.test(src[i])) {
+          fail(`invalid digit '${src[i]}' in ${name} literal`, line, col);
+        }
+        value = parseInt(text, radix);
+      } else {
+        const loose = /^(?:\d[\d_]*(?:\.\d*[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?/.exec(src.slice(i));
+        const text = loose[0];
+        const strict = /^(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:[eE][+-]?\d(?:_?\d)*)?$/;
+        if (!strict.test(text)) fail('invalid numeric separator', line, startCol);
+        value = Number(text.replace(/_/g, ''));
+        i += text.length;
+        col += text.length;
+      }
+      tokens.push({ type: TT.NUMBER, value, line, col: startCol });
       continue;
     }
 

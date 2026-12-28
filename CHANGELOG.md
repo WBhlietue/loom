@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.13.0 — 2026-12-29
+
+### Added
+
+- **Radix literals and numeric separators**: `0xFF` / `0X1A` (hex), `0b1010`
+  / `0B11` (binary), `0o17` / `0O10` (octal), and `_` grouping in decimals,
+  radix literals and exponents (`1_000_000`, `0xFF_FF`, `1_000.5`, `1e1_0`).
+  - Errors: `missing digits in hexadecimal|binary|octal literal`,
+    `invalid digit '2' in binary literal`, `invalid numeric separator`
+    (leading/trailing/doubled `_`, or `_` next to `.`/prefix).
+  - Implementation: the lexer's number branch scans prefixed literals digit by
+    digit (checking the character after the digits) and validates decimal
+    tokens with a strict regex before stripping `_`.
+- 15 new core tests (now 921) and 2 new self-test assertions.
+- Docs: lexer table + numeric-literal paragraph, internals note.
+
 ## 2.12.0 — 2026-12-29
 
 ### Added

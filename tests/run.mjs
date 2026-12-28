@@ -1423,6 +1423,24 @@ check('optional call with spread arguments', 'let h = fn(a, b) { return a + b; }
 checkError('optional call on a non-callable value', 'let bad = 5; bad?.(1);', 'cannot call value of type number');
 check('optional property chain still short-circuits one step', 'let p = nil; print(p?.x);', 'nil\n');
 
+// ------------------------------------------- numeric literal forms (2.13)
+
+check('hex literals', 'print(0x10, 0xFF, 0xff, 0X1A);', '16 255 255 26\n');
+check('binary literals', 'print(0b1010, 0B11);', '10 3\n');
+check('octal literals', 'print(0o17, 0O10);', '15 8\n');
+check('decimal separators', 'print(1_000_000);', '1000000\n');
+check('separators in all bases', 'print(1_000.5, 0xFF_FF, 0b1010_1010, 0o1_7);', '1000.5 65535 170 15\n');
+check('separators in exponents', 'print(1e3, 1_0e2, 1.5e1_0);', '1000 1000 15000000000\n');
+check('radix literals in expressions', 'print(0x10 + 1, -0x10, .5, 1.);', '17 -16 0.5 1\n');
+checkError('hex literal needs digits', '0x;', 'missing digits in hexadecimal literal');
+checkError('binary literal needs digits', '0b;', 'missing digits in binary literal');
+checkError('binary literal rejects digit 2', '0b102;', "invalid digit '2' in binary literal");
+checkError('octal literal rejects digit 8', '0o18;', "invalid digit '8' in octal literal");
+checkError('separator at the end is rejected', '1_;', 'invalid numeric separator');
+checkError('double separator is rejected', '1__0;', 'invalid numeric separator');
+checkError('separator before the dot is rejected', '1_.5;', 'invalid numeric separator');
+checkError('separator right after the prefix is rejected', '0x_1;', 'invalid numeric separator');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
