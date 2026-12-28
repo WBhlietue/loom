@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.40.0 · 开始手册</div>
+  <div class="badge">Loom v2.41.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -80,7 +80,7 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.40.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.41.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -192,6 +192,8 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
 <pre><span class="tok-k">let</span> who = <span class="tok-s">"loom"</span>;
 print(<span class="tok-s">"hello ${who}, 1 + 2 = ${1 + 2}"</span>);   <span class="tok-c">// 模板字符串（双引号）</span>
 print(<span class="tok-s">'single quotes are plain'</span>);</pre>
+<p>多行字符串：<code>"""..."""</code> 可以跨行，内容原样保留（换行与缩进），转义与 <code>${}</code> 插值照常工作，
+里面也可以直接写单独的 <code>"</code> 或 <code>'</code>。</p>
 
   <h3>解构</h3>
 <pre><span class="tok-k">let</span> [first, second = <span class="tok-s">"default"</span>] = [<span class="tok-n">1</span>];
@@ -298,7 +300,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1044 条核心测试
+node tests/run.mjs           # 1053 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 60 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 30 个示例的黄金输出（--update 重新生成）
@@ -407,7 +409,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.40.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.41.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
