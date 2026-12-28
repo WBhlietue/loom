@@ -15,6 +15,14 @@ version.
 - 7 new core tests (now 1090).
 - Docs: operator table rows, short-circuit note, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.48.0: stats (1090 tests), the manual
+  logic row mentions the `&&` / `||` aliases, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,380 lines / 224
+  commits).
+
 ## 2.47.0 — 2026-12-29
 
 ### Added
