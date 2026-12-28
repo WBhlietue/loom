@@ -117,7 +117,7 @@ function genProgram(r) {
   const stmtCount = 3 + int(r, 8);
 
   for (let i = 0; i < stmtCount; i++) {
-    const kind = int(r, 15);
+    const kind = int(r, 20);
 
     if (kind < 3 || (vars.length === 0 && fns.length === 0)) {
       const name = newName();
@@ -169,6 +169,48 @@ function genProgram(r) {
       fns.push(fname);
       lines.push(`print(${fname}(...[${genExpr(r, vars, 1)}, ${genExpr(r, vars, 1)}]));`);
       lines.push(`print(${fname}(${genExpr(r, vars, 1)}));`);
+    } else if (kind === 12) {
+      // destructuring declaration with a default and a rest element
+      const a = newName();
+      const b = newName();
+      const rest = newName();
+      lines.push(`let [${a}, ${b} = ${genExpr(r, vars, 1)}, ...${rest}] = [${genExpr(r, vars, 1)}, ${genExpr(r, vars, 1)}];`);
+      vars.push(a, b, rest);
+    } else if (kind === 13) {
+      // map destructuring declaration with a rest element
+      const p = newName();
+      const rest = newName();
+      lines.push(`let {p: ${p}, ...${rest}} = {p: ${genExpr(r, vars, 1)}, q: ${genExpr(r, vars, 1)}};`);
+      vars.push(p, rest);
+    } else if (kind === 14) {
+      // spread in list and map literals
+      lines.push(`print([${genExpr(r, vars, 0)}, ...[${genExpr(r, vars, 0)}, ${genExpr(r, vars, 0)}], ${genExpr(r, vars, 0)}]);`);
+      lines.push(`print({...{a: ${genExpr(r, vars, 0)}}, b: ${genExpr(r, vars, 0)}});`);
+    } else if (kind === 15) {
+      // computed map keys
+      const ck = `ck${i}`;
+      lines.push(`let ${ck} = "k${i}";`);
+      lines.push(`print({[${ck}]: ${genExpr(r, vars, 0)}, a: ${genExpr(r, vars, 0)}});`);
+      vars.push(ck);
+    } else if (kind === 16) {
+      // class expression with accessors
+      const cn = `c${i}`;
+      const inst = `c${i}i`;
+      lines.push(`let ${cn} = class { init(v) { this._v = v; } get v() { return this._v; } set v(x) { this._v = x; } };`);
+      lines.push(`let ${inst} = ${cn}(${genExpr(r, vars, 0)});`);
+      lines.push(`${inst}.v = ${genExpr(r, vars, 0)};`);
+      lines.push(`print(${inst}.v);`);
+      vars.push(inst);
+    } else if (kind === 17) {
+      // named function expression
+      const fname = `nf${i}`;
+      lines.push(`let ${fname} = fn rec${i}(n) { return n <= 0 ? 0 : rec${i}(n - 1); };`);
+      lines.push(`print(${fname}(2));`);
+      fns.push(fname);
+    } else if (kind === 18) {
+      // JSON builtins
+      lines.push(`print(toJson({a: ${genExpr(r, vars, 0)}}));`);
+      lines.push(`print(parseJson("[1, 2]")[1]);`);
     } else if (fns.length === 0 && r() < 0.5) {
       const fname = `f${i}`;
       const body = genExpr(r, ['a', 'b'], 2);

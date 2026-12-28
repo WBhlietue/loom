@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.70.0 — 2026-12-29
+
+### Added (fuzzing)
+
+- The random program generator now also emits the newest syntax:
+  destructuring declarations with defaults and `...rest` (list and map),
+  spread literals (`[...xs]`, `{...base}`), computed map keys, class
+  expressions with getters/setters, named function expressions and JSON
+  builtins (`toJson` / `parseJson`).
+- Verified with 2,000 iterations (seed 12345), 6,000 iterations (seed 777)
+  and 3,000 iterations (seed 4242): all five passes clean — 0 syntax errors,
+  0 internal errors, 0 mismatches, 0 saved failures.
+
 ## 1.69.0 — 2026-12-29
 
 ### Added

@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.69.0** ｜ 609 条核心测试 + 26 条模块测试 + 22 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.70.0** ｜ 609 条核心测试 + 26 条模块测试 + 22 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -117,7 +117,7 @@
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
-| `tools/fuzz.mjs` | 五路：随机程序执行（含解构/标签循环/`??=`/默认与剩余参数/展开调用）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
+| `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tests/run.mjs` | 609 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 20 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
