@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 10581,
-    "executed": 9658,
-    "percent": 91.2768169360174
+    "total": 10777,
+    "executed": 9854,
+    "percent": 91.43546441495778
   },
   "results": [
     {
@@ -291,6 +291,24 @@
           "name": "<main>",
           "total": 61,
           "covered": 61
+        }
+      ]
+    },
+    {
+      "file": "examples\\fractal.loom",
+      "total": 196,
+      "executed": 196,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 110,
+          "covered": 110
+        },
+        {
+          "name": "tree",
+          "total": 86,
+          "covered": 86
         }
       ]
     },

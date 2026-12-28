@@ -1,0 +1,32 @@
+// Draw a recursive binary tree as SVG (deterministic; writes artifacts/fractal.svg).
+
+let width = 600;
+let height = 400;
+
+fn tree(x, y, angle, length, depth, lines) {
+  if (depth == 0 or length < 4) return;
+  let x2 = x + length * cos(angle);
+  let y2 = y - length * sin(angle);
+  push(lines, format(
+    "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke-width=\"{}\"/>",
+    round(x), round(y), round(x2), round(y2), depth));
+  tree(x2, y2, angle - 0.35, length * 0.72, depth - 1, lines);
+  tree(x2, y2, angle + 0.35, length * 0.72, depth - 1, lines);
+}
+
+let lines = [];
+tree(300, 380, 1.5708, 90, 7, lines);
+
+let svg = format(
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" viewBox=\"0 0 {} {}\">\n",
+  width, height, width, height);
+svg += "<rect width=\"100%\" height=\"100%\" fill=\"#0b1020\"/>\n";
+svg += "<g stroke=\"#7dd3fc\" stroke-linecap=\"round\">\n";
+for (line in lines) svg += line + "\n";
+svg += "</g>\n</svg>\n";
+
+writeFile("artifacts/fractal.svg", svg);
+print("branches: " + str(len(lines)));
+print("svg bytes: " + str(len(svg)));
+print("first: " + lines[0]);
+print("last: " + lines[len(lines) - 1]);

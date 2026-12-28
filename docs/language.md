@@ -958,3 +958,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/hash.loom` | djb2 字符串哈希：`chars`/`ord`、十六进制格式化、哈希桶分组 |
 | `examples/bank.loom` | 银行账本：实例字段、静态计数、自定义 `str()`、`defer`、`instanceOf` |
 | `examples/base64.loom` | Base64 编解码：`ord`/`chr`、除法取位、填充与往返校验（结果与 Node `Buffer` 一致） |
+| `examples/fractal.loom` | 递归二叉树 SVG：`cos`/`sin`、`round`、`format` 与 `writeFile`（127 条树枝） |

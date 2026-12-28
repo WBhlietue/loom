@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.2.0 — 2026-12-29
+
+### Added
+
+- `examples/fractal.loom`: a deterministic recursive binary tree rendered to
+  SVG (`cos`/`sin`, `round`, `format` with specs, `writeFile`); writes
+  `artifacts/fractal.svg` (7,933 bytes, 127 branches at depth 7) and prints
+  branch count, SVG size, first and last line. Example count is now 25;
+  golden output added.
+
 ## 2.1.0 — 2026-12-29
 
 ### Added
