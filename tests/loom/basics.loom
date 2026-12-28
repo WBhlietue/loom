@@ -181,5 +181,7 @@ assert(countdown(5) == 0, "named function expression");
 let d1 = 0; let d2 = 0;
 [d1, d2 = 8] = [1];
 assert(d1 == 1 and d2 == 8, "destructuring assignment default");
+let [rr0, ...rr1] = [1, 2, 3];
+assert(rr0 == 1 and rr1 == [2, 3], "rest in destructuring");
 
 

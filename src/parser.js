@@ -228,6 +228,18 @@ class Parser {
     const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
+        if (this.at('op', '...')) {
+          this.advance();
+          const name = this.expect('ident', undefined, 'rest binding name');
+          elements.push({
+            rest: true,
+            pattern: { kind: 'ident', name: name.value, line: name.line },
+            default: null,
+          });
+          this.match('op', ',');
+          if (!this.at('op', ']')) this.error('a rest element must be the last pattern element', name);
+          break;
+        }
         elements.push(this.parsePatternBinding());
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;

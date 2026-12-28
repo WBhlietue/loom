@@ -987,6 +987,22 @@ check('destructuring still works after spread support', 'let [a, b] = [1, 2]; le
 checkError('list spread of a number is rejected', 'print([...1]);', 'spread expects a list or string');
 checkError('map spread of a number is rejected', 'print({...1});', 'map spread expects a map');
 
+// ------------------------------------------- rest in destructuring (1.67)
+
+check('rest in destructuring declaration', 'let [a, ...rest] = [1, 2, 3, 4]; print(a, rest);', '1 [2, 3, 4]\n');
+check('rest in destructuring declaration empty', 'let [a, ...rest] = [9]; print(a, rest);', '9 []\n');
+check('rest in destructuring declaration missing', 'let [a, ...rest] = []; print(a, rest);', 'nil []\n');
+check('rest from a string', 'let [c0, c1, ...chars] = "hello"; print(c0, c1, chars);', 'h e llo\n');
+check('rest in destructuring assignment', 'let p = 0; let q = 0; [p, ...q] = [5, 6, 7]; print(p, q);', '5 [6, 7]\n');
+check('rest with default before it', 'let [a = 1, ...rest] = [nil, 2, 3]; print(a, rest);', '1 [2, 3]\n');
+check('rest in for-in pattern', 'for ([h, ...t] in [[1, 2, 3], [4, 5]]) print(h, t);', '1 [2, 3]\n4 [5]\n');
+check('rest in parameter pattern', 'fn f([head, ...others]) { return len(others); } print(f([1, 2, 3, 4]));', '3\n');
+check('nested rest in destructuring declaration', 'let [[a, ...r1], ...r2] = [[1, 2, 3], 4, 5]; print(a, r1, r2);', '1 [2, 3] [4, 5]\n');
+check('rest element does not alias source', 'let xs = [1, 2, 3]; let [a, ...rest] = xs; push(rest, 9); print(xs, rest);', '[1, 2, 3] [2, 3, 9]\n');
+check('destructuring assignment expression value with rest', 'let a = 0; let rest = []; let r = ([a, ...rest] = [1, 2]); print(a, rest, r);', '1 [2] [1, 2]\n');
+checkError('rest element must be last', 'let [...a, b] = [1, 2];', 'rest element must be the last');
+checkError('rest in destructuring assignment must be a variable', 'let a = 0; [a, ...[b]] = [1, 2];', 'rest element target must be a variable');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

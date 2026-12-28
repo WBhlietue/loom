@@ -569,6 +569,15 @@ export class VM {
           break;
         }
 
+        case OP.LIST_REST: {
+          // `[a, ...rest] = xs`: slice the source from index `a` onwards.
+          const value = stack.pop();
+          if (Array.isArray(value)) stack.push(value.slice(ins.a));
+          else if (typeof value === 'string') stack.push(value.slice(ins.a));
+          else this.fail(`rest element expects a list or string, got ${typeName(value)}`);
+          break;
+        }
+
         case OP.MAP_SPREAD: {
           // `{...base, a: 1}`: merge the map on top of the stack into the map
           // below it; later entries win.

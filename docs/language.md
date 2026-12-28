@@ -120,7 +120,7 @@ let {name, age} = {name: "Loom", age: 1};   // 映射解构
 - **默认值**：模式元素可以写 `= expr`，当取到的值为 `nil` 时求值该表达式（每次只求值一次，且只在需要时求值）。默认表达式可以看到前面已经绑定的变量。
 - **嵌套模式**：模式元素本身还可以是列表/映射模式，例如 `[[a, b], {x, y}]`；整个嵌套模式也可以用默认值。
 - **重命名**：映射模式支持 `key: pattern` 形式（例如 `{x: a}` 把 `x` 绑定到 `a`；`{p: {x}}` 做嵌套解构）。
-- 不支持剩余收集（`[...rest]` / `{...rest}`）。
+- **剩余收集**：列表模式末尾可以写 `...rest`（`let [first, ...rest] = [1, 2, 3]`），把从该位置起的剩余元素收进一个新列表（源是字符串时收成一个字符串）。`...rest` 必须是模式的最后一个元素；映射模式不支持剩余收集。
 - `const [a] = [1];` 的每个绑定都是常量。
 - 解构声明不能被 `export`（`export` 只接受简单名字）。
 
@@ -144,7 +144,7 @@ let r = ([a, b] = [7, 8]);       // r = [7, 8]
 
 - 赋值目标支持一层或多层嵌套的列表/映射模式（`[[a], [b, c]] = ...`）；元素（叶子）只能是变量名。
 - 支持默认值：`[a, b = 5] = [1]`（取到的值为 `nil` 时求值默认表达式，且只在需要时求值）；嵌套模式里的默认值同样可用：`[[a], [b = 7]] = [[3], []]`。映射模式里用重命名形式写默认值：`({x, y: z = 9} = obj)`（简写 `{y = 5}` 只用于声明）。
-- 不支持剩余收集：`[a, ...rest] = xs` 不支持；`const` 变量不能被赋值；不支持复合赋值（`[a] += ...` 会报错）。
+- 支持剩余收集：`[a, ...rest] = [1, 2, 3]`（与声明同样的规则：必须在末尾，字符串源得到字符串）。`const` 变量不能被赋值；不支持复合赋值（`[a] += ...` 会报错）。
 - 右侧不是列表/映射时按普通下标规则报错；缺失的列表元素绑定为 `nil`；字符串也可以按字符解构。
 
 ```loom
@@ -733,7 +733,7 @@ statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switch
 letStmt    = ('let' | 'const') pattern '=' expr ';' ;
 pattern    = IDENT | listPattern | mapPattern ;
 patternBinding = pattern ('=' expr)? ;
-listPattern = '[' (patternBinding (',' patternBinding)* ','?)? ']' ;
+listPattern = '[' (patternBinding (',' patternBinding)* (',' '...' IDENT)? ','?)? ']' ;
 mapPattern  = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
 mapEntry   = IDENT (':' patternBinding | ('=' expr)?) ;
 fnDecl     = 'fn' IDENT params block ;

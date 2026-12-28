@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.67.0 — 2026-12-29
+
+### Added
+
+- **Rest in destructuring**: `let [first, ...rest] = xs`, `[a, ...rest] = xs`,
+  `for ([h, ...t] in rows)` and parameter patterns `fn f([head, ...tail])`.
+  - `...rest` must be the last list-pattern element (parse error otherwise);
+    the rest binding gets a fresh slice (a list, or a string when the source
+    is a string) and does not alias the source; works in nested patterns.
+  - New opcode `LIST_REST` (70 → 71 opcodes) slices from a constant index.
+  - Map patterns do not support rest.
+- 13 new core tests (now 584) and 1 new self-test assertion.
+
+### Changed
+
+- Docs: destructuring declaration/assignment sections, grammar
+  (`listPattern`), internals opcode table + pattern notes.
+
 ## 1.66.0 — 2026-12-29
 
 ### Added

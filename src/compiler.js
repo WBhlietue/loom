@@ -439,6 +439,14 @@ function emitPatternDefault(c, defaultValue, line) {
 // Binds one pattern element (`binding` = { pattern, default }) read from
 // `sourceSlot` under `key`.
 function emitPatternBinding(c, binding, key, sourceSlot, isConst, line) {
+  if (binding.rest) {
+    // `[a, ...rest] = xs`: the rest binding gets the slice of the source from
+    // this position onwards (a list, or a string when destructuring a string).
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.LIST_REST, line, key);
+    emitPatternBindValue(c, binding.pattern, isConst, line);
+    return;
+  }
   c.emit(OP.GET_LOCAL, line, sourceSlot);
   c.emit(OP.CONST, line, c.chunk.constant(key));
   c.emit(OP.INDEX_GET_SOFT, line);
@@ -1666,6 +1674,18 @@ function emitPatternAssignOne(c, target, key, sourceSlot, line) {
       return;
     }
     syntaxError('invalid destructuring assignment target', line);
+  }
+  if (target.type === 'Spread') {
+    // Rest element in a destructuring assignment: `[a, ...rest] = xs`.
+    const inner = target.argument;
+    if (inner.type !== 'Ident') syntaxError('rest element target must be a variable', line);
+    const r = resolve(c, inner.name);
+    if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+    c.emit(OP.GET_LOCAL, line, sourceSlot);
+    c.emit(OP.LIST_REST, line, key);
+    emitIdentStore(c, inner.name, r, line);
+    c.emit(OP.POP, line);
+    return;
   }
   if (target.type === 'ListLit' || target.type === 'MapLit') {
     c.emit(OP.GET_LOCAL, line, sourceSlot);
