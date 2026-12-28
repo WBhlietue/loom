@@ -1,0 +1,9 @@
+loom -> 7c9a2f5c
+hello -> f923099
+world -> 10a7356d
+hash -> 7c97c2c9
+token -> 1070cd46
+bucket 4: loom
+bucket 1: hello, hash
+bucket 5: world
+bucket 6: token

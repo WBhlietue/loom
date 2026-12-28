@@ -1,0 +1,42 @@
+// A small hashing demo: djb2 string hash, hex formatting, and bucket
+// assignment for a fixed-size hash table.
+//
+// djb2: h = 5381; for each char: h = (h * 33 + code) mod 2^32.
+
+fn djb2(text) {
+  let h = 5381;
+  for (ch in chars(text)) {
+    h = (h * 33 + ord(ch)) % 4294967296;
+  }
+  return h;
+}
+
+fn hex(n) {
+  let digits = "0123456789abcdef";
+  if (n == 0) return "0";
+  let out = "";
+  while (n > 0) {
+    let digit = n % 16;
+    out = digits[floor(digit)] + out;
+    n = floor(n / 16);
+  }
+  return out;
+}
+
+let words = ["loom", "hello", "world", "hash", "token"];
+for (word in words) {
+  print(word + " -> " + hex(djb2(word)));
+}
+
+let buckets = {};
+for (word in words) {
+  let bucket = djb2(word) % 8;
+  if (!has(buckets, str(bucket))) buckets[str(bucket)] = [];
+  push(buckets[str(bucket)], word);
+}
+
+let names = keys(buckets);
+sort(names);
+for (name in names) {
+  print("bucket " + name + ": " + join(buckets[name], ", "));
+}

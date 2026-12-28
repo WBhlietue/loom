@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 9598,
-    "executed": 8713,
-    "percent": 90.77932902688059
+    "total": 9811,
+    "executed": 8920,
+    "percent": 90.91835694628479
   },
   "results": [
     {
@@ -205,6 +205,29 @@
           "name": "<main>",
           "total": 60,
           "covered": 60
+        }
+      ]
+    },
+    {
+      "file": "examples\\hash.loom",
+      "total": 213,
+      "executed": 207,
+      "percent": 97.1830985915493,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 128,
+          "covered": 128
+        },
+        {
+          "name": "djb2",
+          "total": 37,
+          "covered": 35
+        },
+        {
+          "name": "hex",
+          "total": 48,
+          "covered": 44
         }
       ]
     },

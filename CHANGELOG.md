@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.85.0 — 2026-12-29
+
+### Added
+
+- `examples/hash.loom`: djb2 string hash (32-bit, mod 2^32 using plain
+  numbers), hex formatting, and a fixed-size hash table that groups words
+  into buckets. Uses `chars`, `ord`, `has`, `keys`, `sort`, `join`. Prints 5
+  hashes and the bucket assignment; values cross-checked against the same
+  djb2 implementation in JavaScript. Example count is now 22; golden output
+  added.
+
 ## 1.84.0 — 2026-12-29
 
 ### Added
