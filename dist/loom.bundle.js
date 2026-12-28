@@ -603,15 +603,21 @@ class Parser {
   parseStatement() {
     const t = this.peek();
 
-    // Labeled loop: `name: for (...) ...` (labels are only allowed on loops).
+    // Labeled statement: `name: for (...) ...` or `name: { ... }`.
     if (t.type === 'ident') {
       const next = this.peek(1);
       if (next.type === 'op' && next.value === ':') {
         const label = this.advance();
         this.advance(); // ':'
         const stmt = this.parseStatement();
-        if (stmt.type !== 'While' && stmt.type !== 'DoWhile' && stmt.type !== 'ForIn' && stmt.type !== 'For') {
-          this.error('labels can only be used on loops', label);
+        if (
+          stmt.type !== 'While' &&
+          stmt.type !== 'DoWhile' &&
+          stmt.type !== 'ForIn' &&
+          stmt.type !== 'For' &&
+          stmt.type !== 'Block'
+        ) {
+          this.error('labels can only be used on loops or blocks', label);
         }
         return { type: 'Labeled', label: label.value, stmt, line: label.line };
       }
@@ -3354,6 +3360,10 @@ function compileStmt(c, stmt) {
         if (active.label === stmt.label) syntaxError(`duplicate label '${stmt.label}'`, stmt.line);
       }
       c.pendingLabel = stmt.label;
+      if (stmt.stmt.type === 'Block') {
+        compileLabeledBlock(c, stmt);
+        return;
+      }
       compileStmt(c, stmt.stmt);
       c.pendingLabel = null;
       return;
@@ -3369,7 +3379,12 @@ function compileStmt(c, stmt) {
         }
         if (!loop) syntaxError(`undefined label '${stmt.label}'`, stmt.line);
       } else {
-        loop = c.loops[c.loops.length - 1];
+        for (let i = c.loops.length - 1; i >= 0; i--) {
+          if (!c.loops[i].isBlock) {
+            loop = c.loops[i];
+            break;
+          }
+        }
         if (!loop) syntaxError("'break' outside of a loop or switch", stmt.line);
       }
       const savedDepth = c.handlerDepth;
@@ -3391,9 +3406,10 @@ function compileStmt(c, stmt) {
           }
         }
         if (!loop) syntaxError(`undefined label '${stmt.label}'`, stmt.line);
+        if (loop.isBlock) syntaxError(`'continue' cannot target block label '${stmt.label}'`, stmt.line);
       } else {
         for (let i = c.loops.length - 1; i >= 0; i--) {
-          if (!c.loops[i].isSwitch) {
+          if (!c.loops[i].isSwitch && !c.loops[i].isBlock) {
             loop = c.loops[i];
             break;
           }
@@ -4143,6 +4159,17 @@ function makeLoopContext(c, handlerDepth, continueTarget, extra = null) {
     c.pendingLabel = null;
   }
   return ctx;
+}
+
+// A labeled block: `name: { ... }`. `break name;` jumps past the block; the
+// block is not a loop, so `continue` (labeled or not) skips it.
+function compileLabeledBlock(c, stmt) {
+  const ctx = makeLoopContext(c, c.handlerDepth, null, { isBlock: true });
+  c.loops.push(ctx);
+  compileStmt(c, stmt.stmt);
+  c.loops.pop();
+  const end = c.chunk.code.length;
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
 }
 
 function compileWhile(c, stmt) {
