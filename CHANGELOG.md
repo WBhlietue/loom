@@ -4,6 +4,31 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.17.0 — 2026-12-28
+
+### Added
+
+- **Proper tail calls**: `return f(args)` (with no active `try` handler and no
+  `finally` block) compiles to a new `CALL_TAIL` opcode. For closures the VM
+  rebinds the current frame in place (closure, ip, locals, handlers, stack)
+  instead of pushing one, so tail recursion and mutual recursion run in
+  constant stack space.
+  - Non-closure callees (natives, classes, bound methods) are called normally
+    and then returned through the usual return path.
+  - Tail calls are deliberately disabled inside `try` blocks and before
+    `finally`, so exceptions are still caught and `finally` still runs.
+  - Frames removed by tail calls do not appear in error traces.
+- New benchmark `benchmarks/tailrec.loom`: tail-recursive sum over 1,000,000
+  numbers (~265 ms here); the same program overflows the 4000-frame limit
+  without the optimization.
+- 11 new tests; the suite is now 275 tests. Opcode count is 58.
+
+### Changed
+
+- `Return` compilation detects direct calls; `isSuperCall()` guards the
+  `super(...)` / `super.method(...)` special forms from the tail path.
+- Language reference gained a tail-call section; internals gained section 8.1.
+
 ## 1.16.0 — 2026-12-28
 
 ### Added

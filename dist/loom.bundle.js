@@ -64,6 +64,7 @@ const OP = Object.freeze({
   IMPORT: 54,
   GET_METHOD: 55,
   ITER_PAIR: 56,
+  CALL_TAIL: 57,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -2107,6 +2108,14 @@ function popHandlers(c, targetDepth, line) {
   for (let d = c.handlerDepth; d > targetDepth; d--) c.emit(OP.POP_HANDLER, line);
 }
 
+// True for `super(...)` and `super.method(...)` calls (compiled specially).
+function isSuperCall(node) {
+  if (node.type !== 'Call') return false;
+  const callee = node.callee;
+  if (callee.type === 'Ident' && callee.name === 'super') return true;
+  return callee.type === 'Prop' && callee.object.type === 'Ident' && callee.object.name === 'super';
+}
+
 // Number of `finally` blocks that a control transfer to `targetDepth` exits.
 // Entries are ordered outermost -> innermost by increasing handler depth, so
 // the matching entries always form a suffix of the stack.
@@ -2218,6 +2227,24 @@ function compileStmt(c, stmt) {
       return;
     }
     case 'Return': {
+      // Tail-call optimisation: `return f(args)` with no active handler or
+      // finally block can replace the current frame instead of pushing one.
+      // (Inside try/catch the call must stay a normal call so an exception
+      // can still be caught; finally blocks also need to run afterwards.)
+      const value = stmt.value;
+      if (
+        value !== null &&
+        value.type === 'Call' &&
+        c.handlerDepth === 0 &&
+        c.finallyStack.length === 0 &&
+        !isSuperCall(value)
+      ) {
+        compileExpr(c, value.callee);
+        for (const arg of value.args) compileExpr(c, arg);
+        c.emit(OP.CALL_TAIL, stmt.line, value.args.length);
+        return;
+      }
+
       if (stmt.value) compileExpr(c, stmt.value);
       else c.emit(OP.NIL, stmt.line);
       const savedDepth = c.handlerDepth;
@@ -3187,6 +3214,58 @@ class VM {
           } else {
             this.fail(`cannot call value of type ${typeName(callee)}`);
           }
+          break;
+        }
+
+        case OP.CALL_TAIL: {
+          const argc = ins.a;
+          const base = stack.length - argc;
+          const callee = stack[base - 1];
+
+          if (callee instanceof Closure) {
+            const calleeChunk = callee.chunk;
+            if (argc < calleeChunk.arity) {
+              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
+            }
+            // Proper tail call: reuse this frame for the callee.
+            frame.closure = callee;
+            frame.ip = 0;
+            frame.locals = new Array(calleeChunk.maxLocals);
+            frame.handlers = [];
+            for (let i = 0; i < calleeChunk.arity; i++) {
+              frame.locals[i] = { value: stack[base + i] };
+            }
+            stack.length = frame.stackBase;
+            chunk = calleeChunk;
+            break;
+          }
+
+          if (callee instanceof NativeFn) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callNative(callee, args));
+          } else if (callee instanceof LoomClass) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.instantiate(callee, args));
+          } else if (callee instanceof BoundMethod) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
+          } else {
+            this.fail(`cannot call value of type ${typeName(callee)}`);
+          }
+
+          // The call already produced the return value: return it from the
+          // current frame, exactly like OP.RETURN would.
+          const value = stack.pop();
+          const finished = frame;
+          this.frames.pop();
+          stack.length = finished.stackBase;
+          if (this.frames.length === stopDepth) return value;
+          stack.push(value);
+          frame = this.frames[this.frames.length - 1];
+          chunk = frame.closure.chunk;
           break;
         }
 

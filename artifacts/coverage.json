@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 6634,
-    "executed": 5889,
-    "percent": 88.76997286704854
+    "total": 6630,
+    "executed": 5884,
+    "percent": 88.74811463046757
   },
   "results": [
     {
@@ -25,9 +25,9 @@
     },
     {
       "file": "examples\\closures.loom",
-      "total": 222,
-      "executed": 196,
-      "percent": 88.28828828828829,
+      "total": 220,
+      "executed": 194,
+      "percent": 88.18181818181819,
       "chunks": [
         {
           "name": "<main>",
@@ -56,8 +56,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 8,
-          "covered": 6
+          "total": 7,
+          "covered": 5
         },
         {
           "name": "double",
@@ -81,8 +81,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 5,
-          "covered": 3
+          "total": 4,
+          "covered": 2
         },
         {
           "name": "memoize",
@@ -144,9 +144,9 @@
     },
     {
       "file": "examples\\json.loom",
-      "total": 978,
-      "executed": 722,
-      "percent": 73.8241308793456,
+      "total": 973,
+      "executed": 717,
+      "percent": 73.6896197327852,
       "chunks": [
         {
           "name": "<main>",
@@ -190,8 +190,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 87,
-          "covered": 82
+          "total": 86,
+          "covered": 81
         },
         {
           "name": "<anonymous>",
@@ -205,8 +205,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 74,
-          "covered": 62
+          "total": 70,
+          "covered": 58
         }
       ]
     },
@@ -250,9 +250,9 @@
     },
     {
       "file": "examples\\lisp.loom",
-      "total": 1028,
-      "executed": 855,
-      "percent": 83.17120622568093,
+      "total": 1020,
+      "executed": 848,
+      "percent": 83.13725490196079,
       "chunks": [
         {
           "name": "<main>",
@@ -281,8 +281,8 @@
         },
         {
           "name": "parseOne",
-          "total": 80,
-          "covered": 72
+          "total": 79,
+          "covered": 71
         },
         {
           "name": "lookup",
@@ -291,13 +291,13 @@
         },
         {
           "name": "evalLisp",
-          "total": 216,
-          "covered": 171
+          "total": 212,
+          "covered": 167
         },
         {
           "name": "<anonymous>",
-          "total": 46,
-          "covered": 44
+          "total": 45,
+          "covered": 43
         },
         {
           "name": "makeGlobalEnv",
@@ -351,8 +351,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 9,
-          "covered": 7
+          "total": 8,
+          "covered": 6
         },
         {
           "name": "<anonymous>",
@@ -366,7 +366,7 @@
         },
         {
           "name": "<anonymous>",
-          "total": 8,
+          "total": 7,
           "covered": 0
         },
         {
@@ -396,9 +396,9 @@
     },
     {
       "file": "examples\\markdown.loom",
-      "total": 779,
-      "executed": 699,
-      "percent": 89.73042362002568,
+      "total": 778,
+      "executed": 698,
+      "percent": 89.7172236503856,
       "chunks": [
         {
           "name": "<main>",
@@ -427,8 +427,8 @@
         },
         {
           "name": "renderMarkdown",
-          "total": 340,
-          "covered": 338
+          "total": 339,
+          "covered": 337
         }
       ]
     },
@@ -490,9 +490,9 @@
     },
     {
       "file": "examples\\regex.loom",
-      "total": 1354,
-      "executed": 1222,
-      "percent": 90.25110782865583,
+      "total": 1339,
+      "executed": 1207,
+      "percent": 90.14189693801345,
       "chunks": [
         {
           "name": "<main>",
@@ -516,8 +516,8 @@
         },
         {
           "name": "<anonymous>",
-          "total": 206,
-          "covered": 176
+          "total": 205,
+          "covered": 175
         },
         {
           "name": "<anonymous>",
@@ -541,38 +541,38 @@
         },
         {
           "name": "matchNode",
-          "total": 220,
-          "covered": 209
+          "total": 213,
+          "covered": 202
         },
         {
           "name": "<anonymous>",
-          "total": 10,
-          "covered": 8
+          "total": 9,
+          "covered": 7
         },
         {
           "name": "matchSeq",
-          "total": 26,
-          "covered": 24
+          "total": 24,
+          "covered": 22
         },
         {
           "name": "<anonymous>",
-          "total": 12,
-          "covered": 10
+          "total": 11,
+          "covered": 9
         },
         {
           "name": "matchStar",
-          "total": 20,
-          "covered": 18
+          "total": 19,
+          "covered": 17
         },
         {
           "name": "<anonymous>",
-          "total": 15,
-          "covered": 13
+          "total": 14,
+          "covered": 12
         },
         {
           "name": "reFull",
-          "total": 19,
-          "covered": 17
+          "total": 18,
+          "covered": 16
         },
         {
           "name": "<anonymous>",
@@ -665,6 +665,24 @@
           "name": "<main>",
           "total": 52,
           "covered": 52
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\tailrec.loom",
+      "total": 27,
+      "executed": 25,
+      "percent": 92.5925925925926,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 11,
+          "covered": 11
+        },
+        {
+          "name": "sum",
+          "total": 16,
+          "covered": 14
         }
       ]
     }

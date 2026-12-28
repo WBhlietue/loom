@@ -330,6 +330,58 @@ export class VM {
           break;
         }
 
+        case OP.CALL_TAIL: {
+          const argc = ins.a;
+          const base = stack.length - argc;
+          const callee = stack[base - 1];
+
+          if (callee instanceof Closure) {
+            const calleeChunk = callee.chunk;
+            if (argc < calleeChunk.arity) {
+              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
+            }
+            // Proper tail call: reuse this frame for the callee.
+            frame.closure = callee;
+            frame.ip = 0;
+            frame.locals = new Array(calleeChunk.maxLocals);
+            frame.handlers = [];
+            for (let i = 0; i < calleeChunk.arity; i++) {
+              frame.locals[i] = { value: stack[base + i] };
+            }
+            stack.length = frame.stackBase;
+            chunk = calleeChunk;
+            break;
+          }
+
+          if (callee instanceof NativeFn) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callNative(callee, args));
+          } else if (callee instanceof LoomClass) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.instantiate(callee, args));
+          } else if (callee instanceof BoundMethod) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
+          } else {
+            this.fail(`cannot call value of type ${typeName(callee)}`);
+          }
+
+          // The call already produced the return value: return it from the
+          // current frame, exactly like OP.RETURN would.
+          const value = stack.pop();
+          const finished = frame;
+          this.frames.pop();
+          stack.length = finished.stackBase;
+          if (this.frames.length === stopDepth) return value;
+          stack.push(value);
+          frame = this.frames[this.frames.length - 1];
+          chunk = frame.closure.chunk;
+          break;
+        }
+
         case OP.RETURN: {
           const value = stack.pop();
           const finished = frame;

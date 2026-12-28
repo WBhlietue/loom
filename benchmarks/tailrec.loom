@@ -1,0 +1,7 @@
+// Tail-recursive sum over 1,000,000 numbers: requires the CALL_TAIL
+// optimisation, otherwise the frame limit (4000) is hit.
+fn sum(n, acc) {
+  if (n == 0) return acc;
+  return sum(n - 1, acc + n);
+}
+print(sum(1000000, 0));

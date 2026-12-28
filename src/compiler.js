@@ -188,6 +188,14 @@ function popHandlers(c, targetDepth, line) {
   for (let d = c.handlerDepth; d > targetDepth; d--) c.emit(OP.POP_HANDLER, line);
 }
 
+// True for `super(...)` and `super.method(...)` calls (compiled specially).
+function isSuperCall(node) {
+  if (node.type !== 'Call') return false;
+  const callee = node.callee;
+  if (callee.type === 'Ident' && callee.name === 'super') return true;
+  return callee.type === 'Prop' && callee.object.type === 'Ident' && callee.object.name === 'super';
+}
+
 // Number of `finally` blocks that a control transfer to `targetDepth` exits.
 // Entries are ordered outermost -> innermost by increasing handler depth, so
 // the matching entries always form a suffix of the stack.
@@ -299,6 +307,24 @@ function compileStmt(c, stmt) {
       return;
     }
     case 'Return': {
+      // Tail-call optimisation: `return f(args)` with no active handler or
+      // finally block can replace the current frame instead of pushing one.
+      // (Inside try/catch the call must stay a normal call so an exception
+      // can still be caught; finally blocks also need to run afterwards.)
+      const value = stmt.value;
+      if (
+        value !== null &&
+        value.type === 'Call' &&
+        c.handlerDepth === 0 &&
+        c.finallyStack.length === 0 &&
+        !isSuperCall(value)
+      ) {
+        compileExpr(c, value.callee);
+        for (const arg of value.args) compileExpr(c, arg);
+        c.emit(OP.CALL_TAIL, stmt.line, value.args.length);
+        return;
+      }
+
       if (stmt.value) compileExpr(c, stmt.value);
       else c.emit(OP.NIL, stmt.line);
       const savedDepth = c.handlerDepth;

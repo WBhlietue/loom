@@ -519,6 +519,20 @@ checkError('list destructuring type error', 'let [a] = 5;', 'cannot index');
   }
 }
 
+// ------------------------------------------------------------ tail calls (1.17)
+
+check('tail recursion deep', 'fn sum(n, acc) { if (n == 0) return acc; return sum(n - 1, acc + n); } print(sum(100000, 0));', '5000050000\n');
+check('tail recursion string', 'fn loop(n) { if (n == 0) return "done"; return loop(n - 1); } print(loop(100000));', 'done\n');
+check('tail recursion fib', 'fn fib(n, a, b) { if (n == 0) return a; return fib(n - 1, b, a + b); } print(fib(60, 0, 1));', '1548008755920\n');
+check('mutual tail recursion', 'fn even(n) { if (n == 0) return true; return odd(n - 1); } fn odd(n) { if (n == 0) return false; return even(n - 1); } print(even(100000), odd(100000));', 'true false\n');
+check('tail call to native', 'fn f(x) { return str(x); } print(f(5));', '5\n');
+check('tail call to class', 'class A { init(v) { this.v = v; } } fn make(v) { return A(v); } print(make(3).v);', '3\n');
+check('tail call to bound method', 'class A { init() { this.n = 7; } get() { return this.n; } } fn callIt(a) { return a.get(); } print(callIt(A()));', '7\n');
+check('tail call does not bypass catch', 'fn g() { throw "e"; } fn f() { try { return g(); } catch (e) { return "caught:" + e; } } print(f());', 'caught:e\n');
+check('tail call does not bypass finally', 'fn g() { return 1; } fn f() { try { return g(); } finally { print("f"); } } print(f());', 'f\n1\n');
+checkError('non-tail recursion still overflows', 'fn bad(n) { if (n == 0) return 0; return 1 + bad(n - 1); } bad(20000);', 'stack overflow');
+checkError('tail call wrong arity', 'fn f(a, b) { return a; } fn g() { return f(1); } g();', 'expects 2');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -117,6 +117,7 @@ class Chunk {
 | `GET_GLOBAL a` / `DEFINE_GLOBAL a b` / `SET_GLOBAL a` | 名字常量下标；`b`=是否 const | 全局表读写；读取不存在报错，`SET` 检查 const |
 | `CLOSURE a` | 函数原型常量下标 | 收集 upvalue 单元，压入新闭包 |
 | `CALL a` | 实参个数 | 弹出被调者与实参，调用并压入返回值 |
+| `CALL_TAIL a` | 实参个数 | 尾调用：闭包直接复用当前帧；其他可调用值调用后按 `RETURN` 处理 |
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
@@ -255,6 +256,10 @@ const upvalues = proto.upvalues.map((u) =>
 两个 `runLoop` 可以嵌套在 JS 调用栈上（外层 `execute` 的 `CALL` 分支调用原生函数，原生函数再调用 `callValue`）。错误展开的边界就是 `stopDepth`：内层只展开自己的回调帧，没有处理器就原样抛出给外层循环，外层再从原生函数调用所在的指令继续展开。`throw through native callback` 与 `try inside callback` 两个测试覆盖了这两种路径。
 
 `interpret()` 要求 `frames` 为空，因此同一个 VM 可以反复 `interpret` 不同的 chunk——REPL 正是这样复用全局变量与内置函数的。
+
+### 8.1 尾调用
+
+编译器在 `return f(args)` 且 `handlerDepth === 0`、`finallyStack` 为空时发射 `CALL_TAIL` 而不是 `CALL` + `RETURN`。运行时如果是闭包，VM 把当前帧就地"换绑"：`frame.closure = callee`、`frame.ip = 0`、重建 `locals`、清空 `handlers`，把实参单元装进去，操作数栈截断到原来的 `stackBase`，然后继续循环。帧数不增长，因此尾递归（包括互递归）不会触发 `maxFrames` 的栈溢出。非闭包（原生函数、类、绑定方法）直接调用得到结果后走与 `RETURN` 相同的返回路径。限制：在 `try`/`catch` 内或 `finally` 之前的 `return f(x)` 不做尾调用优化，因为异常需要被处理器接住、finally 需要执行；被优化掉的帧也不会出现在错误回溯里。
 
 ## 9. 性能
 
