@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.64.0 — 2026-12-29
+
+### Added
+
+- **Named function expressions**: `fn name(params) { ... }` as an expression.
+  The name is bound in the current scope (global at top level, local inside a
+  function), so the function can call itself recursively; the expression still
+  evaluates to the function. `f.name` is `"name"`; anonymous expressions are
+  `"<anonymous>"`.
+  - Implementation: the compiler creates the binding cell before emitting
+    `CLOSURE` (so recursion resolves to a local/upvalue) and writes the closure
+    into it with `SET_LOCAL` / `DEFINE_GLOBAL` while keeping a copy on the
+    stack as the expression value.
+- 8 new core tests (now 548) and 1 new self-test assertion.
+- Docs: functions section, grammar (`fnExpr`), internals note.
+
 ## 1.63.0 — 2026-12-29
 
 ### Added (stdlib)

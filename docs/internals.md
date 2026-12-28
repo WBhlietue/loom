@@ -66,7 +66,7 @@ class Chunk {
 
 ### 2.4 字符串函数原型（闭包生成）
 
-每个函数字面量在编译时生成一个 `Chunk`，放进外层 chunk 的常量池。运行时 `CLOSURE a=k` 从常量池取出原型，再按原型里的 `upvalues` 描述符从当前帧收集单元对象，构造 `Closure`。
+每个函数字面量在编译时生成一个 `Chunk`，放进外层 chunk 的常量池。运行时 `CLOSURE a=k` 从常量池取出原型，再按原型里的 `upvalues` 描述符从当前帧收集单元对象，构造 `Closure`。命名函数表达式（`fn fact(n) { ... }`）会先把名字绑定到当前作用域并创建单元（局部作用域里是 `NIL; DECLARE_LOCAL`，顶层是 `DUP; DEFINE_GLOBAL`），再 `CLOSURE` 并用 `SET_LOCAL` 把函数值写回单元；这样函数体编译时 `fact` 已经解析为局部/upvalue，递归可以正常找到自己。匿名表达式的名字是 `"<anonymous>"`。
 
 ### 2.5 窥孔优化
 

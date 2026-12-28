@@ -309,6 +309,16 @@ let compose = fn(f, g) { return fn(x) { return f(g(x)); }; };
 ```
 
 - 函数是一等值，可以存进变量、列表、映射，可以作为参数与返回值。
+- **命名函数表达式**：`fn 名字(参数) { ... }` 与匿名表达式相同，但额外把函数绑定到**当前作用域**的名字上（顶层就是全局，函数里就是局部），因此可以递归调用自己；表达式本身的值仍然是这个函数。`let f = fn fact(n) { ... fact(n - 1) ... };` 之后 `f` 与 `fact` 指向同一个函数（`f.name` 是 `"fact"`）；匿名表达式的 `name` 是 `"<anonymous>"`。
+
+```loom
+let f = fn fact(n) {
+  if (n <= 1) return 1;
+  return n * fact(n - 1);
+};
+print(f(5), fact(5));                          // 120 120
+print((fn add(a, b) { return a + b; })(2, 3));  // 5
+```
 - 函数体作用域中的 `let`/`const` 与参数同级。
 - **实参多于形参时多余的实参被忽略**（这让高阶函数可以把 `(元素, 下标)` 一起传给只声明了一个参数的函数）；实参少于形参是运行时错误。
 - **默认参数**：形参可以写成 `name = expr`。调用时没有提供该实参就求值默认表达式（每次调用都重新求值），否则不求值。默认表达式可以引用更靠前的形参，方法里也可以引用 `this`。必需参数的数量决定了最少实参个数；必需参数写在默认参数后面时，前面的默认参数就无法省略（调用仍要求足够实参）。`f.arity` 返回形参总数（含带默认值的）。
@@ -773,7 +783,7 @@ primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | 's
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;
 mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
 mapEntry   = IDENT (':' expr)? | (KEYWORD | STRING | NUMBER) ':' expr ;
-fnExpr     = 'fn' params block ;
+fnExpr     = 'fn' IDENT? params block ;
 classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 ```
 

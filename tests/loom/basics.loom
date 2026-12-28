@@ -176,5 +176,7 @@ outer: for (let i = 0; i < 3; i += 1) {
   }
 }
 assert(loopOut == [[0, 0], [1, 0], [2, 0]], "labeled continue");
+let countdown = fn rec(n) { return n == 0 ? 0 : rec(n - 1); };
+assert(countdown(5) == 0, "named function expression");
 
 

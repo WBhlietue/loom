@@ -948,6 +948,17 @@ checkError('avg expects a list', 'avg(1);', 'avg expects a list');
 checkError('mapValues expects a map', 'mapValues([1], fn(v) { return v; });', 'mapValues expects a map');
 checkError('minBy expects a function', 'minBy([1], 2);', 'minBy expects a function');
 
+// ------------------------------------------- named function expressions (1.64)
+
+check('named function expression recurses', 'let f = fn fact(n) { if (n <= 1) return 1; return n * fact(n - 1); }; print(f(5), fact(5));', '120 120\n');
+check('named function expression keeps function name', 'let f = fn named(x) { return x; }; print(f.name, f(1));', 'named 1\n');
+check('named function expression inside a function', 'fn outer() { let g = fn inner(n) { return n == 0 ? 0 : n + inner(n - 1); }; return g(4); } print(outer());', '10\n');
+check('named function expression as immediate call', 'print((fn add(a, b) { return a + b; })(2, 3));', '5\n');
+check('named function expression closure over outer local', 'fn make(n) { let f = fn rec(x) { return x == 0 ? n : rec(x - 1); }; return f; } print(make(7)(3));', '7\n');
+check('anonymous function expression still works', 'let f = fn(x) { return x * 2; }; print(f(4), f.name);', '8 <anonymous>\n');
+check('named function expression binds locally, not globally', 'let fact = 1; fn t() { let f = fn fact(n) { return n <= 1 ? 1 : n * fact(n - 1); }; return f(4); } print(t(), fact);', '24 1\n');
+checkError('named function expression is not hoisted', 'print(fact); let f = fn fact(n) { return n; };', 'undefined variable');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

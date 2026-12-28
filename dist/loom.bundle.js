@@ -1245,9 +1245,11 @@ class Parser {
       }
       if (t.value === 'fn') {
         this.advance();
+        let name = null;
+        if (this.at('ident')) name = this.advance().value;
         const params = this.parseParams();
         const body = this.parseBlock();
-        return { type: 'FnExpr', params, body, line: t.line };
+        return { type: 'FnExpr', name, params, body, line: t.line };
       }
       if (t.value === 'class') {
         return this.parseClassExpression();
@@ -3900,8 +3902,29 @@ function compileExpr(c, node) {
       c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
       return;
     case 'FnExpr': {
-      const fnChunk = compileFunction(c, node, '<anonymous>');
+      // A named function expression also binds its name in the current scope
+      // (so the function can call itself); the expression still yields the
+      // function value.
+      let slot = -1;
+      if (node.name && !isTopLevel(c)) {
+        slot = declareLocal(c, node.name, false, node.line);
+        // Create the cell before CLOSURE so the function can capture it as an
+        // upvalue (recursive calls read it later, after it is filled in).
+        c.emit(OP.NIL, node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, slot);
+      }
+      const fnChunk = compileFunction(c, node, node.name || '<anonymous>');
       c.emit(OP.CLOSURE, node.line, c.chunk.constant(fnChunk));
+      if (node.name) {
+        if (isTopLevel(c)) {
+          c.emit(OP.DUP, node.line);
+          c.emit(OP.DEFINE_GLOBAL, node.line, c.chunk.constant(node.name), 0);
+        } else {
+          c.emit(OP.DUP, node.line);
+          c.emit(OP.SET_LOCAL, node.line, slot);
+          c.emit(OP.POP, node.line);
+        }
+      }
       return;
     }
     case 'ClassExpr':

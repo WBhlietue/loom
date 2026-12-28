@@ -813,9 +813,11 @@ class Parser {
       }
       if (t.value === 'fn') {
         this.advance();
+        let name = null;
+        if (this.at('ident')) name = this.advance().value;
         const params = this.parseParams();
         const body = this.parseBlock();
-        return { type: 'FnExpr', params, body, line: t.line };
+        return { type: 'FnExpr', name, params, body, line: t.line };
       }
       if (t.value === 'class') {
         return this.parseClassExpression();
