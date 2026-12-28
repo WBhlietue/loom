@@ -1003,6 +1003,22 @@ check('destructuring assignment expression value with rest', 'let a = 0; let res
 checkError('rest element must be last', 'let [...a, b] = [1, 2];', 'rest element must be the last');
 checkError('rest in destructuring assignment must be a variable', 'let a = 0; [a, ...[b]] = [1, 2];', 'rest element target must be a variable');
 
+// ------------------------------------------- map rest (1.68)
+
+check('map rest declaration', 'let {a, ...rest} = {a: 1, b: 2, c: 3}; print(a, rest);', '1 {"b": 2, "c": 3}\n');
+check('map rest empty', 'let {a, ...rest} = {a: 1}; print(rest);', '{}\n');
+check('map rest numeric key', 'let {a, ...rest} = {a: 1, 2: "x"}; print(rest);', '{2: "x"}\n');
+check('map rest assignment', 'let a = 0; let rest = {}; ({a, ...rest} = {a: 5, b: 6}); print(a, rest);', '5 {"b": 6}\n');
+check('map rest in for-in pattern', 'for ({a, ...rest} in [{a: 1, b: 2}, {a: 3}]) print(a, rest);', '1 {"b": 2}\n3 {}\n');
+check('map rest in parameter pattern', 'fn f({a, ...rest}) { return len(keys(rest)); } print(f({a: 1, b: 2, c: 3}));', '2\n');
+check('nested map rest', 'let {p: {x, ...r1}, ...r2} = {p: {x: 1, y: 2}, z: 3}; print(x, r1, r2);', '1 {"y": 2} {"z": 3}\n');
+check('map rest does not alias source', 'let src = {a: 1, b: 2}; let {a, ...copy} = src; copy.b = 9; print(src.b, copy.b);', '2 9\n');
+check('map rest with rename', 'let {a: first, ...rest} = {a: 1, b: 2}; print(first, rest);', '1 {"b": 2}\n');
+check('map rest expression value', 'let a = 0; let rest = {}; let r = ({a, ...rest} = {a: 1, b: 2}); print(a, rest, r);', '1 {"b": 2} {"a": 1, "b": 2}\n');
+checkError('map rest must be last', 'let {...r, a} = {a: 1};', 'rest element must be the last pattern element');
+checkError('map rest target must be a variable', 'let a = 0; ({a, ...[b]} = {a: 1, b: 2});', 'rest element target must be a variable');
+checkError('map rest expects a map', 'let {a, ...rest} = [1, 2];', 'map rest expects a map');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.68.0 — 2026-12-29
+
+### Added
+
+- **Rest in map patterns**: `let {a, ...rest} = obj`, `({a, ...rest} = obj)`,
+  `for ({a, ...rest} in rows)` and `fn f({a, ...rest})`.
+  - The rest binding gets a fresh map without the explicitly named keys
+    (numeric keys and renames work too); it does not alias the source.
+  - `...rest` must be the last element; the rest target in an assignment must
+    be a variable; a non-map source fails with `map rest expects a map`.
+  - New opcode `MAP_REST` (71 → 72 opcodes) with a constant array of excluded
+    keys.
+- 13 new core tests (now 597) and 1 new self-test assertion.
+
+### Changed
+
+- Docs: destructuring declaration/assignment sections, grammar
+  (`mapPattern`), internals opcode table + notes.
+
 ## 1.67.0 — 2026-12-29
 
 ### Added

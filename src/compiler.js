@@ -472,7 +472,18 @@ function emitPatternChildren(c, pattern, sourceSlot, isConst, line) {
     }
     return;
   }
+  const excluded = [];
   for (const pair of pattern.pairs) {
+    if (!pair.rest) excluded.push(pair.key);
+  }
+  for (const pair of pattern.pairs) {
+    if (pair.rest) {
+      // `{a, ...rest} = obj`: copy the source without the explicitly named keys.
+      c.emit(OP.GET_LOCAL, line, sourceSlot);
+      c.emit(OP.MAP_REST, line, c.chunk.constant(excluded));
+      emitPatternBindValue(c, pair.binding.pattern, isConst, line);
+      continue;
+    }
     emitPatternBinding(c, pair.binding, pair.key, sourceSlot, isConst, line);
   }
 }
@@ -1640,7 +1651,23 @@ function emitPatternAssignChildren(c, pattern, sourceSlot, line) {
     }
     return;
   }
+  const excluded = [];
   for (const pair of pattern.pairs) {
+    if (!pair.spread) excluded.push(pair.key.value);
+  }
+  for (const pair of pattern.pairs) {
+    if (pair.spread) {
+      // Rest target in a map destructuring assignment: `({a, ...rest} = obj)`.
+      const inner = pair.argument;
+      if (inner.type !== 'Ident') syntaxError('rest element target must be a variable', line);
+      const r = resolve(c, inner.name);
+      if (r.isConst) syntaxError(`cannot assign to constant '${inner.name}'`, inner.line);
+      c.emit(OP.GET_LOCAL, line, sourceSlot);
+      c.emit(OP.MAP_REST, line, c.chunk.constant(excluded));
+      emitIdentStore(c, inner.name, r, line);
+      c.emit(OP.POP, line);
+      continue;
+    }
     emitPatternAssignOne(c, pair.value, pair.key.value, sourceSlot, line);
   }
 }

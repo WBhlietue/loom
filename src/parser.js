@@ -257,6 +257,17 @@ class Parser {
     const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
+        if (this.at('op', '...')) {
+          this.advance();
+          const name = this.expect('ident', undefined, 'rest binding name');
+          pairs.push({
+            rest: true,
+            binding: { pattern: { kind: 'ident', name: name.value, line: name.line }, default: null },
+          });
+          this.match('op', ',');
+          if (!this.at('op', '}')) this.error('a rest element must be the last pattern element', name);
+          break;
+        }
         const keyTok = this.expect('ident', undefined, 'pattern property');
         const key = typeof keyTok.value === 'string' ? keyTok.value : String(keyTok.value);
         let binding;

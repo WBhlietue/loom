@@ -578,6 +578,19 @@ export class VM {
           break;
         }
 
+        case OP.MAP_REST: {
+          // `{a, ...rest} = obj`: copy the source without the excluded keys.
+          const source = stack.pop();
+          if (!(source instanceof Map)) this.fail(`map rest expects a map, got ${typeName(source)}`);
+          const excluded = chunk.constants[ins.a];
+          const out = new Map();
+          for (const [key, value] of source) {
+            if (!excluded.includes(key)) out.set(key, value);
+          }
+          stack.push(out);
+          break;
+        }
+
         case OP.MAP_SPREAD: {
           // `{...base, a: 1}`: merge the map on top of the stack into the map
           // below it; later entries win.

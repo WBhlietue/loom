@@ -73,6 +73,7 @@ export const OP = Object.freeze({
   IN: 68,
   MAP_SPREAD: 69,
   LIST_REST: 70,
+  MAP_REST: 71,
 });
 
 export const OP_NAMES = Object.fromEntries(

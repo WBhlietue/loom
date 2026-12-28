@@ -183,5 +183,7 @@ let d1 = 0; let d2 = 0;
 assert(d1 == 1 and d2 == 8, "destructuring assignment default");
 let [rr0, ...rr1] = [1, 2, 3];
 assert(rr0 == 1 and rr1 == [2, 3], "rest in destructuring");
+let {ma, ...mrest} = {ma: 1, mb: 2};
+assert(mrest == {mb: 2}, "map rest");
 
 
