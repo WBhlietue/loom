@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.81.0 — 2026-12-29
+
+### Added (stdlib)
+
+- 5 new builtins (87 → 92 total):
+  - `flatMap(list, fn)` — map and flatten list results one level (non-list
+    results are kept as-is);
+  - `partition(list, fn)` — `[passing, failing]` lists;
+  - `findLast(list, fn)` / `findLastIndex(list, fn)` — search from the end
+    (`nil` / `-1` when nothing matches);
+  - `sumBy(list, fn)` — sum of `fn(element, index)` (callback must return
+    numbers).
+- 17 new core tests (now 694) and 3 new self-test assertions.
+- Docs: stdlib tables updated.
+
 ## 1.80.0 — 2026-12-29
 
 ### Added

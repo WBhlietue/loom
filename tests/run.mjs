@@ -1114,6 +1114,26 @@ check('increment property in loop', 'let m = {n: 0}; for (let i = 0; i < 3; i++)
 checkError('increment of a constant', 'const k = 1; k++;', 'cannot assign to constant');
 checkError('increment of a non-target', '1++;', 'invalid update target');
 
+// ------------------------------------------- higher-order builtins (1.81)
+
+check('flatMap flattens list results', 'print(flatMap([1, 2, 3], fn(x) { return [x, x * 10]; }));', '[1, 10, 2, 20, 3, 30]\n');
+check('flatMap keeps non-list results', 'print(flatMap([1, 2], fn(x) { return x; }));', '[1, 2]\n');
+check('flatMap passes the index', 'print(flatMap(["a", "b"], fn(s, i) { return [s + i]; }));', '["a0", "b1"]\n');
+check('flatMap on empty list', 'print(flatMap([], fn(x) { return [x]; }));', '[]\n');
+check('partition', 'let parts = partition([1, 2, 3, 4, 5], fn(x) { return x % 2 == 0; }); print(parts[0], parts[1]);', '[2, 4] [1, 3, 5]\n');
+check('partition with empty list', 'print(partition([], fn(x) { return true; }));', '[[], []]\n');
+check('findLast', 'print(findLast([1, 2, 3, 4], fn(x) { return x % 2 == 0; }));', '4\n');
+check('findLast with no match is nil', 'print(findLast([1, 3], fn(x) { return x % 2 == 0; }));', 'nil\n');
+check('findLast passes the index', 'print(findLast([1, 2, 3], fn(x, i) { return i < 2; }));', '2\n');
+check('findLastIndex', 'print(findLastIndex([1, 2, 3, 4], fn(x) { return x % 2 == 0; }));', '3\n');
+check('findLastIndex with no match is -1', 'print(findLastIndex([1, 3], fn(x) { return x % 2 == 0; }));', '-1\n');
+check('sumBy', 'print(sumBy([{n: 1}, {n: 2}, {n: 3}], fn(o) { return o.n; }));', '6\n');
+check('sumBy on empty list', 'print(sumBy([], fn(x) { return x; }));', '0\n');
+checkError('flatMap expects a list', 'flatMap(1, fn(x) { return x; });', 'flatMap expects a list');
+checkError('partition expects a function', 'partition([1], 2);', 'partition expects a function');
+checkError('findLastIndex expects a function', 'findLastIndex([1], 2);', 'findLastIndex expects a function');
+checkError('sumBy expects numbers from the callback', 'sumBy([1], fn(x) { return "a"; });', 'sumBy expects fn to return numbers');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -738,6 +738,9 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `filter(list, fn)` | 保留 `fn(元素, 下标)` 为真的元素 |
 | `reduce(list, fn, init?)` | `fn(累加值, 元素, 下标)`，缺少 `init` 时使用第一个元素 |
 | `find(list, fn)` / `findIndex(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项（值或下标）／任一／全部 |
+| `findLast(list, fn)` / `findLastIndex(list, fn)` | 从后往前查找（没有匹配时返回 `nil` / `-1`） |
+| `flatMap(list, fn)` | 对每个元素调用 `fn(元素, 下标)`，把返回的列表摊平一层（非列表结果原样保留） |
+| `partition(list, fn)` | 按 `fn(元素, 下标)` 分成 `[通过, 未通过]` 两个列表 |
 | `unique(list)` | 去重，保留首次出现的顺序 |
 | `count(list, value)` | 统计与 `value` 深度相等的元素个数 |
 | `minBy(list, fn)` / `maxBy(list, fn)` | 按 `fn(元素, 下标)` 的键取最小/最大元素（空列表返回 `nil`） |
@@ -749,6 +752,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `merge(map, map, ...)` | 合并多个映射为新映射（后者覆盖前者） |
 | `sum(list)` | 数字列表求和（空列表为 0） |
 | `avg(list)` | 数字列表平均值（空列表报错） |
+| `sumBy(list, fn)` | 对每个元素调用 `fn(元素, 下标)` 并求和（回调必须返回数字） |
 | `mapValues(map, fn)` | 对每个值调用 `fn(值, 键)`，返回新映射（键不变） |
 | `mapKeys(map, fn)` | 对每个键调用 `fn(键, 值)`，返回新映射（值不变） |
 | `flatten(list, depth?)` | 展平嵌套列表，默认展开一层 |

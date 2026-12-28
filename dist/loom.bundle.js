@@ -1895,6 +1895,63 @@ function installBuiltins(vm) {
     return true;
   });
 
+  def('flatMap', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'flatMap');
+    if (!isCallable(fn)) vm.fail('flatMap expects a function');
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const mapped = vm.callValue(fn, [list[i], i]);
+      if (Array.isArray(mapped)) {
+        for (const item of mapped) out.push(item);
+      } else {
+        out.push(mapped);
+      }
+    }
+    return out;
+  });
+
+  def('partition', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'partition');
+    if (!isCallable(fn)) vm.fail('partition expects a function');
+    const yes = [];
+    const no = [];
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) yes.push(list[i]);
+      else no.push(list[i]);
+    }
+    return [yes, no];
+  });
+
+  def('findLast', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'findLast');
+    if (!isCallable(fn)) vm.fail('findLast expects a function');
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return list[i];
+    }
+    return null;
+  });
+
+  def('findLastIndex', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'findLastIndex');
+    if (!isCallable(fn)) vm.fail('findLastIndex expects a function');
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return i;
+    }
+    return -1;
+  });
+
+  def('sumBy', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'sumBy');
+    if (!isCallable(fn)) vm.fail('sumBy expects a function');
+    let total = 0;
+    for (let i = 0; i < list.length; i++) {
+      const value = vm.callValue(fn, [list[i], i]);
+      if (typeof value !== 'number') vm.fail(`sumBy expects fn to return numbers, got ${typeName(value)}`);
+      total += value;
+    }
+    return total;
+  });
+
   def('sum', 1, (vm, [list]) => {
     toList(vm, list, 'sum');
     let total = 0;
