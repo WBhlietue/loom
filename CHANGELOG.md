@@ -18,6 +18,15 @@ version.
   `cli-dirs-bad.loom`).
 - Docs: host I/O table rows, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.20.0: stats (104 builtins, 49 CLI
+  tests, 48 fixtures), the manual and landing page list
+  `listDir`/`makeDir` in the host I/O group, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (157 files / ~20,190 lines / 166
+  commits).
+
 ## 2.19.0 — 2026-12-29
 
 ### Added
