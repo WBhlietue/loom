@@ -15,6 +15,13 @@ version.
   "no rule for idle/_" message when a machine gets stuck. Example count is
   now 30; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.40.0: `turing` added to the example
+  chips and manual table (30 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (168 files / ~21,810 lines / 207
+  commits).
+
 ## 2.39.0 — 2026-12-29
 
 ### Added
