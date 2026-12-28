@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 14697,
-    "executed": 13655,
-    "percent": 92.91011771109751
+    "total": 14933,
+    "executed": 13884,
+    "percent": 92.9752896270006
   },
   "results": [
     {
@@ -847,6 +847,34 @@
           "name": "renderMarkdown",
           "total": 306,
           "covered": 304
+        }
+      ]
+    },
+    {
+      "file": "examples\\markov.loom",
+      "total": 236,
+      "executed": 229,
+      "percent": 97.03389830508475,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 77,
+          "covered": 77
+        },
+        {
+          "name": "splitWords",
+          "total": 38,
+          "covered": 36
+        },
+        {
+          "name": "learn",
+          "total": 53,
+          "covered": 51
+        },
+        {
+          "name": "generate",
+          "total": 68,
+          "covered": 65
         }
       ]
     },

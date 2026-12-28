@@ -1,0 +1,46 @@
+// A bigram Markov chain: learn word transitions from a text, then generate
+// sentences with a seeded random source (so the output is reproducible).
+
+fn splitWords(text) {
+  let words = [];
+  for (word in split(text, " ")) {
+    if (word != "") push(words, word);
+  }
+  return words;
+}
+
+fn learn(words) {
+  let chain = {};
+  for (let i = 0; i < len(words) - 1; i += 1) {
+    let current = words[i];
+    if (!has(chain, current)) chain[current] = [];
+    push(chain[current], words[i + 1]);
+  }
+  return chain;
+}
+
+fn generate(chain, start, count) {
+  let out = [start];
+  let current = start;
+  for (let i = 1; i < count; i += 1) {
+    let options = chain[current];
+    if (options == nil or len(options) == 0) break;
+    let next = options[floor(random() * len(options))];
+    push(out, next);
+    current = next;
+  }
+  return out;
+}
+
+let text = "the cat sat on the mat the cat ate the rat on the mat";
+let words = splitWords(text);
+let chain = learn(words);
+
+print(format("{} words, {} transitions", len(words), len(keys(chain))));
+seedRandom(7);
+for (let i = 0; i < 3; i += 1) {
+  print("  " + join(generate(chain, "the", 8), " "));
+}
+
+seedRandom(7);
+print("same seed again: " + join(generate(chain, "the", 8), " "));

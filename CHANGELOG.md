@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.55.0 — 2026-12-29
+
+### Added
+
+- `examples/markov.loom`: a bigram Markov chain — word transitions are learned
+  from a 14-word text (7 transitions), then three 8-word sentences are
+  generated with `seedRandom(7)` so the output is reproducible; re-seeding
+  produces the same first sentence. Example count is now 35; golden output
+  added.
+
 ## 2.54.0 — 2026-12-29
 
 ### Changed
