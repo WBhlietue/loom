@@ -16,6 +16,14 @@ version.
 - 12 new core tests (now 1003).
 - Docs: `format` row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.31.0: stats (1003 tests), the
+  manual's `format` bullet mentions `{:.2}`, the landing-page format card adds
+  `format("{:8.2}", 3.14159)`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (163 files / ~20,900 lines / 188
+  commits).
+
 ## 2.30.0 — 2026-12-29
 
 ### Changed (performance)
