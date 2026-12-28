@@ -20,6 +20,14 @@ version.
 - 13 new core tests (now 829) and 1 new self-test assertion.
 - Docs: exceptions section, grammar (`tryStmt`), internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.95.0: stats (829 tests, ~185
+  assertions), a new landing-page snippet for static `super` and destructuring
+  `catch`, manual notes for both, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (131 files / ~18,100 lines / 116
+  commits).
+
 ## 1.94.0 — 2026-12-29
 
 ### Added / Fixed
