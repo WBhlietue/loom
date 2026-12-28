@@ -15,6 +15,14 @@ version.
 - 7 new core tests (now 1103).
 - Docs: stdlib intro, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.54.0: stats (1103 tests), the manual
+  notes that builtins ignore extra arguments (`map(xs, str)` works), and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (177 files / ~22,730 lines / 237
+  commits).
+
 ## 2.53.0 — 2026-12-29
 
 ### Added
