@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v1.98.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v2.0.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -66,13 +66,22 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 <div class="wrap">
   <div class="stats">
     <div class="stat"><b>74</b><span>字节码指令</span></div>
-    <div class="stat"><b>93</b><span>内置函数</span></div>
-    <div class="stat"><b>837</b><span>核心测试</span></div>
-    <div class="stat"><b>20</b><span>示例程序</span></div>
-    <div class="stat"><b>10</b><span>CI 步骤</span></div>
+    <div class="stat"><b>96</b><span>内置函数</span></div>
+    <div class="stat"><b>847</b><span>核心测试</span></div>
+    <div class="stat"><b>24</b><span>示例程序</span></div>
+    <div class="stat"><b>11</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
   </div>
 </div>
+
+<section id="milestone">
+<div class="wrap">
+<h2>2.0 里程碑</h2>
+<p class="section-lead">
+2.0 是对 1.x 的纯增量发布（没有破坏性改动）。相对 1.0 新增：类字段与静态字段、访问器、静态 <code>super</code>、自定义 <code>str()</code>/<code>iter()</code>、<code>defer</code>、解构 <code>catch</code>、多值 <code>case</code> 标签、<code>++</code>/<code>--</code>、<code>||=</code>/<code>&amp;&amp;=</code>、多声明符与无初值 <code>let</code>、带声明的 <code>for..in</code>、<code>format</code>/<code>input</code>/<code>exit</code>/<code>instanceOf</code>；工具层新增文档/代码一致性审计、基准 <code>--repeat</code> 与 11,000 轮模糊测试。
+</p>
+</div>
+</section>
 
 <section id="features">
   <div class="wrap">
@@ -413,7 +422,7 @@ print(toJson({ok: <span class="tok-k">true</span>, items: [<span class="tok-n">1
 
 <section id="examples">
   <div class="wrap">
-    <h2>23 个示例程序</h2>
+    <h2>24 个示例程序</h2>
     <p class="section-lead">
       每个示例都有黄金输出测试（<code>tests/expected/*.out</code>），并接入覆盖率统计。
       点击名字跳到 GitHub 上的源码。
@@ -477,7 +486,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.98.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.0.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
