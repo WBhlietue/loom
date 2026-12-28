@@ -1569,6 +1569,19 @@ checkError('format hex needs a number', 'format("{:x}", "a");', "format: type 'x
 checkError('format fixed needs a number', 'format("{:f}", "a");', 'format: precision requires a number');
 checkError('format rejects an unknown type', 'format("{:z}", 1);', "format: bad format spec 'z'");
 
+// ------------------------------------------- string/list helpers (2.33)
+
+check('count counts substring occurrences', 'print(count("banana", "an"), count("banana", "a"), count("abc", "z"));', '2 3 0\n');
+check('count does not overlap', 'print(count("aaa", "aa"));', '1\n');
+check('count on lists still works', 'print(count([1, 2, 1], 1));', '2\n');
+checkError('count needs a non-empty pattern', 'count("abc", "");', 'count pattern must not be empty');
+checkError('count pattern must be a string', 'count("abc", 1);', 'count expects a string, got number');
+check('starts and ends with lists', 'print(starts([1, 2, 3], [1, 2]), starts([1, 2, 3], [2]), ends([1, 2, 3], [2, 3]), ends([1, 2, 3], [1]));', 'true false true false\n');
+check('starts and ends with an empty list', 'print(starts([1, 2, 3], []), ends([1, 2, 3], []));', 'true true\n');
+check('starts and ends use deep equality', 'print(starts([[1, 2], 3], [[1, 2]]), ends([[1, 2], 3], [[1, 2]]));', 'true false\n');
+check('starts and ends on strings unchanged', 'print(starts("hello", "he"), ends("hello", "lo"));', 'true true\n');
+checkError('starts with a list needs a list prefix', 'starts([1], 1);', 'starts expects a list, got number');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -518,6 +518,18 @@ export function installBuiltins(vm) {
   });
 
   def('count', 2, (vm, [list, value]) => {
+    if (typeof list === 'string') {
+      // Counting a substring: non-overlapping occurrences.
+      const needle = toString(vm, value, 'count');
+      if (needle === '') vm.fail('count pattern must not be empty');
+      let n = 0;
+      let at = list.indexOf(needle);
+      while (at !== -1) {
+        n += 1;
+        at = list.indexOf(needle, at + needle.length);
+      }
+      return n;
+    }
     toList(vm, list, 'count');
     let n = 0;
     for (const item of list) if (equals(item, value)) n += 1;
@@ -821,13 +833,27 @@ export function installBuiltins(vm) {
     return String.fromCodePoint(n);
   });
 
+  // Lists support prefix/suffix checks with a list argument (deep equality).
   def('starts', 2, (vm, [value, prefix]) => {
+    if (Array.isArray(value)) {
+      const wanted = toList(vm, prefix, 'starts');
+      if (wanted.length > value.length) return false;
+      for (let i = 0; i < wanted.length; i++) if (!equals(value[i], wanted[i])) return false;
+      return true;
+    }
     toString(vm, value, 'starts');
     toString(vm, prefix, 'starts');
     return value.startsWith(prefix);
   });
 
   def('ends', 2, (vm, [value, suffix]) => {
+    if (Array.isArray(value)) {
+      const wanted = toList(vm, suffix, 'ends');
+      if (wanted.length > value.length) return false;
+      const offset = value.length - wanted.length;
+      for (let i = 0; i < wanted.length; i++) if (!equals(value[offset + i], wanted[i])) return false;
+      return true;
+    }
     toString(vm, value, 'ends');
     toString(vm, suffix, 'ends');
     return value.endsWith(suffix);

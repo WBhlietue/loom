@@ -783,7 +783,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `flatMap(list, fn)` | 对每个元素调用 `fn(元素, 下标)`，把返回的列表摊平一层（非列表结果原样保留） |
 | `partition(list, fn)` | 按 `fn(元素, 下标)` 分成 `[通过, 未通过]` 两个列表 |
 | `unique(list)` | 去重，保留首次出现的顺序；列表/映射按**深相等**比较（与 `==` 一致），实例/函数按引用比较 |
-| `count(list, value)` | 统计与 `value` 深度相等的元素个数 |
+| `count(list, value)` | 统计与 `value` 深度相等的元素个数；第一个参数是字符串时改为统计子串出现次数（不重叠，`count("banana", "an")` → 2；模式不能为空） |
 | `minBy(list, fn)` / `maxBy(list, fn)` | 按 `fn(元素, 下标)` 的键取最小/最大元素（空列表返回 `nil`） |
 | `sortBy(list, fn)` | 按 `fn(元素, 下标)` 计算出的数字/字符串键排序，返回新列表（稳定） |
 | `groupBy(list, fn)` | 按键分组，返回 `键 -> 列表` 的映射 |
@@ -806,7 +806,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `upper` `lower` `trim` `trimStart` `trimEnd` `chars` | 字符串处理；`chars` 返回字符列表 |
 | `padStart(str, len, pad?)` / `padEnd(str, len, pad?)` | 用 `pad`（默认空格）补到指定长度；pad 不能为空 |
 | `ord(s)` / `chr(n)` | 码点与字符互转 |
-| `starts` `ends` `contains` | 前缀／后缀／子串测试；`contains` 也支持列表（深相等查找元素）与映射（按键查找） |
+| `starts` `ends` `contains` | 前缀／后缀／子串测试；`contains` 也支持列表（深相等查找元素）与映射（按键查找）；`starts`/`ends` 对列表按**前缀/后缀列表**比较（深相等，`starts([1, 2, 3], [1, 2])` → true） |
 | `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |
 | `replaceFirst(str, old, new)` | 只替换第一次出现的匹配（没有匹配时原样返回） |
 | `lines(str)` | 按换行拆分（`\r\n` 与 `\n`），返回行列表；末尾换行会产生一个空行 |

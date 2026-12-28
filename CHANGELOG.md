@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.33.0 — 2026-12-29
+
+### Added
+
+- **`count(str, pattern)`**: counts non-overlapping substring occurrences
+  (`count("banana", "an")` → 2, `count("aaa", "aa")` → 1); an empty pattern
+  fails with `count pattern must not be empty`. `count(list, value)` is
+  unchanged.
+- **`starts(list, prefix)` / `ends(list, suffix)`**: list prefix/suffix checks
+  with deep equality (`starts([1, 2, 3], [1, 2])` → true, `ends([[1, 2], 3],
+  [[1, 2]])` → false); strings are unchanged.
+- 10 new core tests (now 1023) and 1 new self-test assertion.
+- Docs: stdlib table rows, internals note.
+
 ## 2.32.0 — 2026-12-29
 
 ### Added
