@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.26.0 — 2026-12-28
+
+### Added
+
+- `examples/vm.loom`: a tiny stack virtual machine written in Loom:
+  - `assemble(source)` parses line-based assembly (`push 10`, `store 0`,
+    `loop:`, `jz loop`, `# comment`) into instruction lists, resolving labels;
+  - a `VM` class with methods `run(limit = 200000)`, `popValue()` and
+    `pushValue()`; ops: push/add/sub/mul/div/mod/dup/drop/swap/load/store/lt/gt/eq/jmp/jz/print/halt;
+  - memory is a map so addresses auto-create; stack underflow, bad jumps,
+    division by zero, unknown labels and unknown opcodes raise Loom errors;
+  - demo programs: `10!` (3628800), primes below 31, `fib(15)` (610), plus a
+    caught `unknown opcode` error; step counts printed.
+- Example count is now 15; golden suite covers all examples.
+
+### Notes
+
+- First draft used a list for VM memory, which exposed Loom's bounds-checked
+  list assignment (index 0 out of range on `store 0`); switched to a map,
+  which is the idiomatic sparse-memory representation here.
+
 ## 1.25.0 — 2026-12-28
 
 ### Added

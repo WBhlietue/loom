@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 6630,
-    "executed": 5884,
-    "percent": 88.74811463046757
+    "total": 7495,
+    "executed": 6645,
+    "percent": 88.65910607071382
   },
   "results": [
     {
@@ -598,6 +598,49 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\vm.loom",
+      "total": 865,
+      "executed": 761,
+      "percent": 87.97687861271676,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 192,
+          "covered": 189
+        },
+        {
+          "name": "assemble",
+          "total": 198,
+          "covered": 188
+        },
+        {
+          "name": "<anonymous>",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "VM.init",
+          "total": 28,
+          "covered": 28
+        },
+        {
+          "name": "VM.popValue",
+          "total": 15,
+          "covered": 11
+        },
+        {
+          "name": "VM.pushValue",
+          "total": 8,
+          "covered": 8
+        },
+        {
+          "name": "VM.run",
+          "total": 418,
+          "covered": 333
         }
       ]
     },

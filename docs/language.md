@@ -631,3 +631,4 @@ fnExpr     = 'fn' params block ;
 | `examples/brainfuck.loom` | Brainfuck 解释器（支持输入字符与步数上限） |
 | `examples/lisp.loom` | 迷你 Lisp 解释器（quote/if/define/lambda/begin + 内置函数） |
 | `examples/regex.loom` | 正则表达式引擎（回溯匹配、字符类、分组、量词、锚点） |
+| `examples/vm.loom` | 迷你栈式虚拟机：汇编器 + `VM` 类，跑阶乘、素数、斐波那契 |
