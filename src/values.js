@@ -28,11 +28,15 @@ export class LoomClass {
   }
 }
 
-// An instance: fields live in a plain Map; methods live on the class.
+// An instance: fields live in a plain Map; methods live on the class. The
+// method cache holds BoundMethod objects so repeated `obj.m(...)` lookups do
+// not allocate a new bound method every time (invalidated when a field with
+// the same name is set).
 export class LoomInstance {
   constructor(cls) {
     this.cls = cls;
     this.fields = new Map();
+    this.methodCache = new Map();
   }
 }
 

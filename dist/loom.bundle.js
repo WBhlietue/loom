@@ -1224,11 +1224,15 @@ class LoomClass {
   }
 }
 
-// An instance: fields live in a plain Map; methods live on the class.
+// An instance: fields live in a plain Map; methods live on the class. The
+// method cache holds BoundMethod objects so repeated `obj.m(...)` lookups do
+// not allocate a new bound method every time (invalidated when a field with
+// the same name is set).
 class LoomInstance {
   constructor(cls) {
     this.cls = cls;
     this.fields = new Map();
+    this.methodCache = new Map();
   }
 }
 
@@ -4277,6 +4281,7 @@ class VM {
     }
     if (object instanceof LoomInstance) {
       object.fields.set(index, value);
+      object.methodCache.delete(index);
       return;
     }
     this.fail(`cannot assign to an index of ${typeName(object)}`);
@@ -4295,9 +4300,14 @@ class VM {
   getProp(object, name) {
     if (object instanceof LoomInstance) {
       if (object.fields.has(name)) return object.fields.get(name);
-      const method = this.findMethod(object.cls, name);
-      if (method) return new BoundMethod(method, object);
-      this.fail(`value of type instance has no property '${name}'`);
+      let bound = object.methodCache.get(name);
+      if (bound === undefined) {
+        const method = this.findMethod(object.cls, name);
+        if (!method) this.fail(`value of type instance has no property '${name}'`);
+        bound = new BoundMethod(method, object);
+        object.methodCache.set(name, bound);
+      }
+      return bound;
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
@@ -4334,6 +4344,7 @@ class VM {
     }
     if (object instanceof LoomInstance) {
       object.fields.set(name, value);
+      object.methodCache.delete(name);
       return;
     }
     this.fail(`cannot set property '${name}' on ${typeName(object)}`);

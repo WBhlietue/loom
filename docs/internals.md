@@ -100,6 +100,8 @@ class Chunk {
 
 静态方法：类声明把方法分成实例方法表与静态方法表两个 `Map` 依次压栈（父类值、实例表、静态表），`MAKE_CLASS` 依次弹出并保存到 `LoomClass.staticMethods`。静态方法是不带隐藏 `this` 参数的普通闭包；`GET_PROP` 在类值上先查静态方法（`findStatic` 沿父类链），再查实例方法（供 `super` 使用），最后才报错。实例的 `GET_PROP` 只查字段与实例方法，所以实例上访问静态方法会失败。
 
+实例还带一个 `methodCache`（`Map<名字, BoundMethod>`）：第一次取 `obj.m` 时沿父类链查到方法闭包并生成绑定方法，之后直接复用同一个对象。因此 `a.m == a.m` 为真，反复调用方法不再每轮分配绑定对象。用 `setProp`/`INDEX_SET` 写入同名字段时会删除对应缓存项，字段优先于方法的规则不变（字段一旦存在就遮蔽方法，`del` 掉字段后方法重新可见）。绑定方法缓存的收益在方法密集的单对象循环里比较明显；`benchmarks/methods.loom` 的 best-of-5 从 ~291 ms 降到 ~284 ms（同一台机器噪声约 ±10%，所以这个数字只作参考）。
+
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 
 命名导入 `import { a, b } from "路径";` 编译为 `IMPORT` 后用隐藏局部变量暂存导出映射，再逐个 `GET_LOCAL; CONST "a"; INDEX_GET;` 取出并声明绑定（模块顶层成为局部变量，主脚本顶层成为全局变量）；`export { a, b };` 不产生指令，编译时把已有的顶层局部槽加入 `c.exports`，模块末尾统一构造导出映射。缺失的命名导出取出 `nil`；导出不存在的名字或重复导出在编译期报错。

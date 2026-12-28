@@ -686,6 +686,18 @@ check('tail call through a method', 'class A { init(n) { this.n = n; } down() { 
 check('tail call through method keeps this and rest', 'class A { init() { this.t = 1; } go(n, ...xs) { if (n == 0) return len(xs) + this.t; return this.go(n - 1, "a"); } } print(A().go(100000));', '2\n');
 check('method call default parameters', 'class A { init() { this.base = 10; } add(x, y = this.base) { return x + y; } } print(A().add(5), A().add(5, 1));', '15 6\n');
 
+// ------------------------------------------- instance method cache (1.31)
+
+check('field shadows method name', 'class A { init() { this.go = fn() { return "field"; }; } go() { return "method"; } } print(A().go());', 'field\n');
+check('setting a field invalidates the cached method', 'class A { v() { return "method"; } } let a = A(); print(a.v()); a.v = fn() { return "shadow"; }; print(a.v());', 'method\nshadow\n');
+check('deleting a field restores the method', 'class A { init() { this.f = 1; } v() { return "method"; } } let a = A(); print(a.f); del(a, "f"); print(has(a, "f")); print(a.v());', '1\nfalse\nmethod\n');
+check('repeated method lookups still work', 'class A { n() { return 7; } } let a = A(); let total = 0; for (let i = 0; i < 1000; i += 1) { total += a.n(); } print(total);', '7000\n');
+check('inherited method stays cached correctly', 'class A { hi() { return "A"; } } class B extends A {} let b = B(); print(b.hi(), b.hi());', 'A A\n');
+check('method cache does not confuse instances', 'class A { init(v) { this.v = v; } get() { return this.v; } } let x = A(1); let y = A(2); print(x.get(), y.get(), x.get());', '1 2 1\n');
+check('bound method identity is stable', 'class A { m() { return 1; } } let a = A(); print(a.m == a.m);', 'true\n');
+check('deleting a shadowing field restores the method', 'class A { init() { this.v = 1; } v() { return "method"; } } let a = A(); print(a.v); del(a, "v"); print(type(a.v) == "fn" or a.v() == "method");', '1\ntrue\n');
+checkError('calling a shadowing non-callable field fails', 'class A { go() { return 1; } } let a = A(); a.go = 5; a.go();', 'cannot call');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

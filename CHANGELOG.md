@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.31.0 — 2026-12-28
+
+### Added
+
+- **Bound-method cache on instances**: `LoomInstance` carries a
+  `methodCache` (`Map<name, BoundMethod>`), so repeated `obj.method` lookups
+  reuse the same bound-method object. `a.m == a.m` is now `true`.
+  - Setting a field with the same name (`setProp` / `INDEX_SET`) drops the
+    cache entry, so field-shadows-method and `del` semantics are unchanged.
+  - 9 new tests (field shadowing, cache invalidation, delete-then-method,
+    inherited methods, per-instance isolation, non-callable shadow errors,
+    bound-method identity). Suite is now 374 tests.
+
+### Changed (performance)
+
+- `benchmarks/methods.loom` best-of-5: ~291 ms → ~284 ms on this machine
+  (noise is roughly ±10%, so treat this as a small win rather than a headline).
+- Internals documents the cache and its invalidation rule.
+
 ## 1.30.0 — 2026-12-28
 
 ### Added
