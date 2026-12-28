@@ -13,6 +13,13 @@ version.
   `+` (added) and space-prefixed (kept) lines. Output: 6 changed lines, LCS
   length 3. Example count is now 31; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.42.0: `diff` added to the example
+  chips and manual table (31 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (170 files / ~21,940 lines / 211
+  commits).
+
 ## 2.41.0 — 2026-12-29
 
 ### Added
