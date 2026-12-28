@@ -984,3 +984,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/astar.loom` | A*（曼哈顿启发式）与 Dijkstra 在同一网格上的对比，打印路径与访问节点数 |
 | `examples/todo.loom` | 用 JSON 文件持久化的待办清单：`toJson`/`parseJson`、`writeFile`/`readFile` 往返 |
 | `examples/idioms.loom` | 语言惯用法速查：解构与展开、闭包、`switch` 守卫、带标签块、`defer`、`try/catch`、高阶函数、类/`iter()`、可选链、JSON、进制字面量 |
+| `examples/turing.loom` | 图灵机解释器：转移表用嵌套映射表示，驱动二进制加一与一元加一两个机器 |

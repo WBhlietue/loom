@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 13031,
-    "executed": 12051,
-    "percent": 92.47947202824035
+    "total": 13323,
+    "executed": 12331,
+    "percent": 92.55422952788412
   },
   "results": [
     {
@@ -1080,6 +1080,34 @@
           "name": "show",
           "total": 39,
           "covered": 39
+        }
+      ]
+    },
+    {
+      "file": "examples\\turing.loom",
+      "total": 292,
+      "executed": 280,
+      "percent": 95.8904109589041,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 135,
+          "covered": 135
+        },
+        {
+          "name": "read",
+          "total": 20,
+          "covered": 18
+        },
+        {
+          "name": "write",
+          "total": 37,
+          "covered": 29
+        },
+        {
+          "name": "run",
+          "total": 100,
+          "covered": 98
         }
       ]
     },

@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.40.0 — 2026-12-29
+
+### Added
+
+- `examples/turing.loom`: a small Turing machine interpreter where the
+  transition table is data (`rules[state][symbol] = [write, move, next]`).
+  It runs a binary increment machine (tape `1101` → `0011`, 3 steps, with a
+  per-step trace) and a unary increment machine (4 steps), and shows the
+  "no rule for idle/_" message when a machine gets stuck. Example count is
+  now 30; golden output added.
+
 ## 2.39.0 — 2026-12-29
 
 ### Added

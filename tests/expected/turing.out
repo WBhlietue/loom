@@ -1,0 +1,4 @@
+increment 1101 -> 0011 in 3 steps (11 -> 12)
+  trace: 1. 0 add; 2. 0 add; 3. 1 halt
+unary 111 -> 1111 in 4 steps, head at 2
+no rule for idle/_

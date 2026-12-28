@@ -1,0 +1,70 @@
+// A tiny Turing machine interpreter. Machines are data (a transition table),
+// and the same runner drives all of them.
+
+let BLANK = "_";
+
+fn read(tape, head) {
+  return head >= 0 and head < len(tape) ? tape[head] : BLANK;
+}
+
+fn write(tape, head, symbol) {
+  if (head < 0) return;
+  if (head >= len(tape)) {
+    while (len(tape) < head) push(tape, BLANK);
+    push(tape, symbol);
+  } else {
+    tape[head] = symbol;
+  }
+}
+
+// rules[state][symbol] = [write, move, next]
+fn run(rules, tape, head, state, limit) {
+  let steps = 0;
+  let trace = [];
+  while (state != "halt" and steps < limit) {
+    let symbol = read(tape, head);
+    let rule = rules[state][symbol];
+    if (rule == nil) {
+      print("no rule for " + state + "/" + symbol);
+      break;
+    }
+    write(tape, head, rule[0]);
+    head += rule[1] == "R" ? 1 : -1;
+    state = rule[2];
+    steps += 1;
+    push(trace, format("{}. {} {}", steps, rule[0], state));
+  }
+  return {steps: steps, head: head, state: state, trace: trace};
+}
+
+// Binary increment on a tape whose least significant bit is on the left.
+let increment = {
+  add: {
+    "0": ["1", "R", "halt"],
+    "1": ["0", "R", "add"],
+    "_": ["1", "R", "halt"],
+  },
+};
+
+// Unary increment: walk right to the blank and drop a 1 there.
+let unary = {
+  scan: {
+    "1": ["1", "R", "scan"],
+    "_": ["1", "L", "halt"],
+  },
+};
+
+let tape = ["1", "1", "0", "1"];
+let before = join(tape, "");
+let result = run(increment, tape, 0, "add", 100);
+print(format("increment {} -> {} in {} steps ({} -> {})", before, join(tape, ""), result.steps, 11, 12));
+print("  trace: " + join(result.trace, "; "));
+
+let ones = ["1", "1", "1"];
+let unaryResult = run(unary, ones, 0, "scan", 100);
+print(format("unary {} -> {} in {} steps, head at {}", "111", join(ones, ""), unaryResult.steps, unaryResult.head));
+
+// A machine with no rule for the current symbol stops with a message.
+let stuck = { idle: { "1": ["1", "R", "idle"] } };
+let blankTape = ["1"];
+run(stuck, blankTape, 0, "idle", 10);
