@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.28.0** ｜ 365 条核心测试 + 13 条模块测试 + 15 个黄金示例 + 9 个演练场示例，全部通过
+> 当前版本：**1.29.0** ｜ 365 条核心测试 + 13 条模块测试 + 15 个黄金示例 + 9 个演练场示例，全部通过
 
 ---
 
@@ -34,7 +34,7 @@
 | 1.5.0 | 双引号字符串插值 `${expr}`（可嵌套模板、可跨行、错误行号offset） | +17 → 189 |
 | 1.6.0 | 类、实例、`this`、绑定方法（`BoundMethod`）、实例的映射式操作 | +19 → 210 |
 | 1.7.0 | 模块系统：`import "path" as name;` / `export`，模块编译为函数 chunk、缓存、循环导入检测 | +9 模块测试 |
-| 1.8.0 | 指令覆盖率（`VM({coverage:true})` + `tools/coverage.mjs`）与模糊测试（`tools/fuzz.mjs` 三种模式） | 保持 210 |
+| 1.8.0 | 指令覆盖率（`VM({coverage:true})` + `tools/coverage.mjs`）与模糊测试（`tools/fuzz.mjs`，现为四种模式） | 保持 210 |
 | 1.9.0 | 用 Loom 写的作品：Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器 | 示例 10 → 13 |
 | 1.10.0 | 单继承 `extends`、`super(...)`、`super.method(...)`、`GET_METHOD` | +14 → 224 |
 | 1.11.0 | 窥孔优化器（常量折叠、死代码删除、跳转清理）；fuzzer 抓到并修复 `TRY` 目标未重映射的 bug | +5 → 229 |
@@ -55,6 +55,7 @@
 | 1.26.0 | `examples/vm.loom`：用 Loom 写的迷你栈式虚拟机（汇编器 + `VM` 类），跑阶乘/素数/斐波那契 | 示例 14 → 15 |
 | 1.27.0 | C 风格 `for (init; cond; update)`（`init` 作用域覆盖循环、`continue` 跳 update） | +12 → 362 |
 | 1.28.0 | 方法调用优化：`CALL` 直接建方法帧；绑定方法也参与尾调用；新增 `methods` 基准 | +3 → 365 |
+| 1.29.0 | 模糊测试新增第四路：集合内建（take/drop/chunk/unique/reverse/sort/zip/sortBy/sum/len）对比 JS 参考实现；10,000 轮零失败 | 测试数不变 |
 
 ---
 
@@ -86,7 +87,7 @@
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
-| `tools/fuzz.mjs` | 随机生成程序并执行、随机 token 汤喂给编译器、随机算术表达式对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
+| `tools/fuzz.mjs` | 四路：随机程序执行、随机 token 汤喂编译器、随机算术表达式对比 JS 参考实现、随机集合内建流水线对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tests/run.mjs` | 365 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 15 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 13 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |

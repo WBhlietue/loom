@@ -17,5 +17,10 @@
     "mismatch": 0,
     "internal": 0
   },
+  "collections": {
+    "ok": 200,
+    "mismatch": 0,
+    "internal": 0
+  },
   "savedFailures": 0
 }

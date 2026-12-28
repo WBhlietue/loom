@@ -1,10 +1,12 @@
 // Loom fuzzer / property tester.
 //   node tools/fuzz.mjs [--iterations N] [--seed S]
 //
-// Three independent passes:
+// Four independent passes:
 //   1. random well-formed programs (statements + expressions) are executed;
 //   2. random token soup is fed to the compiler (parse-level robustness);
-//   3. random arithmetic expressions are compared against a JavaScript oracle.
+//   3. random arithmetic expressions are compared against a JavaScript oracle;
+//   4. random pipelines of list builtins (take/drop/chunk/unique/reverse/sort/
+//      zip/sortBy/sum/len) are compared against a JavaScript oracle.
 //
 // Only Loom-level errors are acceptable. Any internal JS error or arithmetic
 // mismatch is written to artifacts/fuzz-failures/ and counted.
@@ -167,7 +169,6 @@ function genArith(r, depth) {
   if (op === '%') right = { kind: 'num', value: 1 + int(r, 7) };
   return { kind: 'bin', op, left: genArith(r, depth - 1), right };
 }
-
 function renderArith(node) {
   if (node.kind === 'num') return String(node.value);
   if (node.kind === 'neg') return `(-${renderArith(node.operand)})`;
@@ -188,6 +189,80 @@ function evalArith(node) {
   return 0;
 }
 
+// ------------------------------------------- 4. collection builtin oracle
+
+function genList(r) {
+  const n = int(r, 8);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(int(r, 10));
+  return out;
+}
+
+function loomRepr(value) {
+  if (Array.isArray(value)) return `[${value.map(loomRepr).join(', ')}]`;
+  if (typeof value === 'number') return formatNumber(value);
+  return String(value);
+}
+
+// Builds a random pipeline of list builtins and computes the expected result
+// with plain JavaScript. Only list-preserving ops are chained; `sum`/`len`
+// may appear as the final step.
+function genCollectionCase(r) {
+  const initial = genList(r);
+  let expr = `[${initial.join(', ')}]`;
+  let value = initial.slice();
+
+  const chain = 1 + int(r, 3);
+  for (let i = 0; i < chain; i++) {
+    const op = pick(r, ['take', 'drop', 'unique', 'reverse', 'sort', 'sortBy']);
+    if (op === 'take') {
+      const k = int(r, 10);
+      expr = `take(${expr}, ${k})`;
+      value = value.slice(0, Math.max(0, Math.min(value.length, k)));
+    } else if (op === 'drop') {
+      const k = int(r, 10);
+      expr = `drop(${expr}, ${k})`;
+      value = value.slice(Math.max(0, Math.min(value.length, k)));
+    } else if (op === 'unique') {
+      expr = `unique(${expr})`;
+      value = [...new Set(value)];
+    } else if (op === 'reverse') {
+      expr = `reverse(${expr})`;
+      value = value.slice().reverse();
+    } else if (op === 'sort') {
+      expr = `sort(${expr})`;
+      value = value.slice().sort((a, b) => a - b);
+    } else if (op === 'sortBy') {
+      expr = `sortBy(${expr}, fn(x) { return x; })`;
+      value = value.slice().sort((a, b) => a - b);
+    }
+  }
+
+  // Final step: either a list-producing op (chunk/zip) or a reducer (sum/len).
+  const finalOp = r();
+  if (finalOp < 0.15) {
+    const k = 1 + int(r, 4);
+    expr = `chunk(${expr}, ${k})`;
+    const out = [];
+    for (let j = 0; j < value.length; j += k) out.push(value.slice(j, j + k));
+    value = out;
+  } else if (finalOp < 0.3) {
+    const other = genList(r);
+    expr = `zip(${expr}, [${other.join(', ')}])`;
+    const out = [];
+    const m = Math.min(value.length, other.length);
+    for (let j = 0; j < m; j++) out.push([value[j], other[j]]);
+    value = out;
+  } else if (finalOp < 0.45) {
+    expr = `sum(${expr})`;
+    value = value.reduce((a, b) => a + b, 0);
+  } else if (finalOp < 0.55) {
+    expr = `len(${expr})`;
+    value = value.length;
+  }
+  return { expr, value };
+}
+
 // ------------------------------------------------------------------- run
 
 const stats = {
@@ -196,6 +271,7 @@ const stats = {
   programs: { ok: 0, syntax: 0, runtime: 0, internal: 0 },
   source: { ok: 0, syntax: 0, internal: 0 },
   arithmetic: { ok: 0, mismatch: 0, internal: 0 },
+  collections: { ok: 0, mismatch: 0, internal: 0 },
   savedFailures: 0,
 };
 
@@ -259,6 +335,25 @@ for (let i = 0; i < arithIterations; i++) {
 
 stats.savedFailures = failureCount;
 
+const collectionIterations = Math.max(200, Math.floor(iterations / 2));
+for (let i = 0; i < collectionIterations; i++) {
+  const { expr, value } = genCollectionCase(r);
+  const source = `print(${expr});`;
+  const expected = loomRepr(value) + '\n';
+  const result = runCapture(source);
+  if (result.error) {
+    stats.collections.internal++;
+    saveFailure('collection-error', source, `${result.error.name}: ${result.error.message}`);
+  } else if (result.output !== expected) {
+    stats.collections.mismatch++;
+    saveFailure('collection-mismatch', source, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(result.output)}`);
+  } else {
+    stats.collections.ok++;
+  }
+}
+
+stats.savedFailures = failureCount;
+
 const reportFile = path.join(root, 'artifacts', 'fuzz-report.json');
 writeFileSync(reportFile, JSON.stringify(stats, null, 2) + '\n');
 
@@ -266,9 +361,11 @@ console.log(`\nFuzz report (seed ${seedBase}, ${iterations} iterations)`);
 console.log(`  random programs : ok ${stats.programs.ok}, runtime errors ${stats.programs.runtime}, syntax errors ${stats.programs.syntax}, internal ${stats.programs.internal}`);
 console.log(`  source soup     : ok ${stats.source.ok}, syntax errors ${stats.source.syntax}, internal ${stats.source.internal}`);
 console.log(`  arithmetic      : ok ${stats.arithmetic.ok}, mismatches ${stats.arithmetic.mismatch}, internal ${stats.arithmetic.internal}`);
+console.log(`  collections     : ok ${stats.collections.ok}, mismatches ${stats.collections.mismatch}, internal ${stats.collections.internal}`);
 console.log(`  saved failures  : ${stats.savedFailures} (artifacts/fuzz-failures/)`);
 console.log(`  wrote ${path.relative(root, reportFile)}`);
 
 const internalProblems = stats.programs.internal + stats.source.internal +
-  stats.arithmetic.internal + stats.arithmetic.mismatch + stats.programs.syntax;
+  stats.arithmetic.internal + stats.arithmetic.mismatch + stats.programs.syntax +
+  stats.collections.internal + stats.collections.mismatch;
 if (internalProblems > 0) process.exitCode = 1;
