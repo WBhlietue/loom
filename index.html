@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v1.61.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v1.65.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -65,9 +65,9 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 
 <div class="wrap">
   <div class="stats">
-    <div class="stat"><b>69</b><span>字节码指令</span></div>
-    <div class="stat"><b>76</b><span>内置函数</span></div>
-    <div class="stat"><b>520</b><span>核心测试</span></div>
+    <div class="stat"><b>70</b><span>字节码指令</span></div>
+    <div class="stat"><b>82</b><span>内置函数</span></div>
+    <div class="stat"><b>562</b><span>核心测试</span></div>
     <div class="stat"><b>20</b><span>示例程序</span></div>
     <div class="stat"><b>10</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
@@ -85,7 +85,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       <div class="card">
         <span class="tag">lexer → parser → compiler → vm</span>
         <h3>完整流水线</h3>
-        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令。</p>
+        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 70 条指令。</p>
       </div>
       <div class="card">
         <span class="tag">optimizer</span>
@@ -114,8 +114,8 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       </div>
       <div class="card">
         <span class="tag">stdlib</span>
-        <h3>76 个内置函数</h3>
-        <p>集合与高阶函数（<code>map/filter/reduce/sortBy/groupBy/chunk/zip</code>…）、字符串、数学、<code>parseJson/toJson</code>、宿主 I/O；每个内置都有文档与测试。</p>
+        <h3>82 个内置函数</h3>
+        <p>集合与高阶函数（<code>map/filter/reduce/sortBy/groupBy/chunk/zip/minBy/maxBy</code>…）、字符串、数学、<code>parseJson/toJson</code>、宿主 I/O；每个内置都有文档与测试。</p>
       </div>
       <div class="card">
         <span class="tag">tooling</span>
@@ -198,6 +198,39 @@ print(square(<span class="tok-n">6</span>));  <span class="tok-c">// 36</span></
   <span class="tok-k">return</span> sumTo(n - <span class="tok-n">1</span>, acc + n);
 }
 print(sumTo(<span class="tok-n">1000000</span>));  <span class="tok-c">// 500000500000</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">展开字面量 · 命名函数表达式</div>
+<pre><span class="tok-k">let</span> xs = [<span class="tok-n">1</span>, <span class="tok-n">2</span>];
+print([<span class="tok-n">0</span>, ...xs, <span class="tok-n">3</span>]);        <span class="tok-c">// [0, 1, 2, 3]</span>
+<span class="tok-k">let</span> base = {a: <span class="tok-n">1</span>};
+print({...base, b: <span class="tok-n">2</span>});      <span class="tok-c">// {"a": 1, "b": 2}</span>
+
+<span class="tok-k">let</span> f = <span class="tok-k">fn</span> <span class="tok-f">fact</span>(n) {
+  <span class="tok-k">return</span> n &lt;= <span class="tok-n">1</span> ? <span class="tok-n">1</span> : n * fact(n - <span class="tok-n">1</span>);
+};
+print(f(<span class="tok-n">5</span>));                 <span class="tok-c">// 120</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">类表达式 · 访问器</div>
+<pre><span class="tok-k">let</span> Counter = <span class="tok-k">class</span> {
+  <span class="tok-f">init</span>() { <span class="tok-k">this</span>.n = <span class="tok-n">0</span>; }
+  <span class="tok-k">get</span> next() { <span class="tok-k">return</span> <span class="tok-k">this</span>.n += <span class="tok-n">1</span>; }
+};
+
+<span class="tok-k">class</span> <span class="tok-t">Scale</span> {
+  <span class="tok-k">static</span> <span class="tok-k">get</span> unit() { <span class="tok-k">return</span> <span class="tok-s">"C"</span>; }
+}
+print(Counter().next, Scale.unit);  <span class="tok-c">// 1 C</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">JSON · 标准库</div>
+<pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
+print(cfg.name, len(cfg.tags));
+print(toJson({ok: <span class="tok-k">true</span>, items: [<span class="tok-n">1</span>, <span class="tok-n">2</span>]}, <span class="tok-n">2</span>));</pre>
       </div>
 
     </div>
@@ -291,7 +324,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.61.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v1.65.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·

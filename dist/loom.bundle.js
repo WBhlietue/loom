@@ -76,6 +76,7 @@ const OP = Object.freeze({
   ADD_GLOBAL_IMM: 66,
   SUB_GLOBAL_IMM: 67,
   IN: 68,
+  MAP_SPREAD: 69,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -712,6 +713,22 @@ class Parser {
   parseClass() {
     const kw = this.advance();
     const name = this.expect('ident', undefined, 'class name');
+    const tail = this.parseClassTail();
+    return { type: 'ClassDecl', name: name.value, superclass: tail.superclass, methods: tail.methods, line: kw.line };
+  }
+
+  // Class expression: `class { ... }`, `class Named { ... }`, optionally with
+  // `extends`. The name is only used as the class's display name (it is not
+  // bound anywhere); `Class.name` returns it.
+  parseClassExpression() {
+    const kw = this.advance();
+    let name = null;
+    if (this.at('ident')) name = this.advance().value;
+    const tail = this.parseClassTail();
+    return { type: 'ClassExpr', name, superclass: tail.superclass, methods: tail.methods, line: kw.line };
+  }
+
+  parseClassTail() {
     let superclass = null;
     if (this.match('keyword', 'extends')) {
       superclass = this.parseExpression();
@@ -738,7 +755,7 @@ class Parser {
       methods.push({ name: m.value, params, body, line: m.line, isStatic, kind });
     }
     this.expect('op', '}', "'}'");
-    return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
+    return { superclass, methods };
   }
 
   parseImport() {
@@ -1229,9 +1246,14 @@ class Parser {
       }
       if (t.value === 'fn') {
         this.advance();
+        let name = null;
+        if (this.at('ident')) name = this.advance().value;
         const params = this.parseParams();
         const body = this.parseBlock();
-        return { type: 'FnExpr', params, body, line: t.line };
+        return { type: 'FnExpr', name, params, body, line: t.line };
+      }
+      if (t.value === 'class') {
+        return this.parseClassExpression();
       }
     }
     if (t.type === 'op' && t.value === '(') {
@@ -1272,7 +1294,12 @@ class Parser {
     const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
-        elements.push(this.parseExpression());
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          elements.push({ type: 'Spread', argument, line: argument.line });
+        } else {
+          elements.push(this.parseExpression());
+        }
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
           continue;
@@ -1289,6 +1316,15 @@ class Parser {
     const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          pairs.push({ spread: true, argument, line: argument.line });
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
         const keyTok = this.peek();
         let key;
         if (keyTok.type === 'string') {
@@ -1797,6 +1833,21 @@ function installBuiltins(vm) {
     return total;
   });
 
+  def('avg', 1, (vm, [list]) => {
+    toList(vm, list, 'avg');
+    if (list.length === 0) vm.fail('avg of empty list');
+    let total = 0;
+    for (const value of list) total += toNumber(vm, value, 'avg');
+    return total / list.length;
+  });
+
+  def('count', 2, (vm, [list, value]) => {
+    toList(vm, list, 'count');
+    let n = 0;
+    for (const item of list) if (equals(item, value)) n += 1;
+    return n;
+  });
+
   def('flatten', -1, (vm, args) => {
     if (args.length < 1 || args.length > 2) vm.fail('flatten expects 1 or 2 arguments');
     const list = toList(vm, args[0], 'flatten');
@@ -1914,6 +1965,40 @@ function installBuiltins(vm) {
     return value.slice(n);
   });
 
+  def('minBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'minBy');
+    if (!isCallable(keyFn)) vm.fail('minBy expects a function');
+    let best = null;
+    let bestKey = null;
+    let first = true;
+    for (let i = 0; i < list.length; i++) {
+      const key = vm.callValue(keyFn, [list[i], i]);
+      if (first || key < bestKey) {
+        best = list[i];
+        bestKey = key;
+        first = false;
+      }
+    }
+    return best;
+  });
+
+  def('maxBy', 2, (vm, [list, keyFn]) => {
+    toList(vm, list, 'maxBy');
+    if (!isCallable(keyFn)) vm.fail('maxBy expects a function');
+    let best = null;
+    let bestKey = null;
+    let first = true;
+    for (let i = 0; i < list.length; i++) {
+      const key = vm.callValue(keyFn, [list[i], i]);
+      if (first || key > bestKey) {
+        best = list[i];
+        bestKey = key;
+        first = false;
+      }
+    }
+    return best;
+  });
+
   def('merge', -1, (vm, args) => {
     if (args.length < 1) vm.fail('merge expects at least one map');
     const out = new Map();
@@ -1921,6 +2006,22 @@ function installBuiltins(vm) {
       if (!(map instanceof Map)) vm.fail(`merge expects maps, got ${typeName(map)}`);
       for (const [key, value] of map) out.set(key, value);
     }
+    return out;
+  });
+
+  def('mapValues', 2, (vm, [map, fn]) => {
+    if (!(map instanceof Map)) vm.fail(`mapValues expects a map, got ${typeName(map)}`);
+    if (!isCallable(fn)) vm.fail('mapValues expects a function');
+    const out = new Map();
+    for (const [key, value] of map) out.set(key, vm.callValue(fn, [value, key]));
+    return out;
+  });
+
+  def('mapKeys', 2, (vm, [map, fn]) => {
+    if (!(map instanceof Map)) vm.fail(`mapKeys expects a map, got ${typeName(map)}`);
+    if (!isCallable(fn)) vm.fail('mapKeys expects a function');
+    const out = new Map();
+    for (const [key, value] of map) out.set(vm.callValue(fn, [key, value]), value);
     return out;
   });
 
@@ -3012,7 +3113,19 @@ function compileClass(c, stmt) {
     c.emit(OP.NIL, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   }
+  compileClassValue(c, stmt);
+  if (isGlobal) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    c.emit(OP.SET_LOCAL, stmt.line, slot);
+    c.emit(OP.POP, stmt.line);
+  }
+}
 
+// Emits a class value (superclass, method/getter/setter maps and MAKE_CLASS)
+// and leaves it on the stack. Used by class declarations and class expressions.
+function compileClassValue(c, stmt) {
+  const className = stmt.name || 'anonymous';
   // `extends EXPR`: evaluate the superclass once into a hidden local named
   // `super` (a keyword, so user code cannot collide with it), which methods
   // capture as an upvalue.
@@ -3036,7 +3149,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.${method.name}`,
+      `${className}.${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3048,7 +3161,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.get ${method.name}`,
+      `${className}.get ${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3060,7 +3173,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.set ${method.name}`,
+      `${className}.set ${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3073,7 +3186,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.${method.name}`,
+      `${className}.${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3087,7 +3200,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.static get ${method.name}`,
+      `${className}.static get ${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3100,7 +3213,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.static set ${method.name}`,
+      `${className}.static set ${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -3108,15 +3221,7 @@ function compileClass(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
 
-  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
-
-  if (isGlobal) {
-    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
-  } else {
-    c.emit(OP.SET_LOCAL, stmt.line, slot);
-    c.emit(OP.POP, stmt.line);
-  }
-
+  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
 }
 
@@ -3633,17 +3738,50 @@ function compileExpr(c, node) {
       else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
       return;
     }
-    case 'ListLit':
-      for (const el of node.elements) compileExpr(c, el);
-      c.emit(OP.MAKE_LIST, node.line, node.elements.length);
-      return;
-    case 'MapLit':
-      for (const pair of node.pairs) {
-        compileExpr(c, pair.key);
-        compileExpr(c, pair.value);
+    case 'ListLit': {
+      const hasSpread = node.elements.some((el) => el.type === 'Spread');
+      if (!hasSpread) {
+        for (const el of node.elements) compileExpr(c, el);
+        c.emit(OP.MAKE_LIST, node.line, node.elements.length);
+        return;
       }
-      c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+      c.emit(OP.MAKE_LIST, node.line, 0);
+      for (const el of node.elements) {
+        if (el.type === 'Spread') {
+          compileExpr(c, el.argument);
+          c.emit(OP.LIST_SPREAD, el.line);
+        } else {
+          compileExpr(c, el);
+          c.emit(OP.LIST_APPEND, node.line);
+        }
+      }
       return;
+    }
+    case 'MapLit': {
+      const hasSpread = node.pairs.some((pair) => pair.spread === true);
+      if (!hasSpread) {
+        for (const pair of node.pairs) {
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+        }
+        c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+        return;
+      }
+      c.emit(OP.MAKE_MAP, node.line, 0);
+      for (const pair of node.pairs) {
+        if (pair.spread) {
+          compileExpr(c, pair.argument);
+          c.emit(OP.MAP_SPREAD, pair.line);
+        } else {
+          c.emit(OP.DUP, node.line);
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+          c.emit(OP.INDEX_SET, node.line);
+          c.emit(OP.POP, node.line);
+        }
+      }
+      return;
+    }
     case 'Unary':
       compileExpr(c, node.operand);
       if (node.op === '-') c.emit(OP.NEG, node.line);
@@ -3812,10 +3950,34 @@ function compileExpr(c, node) {
       c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
       return;
     case 'FnExpr': {
-      const fnChunk = compileFunction(c, node, '<anonymous>');
+      // A named function expression also binds its name in the current scope
+      // (so the function can call itself); the expression still yields the
+      // function value.
+      let slot = -1;
+      if (node.name && !isTopLevel(c)) {
+        slot = declareLocal(c, node.name, false, node.line);
+        // Create the cell before CLOSURE so the function can capture it as an
+        // upvalue (recursive calls read it later, after it is filled in).
+        c.emit(OP.NIL, node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, slot);
+      }
+      const fnChunk = compileFunction(c, node, node.name || '<anonymous>');
       c.emit(OP.CLOSURE, node.line, c.chunk.constant(fnChunk));
+      if (node.name) {
+        if (isTopLevel(c)) {
+          c.emit(OP.DUP, node.line);
+          c.emit(OP.DEFINE_GLOBAL, node.line, c.chunk.constant(node.name), 0);
+        } else {
+          c.emit(OP.DUP, node.line);
+          c.emit(OP.SET_LOCAL, node.line, slot);
+          c.emit(OP.POP, node.line);
+        }
+      }
       return;
     }
+    case 'ClassExpr':
+      compileClassValue(c, node);
+      return;
     default:
       throw new Error(`unknown expression type: ${node.type}`);
   }
@@ -4574,6 +4736,18 @@ class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.MAP_SPREAD: {
+          // `{...base, a: 1}`: merge the map on top of the stack into the map
+          // below it; later entries win.
+          const source = stack.pop();
+          const target = stack[stack.length - 1];
+          if (!(source instanceof Map)) {
+            this.fail(`map spread expects a map, got ${typeName(source)}`);
+          }
+          for (const [key, value] of source) target.set(key, value);
           break;
         }
 
