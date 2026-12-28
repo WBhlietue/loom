@@ -43,8 +43,9 @@ node tests/loom.mjs          # 用 Loom 自己写的自测（tests/loom/*.loom�
 node tests/cli.mjs           # 命令行与 REPL 的端到端测试（spawn bin/loom.mjs）
 node tests/playground.mjs
 
-# 基准测试
+# 基准测试（--repeat N 时取 N 次中的最好成绩，更稳定）
 node benchmarks/run.mjs
+node benchmarks/run.mjs --repeat 5
 
 # 覆盖率与模糊测试
 node tools/coverage.mjs
@@ -183,7 +184,7 @@ dunno/
 
 ```
 Loom test suite: 766 passed, 0 failed
-Loom modules:   29 passed, 0 failed
+Loom modules:   30 passed, 0 failed
 Loom examples:   23 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
 ```
@@ -199,6 +200,8 @@ Loom playground: 11/11 embedded examples ran successfully
 | `benchmarks/props.loom` | 50 万次映射属性读取 | ~0.18 s |
 | `benchmarks/concat.loom` | 20 万次字符串拼接 | ~0.02 s |
 | `benchmarks/native.loom` | 40 万次内置函数调用 | ~0.08 s |
+
+`node benchmarks/run.mjs --repeat N` 会让每个基准在全新的 VM 里跑 N 次并记录最好成绩（`results.json` 里带 `repeat` 字段），适合做优化前后的 A/B 对比；默认仍只跑一次。
 
 光线追踪：440×330、4 个球体 + 棋盘地面、阴影与一次反射，约 3 秒。
 

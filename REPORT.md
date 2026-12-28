@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.89.0** ｜ 766 条核心测试 + 30 条模块测试 + 29 条 CLI 测试 + 23 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.90.0** ｜ 766 条核心测试 + 30 条模块测试 + 29 条 CLI 测试 + 23 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -118,6 +118,7 @@
 | 1.87.0 | 内置 `instanceOf(value, Class)`（沿继承链判断实例，内置 92 → 93） | +12 → 757 |
 | 1.88.0 | `case 1, 2, 3:` 多值 case 标签（等价多个 case 共享语句，标签按序求值） | +9 → 766 |
 | 1.89.0 | 示例 `bank.loom`：类字段/静态计数/自定义 `str()`/`defer`/`instanceOf` 的账本 | 示例 22 → 23 |
+| 1.90.0 | 基准运行器 `--repeat N`（取最好成绩、`results.json` 记录 repeat）；README 模块测试数 29 → 30 | 工具增强 |
 
 ---
 
@@ -158,7 +159,7 @@
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 180 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
-| `benchmarks/run.mjs` | 9 个基准并写 `benchmarks/results.json` |
+| `benchmarks/run.mjs` | 9 个基准并写 `benchmarks/results.json`；`--repeat N` 取 N 次最好成绩（`results.json` 记录 `repeat`） |
 
 ---
 

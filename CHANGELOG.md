@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.90.0 — 2026-12-29
+
+### Added (tooling)
+
+- `benchmarks/run.mjs --repeat N`: run every benchmark N times in fresh VMs
+  and record the best (minimum) run time plus its output; `results.json` now
+  records `repeat`. Default remains a single run, so existing numbers are
+  unchanged. Useful for A/B comparisons (e.g. best of 5 for `concat`/`native`).
+- README: fixed the module test count in the sample output (29 → 30) and
+  documented `--repeat`; internals note added.
+
 ## 1.89.0 — 2026-12-29
 
 ### Added
