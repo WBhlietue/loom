@@ -1453,6 +1453,20 @@ checkError('break without a label cannot target a block', 'lbl: { break; }', "'b
 checkError('continue cannot target a block label', 'lbl: { continue lbl; }', "'continue' cannot target block label 'lbl'");
 checkError('continue without a label skips blocks', 'lbl: { continue; }', "'continue' outside of a loop");
 
+// ------------------------------------------- at/first/last (2.15)
+
+check('at indexes lists with negative indices', 'print(at([10, 20, 30], 1), at([10, 20, 30], -1), at([10, 20, 30], -3));', '20 30 10\n');
+check('at returns nil out of range', 'print(at([10], 5), at([10], -5));', 'nil nil\n');
+check('at indexes strings', 'print(at("abc", 1), at("abc", -1), at("", 0));', 'b c nil\n');
+check('first and last on lists and strings', 'print(first([1, 2, 3]), last([1, 2, 3]), first("abc"), last("abc"));', '1 3 a c\n');
+check('first and last on empty values', 'print(first([]), last([]), first(""), last(""));', 'nil nil nil nil\n');
+check('at composes with further indexing', 'print(at([[1, 2], [3, 4]], -1)[0]);', '3\n');
+checkError('at expects an integer index', 'at([1], 1.5);', 'at expects an integer index');
+checkError('at expects a numeric index', 'at([1], "x");', 'at expects a number, got string');
+checkError('at expects a list or string', 'at(1, 0);', 'at expects a list or string, got number');
+checkError('first expects a list or string', 'first(1);', 'first expects a list or string, got number');
+checkError('last expects a list or string', 'last({});', 'last expects a list or string, got map');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

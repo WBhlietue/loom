@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.15.0 — 2026-12-29
+
+### Added
+
+- **`at(x, i)`**: list/string element by index with **negative indices** from
+  the end (`at([1, 2, 3], -1)` → 3); out of range returns `nil`; the index
+  must be an integer.
+- **`first(x)` / `last(x)`**: first/last element of a list or string (`nil`
+  when empty).
+  - Builtins: 98 → **101**.
+- 11 new core tests (now 941) and 1 new self-test assertion.
+- Docs: stdlib table rows, internals note.
+
 ## 2.14.0 — 2026-12-29
 
 ### Added
