@@ -106,6 +106,8 @@ class Chunk {
 
 命名导入 `import { a, b } from "路径";` 编译为 `IMPORT` 后用隐藏局部变量暂存导出映射，再逐个 `GET_LOCAL; CONST "a"; INDEX_GET;` 取出并声明绑定（模块顶层成为局部变量，主脚本顶层成为全局变量）；`export { a, b };` 不产生指令，编译时把已有的顶层局部槽加入 `c.exports`，模块末尾统一构造导出映射。缺失的命名导出取出 `nil`；导出不存在的名字或重复导出在编译期报错。
 
+重导出：`export { a } from "路径";` 像命名导入一样 `IMPORT` 后逐个取出，但取出的值放进隐藏局部槽并加入 `c.exports`（导出时再写入映射）；`export * from "路径";` 把导入的模块映射存进隐藏局部槽并记录到 `c.reexportSlots`，模块末尾在 `MAKE_MAP` 之后对每个槽发射 `GET_LOCAL; MAP_MERGE`。`MAP_MERGE` 只补充目标映射里还没有的键，因此显式导出优先于 `export *`，多个 `export *` 之间先出现的优先。
+
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 
 `show()` 是 `print`/`str`/字符串拼接使用的字符串化函数：字符串原样输出，列表与映射里的字符串用 `JSON.stringify` 加引号，函数显示为 `<fn name>`。`repr()` 用于嵌套元素。
@@ -128,6 +130,7 @@ class Chunk {
 | `CALL_SPREAD a` | 固定实参个数 | 弹出参数列表并展开成实参后调用（`...expr` 调用） |
 | `LIST_APPEND` | | 把栈顶值追加到其下方的列表（构建参数列表） |
 | `LIST_SPREAD` | | 把栈顶列表/字符串的元素追加到其下方的列表 |
+| `MAP_MERGE` | | 把栈顶映射合并到其下方的映射（不覆盖已有键；`export *` 使用） |
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |

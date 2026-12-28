@@ -69,6 +69,7 @@ const OP = Object.freeze({
   CALL_SPREAD: 59,
   LIST_APPEND: 60,
   LIST_SPREAD: 61,
+  MAP_MERGE: 62,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -727,6 +728,16 @@ class Parser {
 
   parseExport() {
     const kw = this.advance();
+    if (this.match('op', '*')) {
+      const fromTok = this.peek();
+      if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+        this.error("expected 'from' after export *", fromTok);
+      }
+      this.advance();
+      const pathTok = this.expect('string', undefined, 'module path string');
+      this.expectSemi();
+      return { type: 'ExportAll', specifier: pathTok.value, line: kw.line };
+    }
     if (this.at('op', '{')) {
       this.advance();
       const names = [];
@@ -742,6 +753,12 @@ class Parser {
         }
       }
       this.expect('op', '}', "'}'");
+      if (this.at('ident', 'from')) {
+        this.advance();
+        const pathTok = this.expect('string', undefined, 'module path string');
+        this.expectSemi();
+        return { type: 'ExportFrom', specifier: pathTok.value, names, line: kw.line };
+      }
       this.expectSemi();
       return { type: 'ExportList', names, line: kw.line };
     }
@@ -2210,6 +2227,7 @@ class FuncCompiler {
     this.moduleBase = parent ? parent.moduleBase : null;
     this.moduleRoot = false;
     this.exports = [];
+    this.reexportSlots = [];
     this.tempCounter = 0;
   }
 
@@ -2285,6 +2303,10 @@ function compileModuleToChunk(program, options = {}) {
     c.emit(OP.GET_LOCAL, lastLine, exp.slot);
   }
   c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
+  for (const slot of c.reexportSlots) {
+    c.emit(OP.GET_LOCAL, lastLine, slot);
+    c.emit(OP.MAP_MERGE, lastLine);
+  }
   c.emit(OP.RETURN, lastLine);
   return optimizeChunk(c.chunk);
 }
@@ -2422,6 +2444,12 @@ function compileStmt(c, stmt) {
       return;
     case 'ExportList':
       compileExportList(c, stmt);
+      return;
+    case 'ExportFrom':
+      compileExportFrom(c, stmt);
+      return;
+    case 'ExportAll':
+      compileExportAll(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -2762,6 +2790,46 @@ function compileExportList(c, stmt) {
     }
     c.exports.push({ name, slot: local.slot });
   }
+}
+
+function compileExportFrom(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempSlot = declareLocal(c, `$reimport${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  for (const name of stmt.names) {
+    if (c.exports.some((e) => e.name === name)) {
+      syntaxError(`duplicate export '${name}'`, stmt.line);
+    }
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
+    c.emit(OP.INDEX_GET, stmt.line);
+    const slot = declareLocal(c, `$reexport${c.tempCounter++}`, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+    c.exports.push({ name, slot });
+  }
+}
+
+function compileExportAll(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const slot = declareLocal(c, `$reexportall${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  c.reexportSlots.push(slot);
 }
 
 function compileExport(c, stmt) {
@@ -3899,6 +3967,20 @@ class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.MAP_MERGE: {
+          // Merge the map on top of the stack into the map below it, keeping
+          // existing keys (explicit exports win over `export *`).
+          const source = stack.pop();
+          const target = stack[stack.length - 1];
+          if (!(source instanceof Map)) {
+            this.fail(`export * expects a module map, got ${typeName(source)}`);
+          }
+          for (const [key, value] of source) {
+            if (!target.has(key)) target.set(key, value);
+          }
           break;
         }
 

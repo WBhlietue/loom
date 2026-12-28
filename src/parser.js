@@ -302,6 +302,16 @@ class Parser {
 
   parseExport() {
     const kw = this.advance();
+    if (this.match('op', '*')) {
+      const fromTok = this.peek();
+      if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+        this.error("expected 'from' after export *", fromTok);
+      }
+      this.advance();
+      const pathTok = this.expect('string', undefined, 'module path string');
+      this.expectSemi();
+      return { type: 'ExportAll', specifier: pathTok.value, line: kw.line };
+    }
     if (this.at('op', '{')) {
       this.advance();
       const names = [];
@@ -317,6 +327,12 @@ class Parser {
         }
       }
       this.expect('op', '}', "'}'");
+      if (this.at('ident', 'from')) {
+        this.advance();
+        const pathTok = this.expect('string', undefined, 'module path string');
+        this.expectSemi();
+        return { type: 'ExportFrom', specifier: pathTok.value, names, line: kw.line };
+      }
       this.expectSemi();
       return { type: 'ExportList', names, line: kw.line };
     }

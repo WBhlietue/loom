@@ -1,0 +1,5 @@
+// Explicit export wins over `export *`.
+import { MAX } from "./star-extra.loom";
+
+export * from "./shapes.loom";
+export { MAX };

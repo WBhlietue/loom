@@ -46,6 +46,7 @@ class FuncCompiler {
     this.moduleBase = parent ? parent.moduleBase : null;
     this.moduleRoot = false;
     this.exports = [];
+    this.reexportSlots = [];
     this.tempCounter = 0;
   }
 
@@ -121,6 +122,10 @@ export function compileModuleToChunk(program, options = {}) {
     c.emit(OP.GET_LOCAL, lastLine, exp.slot);
   }
   c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
+  for (const slot of c.reexportSlots) {
+    c.emit(OP.GET_LOCAL, lastLine, slot);
+    c.emit(OP.MAP_MERGE, lastLine);
+  }
   c.emit(OP.RETURN, lastLine);
   return optimizeChunk(c.chunk);
 }
@@ -258,6 +263,12 @@ function compileStmt(c, stmt) {
       return;
     case 'ExportList':
       compileExportList(c, stmt);
+      return;
+    case 'ExportFrom':
+      compileExportFrom(c, stmt);
+      return;
+    case 'ExportAll':
+      compileExportAll(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -598,6 +609,46 @@ function compileExportList(c, stmt) {
     }
     c.exports.push({ name, slot: local.slot });
   }
+}
+
+function compileExportFrom(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempSlot = declareLocal(c, `$reimport${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  for (const name of stmt.names) {
+    if (c.exports.some((e) => e.name === name)) {
+      syntaxError(`duplicate export '${name}'`, stmt.line);
+    }
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
+    c.emit(OP.INDEX_GET, stmt.line);
+    const slot = declareLocal(c, `$reexport${c.tempCounter++}`, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+    c.exports.push({ name, slot });
+  }
+}
+
+function compileExportAll(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const slot = declareLocal(c, `$reexportall${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  c.reexportSlots.push(slot);
 }
 
 function compileExport(c, stmt) {

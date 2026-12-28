@@ -1,0 +1,2 @@
+// Re-exports everything from shapes.loom with `export * from`.
+export * from "./shapes.loom";

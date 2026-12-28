@@ -4,6 +4,30 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.32.0 — 2026-12-28
+
+### Added
+
+- **Re-exports**:
+  - `export { a, b } from "./mod.loom";` re-exports selected names;
+  - `export * from "./mod.loom";` re-exports every name of another module.
+  - Explicit exports (declarations, `export { ... }`, `export { ... } from`)
+    win over `export *`; among several `export *`, the first wins.
+  - Re-exports are only allowed at module top level; missing names read as
+    `nil`, matching named imports.
+- New opcode `MAP_MERGE` (63 total) merges a module map into the export map
+  without overwriting existing keys.
+- 5 new module tests (now 18) with fixtures `reexport-all.loom`,
+  `reexport-named.loom`, `reexport-override.loom`, `star-extra.loom`,
+  `reexport-main.loom`.
+
+### Changed
+
+- Parser: `export * from "..."` and `export { ... } from "..."`.
+- Compiler: `ExportAll` records a hidden slot merged at module end;
+  `ExportFrom` materialises values into hidden locals.
+- Docs: modules section, grammar, internals (opcode table + paragraph).
+
 ## 1.31.0 — 2026-12-28
 
 ### Added

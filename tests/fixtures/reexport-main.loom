@@ -1,0 +1,7 @@
+import { square, cube, MAX } from "./reexport-all.loom";
+import { doubleSquare } from "./reexport-named.loom";
+
+print(square(4));
+print(cube(3));
+print(MAX);
+print(doubleSquare(5));

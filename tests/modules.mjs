@@ -191,6 +191,42 @@ checkThrows(
   'export outside module error',
 );
 
+// --------------------------------------------------------- re-exports
+
+check('export * re-exports every name', () => runFixture('reexport-main.loom'), '16\n27\n100\n50\n');
+
+check(
+  'explicit export wins over export *',
+  () => runProgram(
+    'import { MAX } from "./reexport-override.loom";\nprint(MAX);\n',
+    path.join(fixtures, 'inline-reexport-override.loom'),
+  ),
+  '7\n',
+);
+
+check(
+  'export * from a module with no exports is empty',
+  () => runProgram(
+    'import { helper } from "./star-extra.loom";\nprint(helper);\n',
+    path.join(fixtures, 'inline-star-missing.loom'),
+  ),
+  'nil\n',
+);
+
+checkThrows(
+  'export * outside a module is rejected',
+  () => compileSource('export * from "./shapes.loom";\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export * outside module error',
+);
+
+checkThrows(
+  'export from outside a module is rejected',
+  () => compileSource('export { square } from "./shapes.loom";\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export from outside module error',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

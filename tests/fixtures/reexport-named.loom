@@ -1,0 +1,9 @@
+// Named re-export plus a locally defined function.
+import { square } from "./shapes.loom";
+
+fn doubleSquare(x) {
+  return square(x) * 2;
+}
+
+export { doubleSquare };
+export { MAX, cube } from "./shapes.loom";

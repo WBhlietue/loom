@@ -569,6 +569,20 @@ export class VM {
           break;
         }
 
+        case OP.MAP_MERGE: {
+          // Merge the map on top of the stack into the map below it, keeping
+          // existing keys (explicit exports win over `export *`).
+          const source = stack.pop();
+          const target = stack[stack.length - 1];
+          if (!(source instanceof Map)) {
+            this.fail(`export * expects a module map, got ${typeName(source)}`);
+          }
+          for (const [key, value] of source) {
+            if (!target.has(key)) target.set(key, value);
+          }
+          break;
+        }
+
         case OP.MAKE_CLASS: {
           const statics = stack.pop();
           const methods = stack.pop();
