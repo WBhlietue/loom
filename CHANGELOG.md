@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.57.0 — 2026-12-29
+
+### Added
+
+- `examples/heap.loom`: a binary min-heap (`heapPush`, `heapPop`, `heapSort`)
+  plus a priority-queue demo. Output: heapsort `[1, 2, 3, 5, 7, 8, 9]`, the
+  next task priority `1` and the task order
+  `answer mail -> fix bug -> write docs -> deploy`. Example count is now 36;
+  golden output added.
+
 ## 2.56.0 — 2026-12-29
 
 ### Added

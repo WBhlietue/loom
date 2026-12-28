@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 14933,
-    "executed": 13884,
-    "percent": 92.9752896270006
+    "total": 15269,
+    "executed": 14216,
+    "percent": 93.10367411094374
   },
   "results": [
     {
@@ -416,6 +416,34 @@
           "name": "hex",
           "total": 48,
           "covered": 44
+        }
+      ]
+    },
+    {
+      "file": "examples\\heap.loom",
+      "total": 336,
+      "executed": 332,
+      "percent": 98.80952380952381,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 101,
+          "covered": 101
+        },
+        {
+          "name": "heapPush",
+          "total": 63,
+          "covered": 63
+        },
+        {
+          "name": "heapPop",
+          "total": 122,
+          "covered": 120
+        },
+        {
+          "name": "heapSort",
+          "total": 50,
+          "covered": 48
         }
       ]
     },

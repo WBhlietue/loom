@@ -1,0 +1,58 @@
+// A binary min-heap: push/pop/peek, heapsort, and a priority queue demo.
+
+fn heapPush(heap, value) {
+  push(heap, value);
+  let i = len(heap) - 1;
+  while (i > 0) {
+    let parent = floor((i - 1) / 2);
+    if (heap[parent] <= heap[i]) break;
+    let tmp = heap[parent];
+    heap[parent] = heap[i];
+    heap[i] = tmp;
+    i = parent;
+  }
+}
+
+fn heapPop(heap) {
+  let top = heap[0];
+  let last = pop(heap);
+  if (len(heap) > 0) {
+    heap[0] = last;
+    let i = 0;
+    while (true) {
+      let left = 2 * i + 1;
+      let right = left + 1;
+      let smallest = i;
+      if (left < len(heap) and heap[left] < heap[smallest]) smallest = left;
+      if (right < len(heap) and heap[right] < heap[smallest]) smallest = right;
+      if (smallest == i) break;
+      let tmp = heap[i];
+      heap[i] = heap[smallest];
+      heap[smallest] = tmp;
+      i = smallest;
+    }
+  }
+  return top;
+}
+
+fn heapSort(values) {
+  let heap = [];
+  for (value in values) heapPush(heap, value);
+  let out = [];
+  while (len(heap) > 0) push(out, heapPop(heap));
+  return out;
+}
+
+print("heapsort: " + str(heapSort([5, 3, 8, 1, 9, 2, 7])));
+
+let priorities = [4, 2, 5, 1];
+let names = {4: "write docs", 2: "fix bug", 5: "deploy", 1: "answer mail"};
+let queue = [];
+for (priority in priorities) heapPush(queue, priority);
+print("next task priority: " + str(queue[0]));
+
+let order = [];
+while (len(queue) > 0) {
+  push(order, names[heapPop(queue)]);
+}
+print("task order: " + join(order, " -> "));
