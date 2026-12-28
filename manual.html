@@ -163,6 +163,13 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
   <span class="tok-k">for</span> (<span class="tok-k">let</span> j = <span class="tok-n">0</span>; j &lt; <span class="tok-n">3</span>; j += <span class="tok-n">1</span>) {
     <span class="tok-k">if</span> (j == <span class="tok-n">1</span>) <span class="tok-k">continue</span> outer;
   }
+}
+
+<span class="tok-c">// 标签也可以加在块上：break 跳到块结束处</span>
+<span class="tok-t">blk</span>: {
+  print(<span class="tok-s">"before"</span>);
+  <span class="tok-k">break</span> blk;
+  print(<span class="tok-s">"unreachable"</span>);
 }</pre>
 
   <h3>运算符</h3>
