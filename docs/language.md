@@ -225,6 +225,19 @@ let compose = fn(f, g) { return fn(x) { return f(g(x)); }; };
 - 函数是一等值，可以存进变量、列表、映射，可以作为参数与返回值。
 - 函数体作用域中的 `let`/`const` 与参数同级。
 - **实参多于形参时多余的实参被忽略**（这让高阶函数可以把 `(元素, 下标)` 一起传给只声明了一个参数的函数）；实参少于形参是运行时错误。
+- **默认参数**：形参可以写成 `name = expr`。调用时没有提供该实参就求值默认表达式（每次调用都重新求值），否则不求值。默认表达式可以引用更靠前的形参，方法里也可以引用 `this`。必需参数的数量决定了最少实参个数；必需参数写在默认参数后面时，前面的默认参数就无法省略（调用仍要求足够实参）。`f.arity` 返回形参总数（含带默认值的）。
+
+```loom
+fn greet(name, greeting = "Hello", suffix = "!") {
+  return greeting + ", " + name + suffix;
+}
+print(greet("Loom"));                 // Hello, Loom!
+print(greet("Loom", "Hi"));           // Hi, Loom!
+
+class Box {
+  init(size, label = "box") { this.size = size; this.label = label; }
+}
+```
 - 递归：顶层 `fn` 与局部 `fn` 都支持自递归，也支持同一作用域内已声明函数的相互递归。
 - 匿名递归可以写成 `let f = fn(n) { ... f(n - 1) ... };`，因为局部变量单元在初始化表达式求值前就已创建。
 - 闭包指向函数的 `name` 和 `arity` 属性可读，例如 `f.arity`。
@@ -456,7 +469,8 @@ fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' (IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';' ;
 exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
-params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
+params     = '(' (param (',' param)* ','?)? ')' ;
+param      = IDENT ('=' expr)? ;
 block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
 body       = block | statement ;

@@ -65,6 +65,7 @@ const OP = Object.freeze({
   GET_METHOD: 55,
   ITER_PAIR: 56,
   CALL_TAIL: 57,
+  ARG_COUNT: 58,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -712,7 +713,9 @@ class Parser {
     if (!this.at('op', ')')) {
       for (;;) {
         const p = this.expect('ident', undefined, 'parameter name');
-        params.push(p.value);
+        let defaultValue = null;
+        if (this.match('op', '=')) defaultValue = this.parseExpression();
+        params.push({ name: p.value, default: defaultValue });
         if (this.match('op', ',')) {
           if (this.at('op', ')')) break;
           continue;
@@ -1938,6 +1941,8 @@ class Chunk {
     this.constants = [];
     this.upvalues = []; // { name, isLocal, index, isConst }
     this.arity = 0;
+    this.minArity = 0; // parameters without defaults (plus hidden `this`)
+    this.paramOffset = 0; // 1 for methods, which receive `this` first
     this.maxLocals = 0;
   }
 
@@ -2337,19 +2342,45 @@ function compileFnDecl(c, stmt) {
 
 function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
-  f.chunk.arity = node.params.length + (options.thisName ? 1 : 0);
+  const offset = options.thisName ? 1 : 0;
+  const params = node.params;
+
+  let lastRequired = -1;
+  for (let i = 0; i < params.length; i++) {
+    if (params[i].default === null) lastRequired = i;
+  }
+  f.chunk.arity = params.length + offset;
+  f.chunk.minArity = offset + lastRequired + 1;
+  f.chunk.paramOffset = offset;
 
   if (options.thisName) {
     f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
   }
 
-  for (const p of node.params) {
+  for (const p of params) {
     for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
-      if (f.locals[i].name === p) syntaxError(`duplicate parameter '${p}'`, node.line);
+      if (f.locals[i].name === p.name) syntaxError(`duplicate parameter '${p.name}'`, node.line);
     }
-    f.locals.push({ name: p, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
+    f.locals.push({ name: p.name, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
+  }
+
+  // Default-parameter prologue. `argc > offset + i` means the caller supplied
+  // parameter i; otherwise evaluate the default expression (which may refer to
+  // earlier parameters or `this`) and store it into the parameter's cell.
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    if (p.default === null) continue;
+    const slot = offset + i;
+    f.emit(OP.ARG_COUNT, node.line);
+    f.emit(OP.CONST, node.line, f.chunk.constant(offset + i));
+    f.emit(OP.GT, node.line);
+    const skip = f.emit(OP.JUMP_IF_TRUE, node.line, 0);
+    compileExpr(f, p.default);
+    f.emit(OP.SET_LOCAL, node.line, slot);
+    f.emit(OP.POP, node.line);
+    f.chunk.code[skip].a = f.chunk.code.length;
   }
 
   for (const s of node.body.body) compileStmt(f, s);
@@ -2947,6 +2978,7 @@ class VM {
     this.frames.push({
       closure,
       ip: 0,
+      argc: 0,
       locals: new Array(chunk.maxLocals),
       stackBase: this.stack.length,
       handlers: [],
@@ -2968,23 +3000,31 @@ class VM {
     if (fn instanceof LoomClass) return this.instantiate(fn, args);
     if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
-      if (args.length < fn.chunk.arity) {
-        this.fail(`'${fn.chunk.name}' expects ${fn.chunk.arity} argument(s) but got ${args.length}`);
-      }
+      if (args.length < fn.chunk.minArity) this.arityError(fn.chunk, args.length);
       if (args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
       if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
       const frame = {
         closure: fn,
         ip: 0,
+        argc: args.length,
         locals: new Array(fn.chunk.maxLocals),
         stackBase: this.stack.length,
         handlers: [],
       };
-      for (let i = 0; i < args.length; i++) frame.locals[i] = { value: args[i] };
+      for (let i = 0; i < fn.chunk.arity; i++) {
+        frame.locals[i] = { value: i < args.length ? args[i] : null };
+      }
       this.frames.push(frame);
       return this.runLoop(this.frames.length - 1);
     }
     this.fail(`cannot call value of type ${typeName(fn)}`);
+  }
+
+  arityError(chunk, argc) {
+    const expected = chunk.minArity === chunk.arity
+      ? `${chunk.arity} argument(s)`
+      : `at least ${chunk.minArity} argument(s)`;
+    this.fail(`'${chunk.name}' expects ${expected} but got ${argc}`);
   }
 
   callNative(fn, args) {
@@ -3211,21 +3251,21 @@ class VM {
             stack.push(this.callValue(callee.closure, [callee.self, ...args]));
           } else if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
-            if (argc < calleeChunk.arity) {
-              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
-            }
+            if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
             if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
             // Arguments are copied straight into cells: no temporary array.
-            // Extra arguments are ignored, missing ones were rejected above.
+            // Extra arguments are ignored; missing ones become nil cells and
+            // default-parameter prologues fill them in if needed.
             const next = {
               closure: callee,
               ip: 0,
+              argc,
               locals: new Array(calleeChunk.maxLocals),
               stackBase: base - 1,
               handlers: [],
             };
             for (let i = 0; i < calleeChunk.arity; i++) {
-              next.locals[i] = { value: stack[base + i] };
+              next.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
             stack.length = base - 1;
             this.frames.push(next);
@@ -3237,6 +3277,10 @@ class VM {
           break;
         }
 
+        case OP.ARG_COUNT:
+          stack.push(frame.argc);
+          break;
+
         case OP.CALL_TAIL: {
           const argc = ins.a;
           const base = stack.length - argc;
@@ -3244,16 +3288,15 @@ class VM {
 
           if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
-            if (argc < calleeChunk.arity) {
-              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
-            }
+            if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
             // Proper tail call: reuse this frame for the callee.
             frame.closure = callee;
             frame.ip = 0;
+            frame.argc = argc;
             frame.locals = new Array(calleeChunk.maxLocals);
             frame.handlers = [];
             for (let i = 0; i < calleeChunk.arity; i++) {
-              frame.locals[i] = { value: stack[base + i] };
+              frame.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
             stack.length = frame.stackBase;
             chunk = calleeChunk;

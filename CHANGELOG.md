@@ -4,6 +4,29 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.19.0 — 2026-12-28
+
+### Added
+
+- **Default parameter values**: `fn f(a, b = 2)` / methods / lambdas.
+  - Defaults are evaluated at call time (each call) only when the argument was
+    omitted; they may reference earlier parameters and `this`.
+  - The minimum argument count is derived from the last parameter without a
+    default (`minArity`); `arity` still reports the total parameter count.
+  - New opcode `ARG_COUNT` (59 opcodes total); frames carry `argc`; chunks
+    carry `minArity` and `paramOffset` (1 for methods, which receive `this`).
+  - Missing arguments become `nil` cells and the compiler-generated prologue
+    fills in defaults.
+- 12 new tests; the suite is now 291 tests.
+
+### Changed
+
+- `parseParams()` returns `{ name, default }` objects; call sites
+  (`CALL`, `CALL_TAIL`, `callValue`) fill unpassed parameters with `nil` after
+  checking `minArity`.
+- Docs: functions section + grammar (`param = IDENT ('=' expr)?`);
+  internals section 8.2 describes the prologue.
+
 ## 1.18.0 — 2026-12-28
 
 ### Changed (performance)

@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.18.0** ｜ 279 条核心测试 + 9 条模块测试 + 14 个黄金示例 + 9 个演练场示例，全部通过
+> 当前版本：**1.19.0** ｜ 291 条核心测试 + 9 条模块测试 + 14 个黄金示例 + 9 个演练场示例，全部通过
 
 ---
 
@@ -10,7 +10,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**73 个工程文件、约 9,290 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**58 条字节码指令**、**61 个内置函数**、**25 个 `.loom` 源文件**、**4,000+ 行核心实现**。
+最终的量化规模：**73 个工程文件、约 9,290 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**59 条字节码指令**、**61 个内置函数**、**25 个 `.loom` 源文件**、**4,000+ 行核心实现**。
 
 ---
 
@@ -45,6 +45,7 @@
 | 1.16.0 | `examples/regex.loom`：用 Loom 写的正则引擎（回溯匹配、字符类、分组、量词、锚点） | 示例 13 → 14 |
 | 1.17.0 | 尾调用优化（`CALL_TAIL`），尾递归/互递归不再增长调用栈；新增 `tailrec` 基准 | +11 → 275 |
 | 1.18.0 | 全局变量改为单元并缓存于指令（`GET_GLOBAL`/`SET_GLOBAL`），`const` 变成单元标志 | +4 → 279 |
+| 1.19.0 | 默认参数（`ARG_COUNT`、`minArity`、`paramOffset`），默认表达式可为调用时求值 | +12 → 291 |
 
 ---
 
@@ -77,7 +78,7 @@
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 随机生成程序并执行、随机 token 汤喂给编译器、随机算术表达式对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
-| `tests/run.mjs` | 279 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 291 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 14 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 9 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 9 个内嵌示例 |
@@ -88,7 +89,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 279 passed, 0 failed
+Loom test suite: 291 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 Loom examples:  14 passed, 0 failed
 Loom playground: 9/9 embedded examples ran successfully
@@ -152,7 +153,7 @@ Coverage: 5698/6319 executed instructions (90.2%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 279 passed, 0 failed
+node tests/run.mjs          # 291 passed, 0 failed
 node tests/modules.mjs      # 9 passed, 0 failed
 node tests/examples.mjs     # 13 passed, 0 failed
 node tests/playground.mjs   # 9/9 embedded examples
@@ -185,7 +186,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 命令行 `bin/` | 1 个文件，约 225 行 |
 | 基准 `benchmarks/` | 4 个文件，约 65 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 73 个文件，约 9,290 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 58 / 61 / 26 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 59 / 61 / 26 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 114 KB |
 | git 提交 | 17 次（v1.0.0 → v1.15.0） |
 
@@ -204,4 +205,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 279 条测试、9 条模块测试、14 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 291 条测试、9 条模块测试、14 个黄金示例、9 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

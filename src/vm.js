@@ -60,6 +60,7 @@ export class VM {
     this.frames.push({
       closure,
       ip: 0,
+      argc: 0,
       locals: new Array(chunk.maxLocals),
       stackBase: this.stack.length,
       handlers: [],
@@ -81,23 +82,31 @@ export class VM {
     if (fn instanceof LoomClass) return this.instantiate(fn, args);
     if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
-      if (args.length < fn.chunk.arity) {
-        this.fail(`'${fn.chunk.name}' expects ${fn.chunk.arity} argument(s) but got ${args.length}`);
-      }
+      if (args.length < fn.chunk.minArity) this.arityError(fn.chunk, args.length);
       if (args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
       if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
       const frame = {
         closure: fn,
         ip: 0,
+        argc: args.length,
         locals: new Array(fn.chunk.maxLocals),
         stackBase: this.stack.length,
         handlers: [],
       };
-      for (let i = 0; i < args.length; i++) frame.locals[i] = { value: args[i] };
+      for (let i = 0; i < fn.chunk.arity; i++) {
+        frame.locals[i] = { value: i < args.length ? args[i] : null };
+      }
       this.frames.push(frame);
       return this.runLoop(this.frames.length - 1);
     }
     this.fail(`cannot call value of type ${typeName(fn)}`);
+  }
+
+  arityError(chunk, argc) {
+    const expected = chunk.minArity === chunk.arity
+      ? `${chunk.arity} argument(s)`
+      : `at least ${chunk.minArity} argument(s)`;
+    this.fail(`'${chunk.name}' expects ${expected} but got ${argc}`);
   }
 
   callNative(fn, args) {
@@ -324,21 +333,21 @@ export class VM {
             stack.push(this.callValue(callee.closure, [callee.self, ...args]));
           } else if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
-            if (argc < calleeChunk.arity) {
-              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
-            }
+            if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
             if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
             // Arguments are copied straight into cells: no temporary array.
-            // Extra arguments are ignored, missing ones were rejected above.
+            // Extra arguments are ignored; missing ones become nil cells and
+            // default-parameter prologues fill them in if needed.
             const next = {
               closure: callee,
               ip: 0,
+              argc,
               locals: new Array(calleeChunk.maxLocals),
               stackBase: base - 1,
               handlers: [],
             };
             for (let i = 0; i < calleeChunk.arity; i++) {
-              next.locals[i] = { value: stack[base + i] };
+              next.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
             stack.length = base - 1;
             this.frames.push(next);
@@ -350,6 +359,10 @@ export class VM {
           break;
         }
 
+        case OP.ARG_COUNT:
+          stack.push(frame.argc);
+          break;
+
         case OP.CALL_TAIL: {
           const argc = ins.a;
           const base = stack.length - argc;
@@ -357,16 +370,15 @@ export class VM {
 
           if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
-            if (argc < calleeChunk.arity) {
-              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
-            }
+            if (argc < calleeChunk.minArity) this.arityError(calleeChunk, argc);
             // Proper tail call: reuse this frame for the callee.
             frame.closure = callee;
             frame.ip = 0;
+            frame.argc = argc;
             frame.locals = new Array(calleeChunk.maxLocals);
             frame.handlers = [];
             for (let i = 0; i < calleeChunk.arity; i++) {
-              frame.locals[i] = { value: stack[base + i] };
+              frame.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
             stack.length = frame.stackBase;
             chunk = calleeChunk;

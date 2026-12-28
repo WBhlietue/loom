@@ -118,6 +118,7 @@ class Chunk {
 | `CLOSURE a` | 函数原型常量下标 | 收集 upvalue 单元，压入新闭包 |
 | `CALL a` | 实参个数 | 弹出被调者与实参，调用并压入返回值 |
 | `CALL_TAIL a` | 实参个数 | 尾调用：闭包直接复用当前帧；其他可调用值调用后按 `RETURN` 处理 |
+| `ARG_COUNT` | | 压入当前帧实际收到的实参个数（默认参数序言使用） |
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
@@ -260,6 +261,10 @@ const upvalues = proto.upvalues.map((u) =>
 ### 8.1 尾调用
 
 编译器在 `return f(args)` 且 `handlerDepth === 0`、`finallyStack` 为空时发射 `CALL_TAIL` 而不是 `CALL` + `RETURN`。运行时如果是闭包，VM 把当前帧就地"换绑"：`frame.closure = callee`、`frame.ip = 0`、重建 `locals`、清空 `handlers`，把实参单元装进去，操作数栈截断到原来的 `stackBase`，然后继续循环。帧数不增长，因此尾递归（包括互递归）不会触发 `maxFrames` 的栈溢出。非闭包（原生函数、类、绑定方法）直接调用得到结果后走与 `RETURN` 相同的返回路径。限制：在 `try`/`catch` 内或 `finally` 之前的 `return f(x)` 不做尾调用优化，因为异常需要被处理器接住、finally 需要执行；被优化掉的帧也不会出现在错误回溯里。
+
+### 8.2 默认参数
+
+每个 chunk 记录 `arity`（形参总数）、`minArity`（从后往前最后一个无默认值的形参之前的数量，加上方法的隐藏 `this`）和 `paramOffset`（方法为 1）。帧额外保存 `argc`（实际传入的实参个数）；调用时只校验 `argc >= minArity`，缺少的形参先填成 `nil` 单元。编译器在函数体一开始生成默认参数序言：对每个带默认值的形参发射 `ARG_COUNT; CONST (offset + i); GT; JUMP_IF_TRUE skip`，未被提供时编译并求值默认表达式、写入对应参数单元。因为序言在函数体的局部作用域里编译，默认表达式可以引用前面的形参和 `this`，并且每次调用都会重新求值。`CALL`、`CALL_TAIL`、`callValue` 三处创建帧时都会设置 `argc`，方法调用（`BoundMethod` 会把 `self` 放在实参前）通过 `paramOffset` 对齐。
 
 ## 9. 性能
 

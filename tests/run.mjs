@@ -576,6 +576,21 @@ checkError('global const assignment', 'const c = 1; c += 1;', 'constant');
   }
 }
 
+// ---------------------------------------------------- default parameters (1.19)
+
+check('default parameter basic', 'fn f(a, b = 2) { return a + b; } print(f(1)); print(f(1, 5));', '3\n6\n');
+check('default parameter from earlier param', 'fn f(a, b = a * 2, c = b + 1) { return [a, b, c]; } print(f(3)); print(f(1, 10));', '[3, 6, 7]\n[1, 10, 11]\n');
+check('default parameter last', 'fn f(a = 1, b = 2) { return a * 10 + b; } print(f()); print(f(5)); print(f(5, 6));', '12\n52\n56\n');
+check('default parameter required after default', 'fn f(a = 1, b) { return a + b; } print(f(2, 3));', '5\n');
+checkError('required after default needs arg', 'fn f(a = 1, b) { return a + b; } f(2);', 'expects 2');
+check('default parameter in method', 'class A { init(x, y = 10) { this.v = x + y; } } print(A(1).v); print(A(1, 2).v);', '11\n3\n');
+check('default parameter references this', 'class A { init() { this.base = 5; } add(x, y = this.base) { return x + y; } } print(A().add(2));', '7\n');
+check('default parameter evaluated per call', 'let n = 0; fn next() { n += 1; return n; } fn f(x = next()) { return x; } print(f(), f(), f(9), n);', '1 2 9 2\n');
+check('default parameter not evaluated when supplied', 'let n = 0; fn next() { n += 1; return n; } fn f(x = next()) { return x; } print(f(7), n);', '7 0\n');
+check('default parameter with tail call', 'fn f(a, b = 10) { if (a <= 0) return b; return f(a - 1, b + 1); } print(f(3));', '13\n');
+check('default parameter arity property', 'fn f(a, b = 2) { return a; } print(f.arity);', '2\n');
+check('default parameter in closure', 'fn make(base = 5) { return fn(x = base) { return x; }; } print(make()(), make()(9));', '5 9\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -18,6 +18,8 @@ export class Chunk {
     this.constants = [];
     this.upvalues = []; // { name, isLocal, index, isConst }
     this.arity = 0;
+    this.minArity = 0; // parameters without defaults (plus hidden `this`)
+    this.paramOffset = 0; // 1 for methods, which receive `this` first
     this.maxLocals = 0;
   }
 
@@ -417,19 +419,45 @@ function compileFnDecl(c, stmt) {
 
 function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
-  f.chunk.arity = node.params.length + (options.thisName ? 1 : 0);
+  const offset = options.thisName ? 1 : 0;
+  const params = node.params;
+
+  let lastRequired = -1;
+  for (let i = 0; i < params.length; i++) {
+    if (params[i].default === null) lastRequired = i;
+  }
+  f.chunk.arity = params.length + offset;
+  f.chunk.minArity = offset + lastRequired + 1;
+  f.chunk.paramOffset = offset;
 
   if (options.thisName) {
     f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
   }
 
-  for (const p of node.params) {
+  for (const p of params) {
     for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
-      if (f.locals[i].name === p) syntaxError(`duplicate parameter '${p}'`, node.line);
+      if (f.locals[i].name === p.name) syntaxError(`duplicate parameter '${p.name}'`, node.line);
     }
-    f.locals.push({ name: p, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
+    f.locals.push({ name: p.name, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
     if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
+  }
+
+  // Default-parameter prologue. `argc > offset + i` means the caller supplied
+  // parameter i; otherwise evaluate the default expression (which may refer to
+  // earlier parameters or `this`) and store it into the parameter's cell.
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    if (p.default === null) continue;
+    const slot = offset + i;
+    f.emit(OP.ARG_COUNT, node.line);
+    f.emit(OP.CONST, node.line, f.chunk.constant(offset + i));
+    f.emit(OP.GT, node.line);
+    const skip = f.emit(OP.JUMP_IF_TRUE, node.line, 0);
+    compileExpr(f, p.default);
+    f.emit(OP.SET_LOCAL, node.line, slot);
+    f.emit(OP.POP, node.line);
+    f.chunk.code[skip].a = f.chunk.code.length;
   }
 
   for (const s of node.body.body) compileStmt(f, s);

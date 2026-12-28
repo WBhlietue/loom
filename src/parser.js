@@ -292,7 +292,9 @@ class Parser {
     if (!this.at('op', ')')) {
       for (;;) {
         const p = this.expect('ident', undefined, 'parameter name');
-        params.push(p.value);
+        let defaultValue = null;
+        if (this.match('op', '=')) defaultValue = this.parseExpression();
+        params.push({ name: p.value, default: defaultValue });
         if (this.match('op', ',')) {
           if (this.at('op', ')')) break;
           continue;
