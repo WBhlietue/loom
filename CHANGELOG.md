@@ -17,6 +17,15 @@ version.
 - 10 new core tests (now 1013); the old "bad spec" test now uses `{:z}`.
 - Docs: `format` row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.32.0: stats (1013 tests), the manual
+  `format` bullet lists `{:x}`/`{:04x}`/`{:.2f}`, the landing-page format card
+  adds `format("{:04x}", 255)` and `format("{:.2f}", 3.14159)`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (163 files / ~20,940 lines / 190
+  commits).
+
 ## 2.31.0 — 2026-12-29
 
 ### Added
