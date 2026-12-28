@@ -707,7 +707,7 @@ print(square(4));                      // 16
 print(MAX);                            // 100
 ```
 
-- 语法：`import "路径" as 名字;`、`import * as 名字 from "路径";`（命名空间导入）、`import { 名字, ... } from "路径";`、`import { 名字 as 别名 } from "路径";`（命名导入别名）、`import 名字 from "路径";`（默认导入）、`import 名字, { 名字, ... } from "路径";`（默认 + 命名一起导入）；`export let/const/fn/class ...`、`export { 名字, ... };`、`export { 名字 as 别名 };`、`export default 表达式;`、`export * as 名字 from "路径";`（重导出命名空间）。
+- 语法：`import "路径" as 名字;`、`import "路径";`（副作用导入：只求值模块、不绑定名字）、`import * as 名字 from "路径";`（命名空间导入）、`import { 名字, ... } from "路径";`、`import { 名字 as 别名 } from "路径";`（命名导入别名）、`import 名字 from "路径";`（默认导入）、`import 名字, { 名字, ... } from "路径";`（默认 + 命名一起导入）；`export let/const/fn/class ...`、`export { 名字, ... };`、`export { 名字 as 别名 };`、`export default 表达式;`、`export * as 名字 from "路径";`（重导出命名空间）。
 - 路径相对于**当前文件**；命令行里可以省略 `.loom` 扩展名。导入绑定就是一个普通的映射（map），因此 `math.add(...)` 就是映射属性访问。`import "路径" as 名字` 与 `import * as 名字 from "路径"` 绑定的是导出映射的**副本**（修改它不会影响模块本身或其他导入者）；默认导出在副本的 `"default"` 键下，可以用 `名字.default` 读取。
 - 模块在**自己的局部作用域**里执行：模块顶层的 `let`/`fn`/`class` 是模块的局部变量，不会污染导入者，也不会与其他模块冲突。模块可以继续导入其他模块。
 - `export` 只能出现在模块顶层。声明式导出只能导出 `let`/`const`/`fn`/`class` 声明；`export { 名字, ... }` 可以导出之前已经声明的模块顶层局部变量，导出不存在的名字或重复导出会在编译期报错。`import { 名字 } from ...` 中如果模块没有导出这个名字，绑定为 `nil`。
@@ -876,6 +876,7 @@ methodDecl = 'static'? IDENT params block
            | 'static'? 'set' IDENT '(' IDENT ')' block
            | 'static'? IDENT '=' expr ';' ;
 importStmt = 'import' STRING 'as' IDENT ';'
+           | 'import' STRING ';'
            | 'import' '*' 'as' IDENT 'from' STRING ';'
            | 'import' '{' ((IDENT | 'default') ('as' IDENT)? (',' (IDENT | 'default') ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';'

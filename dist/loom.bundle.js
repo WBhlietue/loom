@@ -867,6 +867,20 @@ class Parser {
 
   parseImport() {
     const kw = this.advance();
+    if (this.at('string')) {
+      const pathTok = this.advance();
+      const asTok = this.peek();
+      if (!(asTok.type === 'ident' && asTok.value === 'as')) {
+        // `import "./mod.loom";` — evaluate the module for its side effects.
+        this.expectSemi();
+        return { type: 'ImportSideEffect', specifier: pathTok.value, line: kw.line };
+      }
+      // `import "./mod.loom" as name;` — the namespace object.
+      this.advance();
+      const name = this.expect('ident', undefined, 'import binding name');
+      this.expectSemi();
+      return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+    }
     if (this.at('op', '*')) {
       // `import * as name from "./mod.loom";` — the namespace object.
       this.advance();
@@ -3442,6 +3456,9 @@ function compileStmt(c, stmt) {
     case 'ImportDefaultNamed':
       compileImportDefaultNamed(c, stmt);
       return;
+    case 'ImportSideEffect':
+      compileImportSideEffect(c, stmt);
+      return;
     case 'ExportAllAs':
       compileExportAllAs(c, stmt);
       return;
@@ -4019,6 +4036,17 @@ function compileClassValue(c, stmt) {
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
+}
+
+function compileImportSideEffect(c, stmt) {
+  // `import "./mod.loom";`: evaluate the module and drop its exports map.
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  c.emit(OP.POP, stmt.line);
 }
 
 function compileImport(c, stmt) {

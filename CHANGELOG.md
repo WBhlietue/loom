@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.38.0 — 2026-12-29
+
+### Added
+
+- **Side-effect imports**: `import "./setup.loom";` evaluates the module
+  without binding a name (the exports map is dropped). The module cache still
+  applies, so importing it twice runs it once; `import "./mod.loom" as name;`
+  keeps working as the namespace form.
+- 3 new module tests (now 46) and 2 new fixtures.
+- Docs: modules section, grammar (`importStmt`), internals note.
+
 ## 2.37.0 — 2026-12-29
 
 ### Added

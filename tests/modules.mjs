@@ -415,6 +415,26 @@ checkThrows(
   'duplicate default alias error',
 );
 
+// ------------------------------------------------- side-effect imports
+
+check(
+  'side-effect import evaluates the module',
+  () => runProgram('import "./side-effect.loom";\nprint("after");\n', path.join(fixtures, 'inline-side-effect.loom')),
+  'side effect ran\nafter\n',
+);
+
+check(
+  'side-effect import is cached (runs once)',
+  () => runProgram('import "./side-effect.loom";\nimport "./side-effect.loom";\nprint("after");\n', path.join(fixtures, 'inline-side-effect.loom')),
+  'side effect ran\nafter\n',
+);
+
+check(
+  'the `as` spelling still binds a namespace',
+  () => runProgram('import "./math.loom" as m;\nprint(m.add(2, 3));\n', path.join(fixtures, 'inline-ns-as.loom')),
+  'math module loaded\n5\n',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

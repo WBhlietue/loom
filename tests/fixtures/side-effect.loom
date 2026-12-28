@@ -1,0 +1,2 @@
+print("side effect ran");
+export let marker = 1;

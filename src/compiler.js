@@ -273,6 +273,9 @@ function compileStmt(c, stmt) {
     case 'ImportDefaultNamed':
       compileImportDefaultNamed(c, stmt);
       return;
+    case 'ImportSideEffect':
+      compileImportSideEffect(c, stmt);
+      return;
     case 'ExportAllAs':
       compileExportAllAs(c, stmt);
       return;
@@ -850,6 +853,17 @@ function compileClassValue(c, stmt) {
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
+}
+
+function compileImportSideEffect(c, stmt) {
+  // `import "./mod.loom";`: evaluate the module and drop its exports map.
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  c.emit(OP.POP, stmt.line);
 }
 
 function compileImport(c, stmt) {

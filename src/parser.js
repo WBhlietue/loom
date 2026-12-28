@@ -381,6 +381,20 @@ class Parser {
 
   parseImport() {
     const kw = this.advance();
+    if (this.at('string')) {
+      const pathTok = this.advance();
+      const asTok = this.peek();
+      if (!(asTok.type === 'ident' && asTok.value === 'as')) {
+        // `import "./mod.loom";` — evaluate the module for its side effects.
+        this.expectSemi();
+        return { type: 'ImportSideEffect', specifier: pathTok.value, line: kw.line };
+      }
+      // `import "./mod.loom" as name;` — the namespace object.
+      this.advance();
+      const name = this.expect('ident', undefined, 'import binding name');
+      this.expectSemi();
+      return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+    }
     if (this.at('op', '*')) {
       // `import * as name from "./mod.loom";` — the namespace object.
       this.advance();
