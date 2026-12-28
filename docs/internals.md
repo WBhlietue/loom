@@ -101,7 +101,7 @@ class Chunk {
 
 继承：`class B extends A` 编译时把父类表达式的值存进一个隐藏局部变量 `super`（关键字，用户无法取名冲突），方法闭包把它作为 upvalue 捕获；`MAKE_CLASS` 从栈上取父类值并挂到 `LoomClass.superclass`。`findMethod()` 沿父类链查找方法；`LoomClass` 在构造时算出自己的构造器（没有 `init` 就继承父类的）。`super(...)` 与 `super.m(...)` 在编译时被特殊处理：先取隐藏的 `super` 值，用 `GET_METHOD` 指令在类值上按名字查方法（不经过 `.name` 这类通用属性逻辑），再把 `this` 作为第一个实参调用；父类没有 `init` 时 `GET_METHOD` 返回一个空操作。类的 `.name` 属性仍由 `GET_PROP` 提供，普通类方法访问则返回未绑定闭包。
 
-静态方法：类声明把方法分成实例方法表与静态方法表两个 `Map` 依次压栈（父类值、实例表、静态表），`MAKE_CLASS` 依次弹出并保存到 `LoomClass.staticMethods`。静态方法是不带隐藏 `this` 参数的普通闭包；`GET_PROP` 在类值上先查静态方法（`findStatic` 沿父类链），再查实例方法（供 `super` 使用），最后才报错。实例的 `GET_PROP` 只查字段与实例方法，所以实例上访问静态方法会失败。
+静态方法：类声明把方法分成实例方法表与静态方法表两个 `Map` 依次压栈（父类值、实例表、静态表），`MAKE_CLASS` 依次弹出并保存到 `LoomClass.staticMethods`。静态方法是不带隐藏 `this` 参数的普通闭包；`GET_PROP` 在类值上先查静态方法（`findStatic` 沿父类链），再查实例方法（供 `super` 使用），最后才报错。实例的 `GET_PROP` 只查字段与实例方法，所以实例上访问静态方法会失败。类表达式与类声明共用 `compileClassValue()`：它把父类、各方法表和 `MAKE_CLASS` 编好并把类值留在栈顶；类声明随后把它存进全局或局部，类表达式则直接作为表达式的值。匿名类的名字用 `"anonymous"`，命名类表达式的名字只用于 `LoomClass.name`，不会在作用域中绑定。
 
 实例还带一个 `methodCache`（`Map<名字, BoundMethod>`）：第一次取 `obj.m` 时沿父类链查到方法闭包并生成绑定方法，之后直接复用同一个对象。因此 `a.m == a.m` 为真，反复调用方法不再每轮分配绑定对象。用 `setProp`/`INDEX_SET` 写入同名字段时会删除对应缓存项，字段优先于方法的规则不变（字段一旦存在就遮蔽方法，`del` 掉字段后方法重新可见）。绑定方法缓存的收益在方法密集的单对象循环里比较明显；`benchmarks/methods.loom` 的 best-of-5 从 ~291 ms 降到 ~284 ms（同一台机器噪声约 ±10%，所以这个数字只作参考）。
 

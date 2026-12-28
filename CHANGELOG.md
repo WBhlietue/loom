@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.62.0 — 2026-12-29
+
+### Added
+
+- **Class expressions**: `class { ... }`, `class Named { ... }` and
+  `class extends Base { ... }` can be used anywhere an expression is allowed
+  (assigned to a variable, passed as an argument, stored in a list, returned
+  from a function). The optional name is only the display name (`C.name`);
+  anonymous classes are named `"anonymous"`; the name is not bound in scope.
+  - Implementation: `parseClassTail()` is shared by declarations and
+    expressions; `compileClassValue()` emits the class value and leaves it on
+    the stack, `compileClass()` stores it, `compileExpr` handles `ClassExpr`.
+- 8 new core tests (now 528) and 2 new self-test assertions.
+
+### Changed
+
+- Docs: "类表达式" section with examples, grammar (`classExpr`), internals
+  note about `compileClassValue()`.
+
 ## 1.61.0 — 2026-12-29
 
 ### Added (GitHub Pages)

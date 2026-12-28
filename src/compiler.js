@@ -593,7 +593,19 @@ function compileClass(c, stmt) {
     c.emit(OP.NIL, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   }
+  compileClassValue(c, stmt);
+  if (isGlobal) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    c.emit(OP.SET_LOCAL, stmt.line, slot);
+    c.emit(OP.POP, stmt.line);
+  }
+}
 
+// Emits a class value (superclass, method/getter/setter maps and MAKE_CLASS)
+// and leaves it on the stack. Used by class declarations and class expressions.
+function compileClassValue(c, stmt) {
+  const className = stmt.name || 'anonymous';
   // `extends EXPR`: evaluate the superclass once into a hidden local named
   // `super` (a keyword, so user code cannot collide with it), which methods
   // capture as an upvalue.
@@ -617,7 +629,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.${method.name}`,
+      `${className}.${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -629,7 +641,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.get ${method.name}`,
+      `${className}.get ${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -641,7 +653,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.set ${method.name}`,
+      `${className}.set ${method.name}`,
       { thisName: 'this' },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -654,7 +666,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.${method.name}`,
+      `${className}.${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -668,7 +680,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.static get ${method.name}`,
+      `${className}.static get ${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -681,7 +693,7 @@ function compileClass(c, stmt) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
-      `${stmt.name}.static set ${method.name}`,
+      `${className}.static set ${method.name}`,
       {},
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
@@ -689,15 +701,7 @@ function compileClass(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
 
-  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
-
-  if (isGlobal) {
-    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
-  } else {
-    c.emit(OP.SET_LOCAL, stmt.line, slot);
-    c.emit(OP.POP, stmt.line);
-  }
-
+  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
 }
 
@@ -1397,6 +1401,9 @@ function compileExpr(c, node) {
       c.emit(OP.CLOSURE, node.line, c.chunk.constant(fnChunk));
       return;
     }
+    case 'ClassExpr':
+      compileClassValue(c, node);
+      return;
     default:
       throw new Error(`unknown expression type: ${node.type}`);
   }

@@ -490,6 +490,28 @@ print(Vec.zero().x);       // 0
 - 实例上不能访问静态方法（`A().s()` 会报没有这个属性）。静态方法和实例方法可以同名，互不影响。
 - 构造器 `init` 始终是实例方法；静态方法里可以调用 `A(...)` 创建实例。
 
+### 类表达式
+
+类也可以写成表达式：`class { ... }`、`class 名字 { ... }`、`class extends 父类 { ... }`。它返回一个类值，可以赋给变量、作为参数传递、放进列表，或从函数里返回。表达式里的名字只用作类的显示名（`C.name`），不会在作用域里绑定（要引用它就把类赋给变量）；匿名类的 `name` 是 `"anonymous"`。
+
+```loom
+let Shape = class {
+  init(name) { this.name = name; }
+  area() { return 0; }
+};
+
+fn makeCounterClass() {
+  return class {
+    init() { this.n = 0; }
+    bump() { this.n += 1; return this.n; }
+  };
+}
+
+let Counter = makeCounterClass();
+print(Counter().bump(), Shape("s").name);  // 1 s
+print((class Named { }).name);              // Named
+```
+
 ### 访问器（getter / setter）
 
 - 类体里可以写 `get 名字() { ... }` 和 `set 名字(值) { ... }`。读取 `obj.名字` 时调用 getter（`this` 绑定到该实例），写入 `obj.名字 = v` 时调用 setter。
@@ -742,11 +764,12 @@ assignOp   = '=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|=' | '^=' | '<<='
 args       = (arg (',' arg)* ','?)? ;
 arg        = '...'? expr ;
 primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | 'super' | IDENT
-           | '(' expr ')' | listLit | mapLit | fnExpr ;
+           | '(' expr ')' | listLit | mapLit | fnExpr | classExpr ;
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;
 mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
 mapEntry   = IDENT (':' expr)? | (KEYWORD | STRING | NUMBER) ':' expr ;
 fnExpr     = 'fn' params block ;
+classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 ```
 
 （语法中的语句分号在输入末尾可省略；这里省略了这条便利规则。）

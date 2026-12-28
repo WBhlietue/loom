@@ -922,6 +922,17 @@ check('static getter wins over static method of same name', 'class C { static ge
 checkError('setting unknown class property still fails', 'class C { } C.x = 1;', 'cannot set property');
 checkError('static getter with parameters is rejected', 'class C { static get x(a) { return 1; } }', 'getter must have no parameters');
 
+// ------------------------------------------- class expressions (1.62)
+
+check('anonymous class expression', 'let C = class { init(v) { this.v = v; } get() { return this.v; } }; print(C(3).get());', '3\n');
+check('named class expression display name', 'let C = class Named { }; print(C.name);', 'Named\n');
+check('anonymous class expression name', 'let C = class { }; print(C.name);', 'anonymous\n');
+check('class expression with extends', 'let A = class { m() { return 1; } }; let B = class extends A { }; print(B().m());', '1\n');
+check('class expression returned from function', 'fn make() { return class { m() { return 42; } }; } print(make()().m());', '42\n');
+check('class expression in list', 'let cs = [class { m() { return 1; } }, class { m() { return 2; } }]; print(cs[0]().m(), cs[1]().m());', '1 2\n');
+check('class expression with getters and statics', 'let C = class { init(n) { this._n = n; } get n() { return this._n; } static zero() { return C(0); } }; print(C.zero().n, C(5).n);', '0 5\n');
+checkError('class expression name is not bound', 'let C = class Named { }; print(Named);', 'undefined variable');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

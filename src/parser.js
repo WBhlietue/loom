@@ -280,6 +280,22 @@ class Parser {
   parseClass() {
     const kw = this.advance();
     const name = this.expect('ident', undefined, 'class name');
+    const tail = this.parseClassTail();
+    return { type: 'ClassDecl', name: name.value, superclass: tail.superclass, methods: tail.methods, line: kw.line };
+  }
+
+  // Class expression: `class { ... }`, `class Named { ... }`, optionally with
+  // `extends`. The name is only used as the class's display name (it is not
+  // bound anywhere); `Class.name` returns it.
+  parseClassExpression() {
+    const kw = this.advance();
+    let name = null;
+    if (this.at('ident')) name = this.advance().value;
+    const tail = this.parseClassTail();
+    return { type: 'ClassExpr', name, superclass: tail.superclass, methods: tail.methods, line: kw.line };
+  }
+
+  parseClassTail() {
     let superclass = null;
     if (this.match('keyword', 'extends')) {
       superclass = this.parseExpression();
@@ -306,7 +322,7 @@ class Parser {
       methods.push({ name: m.value, params, body, line: m.line, isStatic, kind });
     }
     this.expect('op', '}', "'}'");
-    return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
+    return { superclass, methods };
   }
 
   parseImport() {
@@ -800,6 +816,9 @@ class Parser {
         const params = this.parseParams();
         const body = this.parseBlock();
         return { type: 'FnExpr', params, body, line: t.line };
+      }
+      if (t.value === 'class') {
+        return this.parseClassExpression();
       }
     }
     if (t.type === 'op' && t.value === '(') {

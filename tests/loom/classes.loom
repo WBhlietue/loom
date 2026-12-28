@@ -189,3 +189,11 @@ class Scale {
 Scale.unit = "F";
 assert(Scale.unit == "F", "static accessor");
 
+let Anon = class {
+  m() {
+    return 7;
+  }
+};
+assert(Anon().m() == 7, "class expression");
+assert((class Named { }).name == "Named", "named class expression");
+
