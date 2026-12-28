@@ -17,6 +17,15 @@ version.
 - 4 new module tests (now 39), 1 new fixture (`both.loom`).
 - Docs: module syntax bullet + grammar, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.8.0: stats (39 module tests, 41
+  fixtures), the manual module example now shows
+  `import cube2, { MAX as LIMIT } from "./shapes.loom"`, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (147 files / ~19,240 lines / 142
+  commits).
+
 ## 2.7.0 — 2026-12-29
 
 ### Added
