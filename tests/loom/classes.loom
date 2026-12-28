@@ -217,3 +217,11 @@ class BaseCheck { }
 class SubCheck extends BaseCheck { }
 assert(instanceOf(SubCheck(), BaseCheck) and !instanceOf(BaseCheck(), SubCheck), "instanceOf");
 
+class Iterable {
+  init(n) { this.n = n; }
+  iter() { return range(this.n); }
+}
+let iterSum = 0;
+for (let x in Iterable(4)) iterSum += x;
+assert(iterSum == 6, "custom iterable");
+

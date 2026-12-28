@@ -1258,6 +1258,20 @@ checkError('format with an unknown placeholder', 'format("{x}", 1);', "format: u
 checkError('format expects a string template', 'format(1);', 'format expects a string as its first argument');
 checkError('format expects at least one argument', 'format();', 'format expects at least 1 argument');
 
+// ------------------------------------------- custom iterables (1.93)
+
+check('for-in over an instance with iter()', 'class Range { init(n) { this.n = n; } iter() { let out = []; for (let i = 0; i < this.n; i += 1) push(out, i); return out; } } let sum = 0; for (let x in Range(4)) sum += x; print(sum);', '6\n');
+check('custom iterable with the plain for-in form', 'class Range { init(n) { this.n = n; } iter() { let out = []; for (let i = 0; i < this.n; i += 1) push(out, i); return out; } } for (x in Range(3)) print(x);', '0\n1\n2\n');
+check('custom iterable with two loop variables', 'class Range { init(n) { this.n = n; } iter() { let out = []; for (let i = 0; i < this.n; i += 1) push(out, i); return out; } } for (i, x in Range(3)) print(i, x);', '0 0\n1 1\n2 2\n');
+check('iter() may return a string', 'class S { iter() { return "abc"; } } for (ch in S()) print(ch);', 'a\nb\nc\n');
+check('iter() is called once per loop', 'let calls = 0; class C { iter() { calls += 1; return [1, 2]; } } for (x in C()) { } print(calls);', '1\n');
+check('iter() may return a map (iterates keys)', 'class M { iter() { return {a: 1, b: 2}; } } let out = []; for (k in M()) push(out, k); print(out);', '["a", "b"]\n');
+check('iter() errors propagate', 'class B { iter() { error("no iter"); } } try { for (x in B()) { } } catch (e) { print("caught " + e); }', 'caught no iter\n');
+checkError('iter() result must be iterable', 'class N { iter() { return 42; } } for (x in N()) { }', 'has no length');
+check('iter() sees instance fields', 'class Two { init(a, b) { this.a = a; this.b = b; } iter() { return [this.a, this.b]; } } let out = []; for (v in Two(3, 4)) push(out, v); print(out);', '[3, 4]\n');
+check('plain lists and maps still iterate', 'for (x in [1, 2]) print(x); for (k in {a: 1}) print(k);', '1\n2\na\n');
+check('iter() with a class expression', 'let R = class { iter() { return [7, 8]; } }; let out = []; for (v in R()) push(out, v); print(out);', '[7, 8]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

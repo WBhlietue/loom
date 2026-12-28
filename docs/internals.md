@@ -140,6 +140,7 @@ class Chunk {
 | `LIST_REST` | 起始下标 | 弹出列表/字符串，压入从该下标起的切片（解构模式的 `...rest`） |
 | `MAP_REST` | 排除键数组常量下标 | 弹出映射，压入不含这些键的新映射（映射模式的 `...rest`） |
 | `RUN_DEFERS` | | 弹出 `defer` 列表，按后进先出顺序调用其中的闭包（函数退出时执行） |
+| `ITER_PREP` | | 弹出值；若它是类上带 `iter` 方法的实例，就压入 `callValue(iter, [实例])` 的结果，否则原样压回（自定义可迭代对象） |
 | `MAP_MERGE` | | 把栈顶映射合并到其下方的映射（不覆盖已有键；`export *` 使用） |
 | `MAP_SPREAD` | | 把栈顶映射合并到其下方的映射（覆盖已有键；映射字面量 `{...base, a: 1}` 使用，后写优先） |
 | `IN` | | 弹出 `needle` 与 `haystack`，压入成员测试结果（映射键/实例字段/列表结构相等/字符串子串） |
@@ -221,6 +222,7 @@ class Chunk {
 - 多值 case 标签：`parseSwitch` 把一个 `case` 后的逗号列表都推进同一个 case 的 `tests` 数组（与 `case 1: case 2:` 等价），`compileSwitch` 本来就按 `tests` 依次生成“判别式 == 标签”的比较与 `JUMP_IF_TRUE`，所以不需要新的编译或运行时支持；匹配成功后仍走原有的贯穿逻辑。
 - 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。
 - 带声明的 for-in：`parseFor` 用 `isDeclaredForIn()` 往前扫描（跳过 `[...]`/`{...}`/`(...)` 里的 token，遇到顶层的 `=` 或 `;` 就判定为 C 风格）来区分 `for (let x in ...)` 与 `for (let x = 0; ...)`；前者生成带 `isConst` 的 `ForIn` 节点，`compileForIn` 用 `declareLocal(..., isConst)` 与 `emitPatternChildren(..., isConst)` 声明循环变量，其余流程不变。
+- 自定义可迭代对象：`compileForIn` 在求值完被迭代表达式后、存入隐藏的 `$iter` 单元前发一条 `ITER_PREP`。`ITER_PREP` 检查值是否为实例且其类（沿继承链）有 `iter` 方法，有就调用一次并压入返回值；之后的 `LEN`/`ITER_GET`/`ITER_PAIR` 完全不变，所以列表、字符串、映射、实例（字段）与自定义 `iter()` 共用同一套循环代码。
 - 自定义字符串表示：`VM.stringify(value)` 对实例先查类上的 `str` 方法（沿继承链），有就 `callValue(method, [实例])` 并要求返回字符串，否则回退到 `show(value)`。`print`、`str`、`error` 与 `add()` 的字符串拼接路径都走它；`show`/`repr` 本身不调用用户代码，所以容器内部的实例仍显示为 `<instance 类名>`。
 - defer：`compileFunction` 先用 `hasDefer()` 扫一遍函数体（跳过嵌套函数/类的函数体），如果存在 `defer` 就声明一个隐藏列表局部（`MAKE_LIST 0; DECLARE_LOCAL`），把整个函数体包进一个合成的 `try/finally`（AST 上与普通 `try...finally` 相同，走同一套 `compileTryFinally` 与 `finallyStack` 内联机制），`finally` 体只有一条 `GET_LOCAL 列表; RUN_DEFERS`。每个 `defer expr;` 编译为 `GET_LOCAL 列表; CLOSURE(零参闭包，函数体是表达式语句); LIST_APPEND`，也就是把“退出时求值”的闭包压进列表。这样正常完成、`return`、`break`/`continue` 穿过 try、以及异常向外传播时都会经过这段 finally；`RUN_DEFERS` 倒序调用闭包。顶层（根 chunk）没有 `deferSlot`，写 `defer` 会在编译期报错。
 - 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET_SOFT; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。嵌套的列表/映射模式会为每一层再建一个隐藏局部并递归；`INDEX_GET_SOFT` 让缺失的列表元素返回 `nil` 而不是越界错误。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。带默认值的元素（`[a, b = 5] = ...`）在读出值后做 `DUP; CONST nil; EQ; JUMP_IF_FALSE keep; POP; <默认表达式>; keep:`，然后照常写回目标；默认值的目标本身也可以是嵌套模式或变量。

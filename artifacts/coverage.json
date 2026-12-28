@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 10101,
-    "executed": 9185,
-    "percent": 90.93159093159093
+    "total": 10164,
+    "executed": 9245,
+    "percent": 90.95828414010232
   },
   "results": [
     {
@@ -70,9 +70,9 @@
     },
     {
       "file": "examples\\brainfuck.loom",
-      "total": 357,
-      "executed": 332,
-      "percent": 92.99719887955182,
+      "total": 360,
+      "executed": 335,
+      "percent": 93.05555555555556,
       "chunks": [
         {
           "name": "<main>",
@@ -81,21 +81,21 @@
         },
         {
           "name": "runBrainfuck",
-          "total": 320,
-          "covered": 295
+          "total": 323,
+          "covered": 298
         }
       ]
     },
     {
       "file": "examples\\calc.loom",
-      "total": 385,
-      "executed": 345,
-      "percent": 89.6103896103896,
+      "total": 386,
+      "executed": 346,
+      "percent": 89.63730569948186,
       "chunks": [
         {
           "name": "<main>",
-          "total": 69,
-          "covered": 66
+          "total": 70,
+          "covered": 67
         },
         {
           "name": "tokenize",
@@ -214,32 +214,32 @@
     },
     {
       "file": "examples\\dijkstra.loom",
-      "total": 253,
-      "executed": 248,
-      "percent": 98.02371541501977,
+      "total": 257,
+      "executed": 252,
+      "percent": 98.0544747081712,
       "chunks": [
         {
           "name": "<main>",
-          "total": 81,
-          "covered": 79
+          "total": 82,
+          "covered": 80
         },
         {
           "name": "dijkstra",
-          "total": 172,
-          "covered": 169
+          "total": 175,
+          "covered": 172
         }
       ]
     },
     {
       "file": "examples\\fib.loom",
-      "total": 136,
-      "executed": 130,
-      "percent": 95.58823529411765,
+      "total": 137,
+      "executed": 131,
+      "percent": 95.62043795620438,
       "chunks": [
         {
           "name": "<main>",
-          "total": 47,
-          "covered": 47
+          "total": 48,
+          "covered": 48
         },
         {
           "name": "fibonacci",
@@ -260,32 +260,32 @@
     },
     {
       "file": "examples\\fizzbuzz.loom",
-      "total": 60,
-      "executed": 60,
+      "total": 61,
+      "executed": 61,
       "percent": 100,
       "chunks": [
         {
           "name": "<main>",
-          "total": 60,
-          "covered": 60
+          "total": 61,
+          "covered": 61
         }
       ]
     },
     {
       "file": "examples\\hash.loom",
-      "total": 213,
-      "executed": 207,
-      "percent": 97.1830985915493,
+      "total": 217,
+      "executed": 211,
+      "percent": 97.23502304147466,
       "chunks": [
         {
           "name": "<main>",
-          "total": 128,
-          "covered": 128
+          "total": 131,
+          "covered": 131
         },
         {
           "name": "djb2",
-          "total": 37,
-          "covered": 35
+          "total": 38,
+          "covered": 36
         },
         {
           "name": "hex",
@@ -296,9 +296,9 @@
     },
     {
       "file": "examples\\json.loom",
-      "total": 969,
+      "total": 970,
       "executed": 717,
-      "percent": 73.9938080495356,
+      "percent": 73.91752577319588,
       "chunks": [
         {
           "name": "<main>",
@@ -337,7 +337,7 @@
         },
         {
           "name": "<anonymous>",
-          "total": 231,
+          "total": 232,
           "covered": 122
         },
         {
@@ -364,19 +364,19 @@
     },
     {
       "file": "examples\\life.loom",
-      "total": 407,
-      "executed": 401,
-      "percent": 98.52579852579852,
+      "total": 416,
+      "executed": 410,
+      "percent": 98.5576923076923,
       "chunks": [
         {
           "name": "<main>",
-          "total": 81,
-          "covered": 81
+          "total": 82,
+          "covered": 82
         },
         {
           "name": "blank",
-          "total": 58,
-          "covered": 56
+          "total": 60,
+          "covered": 58
         },
         {
           "name": "setCell",
@@ -385,26 +385,26 @@
         },
         {
           "name": "neighbours",
-          "total": 99,
-          "covered": 97
+          "total": 101,
+          "covered": 99
         },
         {
           "name": "step",
-          "total": 76,
-          "covered": 74
+          "total": 78,
+          "covered": 76
         },
         {
           "name": "render",
-          "total": 62,
-          "covered": 62
+          "total": 64,
+          "covered": 64
         }
       ]
     },
     {
       "file": "examples\\lisp.loom",
-      "total": 976,
-      "executed": 812,
-      "percent": 83.19672131147541,
+      "total": 984,
+      "executed": 818,
+      "percent": 83.130081300813,
       "chunks": [
         {
           "name": "<main>",
@@ -443,13 +443,13 @@
         },
         {
           "name": "evalLisp",
-          "total": 204,
-          "covered": 163
+          "total": 206,
+          "covered": 164
         },
         {
           "name": "<anonymous>",
-          "total": 41,
-          "covered": 39
+          "total": 42,
+          "covered": 40
         },
         {
           "name": "makeGlobalEnv",
@@ -458,22 +458,22 @@
         },
         {
           "name": "<anonymous>",
-          "total": 29,
-          "covered": 27
+          "total": 30,
+          "covered": 28
         },
         {
           "name": "<anonymous>",
-          "total": 45,
-          "covered": 38
+          "total": 46,
+          "covered": 39
         },
         {
           "name": "<anonymous>",
-          "total": 29,
-          "covered": 27
+          "total": 30,
+          "covered": 28
         },
         {
           "name": "<anonymous>",
-          "total": 34,
+          "total": 35,
           "covered": 0
         },
         {
@@ -528,29 +528,29 @@
         },
         {
           "name": "run",
-          "total": 37,
-          "covered": 35
+          "total": 38,
+          "covered": 36
         }
       ]
     },
     {
       "file": "examples\\mandelbrot.loom",
-      "total": 153,
-      "executed": 153,
+      "total": 155,
+      "executed": 155,
       "percent": 100,
       "chunks": [
         {
           "name": "<main>",
-          "total": 153,
-          "covered": 153
+          "total": 155,
+          "covered": 155
         }
       ]
     },
     {
       "file": "examples\\markdown.loom",
-      "total": 710,
-      "executed": 654,
-      "percent": 92.11267605633803,
+      "total": 711,
+      "executed": 655,
+      "percent": 92.12376933895922,
       "chunks": [
         {
           "name": "<main>",
@@ -559,8 +559,8 @@
         },
         {
           "name": "escapeHtml",
-          "total": 59,
-          "covered": 57
+          "total": 60,
+          "covered": 58
         },
         {
           "name": "indexOf",
@@ -586,19 +586,19 @@
     },
     {
       "file": "examples\\nbody.loom",
-      "total": 593,
-      "executed": 584,
-      "percent": 98.4822934232715,
+      "total": 600,
+      "executed": 591,
+      "percent": 98.5,
       "chunks": [
         {
           "name": "<main>",
-          "total": 456,
-          "covered": 456
+          "total": 462,
+          "covered": 462
         },
         {
           "name": "acceleration",
-          "total": 113,
-          "covered": 108
+          "total": 114,
+          "covered": 109
         },
         {
           "name": "sx",
@@ -614,14 +614,14 @@
     },
     {
       "file": "examples\\primechart.loom",
-      "total": 461,
-      "executed": 457,
-      "percent": 99.13232104121475,
+      "total": 466,
+      "executed": 462,
+      "percent": 99.14163090128756,
       "chunks": [
         {
           "name": "<main>",
-          "total": 430,
-          "covered": 430
+          "total": 435,
+          "covered": 435
         },
         {
           "name": "isPrime",
@@ -632,14 +632,14 @@
     },
     {
       "file": "examples\\queens.loom",
-      "total": 235,
-      "executed": 233,
-      "percent": 99.14893617021276,
+      "total": 236,
+      "executed": 234,
+      "percent": 99.15254237288136,
       "chunks": [
         {
           "name": "<main>",
-          "total": 91,
-          "covered": 91
+          "total": 92,
+          "covered": 92
         },
         {
           "name": "solveQueens",
@@ -655,14 +655,14 @@
     },
     {
       "file": "examples\\quicksort.loom",
-      "total": 249,
-      "executed": 227,
-      "percent": 91.16465863453816,
+      "total": 250,
+      "executed": 228,
+      "percent": 91.2,
       "chunks": [
         {
           "name": "<main>",
-          "total": 88,
-          "covered": 85
+          "total": 89,
+          "covered": 86
         },
         {
           "name": "quicksort",
@@ -693,9 +693,9 @@
     },
     {
       "file": "examples\\regex.loom",
-      "total": 1319,
-      "executed": 1187,
-      "percent": 89.99241849886278,
+      "total": 1323,
+      "executed": 1191,
+      "percent": 90.02267573696146,
       "chunks": [
         {
           "name": "<main>",
@@ -739,13 +739,13 @@
         },
         {
           "name": "inClass",
-          "total": 56,
-          "covered": 54
+          "total": 57,
+          "covered": 55
         },
         {
           "name": "matchNode",
-          "total": 205,
-          "covered": 194
+          "total": 206,
+          "covered": 195
         },
         {
           "name": "<anonymous>",
@@ -784,8 +784,8 @@
         },
         {
           "name": "reTest",
-          "total": 44,
-          "covered": 40
+          "total": 45,
+          "covered": 41
         },
         {
           "name": "<anonymous>",
@@ -794,8 +794,8 @@
         },
         {
           "name": "reFind",
-          "total": 56,
-          "covered": 52
+          "total": 57,
+          "covered": 53
         },
         {
           "name": "<anonymous>",
@@ -806,14 +806,14 @@
     },
     {
       "file": "examples\\sortviz.loom",
-      "total": 372,
-      "executed": 370,
-      "percent": 99.46236559139786,
+      "total": 374,
+      "executed": 372,
+      "percent": 99.46524064171123,
       "chunks": [
         {
           "name": "<main>",
-          "total": 321,
-          "covered": 321
+          "total": 323,
+          "covered": 323
         },
         {
           "name": "makeBars",
@@ -829,14 +829,14 @@
     },
     {
       "file": "examples\\sudoku.loom",
-      "total": 370,
-      "executed": 357,
-      "percent": 96.48648648648648,
+      "total": 372,
+      "executed": 359,
+      "percent": 96.50537634408603,
       "chunks": [
         {
           "name": "<main>",
-          "total": 167,
-          "covered": 162
+          "total": 169,
+          "covered": 164
         },
         {
           "name": "findEmpty",
@@ -862,9 +862,9 @@
     },
     {
       "file": "examples\\vm.loom",
-      "total": 863,
-      "executed": 759,
-      "percent": 87.94901506373117,
+      "total": 865,
+      "executed": 761,
+      "percent": 87.97687861271676,
       "chunks": [
         {
           "name": "<main>",
@@ -873,8 +873,8 @@
         },
         {
           "name": "assemble",
-          "total": 190,
-          "covered": 180
+          "total": 192,
+          "covered": 182
         },
         {
           "name": "<anonymous>",
@@ -905,19 +905,19 @@
     },
     {
       "file": "examples\\wordcount.loom",
-      "total": 189,
-      "executed": 180,
-      "percent": 95.23809523809523,
+      "total": 192,
+      "executed": 183,
+      "percent": 95.3125,
       "chunks": [
         {
           "name": "<main>",
-          "total": 111,
-          "covered": 111
+          "total": 113,
+          "covered": 113
         },
         {
           "name": "words",
-          "total": 68,
-          "covered": 61
+          "total": 69,
+          "covered": 62
         },
         {
           "name": "<anonymous>",
@@ -959,14 +959,14 @@
     },
     {
       "file": "benchmarks\\forin.loom",
-      "total": 33,
-      "executed": 33,
+      "total": 34,
+      "executed": 34,
       "percent": 100,
       "chunks": [
         {
           "name": "<main>",
-          "total": 33,
-          "covered": 33
+          "total": 34,
+          "covered": 34
         }
       ]
     },

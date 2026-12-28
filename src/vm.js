@@ -599,6 +599,22 @@ export class VM {
           break;
         }
 
+        case OP.ITER_PREP: {
+          // Custom iterables: an instance whose class has an `iter` method is
+          // replaced by the value that method returns; everything else is left
+          // as is.
+          const value = stack.pop();
+          if (value instanceof LoomInstance) {
+            const method = this.findMethod(value.cls, 'iter');
+            if (method) {
+              stack.push(this.callValue(method, [value]));
+              break;
+            }
+          }
+          stack.push(value);
+          break;
+        }
+
         case OP.MAP_REST: {
           // `{a, ...rest} = obj`: copy the source without the excluded keys.
           const source = stack.pop();

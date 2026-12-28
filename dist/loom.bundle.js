@@ -80,6 +80,7 @@ const OP = Object.freeze({
   LIST_REST: 70,
   MAP_REST: 71,
   RUN_DEFERS: 72,
+  ITER_PREP: 73,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -3960,6 +3961,8 @@ function compileForIn(c, stmt) {
   if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
 
   compileExpr(c, stmt.iterable);
+  // Custom iterables: instances with an `iter` method are expanded first.
+  c.emit(OP.ITER_PREP, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, iterSlot);
   c.emit(OP.CONST, stmt.line, c.chunk.constant(0));
   c.emit(OP.DECLARE_LOCAL, stmt.line, indexSlot);
@@ -5310,6 +5313,22 @@ class VM {
           if (Array.isArray(defers)) {
             for (let i = defers.length - 1; i >= 0; i--) this.callValue(defers[i], []);
           }
+          break;
+        }
+
+        case OP.ITER_PREP: {
+          // Custom iterables: an instance whose class has an `iter` method is
+          // replaced by the value that method returns; everything else is left
+          // as is.
+          const value = stack.pop();
+          if (value instanceof LoomInstance) {
+            const method = this.findMethod(value.cls, 'iter');
+            if (method) {
+              stack.push(this.callValue(method, [value]));
+              break;
+            }
+          }
+          stack.push(value);
           break;
         }
 

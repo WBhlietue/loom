@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.93.0 — 2026-12-29
+
+### Added
+
+- **Custom iterables**: a class that defines `iter()` (no parameters) lets
+  `for..in` iterate the value returned by that method (a list, string, map,
+  …). `iter()` is called once before the loop, sees `this`/fields, and its
+  errors propagate. Instances without `iter()` behave as before.
+  - Implementation: new opcode `ITER_PREP` (73 → 74 opcodes) emitted by
+    `compileForIn`; it replaces an instance with `iter()`'s result and leaves
+    everything else untouched.
+- 11 new core tests (now 805) and 1 new self-test assertion.
+- Docs: for-in section bullet, opcode table row, internals note.
+
 ## 1.92.0 — 2026-12-29
 
 ### Added (stdlib)

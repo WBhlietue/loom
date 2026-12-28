@@ -1161,6 +1161,8 @@ function compileForIn(c, stmt) {
   if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
 
   compileExpr(c, stmt.iterable);
+  // Custom iterables: instances with an `iter` method are expanded first.
+  c.emit(OP.ITER_PREP, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, iterSlot);
   c.emit(OP.CONST, stmt.line, c.chunk.constant(0));
   c.emit(OP.DECLARE_LOCAL, stmt.line, indexSlot);

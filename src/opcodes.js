@@ -75,6 +75,7 @@ export const OP = Object.freeze({
   LIST_REST: 70,
   MAP_REST: 71,
   RUN_DEFERS: 72,
+  ITER_PREP: 73,
 });
 
 export const OP_NAMES = Object.fromEntries(
