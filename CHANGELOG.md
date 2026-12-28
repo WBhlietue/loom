@@ -15,6 +15,15 @@ version.
 - 12 new core tests (now 757) and 1 new self-test assertion.
 - Docs: stdlib table row.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.87.0: stats (93 builtins, 757 tests,
+  ~179 assertions, 30 module tests), a new landing-page snippet for multiple
+  declarators and `instanceOf`, manual notes for both, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (129 files / ~17,570 lines / 104
+  commits).
+
 ## 1.86.0 — 2026-12-29
 
 ### Added
