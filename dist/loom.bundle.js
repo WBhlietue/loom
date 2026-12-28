@@ -133,6 +133,7 @@ const OPERATORS = [
   '==', '!=', '<=', '>=', '??=', '??', '?.',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
   '<<', '>>',
+  '++', '--',
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
   '(', ')', '{', '}', '[', ']', ',', ';', ':', '.', '?',
 ];
@@ -1181,6 +1182,10 @@ class Parser {
 
   parseUnary() {
     const t = this.peek();
+    if (t.type === 'op' && (t.value === '++' || t.value === '--')) {
+      this.advance();
+      return { type: 'Update', op: t.value, prefix: true, target: this.parseUnary(), line: t.line };
+    }
     if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
       return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
@@ -1246,6 +1251,12 @@ class Parser {
         }
         const name = this.expect('ident', undefined, 'property name');
         expr = { type: 'OptionalProp', object: expr, name: name.value, line: t.line };
+        continue;
+      }
+
+      if (t.type === 'op' && (t.value === '++' || t.value === '--')) {
+        this.advance();
+        expr = { type: 'Update', op: t.value, prefix: false, target: expr, line: t.line };
         continue;
       }
 
@@ -1882,6 +1893,63 @@ function installBuiltins(vm) {
       if (!truthy(vm.callValue(fn, [list[i], i]))) return false;
     }
     return true;
+  });
+
+  def('flatMap', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'flatMap');
+    if (!isCallable(fn)) vm.fail('flatMap expects a function');
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const mapped = vm.callValue(fn, [list[i], i]);
+      if (Array.isArray(mapped)) {
+        for (const item of mapped) out.push(item);
+      } else {
+        out.push(mapped);
+      }
+    }
+    return out;
+  });
+
+  def('partition', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'partition');
+    if (!isCallable(fn)) vm.fail('partition expects a function');
+    const yes = [];
+    const no = [];
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) yes.push(list[i]);
+      else no.push(list[i]);
+    }
+    return [yes, no];
+  });
+
+  def('findLast', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'findLast');
+    if (!isCallable(fn)) vm.fail('findLast expects a function');
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return list[i];
+    }
+    return null;
+  });
+
+  def('findLastIndex', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'findLastIndex');
+    if (!isCallable(fn)) vm.fail('findLastIndex expects a function');
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return i;
+    }
+    return -1;
+  });
+
+  def('sumBy', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'sumBy');
+    if (!isCallable(fn)) vm.fail('sumBy expects a function');
+    let total = 0;
+    for (let i = 0; i < list.length; i++) {
+      const value = vm.callValue(fn, [list[i], i]);
+      if (typeof value !== 'number') vm.fail(`sumBy expects fn to return numbers, got ${typeName(value)}`);
+      total += value;
+    }
+    return total;
   });
 
   def('sum', 1, (vm, [list]) => {
@@ -4170,6 +4238,67 @@ function compileExpr(c, node) {
       compileExpr(c, node.object);
       c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
       return;
+    case 'Update': {
+      // `x++` / `++x` / `obj.x--` / `list[i]++`. Prefix yields the new value,
+      // postfix yields the old value.
+      const delta = node.op === '++' ? OP.ADD : OP.SUB;
+      const target = node.target;
+      if (target.type === 'Ident') {
+        const r = resolve(c, target.name);
+        if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, node.line);
+        compileIdentRead(c, target);
+        if (!node.prefix) c.emit(OP.DUP, node.line);
+        c.emit(OP.CONST, node.line, c.chunk.constant(1));
+        c.emit(delta, node.line);
+        emitIdentStore(c, target.name, r, node.line);
+        if (!node.prefix) c.emit(OP.POP, node.line);
+        return;
+      }
+      if (target.type === 'Index') {
+        const objSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+        compileExpr(c, target.object);
+        c.emit(OP.DECLARE_LOCAL, node.line, objSlot);
+        const idxSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+        compileExpr(c, target.index);
+        c.emit(OP.DECLARE_LOCAL, node.line, idxSlot);
+        const oldSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+        c.emit(OP.GET_LOCAL, node.line, objSlot);
+        c.emit(OP.GET_LOCAL, node.line, idxSlot);
+        c.emit(OP.INDEX_GET, node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, oldSlot);
+        c.emit(OP.GET_LOCAL, node.line, objSlot);
+        c.emit(OP.GET_LOCAL, node.line, idxSlot);
+        c.emit(OP.GET_LOCAL, node.line, oldSlot);
+        c.emit(OP.CONST, node.line, c.chunk.constant(1));
+        c.emit(delta, node.line);
+        c.emit(OP.INDEX_SET, node.line);
+        if (!node.prefix) {
+          c.emit(OP.POP, node.line);
+          c.emit(OP.GET_LOCAL, node.line, oldSlot);
+        }
+        return;
+      }
+      if (target.type === 'Prop') {
+        const objSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+        compileExpr(c, target.object);
+        c.emit(OP.DECLARE_LOCAL, node.line, objSlot);
+        const oldSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+        c.emit(OP.GET_LOCAL, node.line, objSlot);
+        c.emit(OP.GET_PROP, node.line, c.chunk.constant(target.name));
+        c.emit(OP.DECLARE_LOCAL, node.line, oldSlot);
+        c.emit(OP.GET_LOCAL, node.line, objSlot);
+        c.emit(OP.GET_LOCAL, node.line, oldSlot);
+        c.emit(OP.CONST, node.line, c.chunk.constant(1));
+        c.emit(delta, node.line);
+        c.emit(OP.SET_PROP, node.line, c.chunk.constant(target.name));
+        if (!node.prefix) {
+          c.emit(OP.POP, node.line);
+          c.emit(OP.GET_LOCAL, node.line, oldSlot);
+        }
+        return;
+      }
+      syntaxError('invalid update target', node.line);
+    }
     case 'FnExpr': {
       // A named function expression also binds its name in the current scope
       // (so the function can call itself); the expression still yields the
