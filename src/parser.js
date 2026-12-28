@@ -392,6 +392,25 @@ class Parser {
     }
     if (this.at('ident')) {
       const nameTok = this.advance();
+      // `import name, { a, b } from "./mod.loom"`: default plus named imports.
+      if (this.at('op', ',')) {
+        this.advance();
+        const names = this.parseImportNames();
+        const fromTok = this.peek();
+        if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+          this.error("expected 'from' after import list", fromTok);
+        }
+        this.advance();
+        const pathTok = this.expect('string', undefined, 'module path string');
+        this.expectSemi();
+        return {
+          type: 'ImportDefaultNamed',
+          specifier: pathTok.value,
+          name: nameTok.value,
+          names,
+          line: kw.line,
+        };
+      }
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
         this.error("expected 'from' after default import name", fromTok);
@@ -402,27 +421,7 @@ class Parser {
       return { type: 'ImportDefault', specifier: pathTok.value, name: nameTok.value, line: kw.line };
     }
     if (this.at('op', '{')) {
-      this.advance();
-      const names = [];
-      if (!this.at('op', '}')) {
-        for (;;) {
-          const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
-          let local = n.value;
-          if (this.at('ident', 'as')) {
-            this.advance();
-            local = this.expect('ident', undefined, 'import binding name').value;
-          } else if (n.value === 'default') {
-            this.error("the default import needs an alias: 'default as name'", n);
-          }
-          names.push({ name: n.value, local });
-          if (this.match('op', ',')) {
-            if (this.at('op', '}')) break;
-            continue;
-          }
-          break;
-        }
-      }
-      this.expect('op', '}', "'}'");
+      const names = this.parseImportNames();
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
         this.error("expected 'from' after import list", fromTok);
@@ -442,6 +441,32 @@ class Parser {
     const name = this.expect('ident', undefined, 'import binding name');
     this.expectSemi();
     return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+  }
+
+  // The `{ a, b as c, default as d }` part of an import statement.
+  parseImportNames() {
+    this.expect('op', '{', "'{'");
+    const names = [];
+    if (!this.at('op', '}')) {
+      for (;;) {
+        const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
+        let local = n.value;
+        if (this.at('ident', 'as')) {
+          this.advance();
+          local = this.expect('ident', undefined, 'import binding name').value;
+        } else if (n.value === 'default') {
+          this.error("the default import needs an alias: 'default as name'", n);
+        }
+        names.push({ name: n.value, local });
+        if (this.match('op', ',')) {
+          if (this.at('op', '}')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', '}', "'}'");
+    return names;
   }
 
   parseExport() {

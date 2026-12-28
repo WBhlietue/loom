@@ -834,6 +834,25 @@ class Parser {
     }
     if (this.at('ident')) {
       const nameTok = this.advance();
+      // `import name, { a, b } from "./mod.loom"`: default plus named imports.
+      if (this.at('op', ',')) {
+        this.advance();
+        const names = this.parseImportNames();
+        const fromTok = this.peek();
+        if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+          this.error("expected 'from' after import list", fromTok);
+        }
+        this.advance();
+        const pathTok = this.expect('string', undefined, 'module path string');
+        this.expectSemi();
+        return {
+          type: 'ImportDefaultNamed',
+          specifier: pathTok.value,
+          name: nameTok.value,
+          names,
+          line: kw.line,
+        };
+      }
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
         this.error("expected 'from' after default import name", fromTok);
@@ -844,27 +863,7 @@ class Parser {
       return { type: 'ImportDefault', specifier: pathTok.value, name: nameTok.value, line: kw.line };
     }
     if (this.at('op', '{')) {
-      this.advance();
-      const names = [];
-      if (!this.at('op', '}')) {
-        for (;;) {
-          const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
-          let local = n.value;
-          if (this.at('ident', 'as')) {
-            this.advance();
-            local = this.expect('ident', undefined, 'import binding name').value;
-          } else if (n.value === 'default') {
-            this.error("the default import needs an alias: 'default as name'", n);
-          }
-          names.push({ name: n.value, local });
-          if (this.match('op', ',')) {
-            if (this.at('op', '}')) break;
-            continue;
-          }
-          break;
-        }
-      }
-      this.expect('op', '}', "'}'");
+      const names = this.parseImportNames();
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
         this.error("expected 'from' after import list", fromTok);
@@ -884,6 +883,32 @@ class Parser {
     const name = this.expect('ident', undefined, 'import binding name');
     this.expectSemi();
     return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+  }
+
+  // The `{ a, b as c, default as d }` part of an import statement.
+  parseImportNames() {
+    this.expect('op', '{', "'{'");
+    const names = [];
+    if (!this.at('op', '}')) {
+      for (;;) {
+        const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
+        let local = n.value;
+        if (this.at('ident', 'as')) {
+          this.advance();
+          local = this.expect('ident', undefined, 'import binding name').value;
+        } else if (n.value === 'default') {
+          this.error("the default import needs an alias: 'default as name'", n);
+        }
+        names.push({ name: n.value, local });
+        if (this.match('op', ',')) {
+          if (this.at('op', '}')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', '}', "'}'");
+    return names;
   }
 
   parseExport() {
@@ -3180,6 +3205,9 @@ function compileStmt(c, stmt) {
     case 'ImportNamespace':
       compileImportNamespace(c, stmt);
       return;
+    case 'ImportDefaultNamed':
+      compileImportDefaultNamed(c, stmt);
+      return;
     case 'Export':
       compileExport(c, stmt);
       return;
@@ -3833,6 +3861,37 @@ function compileExportDefaultDecl(c, stmt) {
   const local = resolveLocal(c, decl.name);
   if (!local) syntaxError(`cannot export '${decl.name}'`, stmt.line);
   c.exports.push({ name: 'default', slot: local.slot });
+}
+
+function compileImportDefaultNamed(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempSlot = declareLocal(c, `$import${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.CONST, stmt.line, c.chunk.constant('default'));
+  c.emit(OP.INDEX_GET, stmt.line);
+  bindImportName(c, stmt.name, stmt.line);
+  for (const { name, local } of stmt.names) {
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
+    c.emit(OP.INDEX_GET, stmt.line);
+    bindImportName(c, local, stmt.line);
+  }
+}
+
+// Binds an imported value (already on the stack) to a global or a local.
+function bindImportName(c, name, line) {
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, line, c.chunk.constant(name), 0);
+  } else {
+    const slot = declareLocal(c, name, false, line);
+    c.emit(OP.DECLARE_LOCAL, line, slot);
+  }
 }
 
 function compileImportNamed(c, stmt) {

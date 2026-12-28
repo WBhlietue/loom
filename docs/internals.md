@@ -229,6 +229,7 @@ class Chunk {
 - 静态上下文与 `super`：`compileFunction` 给编译器打上 `staticContext` 标记（静态方法/访问器/静态字段初始化器为真；绑定 `this` 的实例方法为假；嵌套闭包继承外层标记）。静态上下文里 `super.method(args)` 不传 `this`、`GET_METHOD` 带静态标记去查 `findStatic()`；`super(...)` 在静态方法里直接编译报错。
 - 解构 catch：`parseTry` 用 `parsePattern()` 解析 `catch (...)` 的绑定；`compileTryCatch` 与 `compileTryFinally` 都先用隐藏（或同名）局部接收 `TRY` 处理器存进来的错误值，再在 `catch` 块开头用 `emitPatternChildren()` 把模式绑定出来，所以嵌套/默认值/剩余与普通解构完全一致。
 - 命名空间导入：`import * as ns from "mod"` 与 `import "mod" as ns` 都编译成 `MAKE_MAP 0; IMPORT; MAP_SPREAD`，也就是把模块的导出映射**复制**成一个新的映射再绑定（`IMPORT` 压栈的是缓存的导出映射；`MAP_SPREAD` 把它的条目并入新映射）。`parseImport` 处理 `*` 形式；`parsePropertyName` 允许 `.`/`?.` 后面跟关键字，因此 `ns.default` 可读。
+- 默认 + 命名导入：`import d, { a, b as c } from "mod"` 解析成 `ImportDefaultNamed`（名字列表由 `parseImportNames` 解析，`ImportNamed` 共用它）；编译时只 `IMPORT` 一次，存进隐藏局部，再分别取 `"default"` 与各命名导出并用 `bindImportName` 绑定。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。
 - `input`：VM 选项 `readLine` 是一个返回字符串或 `null` 的回调，内置 `input()` 直接调用它（没有就报错）。CLI 第一次调用时用 `readFileSync(0, 'utf8')` 读完整个标准输入，去掉一个行尾换行后按行切开并逐行返回，读完返回 `null`（Loom `nil`）；REPL 里没有提供该回调（stdin 由 readline 占用）。
 - `format` 的格式说明：占位符体按第一个 `:` 分成 `index` 与 `spec`；`spec` 为空则不格式化，`0` 后跟数字表示 0 填充右对齐，否则匹配 `[<>^]?数字`（默认右对齐、空格填充）；宽度按 `str()` 结果计算，不截断。

@@ -270,6 +270,9 @@ function compileStmt(c, stmt) {
     case 'ImportNamespace':
       compileImportNamespace(c, stmt);
       return;
+    case 'ImportDefaultNamed':
+      compileImportDefaultNamed(c, stmt);
+      return;
     case 'Export':
       compileExport(c, stmt);
       return;
@@ -923,6 +926,37 @@ function compileExportDefaultDecl(c, stmt) {
   const local = resolveLocal(c, decl.name);
   if (!local) syntaxError(`cannot export '${decl.name}'`, stmt.line);
   c.exports.push({ name: 'default', slot: local.slot });
+}
+
+function compileImportDefaultNamed(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempSlot = declareLocal(c, `$import${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.CONST, stmt.line, c.chunk.constant('default'));
+  c.emit(OP.INDEX_GET, stmt.line);
+  bindImportName(c, stmt.name, stmt.line);
+  for (const { name, local } of stmt.names) {
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
+    c.emit(OP.INDEX_GET, stmt.line);
+    bindImportName(c, local, stmt.line);
+  }
+}
+
+// Binds an imported value (already on the stack) to a global or a local.
+function bindImportName(c, name, line) {
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, line, c.chunk.constant(name), 0);
+  } else {
+    const slot = declareLocal(c, name, false, line);
+    c.emit(OP.DECLARE_LOCAL, line, slot);
+  }
 }
 
 function compileImportNamed(c, stmt) {

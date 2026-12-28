@@ -94,6 +94,42 @@ check(
   ].join('\n'),
 );
 
+// ------------------------------------------- default + named import
+
+check(
+  'import default plus named bindings',
+  () => runProgram(
+    'import triple, { version, double } from "./both.loom";\nprint(triple(2), version, double(5));\n',
+    path.join(fixtures, 'inline-mixed.loom'),
+  ),
+  '6 2 10\n',
+);
+
+check(
+  'import default plus an empty named list',
+  () => runProgram(
+    'import triple, {} from "./both.loom";\nprint(triple(3));\n',
+    path.join(fixtures, 'inline-mixed-empty.loom'),
+  ),
+  '9\n',
+);
+
+check(
+  'default + named import supports aliases',
+  () => runProgram(
+    'import t, { double as d2 } from "./both.loom";\nprint(t(1), d2(4));\n',
+    path.join(fixtures, 'inline-mixed-alias.loom'),
+  ),
+  '3 8\n',
+);
+
+checkThrows(
+  'default + named import needs a name list',
+  () => runProgram('import a, b from "./both.loom";\n', path.join(fixtures, 'inline-mixed-bad.loom')),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("'{'"),
+  'default + named import syntax error',
+);
+
 // ------------------------------------------------------- namespace imports
 
 check(

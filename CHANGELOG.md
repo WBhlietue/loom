@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.8.0 — 2026-12-29
+
+### Added
+
+- **Combined default + named imports**: `import triple, { version, double as d2 }
+  from "./both.loom";` binds the default export and the listed names from one
+  `IMPORT`; an empty list (`import triple, {} from ...`) is allowed. A missing
+  `{` after the comma is a syntax error.
+  - Implementation: `parseImportNames` is shared by `ImportNamed` and the new
+    `ImportDefaultNamed`; `bindImportName` factors out global/local binding.
+- 4 new module tests (now 39), 1 new fixture (`both.loom`).
+- Docs: module syntax bullet + grammar, internals note.
+
 ## 2.7.0 — 2026-12-29
 
 ### Added
