@@ -236,3 +236,36 @@ for (name in names) print("hello, " + name);
 标准输入（EOF 返回 `nil`）。文件 I/O 用 `readFile`/`writeFile`/`appendFile`/`exists`/
 `listDir`/`makeDir`，这些在 CLI 宿主里可用，在沙箱宿主里会报
 `... is not available in this host`。
+
+## 17. 运算符小抄：幂、链式比较、not in、&& / ||
+
+```loom
+print(2 ** 10, 2 ** 3 ** 2, -2 ** 2, (-2) ** 2);
+let x = 3;
+x **= 2;
+print(x, 0 <= x <= 10, 1 < 2 < 1);
+print(2 in [1, 2], 2 not in [1, 3], "a" not in "abc");
+print(true && false, true || false, nil || "fallback");
+```
+
+## 18. 调试：栈回溯与断言
+
+```loom
+fn parse(n) {
+  if (n < 0) error("negative: " + str(n));
+  return n * 2;
+}
+fn wrapper(n) {
+  let value = parse(n);
+  return value;
+}
+try {
+  print(wrapper(4), wrapper(-1));
+} catch (e) {
+  print("caught: " + str(e));
+  let frames = stackTrace();
+  print("frames: " + str(len(frames)) + ", in main: " + str(starts(frames[0], "at <main>")));
+}
+assert(wrapper(4) == 8, "wrapper doubles");
+print("ok");
+```

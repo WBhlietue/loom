@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.50.0 — 2026-12-29
+
+### Added
+
+- Two new recipes in `docs/cookbook.md` (18 recipes, 16 runnable `loom`
+  blocks, all executed by the audit):
+  - *运算符小抄*: `**` (right-associative, `-2 ** 2` = -4), `**=`, chained
+    comparisons, `in` / `not in`, `&&` / `||` with `or`/`and` fallback;
+  - *调试*: `error()` + `try/catch` + `stackTrace()` showing the frame count
+    and that the innermost frame is `<main>`, plus an `assert` check.
+
 ## 2.49.0 — 2026-12-29
 
 ### Added
