@@ -20,6 +20,14 @@ version.
 - Docs: comparison section (the old "chained comparisons are not supported"
   note is replaced), internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.45.0: stats (1062 tests, ~207
+  assertions), the manual operator table documents chained comparisons, and
+  the playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,220 lines / 218
+  commits).
+
 ## 2.44.0 — 2026-12-29
 
 ### Added
