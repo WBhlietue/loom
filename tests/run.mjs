@@ -302,6 +302,33 @@ checkError('catch variable not visible in finally', 'try { throw "e"; } catch (e
   }
 }
 
+// ------------------------------------------------------ do/while (1.4)
+
+check('do while basic', 'let i = 0; do { print(i); i += 1; } while (i < 3);', '0\n1\n2\n');
+check('do while runs once when condition is false', 'let i = 0; do { print("once"); } while (false); print(i);', 'once\n0\n');
+check('do while break continue', 'let i = 0; do { i += 1; if (i == 2) continue; if (i == 4) break; print(i); } while (i < 10);', '1\n3\n');
+check('do while nested', 'let i = 0; do { let j = 0; do { print(i * 10 + j); j += 1; } while (j < 2); i += 1; } while (i < 2);', '0\n1\n10\n11\n');
+check('do while with finally on continue', 'let i = 0; do { i += 1; try { if (i == 2) continue; print(i); } finally { print("f" + i); } } while (i < 3);', '1\nf1\nf2\n3\nf3\n');
+
+// --------------------------------------------------------- switch (1.4)
+
+check('switch basic', 'let x = 2; switch (x) { case 1: print("one"); break; case 2: print("two"); break; default: print("other"); }', 'two\n');
+check('switch default', 'let x = 9; switch (x) { case 1: print("one"); break; default: print("other"); }', 'other\n');
+check('switch no match no default', 'switch (5) { case 1: print("one"); break; } print("after");', 'after\n');
+check('switch fallthrough', 'let x = 1; switch (x) { case 1: print("one"); case 2: print("two"); break; default: print("other"); }', 'one\ntwo\n');
+check('switch default fallthrough', 'let x = 5; switch (x) { default: print("default"); case 1: print("one"); break; case 2: print("two"); }', 'default\none\n');
+check('switch strings', 'let day = "tue"; switch (day) { case "mon": print(1); break; case "tue": print(2); break; default: print(0); }', '2\n');
+check('switch multiple labels', 'let x = 2; switch (x) { case 1: case 2: print("small"); break; default: print("big"); }', 'small\n');
+check('switch on booleans and nil', 'switch (nil) { case false: print("f"); break; case nil: print("nil"); break; default: print("d"); }', 'nil\n');
+check('switch expression evaluated once', 'let calls = 0; fn value() { calls += 1; return 2; } switch (value()) { case 1: print(1); break; case 2: print(2); break; case 2: print("dup"); break; } print(calls);', '2\n1\n');
+check('switch in loop with continue', 'for (x in [1, 2, 3, 4]) { switch (x) { case 2: continue; case 3: print("three"); break; default: print(x); } }', '1\nthree\n4\n');
+check('switch break exits only the switch', 'for (x in [1, 2, 3]) { switch (x) { case 2: break; default: print(x); } print("after" + x); }', '1\nafter1\nafter2\n3\nafter3\n');
+check('nested switch', 'let a = 1; let b = 2; switch (a) { case 1: switch (b) { case 2: print("12"); break; default: print("1?"); } break; default: print("?"); }', '12\n');
+check('switch with finally on break', 'for (x in [1, 2, 3]) { try { switch (x) { case 2: break; default: print(x); } print("in" + x); } finally { print("f" + x); } }', '1\nin1\nf1\nin2\nf2\n3\nin3\nf3\n');
+check('empty switch', 'switch (1) {} print("ok");', 'ok\n');
+checkError('duplicate default', 'switch (1) { default: print(1); default: print(2); }', 'duplicate default');
+checkError('continue inside switch outside loop', 'switch (1) { case 1: continue; }', "'continue' outside of a loop");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -145,17 +145,36 @@ m.count -= 1;   // 映射属性
 ```loom
 if (cond) { ... } else if (cond2) { ... } else { ... }
 while (cond) { ... }
+do { ... } while (cond);
 for (x in iterable) { ... }
+switch (value) {
+  case 1:
+  case 2:
+    print("one or two");
+    break;
+  default:
+    print("other");
+}
 break;
 continue;
 return value;
 ```
 
-- `if`、`while`、`for` 的主体可以是花括号块，也可以是单条语句；单条语句会被当作隐式块处理，拥有自己的作用域。
+- `if`、`while`、`do`、`for` 的主体可以是花括号块，也可以是单条语句；单条语句会被当作隐式块处理，拥有自己的作用域。
 - `for ... in` 对列表和字符串迭代元素，对映射迭代键（顺序为插入顺序）。
 - 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份。
-- `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器。
+- `do { ... } while (cond);` 先执行一次循环体再判断条件；循环体中的 `continue` 跳到条件判断处，`break` 直接结束循环。
+- `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器并执行相关的 `finally`。
 - `return` 不带值相当于 `return nil;`。顶层 `return` 会结束整个程序。
+
+### switch
+
+- 判别式只求值一次，与每个 `case` 标签按 `==`（结构相等）依次比较。
+- 允许贯穿（fallthrough）：匹配到某个 `case` 后会顺序执行后续 `case` 的语句，直到遇到 `break` 或 `switch` 结束。
+- 多个相邻的 `case` 标签可以共享同一段语句（`case 1: case 2: ...`）；`default` 可以放在任意位置，没有匹配时从它开始执行。
+- `break` 只跳出 `switch`（或循环）；`continue` 总是针对外层的循环，在 `switch` 里直接写 `continue` 而外层没有循环是编译错误。
+- 每个 `case` 的语句有自己的块级作用域。
+- `switch` 的判别式、`case` 标签可以是任意表达式（不要求是常量）。
 
 ## 6. 函数与闭包
 
@@ -285,9 +304,9 @@ Runtime error: division by zero
 
 ```ebnf
 program    = statement* EOF ;
-statement  = letStmt | fnDecl | ifStmt | whileStmt | forStmt | returnStmt
-           | breakStmt | continueStmt | tryStmt | throwStmt | block
-           | exprStmt | ';' ;
+statement  = letStmt | fnDecl | ifStmt | whileStmt | doStmt | switchStmt
+           | forStmt | returnStmt | breakStmt | continueStmt | tryStmt
+           | throwStmt | block | exprStmt | ';' ;
 letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
 fnDecl     = 'fn' IDENT params block ;
 params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
@@ -295,6 +314,9 @@ block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
 body       = block | statement ;
 whileStmt  = 'while' '(' expr ')' body ;
+doStmt     = 'do' body 'while' '(' expr ')' ';' ;
+switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
+switchItem = 'case' expr ':' statement* | 'default' ':' statement* ;
 forStmt    = 'for' '(' IDENT 'in' expr ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' ';' ;
@@ -336,8 +358,7 @@ fnExpr     = 'fn' params block ;
 - 只有 `false` 与 `nil` 为假。
 - 没有类与继承（用映射 + 闭包模拟对象，见 `examples/closures.loom`）。
 - 没有模块系统；所有顶层声明都是全局。
-- 没有 `switch` 语句（用 `if`/`else if` 链或条件表达式）。
-- 位运算按 32 位有符号整数计算，且操作数必须是整数。
+- 没有模块系统；所有顶层声明都是全局。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
 - 列表和字符串的索引越界是错误而不是返回 `nil`。
 

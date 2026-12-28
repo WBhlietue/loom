@@ -222,9 +222,15 @@ function compileStmt(c, stmt) {
     case 'ForIn':
       compileForIn(c, stmt);
       return;
+    case 'DoWhile':
+      compileDoWhile(c, stmt);
+      return;
+    case 'Switch':
+      compileSwitch(c, stmt);
+      return;
     case 'Break': {
       const loop = c.loops[c.loops.length - 1];
-      if (!loop) syntaxError("'break' outside of a loop", stmt.line);
+      if (!loop) syntaxError("'break' outside of a loop or switch", stmt.line);
       const savedDepth = c.handlerDepth;
       const count = finallyCountInside(c, loop.handlerDepth);
       if (count > 0) compileFinallyChain(c, count, stmt.line);
@@ -359,6 +365,76 @@ function compileWhile(c, stmt) {
   const end = c.chunk.code.length;
   c.chunk.code[jumpFalse].a = end;
   for (const j of ctx.breaks) c.chunk.code[j].a = end;
+}
+
+function compileDoWhile(c, stmt) {
+  const start = c.chunk.code.length;
+  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  c.loops.push(ctx);
+  compileStmt(c, stmt.body);
+  c.loops.pop();
+
+  ctx.continueTarget = c.chunk.code.length;
+  for (const j of ctx.continues) c.chunk.code[j].a = ctx.continueTarget;
+
+  compileExpr(c, stmt.cond);
+  c.emit(OP.JUMP_IF_TRUE, stmt.line, start);
+
+  const end = c.chunk.code.length;
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
+}
+
+// switch (x) { case ...: statements ... default: statements }
+//
+// The discriminator is evaluated once into a hidden local. Dispatch code is
+// emitted first: for every test, compare the discriminator and jump to that
+// case group's body. Case bodies follow in source order and fall through
+// naturally; `break` jumps past the end of the switch.
+function compileSwitch(c, stmt) {
+  c.scopeDepth++;
+  const discSlot = c.locals.length;
+  c.locals.push({ name: '$switch', depth: c.scopeDepth, slot: discSlot, isConst: false });
+  if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
+
+  compileExpr(c, stmt.disc);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, discSlot);
+
+  let defaultIndex = -1;
+  for (let i = 0; i < stmt.cases.length; i++) {
+    if (stmt.cases[i].isDefault) defaultIndex = i;
+  }
+
+  const testJumps = [];
+  for (let i = 0; i < stmt.cases.length; i++) {
+    for (const test of stmt.cases[i].tests) {
+      c.emit(OP.GET_LOCAL, stmt.line, discSlot);
+      compileExpr(c, test);
+      c.emit(OP.EQ, stmt.line);
+      const jump = c.emit(OP.JUMP_IF_TRUE, stmt.line, 0);
+      testJumps.push({ jump, caseIndex: i });
+    }
+  }
+  const fallbackJump = c.emit(OP.JUMP, stmt.line, 0);
+
+  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null, isSwitch: true };
+  c.loops.push(ctx);
+  const entryIndex = new Array(stmt.cases.length).fill(-1);
+  for (let i = 0; i < stmt.cases.length; i++) {
+    entryIndex[i] = c.chunk.code.length;
+    c.scopeDepth++;
+    for (const s of stmt.cases[i].body) compileStmt(c, s);
+    endScope(c);
+  }
+  c.loops.pop();
+
+  const end = c.chunk.code.length;
+  c.chunk.code[fallbackJump].a = defaultIndex >= 0 ? entryIndex[defaultIndex] : end;
+  for (const { jump, caseIndex } of testJumps) {
+    c.chunk.code[jump].a = entryIndex[caseIndex];
+  }
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
+
+  endScope(c); // discriminator scope
 }
 
 function compileForIn(c, stmt) {

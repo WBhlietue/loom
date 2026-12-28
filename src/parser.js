@@ -126,6 +126,10 @@ class Parser {
           return this.parseIf();
         case 'while':
           return this.parseWhile();
+        case 'do':
+          return this.parseDo();
+        case 'switch':
+          return this.parseSwitch();
         case 'for':
           return this.parseFor();
         case 'return':
@@ -239,6 +243,59 @@ class Parser {
     this.expect('op', ')', "')'");
     const body = this.parseBody();
     return { type: 'While', cond, body, line: kw.line };
+  }
+
+  parseDo() {
+    const kw = this.advance();
+    const body = this.parseBody();
+    this.expect('keyword', 'while', "'while'");
+    this.expect('op', '(', "'('");
+    const cond = this.parseExpression();
+    this.expect('op', ')', "')'");
+    this.expectSemi();
+    return { type: 'DoWhile', body, cond, line: kw.line };
+  }
+
+  parseSwitch() {
+    const kw = this.advance();
+    this.expect('op', '(', "'('");
+    const disc = this.parseExpression();
+    this.expect('op', ')', "')'");
+    this.expect('op', '{', "'{'");
+
+    const cases = [];
+    let current = null;
+    let sawDefault = false;
+
+    while (!this.at('op', '}')) {
+      if (this.at('eof')) this.error("expected '}' but found end of input");
+
+      if (this.match('keyword', 'case')) {
+        const test = this.parseExpression();
+        this.expect('op', ':', "':'");
+        if (current === null || current.body.length > 0 || current.isDefault) {
+          current = { tests: [], body: [], isDefault: false };
+          cases.push(current);
+        }
+        current.tests.push(test);
+        continue;
+      }
+
+      if (this.match('keyword', 'default')) {
+        if (sawDefault) this.error('duplicate default clause in switch');
+        sawDefault = true;
+        this.expect('op', ':', "':'");
+        current = { tests: [], body: [], isDefault: true };
+        cases.push(current);
+        continue;
+      }
+
+      if (current === null) this.error("expected 'case' or 'default' inside switch");
+      current.body.push(this.parseStatement());
+    }
+
+    this.expect('op', '}', "'}'");
+    return { type: 'Switch', disc, cases, line: kw.line };
   }
 
   parseFor() {

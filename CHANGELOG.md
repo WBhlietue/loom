@@ -4,6 +4,31 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.4.0 — 2026-12-28
+
+### Added
+
+- **`do ... while` loops**: the body runs once before the condition is tested;
+  `continue` jumps to the condition, `break` exits the loop. The trailing
+  semicolon follows the usual rule (optional only at end of input).
+- **`switch` statements** with `case`, multiple stacked labels, `default`,
+  fall-through, and `break`. The discriminator is evaluated exactly once; case
+  labels are arbitrary expressions compared with `==`; each case body has its
+  own block scope; `continue` inside a switch targets the enclosing loop.
+- 21 new tests; the suite is now 172 tests.
+
+### Changed
+
+- New keywords: `do`, `switch`, `case`, `default`.
+- The compiler's loop-context stack also represents switches (`isSwitch`), so
+  `break` resolves to the nearest loop or switch and `continue` skips switches.
+- Documentation: control-flow section rewritten with `do`/`switch`; grammar
+  extended with `doStmt` and `switchStmt`.
+
+### Fixed
+
+- Break-outside-loop error message now says "outside of a loop or switch".
+
 ## 1.3.0 — 2026-12-28
 
 ### Added
