@@ -22,6 +22,15 @@ version.
   keys.
 - Docs: internals note, benchmark table.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.16.0: stats (946 tests, 10
+  benchmarks, 92% coverage), fixed stale "10 步 CI"/"6 个基准" mentions, the
+  performance paragraph now notes single-hash map reads and O(n) map
+  iteration, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (151 files / ~19,840 lines / 158
+  commits).
+
 ## 2.15.0 — 2026-12-29
 
 ### Added
