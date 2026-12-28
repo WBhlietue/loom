@@ -23,6 +23,15 @@ version.
   assertion.
 - Docs: module syntax bullet + grammar, keyword property note, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.7.0: stats (889 tests, 35 module
+  tests, ~191 assertions), the manual module example now shows
+  `import * as ns from` plus a namespace bullet (copy semantics, keyword
+  property names), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (146 files / ~19,110 lines / 140
+  commits).
+
 ## 2.6.0 — 2026-12-29
 
 ### Changed (performance)
