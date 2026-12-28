@@ -33,6 +33,8 @@ assert(sumBy([{n: 1}, {n: 2}], fn(o) { return o.n; }) == 3, "sumBy");
 assert(findLast([1, 2, 3], fn(x) { return x < 3; }) == 2, "findLast");
 assert(format("{} + {} = {}", 1, 2, 3) == "1 + 2 = 3", "format");
 assert(format("{:>4}", "a") == "   a", "format alignment");
+assert(split("a,b,c", ",", 2) == ["a", "b"], "split limit");
+assert(contains({k: 1}, "k") and contains([1, 2], 2), "contains on map/list");
 assert(flatten([[1, 2], [3], []]) == [1, 2, 3], "flatten");
 assert(reverse([1, 2, 3]) == [3, 2, 1], "reverse");
 assert(unique([1, 2, 1, 3]) == [1, 2, 3], "unique");

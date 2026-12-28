@@ -1363,6 +1363,24 @@ check('format without a spec still works', 'print(format("{}", 3));', '3\n');
 checkError('format rejects a bad spec', 'format("{:>x}", 1);', "format: bad format spec '>x'");
 checkError('format rejects an unknown placeholder', 'format("{x}", 1);', "format: unknown placeholder '{x}'");
 
+// ------------------------------------------- split limit, contains (2.4)
+
+check('split with a limit', 'print(split("a,b,c", ",", 2));', '["a", "b"]\n');
+check('split with limit 1', 'print(split("a,b,c", ",", 1));', '["a"]\n');
+check('split with limit 0', 'print(split("a,b,c", ",", 0));', '[]\n');
+check('split limit larger than parts', 'print(split("a,b,c", ",", 10));', '["a", "b", "c"]\n');
+check('split with empty separator and a limit', 'print(split("abc", "", 2));', '["a", "b"]\n');
+check('split without a limit is unchanged', 'print(split("a,b,c", ","));', '["a", "b", "c"]\n');
+checkError('split rejects a negative limit', 'split("a", ",", -1);', 'split limit must be a non-negative integer');
+checkError('split rejects a fractional limit', 'split("a", ",", 1.5);', 'split limit must be a non-negative integer');
+checkError('split rejects a non-numeric limit', 'split("a", ",", "x");', 'split expects a number, got string');
+checkError('split expects 2 or 3 arguments', 'split("a");', 'split expects 2 or 3 arguments');
+check('contains on a list', 'print(contains([1, 2, 3], 2), contains([1, 2, 3], 9));', 'true false\n');
+check('contains uses deep equality on lists', 'print(contains([[1, 2]], [1, 2]));', 'true\n');
+check('contains on a map checks keys', 'print(contains({a: 1}, "a"), contains({a: 1}, "b"));', 'true false\n');
+check('contains on strings is unchanged', 'print(contains("hello", "ell"), contains("hello", "xyz"));', 'true false\n');
+checkError('contains expects a string, list or map', 'contains(1, 1);', 'contains expects a string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

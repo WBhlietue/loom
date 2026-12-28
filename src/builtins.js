@@ -701,11 +701,20 @@ export function installBuiltins(vm) {
     return list.map((v) => show(v)).join(sep);
   });
 
-  def('split', 2, (vm, [value, sep]) => {
-    toString(vm, value, 'split');
-    toString(vm, sep, 'split');
-    if (sep === '') return Array.from(value);
-    return value.split(sep);
+  def('split', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('split expects 2 or 3 arguments');
+    const value = toString(vm, args[0], 'split');
+    const sep = toString(vm, args[1], 'split');
+    let limit = -1;
+    if (args.length === 3) {
+      const n = toNumber(vm, args[2], 'split');
+      if (!Number.isInteger(n) || n < 0) vm.fail('split limit must be a non-negative integer');
+      limit = n;
+    }
+    let parts;
+    if (sep === '') parts = Array.from(value);
+    else parts = value.split(sep);
+    return limit >= 0 ? parts.slice(0, limit) : parts;
   });
 
   def('upper', 1, (vm, [value]) => toString(vm, value, 'upper').toUpperCase());
@@ -767,6 +776,8 @@ export function installBuiltins(vm) {
   });
 
   def('contains', 2, (vm, [value, needle]) => {
+    if (Array.isArray(value)) return value.some((item) => equals(item, needle));
+    if (value instanceof Map) return value.has(needle);
     toString(vm, value, 'contains');
     toString(vm, needle, 'contains');
     return value.includes(needle);

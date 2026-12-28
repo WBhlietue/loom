@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.4.0 — 2026-12-29
+
+### Changed (stdlib)
+
+- `split(str, sep, limit?)`: optional third argument limits the number of
+  parts (`0` → `[]`); non-integer or negative limits fail with
+  `split limit must be a non-negative integer`; two-argument calls are
+  unchanged.
+- `contains(value, needle)` now also accepts lists (deep-equality element
+  search) and maps (key lookup); strings behave as before.
+- 15 new core tests (now 876) and 2 new self-test assertions.
+- Docs: stdlib table rows.
+
 ## 2.3.0 — 2026-12-29
 
 ### Added

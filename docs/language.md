@@ -795,11 +795,11 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `entries(map)` / `fromEntries(pairs)` | 映射 ↔ `[键, 值]` 列表 |
 | `reverse(list\|string)` | 返回反转后的新列表／字符串 |
 | `join(list, sep?)` | 用 `str()` 转换每个元素并拼接 |
-| `split(str, sep)` | 按分隔符拆分；空分隔符按字符拆分 |
+| `split(str, sep, limit?)` | 按分隔符拆分；空分隔符按字符拆分；`limit` 限制最多返回多少段（非负整数，0 得到空列表） |
 | `upper` `lower` `trim` `trimStart` `trimEnd` `chars` | 字符串处理；`chars` 返回字符列表 |
 | `padStart(str, len, pad?)` / `padEnd(str, len, pad?)` | 用 `pad`（默认空格）补到指定长度；pad 不能为空 |
 | `ord(s)` / `chr(n)` | 码点与字符互转 |
-| `starts` `ends` `contains` | 前缀／后缀／子串测试 |
+| `starts` `ends` `contains` | 前缀／后缀／子串测试；`contains` 也支持列表（深相等查找元素）与映射（按键查找） |
 | `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |
 | `replaceFirst(str, old, new)` | 只替换第一次出现的匹配（没有匹配时原样返回） |
 | `lines(str)` | 按换行拆分（`\r\n` 与 `\n`），返回行列表；末尾换行会产生一个空行 |
