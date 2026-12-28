@@ -1333,6 +1333,19 @@ checkError('input is not available without a host reader', 'input();', 'input is
   else { failed++; failures.push(`exit() defaults to 0: ${r.error && r.error.name}`); }
 }
 
+// ------------------------------------------- uninitialized let (1.99)
+
+check('let without initializer starts as nil', 'let x; print(x);', 'nil\n');
+check('let without initializer is assignable', 'let x; x = 5; print(x);', '5\n');
+check('uninitialized let among multiple declarators', 'let a, b = 2; print(a, b);', 'nil 2\n');
+check('let x; inside a function', 'fn f() { let y; if (true) y = 1; return y; } print(f());', '1\n');
+check('uninitialized let in a loop init', 'for (let i; false; ) { } print("done");', 'done\n');
+check('uninitialized let is nil inside a map', 'let x; let m = {v: x}; print(m.v);', 'nil\n');
+check('uninitialized let then assignment', 'let x; let y = 2; x = y; print(x);', '2\n');
+checkError('const requires an initializer', 'const k;', "'const' declarations must be initialized");
+checkError('destructuring requires an initializer', 'let [a, b];', 'destructuring declarations require an initializer');
+checkError('map destructuring requires an initializer', 'let {x};', 'destructuring declarations require an initializer');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

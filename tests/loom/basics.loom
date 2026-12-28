@@ -228,4 +228,7 @@ try {
 }
 assert(caught == 8, "destructuring catch");
 
+let uninit;
+assert(uninit == nil, "uninitialized let");
+
 

@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.99.0 — 2026-12-29
+
+### Added
+
+- **Uninitialized `let`**: `let x;` declares a variable that starts as `nil`
+  (and can be assigned later); works inside functions and in `for`
+  initializers and can be mixed with initialized declarators
+  (`let a, b = 2;`). `const` and destructuring declarations still require an
+  initializer (`'const' declarations must be initialized` /
+  `destructuring declarations require an initializer`).
+  - Implementation: `parseLet` uses a `NilLit` initializer when `=` is
+    missing; no compiler/VM changes.
+- 10 new core tests (now 847) and 1 new self-test assertion.
+- Docs: variable section, grammar (`letStmt`), internals note.
+
 ## 1.98.0 — 2026-12-29
 
 ### Added

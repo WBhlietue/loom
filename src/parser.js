@@ -205,8 +205,16 @@ class Parser {
     for (;;) {
       const pattern = this.parsePattern();
       const name = pattern.kind === 'ident' ? pattern.name : null;
-      this.expect('op', '=', "'='");
-      const init = this.parseExpression();
+      let init;
+      if (this.match('op', '=')) {
+        init = this.parseExpression();
+      } else {
+        // `let x;` is allowed and starts out as nil; `const` and patterns
+        // need an initializer.
+        if (isConst) this.error("'const' declarations must be initialized", kw);
+        if (name === null) this.error('destructuring declarations require an initializer', kw);
+        init = { type: 'NilLit', line: kw.line };
+      }
       decls.push({ type: 'Let', name, pattern, init, isConst, line: kw.line });
       if (!this.match('op', ',')) break;
     }

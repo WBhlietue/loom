@@ -218,7 +218,7 @@ class Chunk {
 - 字面量展开：含 `...` 的列表字面量先 `MAKE_LIST 0`，普通元素 `LIST_APPEND`、展开元素 `LIST_SPREAD`；含 `...` 的映射字面量先 `MAKE_MAP 0`，普通键值用 `DUP; 键; 值; INDEX_SET; POP` 写入（后写的覆盖先写的），展开用 `MAP_SPREAD` 把上层映射的条目并入下层（同样后写覆盖先写）。不含展开的字面量仍走 `MAKE_LIST n` / `MAKE_MAP n` 快路径，字节码不变。计算键（`{[k]: v}`）只是键位置换成一个普通表达式：`MAKE_MAP n` 的键值对本来就在栈上按顺序求值，所以不需要新指令；只有解构赋值目标会拒绝非字面量的键。
 - 自增/自减：变量目标编译成 `读; DUP; CONST 1; ADD/SUB; 存储; POP`（后缀）或 `读; CONST 1; ADD/SUB; 存储`（前缀）；索引/属性目标先用隐藏局部保存对象与下标，再把旧值存进另一个隐藏局部，最后写回新值——前缀留下新值，后缀弹出新值再 `GET_LOCAL` 旧值。索引/属性只求值一次。
 - 短路赋值：`compileAssignIf(c, node, mode)` 统一处理 `??=`/`||=`/`&&=`：读目标一次后 `DUP`，按模式生成“是否赋值”的测试（`??=`：`CONST nil; EQ`；`||=`：`NOT`；`&&=`：不生成，直接用值本身），`JUMP_IF_FALSE` 跳过赋值并保留原值，否则弹出原值、求值右侧并写回。索引/属性目标先把对象（与下标）存进隐藏局部，只求值一次。
-- 多个声明符：`parseLet` 把 `let a = 1, b = 2;` 解析成 `DeclList`（每个元素是一个 `Let` 节点），`compileStmt` 在当前作用域里依次 `compileLet`，因此顶层的仍然是全局、`for` 初始化里的仍落在循环作用域；`compileExport` 对 `DeclList` 逐个导出名字。
+- 多个声明符：`parseLet` 把 `let a = 1, b = 2;` 解析成 `DeclList`（每个元素是一个 `Let` 节点），`compileStmt` 在当前作用域里依次 `compileLet`，因此顶层的仍然是全局、`for` 初始化里的仍落在循环作用域；`compileExport` 对 `DeclList` 逐个导出名字。没有 `=` 的声明符得到一个 `NilLit` 初值（`const` 与解构模式会被 `parseLet` 拒绝）。
 - 多值 case 标签：`parseSwitch` 把一个 `case` 后的逗号列表都推进同一个 case 的 `tests` 数组（与 `case 1: case 2:` 等价），`compileSwitch` 本来就按 `tests` 依次生成“判别式 == 标签”的比较与 `JUMP_IF_TRUE`，所以不需要新的编译或运行时支持；匹配成功后仍走原有的贯穿逻辑。
 - 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。
 - 带声明的 for-in：`parseFor` 用 `isDeclaredForIn()` 往前扫描（跳过 `[...]`/`{...}`/`(...)` 里的 token，遇到顶层的 `=` 或 `;` 就判定为 C 风格）来区分 `for (let x in ...)` 与 `for (let x = 0; ...)`；前者生成带 `isConst` 的 `ForIn` 节点，`compileForIn` 用 `declareLocal(..., isConst)` 与 `emitPatternChildren(..., isConst)` 声明循环变量，其余流程不变。
