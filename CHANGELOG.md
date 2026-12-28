@@ -17,6 +17,14 @@ version.
 - 3 new CLI tests (now 60).
 - Docs: README REPL line, language quick-start, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.39.0: CLI tests 60 in the manual, a
+  `.reset` row in the REPL command table, the landing-page REPL command list
+  mentions `.time/.reset`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (166 files / ~21,720 lines / 205
+  commits).
+
 ## 2.38.0 — 2026-12-29
 
 ### Added
