@@ -1551,6 +1551,17 @@ class BoundMethod {
   }
 }
 
+// Raised by the `exit` builtin. It is a plain JS error (not a LoomThrown or
+// LoomRuntimeError), so `try/catch` cannot catch it and `finally` blocks are
+// skipped; hosts decide what to do with the code (the CLI sets its exit code).
+class LoomExit extends Error {
+  constructor(code) {
+    super(`exit(${code})`);
+    this.name = 'LoomExit';
+    this.code = code;
+  }
+}
+
 function truthy(value) {
   return value !== false && value !== null;
 }
@@ -1709,6 +1720,18 @@ function installBuiltins(vm) {
   });
 
   def('str', 1, (vm, [value]) => vm.stringify(value));
+
+  def('exit', -1, (vm, args) => {
+    if (args.length > 1) vm.fail('exit expects at most 1 argument');
+    let code = 0;
+    if (args.length === 1) {
+      if (typeof args[0] !== 'number' || !Number.isInteger(args[0])) {
+        vm.fail('exit expects an integer status code');
+      }
+      code = args[0];
+    }
+    throw new LoomExit(code);
+  });
 
   def('format', -1, (vm, args) => {
     if (args.length < 1) vm.fail('format expects at least 1 argument');
@@ -6065,6 +6088,7 @@ class VM {
 
 // ==================== src/index.js ====================
 // Public API of the Loom language implementation.
+
 
 
 

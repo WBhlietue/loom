@@ -1,0 +1,2 @@
+try { exit(4); } catch (e) { print("caught"); }
+print("after");

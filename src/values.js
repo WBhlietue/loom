@@ -54,6 +54,17 @@ export class BoundMethod {
   }
 }
 
+// Raised by the `exit` builtin. It is a plain JS error (not a LoomThrown or
+// LoomRuntimeError), so `try/catch` cannot catch it and `finally` blocks are
+// skipped; hosts decide what to do with the code (the CLI sets its exit code).
+export class LoomExit extends Error {
+  constructor(code) {
+    super(`exit(${code})`);
+    this.name = 'LoomExit';
+    this.code = code;
+  }
+}
+
 export function truthy(value) {
   return value !== false && value !== null;
 }

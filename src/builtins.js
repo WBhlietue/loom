@@ -4,6 +4,7 @@ import {
   NativeFn,
   LoomInstance,
   LoomClass,
+  LoomExit,
   truthy,
   typeName,
   show,
@@ -67,6 +68,18 @@ export function installBuiltins(vm) {
   });
 
   def('str', 1, (vm, [value]) => vm.stringify(value));
+
+  def('exit', -1, (vm, args) => {
+    if (args.length > 1) vm.fail('exit expects at most 1 argument');
+    let code = 0;
+    if (args.length === 1) {
+      if (typeof args[0] !== 'number' || !Number.isInteger(args[0])) {
+        vm.fail('exit expects an integer status code');
+      }
+      code = args[0];
+    }
+    throw new LoomExit(code);
+  });
 
   def('format', -1, (vm, args) => {
     if (args.length < 1) vm.fail('format expects at least 1 argument');

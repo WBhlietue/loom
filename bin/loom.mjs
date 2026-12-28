@@ -10,8 +10,9 @@ import { compileSource, compileModule } from '../src/index.js';
 import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
+import { LoomExit } from '../src/values.js';
 
-const VERSION = '1.95.0';
+const VERSION = '1.96.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -36,6 +37,9 @@ Usage:
 }
 
 function formatError(error) {
+  if (error instanceof LoomExit) {
+    return `exit(${error.code})`;
+  }
   if (error instanceof LoomSyntaxError) {
     return `Syntax error at line ${error.line}: ${error.message}`;
   }
@@ -96,6 +100,11 @@ function runSource(source, basePath, { disasm = false } = {}) {
   try {
     vm.interpret(chunk);
   } catch (error) {
+    if (error instanceof LoomExit) {
+      // `exit(code)`: set the process exit code and stop quietly.
+      process.exitCode = error.code;
+      return;
+    }
     console.error(formatError(error));
     process.exitCode = 1;
   }
@@ -163,9 +172,15 @@ function runTests(args) {
       passed += 1;
       console.log(`ok   ${rel}`);
     } catch (error) {
-      failed += 1;
-      console.log(`FAIL ${rel}`);
-      console.error(formatError(error));
+      if (error instanceof LoomExit && error.code === 0) {
+        passed += 1;
+        console.log(`ok   ${rel}`);
+      } else {
+        failed += 1;
+        console.log(`FAIL ${rel}`);
+        if (error instanceof LoomExit) console.error(`exit(${error.code})`);
+        else console.error(formatError(error));
+      }
     }
   }
   console.log(`\n${passed} passed, ${failed} failed`);
@@ -278,6 +293,11 @@ async function repl() {
       const value = vm.interpret(chunk);
       if (value !== null && value !== undefined) console.log(show(value));
     } catch (error) {
+      if (error instanceof LoomExit) {
+        rl.close();
+        process.exitCode = error.code;
+        return;
+      }
       console.error(formatError(error));
     }
     rl.prompt();

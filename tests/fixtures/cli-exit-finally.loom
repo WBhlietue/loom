@@ -1,0 +1,1 @@
+try { exit(5); } finally { print("finally"); }

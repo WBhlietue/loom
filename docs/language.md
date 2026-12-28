@@ -738,6 +738,7 @@ print(square(5));              // 25
 | `instanceOf(value, Class)` | 值是否为该类（或子类）的实例（沿继承链查找）；第二个参数不是类时报错 |
 | `assert(cond, msg?)` | 条件为真时返回 `nil`，否则报错 |
 | `error(msg)` | 抛出运行时错误 |
+| `exit(code?)` | 立即结束程序（默认退出码 0）；CLI 用它作为进程退出码。它不能被 `try/catch` 捕获，也不会执行 `finally`/`defer`；在没有进程的宿主（如浏览器演练场）里表现为 `exit(N)` 错误 |
 | `clock()` | 自 VM 创建起的秒数（浮点） |
 
 ### JSON

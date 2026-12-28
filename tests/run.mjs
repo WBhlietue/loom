@@ -1302,6 +1302,36 @@ check('catch map pattern on a runtime error string', 'try { error("boom"); } cat
 check('catch pattern inside a function', 'fn f() { try { throw {n: 3}; } catch ({n}) { return n * 2; } } print(f());', '6\n');
 check('catch pattern with a loop over a field', 'try { throw {items: [1, 2]}; } catch ({items}) { let total = 0; for (v in items) total += v; print(total); }', '3\n');
 
+// ------------------------------------------- exit builtin (1.96)
+
+{
+  const r = runCapture('exit(3);');
+  if (r.error && r.error.name === 'LoomExit' && r.error.code === 3 && r.output === '') passed++;
+  else { failed++; failures.push(`exit(3) raises LoomExit: ${r.error && r.error.name} ${JSON.stringify(r.output)}`); }
+}
+{
+  const r = runCapture('try { exit(3); } catch (e) { print("caught"); }');
+  if (r.error && r.error.name === 'LoomExit' && r.output === '') passed++;
+  else { failed++; failures.push(`exit is not catchable: ${r.error && r.error.name} ${JSON.stringify(r.output)}`); }
+}
+{
+  const r = runCapture('try { exit(5); } finally { print("finally"); }');
+  if (r.error && r.error.name === 'LoomExit' && r.output === '') passed++;
+  else { failed++; failures.push(`exit skips finally: ${r.error && r.error.name} ${JSON.stringify(r.output)}`); }
+}
+{
+  const r = runCapture('fn f() { defer print("deferred"); exit(2); } f();');
+  if (r.error && r.error.name === 'LoomExit' && r.error.code === 2 && r.output === '') passed++;
+  else { failed++; failures.push(`exit skips defer: ${r.error && r.error.name} ${JSON.stringify(r.output)}`); }
+}
+checkError('exit rejects a non-integer code', 'exit("x");', 'exit expects an integer status code');
+checkError('exit accepts at most one argument', 'exit(1, 2);', 'exit expects at most 1 argument');
+{
+  const r = runCapture('let r = exit();');
+  if (r.error && r.error.name === 'LoomExit' && r.error.code === 0) passed++;
+  else { failed++; failures.push(`exit() defaults to 0: ${r.error && r.error.name}`); }
+}
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

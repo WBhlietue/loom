@@ -211,6 +211,56 @@ function check(name, predicate, detail) {
   check('repl .help mentions .load', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
+// ------------------------------------------------------------------ exit
+
+{
+  const r = run(['run', 'tests/fixtures/cli-exit.loom']);
+  const ok = r.status === 3 && r.stdout === 'before\n' && r.stderr === '';
+  check('exit sets the process exit code', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['tests/fixtures/cli-exit-default.loom']);
+  const ok = r.status === 0 && r.stdout === 'ok\n' && r.stderr === '';
+  check('exit() defaults to code 0', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-exit-catch.loom']);
+  const ok = r.status === 4 && r.stdout === '' && r.stderr === '';
+  check('exit is not catchable', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-exit-finally.loom']);
+  const ok = r.status === 5 && r.stdout === '' && r.stderr === '';
+  check('exit skips finally blocks', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-exit-bad.loom']);
+  const ok = r.status === 1 && r.stderr.includes('exit expects an integer status code');
+  check('exit rejects non-integer codes', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval', 'print("x"); exit(7);']);
+  const ok = r.status === 7 && r.stdout === 'x\n' && r.stderr === '';
+  check('exit works in eval', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['test', 'tests/fixtures/cli-exit-zero.loom']);
+  const ok = r.status === 0 && r.stdout.includes('ok   tests/fixtures/cli-exit-zero.loom') && r.stdout.includes('1 passed, 0 failed');
+  check('loom test treats exit(0) as a pass', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['test', 'tests/fixtures/cli-exit.loom']);
+  const ok = r.status === 1 && r.stdout.includes('FAIL tests/fixtures/cli-exit.loom') && r.stderr.includes('exit(3)');
+  check('loom test reports a non-zero exit', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

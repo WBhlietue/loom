@@ -4,8 +4,9 @@ import { lex, LoomSyntaxError } from './lexer.js';
 import { parse } from './parser.js';
 import { compileToChunk, compileModuleToChunk } from './compiler.js';
 import { VM, LoomRuntimeError } from './vm.js';
+import { LoomExit } from './values.js';
 
-export { VM, LoomSyntaxError, LoomRuntimeError };
+export { VM, LoomSyntaxError, LoomRuntimeError, LoomExit };
 
 export function compileSource(source, options = {}) {
   return compileToChunk(parse(lex(source)), options);

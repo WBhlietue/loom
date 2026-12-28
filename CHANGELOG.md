@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.96.0 — 2026-12-29
+
+### Added
+
+- **`exit(code?)` builtin** (94 → 95 builtins): immediately ends the program
+  with the given status code (default 0). It is not catchable by `try/catch`
+  and skips `finally`/`defer`; the CLI uses the code as its process exit code
+  (`loom run`, `loom eval`, `loom test` — where `exit(0)` counts as a pass and
+  non-zero as a failure, and the REPL closes). In hosts without processes
+  (the browser playground) it surfaces as an `exit(N)` error.
+  - Implementation: `LoomExit` (a plain JS error in `values.js`) thrown by the
+    builtin; the VM only unwinds `LoomThrown`/`LoomRuntimeError`, so it passes
+    through handlers; CLI/`test`/REPL catch it.
+- 7 new core checks (now 836), 8 new CLI checks (now 37), 6 new fixtures.
+- Docs: stdlib table row, internals note.
+
 ## 1.95.0 — 2026-12-29
 
 ### Added
