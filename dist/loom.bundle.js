@@ -3360,6 +3360,10 @@ function compileFnDecl(c, stmt) {
 
 function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
+  // Static context: methods/getters/setters/field initializers declared with
+  // `static` have no `this`, and `super.method(...)` must resolve static
+  // methods. Nested closures inherit the flag unless they bind their own this.
+  f.staticContext = options.thisName ? false : Boolean(options.staticContext) || Boolean(c.staticContext);
   const offset = options.thisName ? 1 : 0;
   const params = node.params;
   const hasRest = params.length > 0 && params[params.length - 1].rest === true;
@@ -3571,7 +3575,7 @@ function compileClassValue(c, stmt) {
       c,
       { params: method.params, body: method.body, line: method.line },
       `${className}.${method.name}`,
-      {},
+      { staticContext: true },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
@@ -3585,7 +3589,7 @@ function compileClassValue(c, stmt) {
       c,
       { params: method.params, body: method.body, line: method.line },
       `${className}.static get ${method.name}`,
-      {},
+      { staticContext: true },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
@@ -3598,7 +3602,7 @@ function compileClassValue(c, stmt) {
       c,
       { params: method.params, body: method.body, line: method.line },
       `${className}.static set ${method.name}`,
-      {},
+      { staticContext: true },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
@@ -3618,7 +3622,7 @@ function compileClassValue(c, stmt) {
       c,
       { params: [], body, line: field.line },
       `${className}.static field ${field.name}`,
-      {},
+      { staticContext: true },
     );
     c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
@@ -4272,6 +4276,9 @@ function compileExpr(c, node) {
       if (callee.type === 'Ident' && callee.name === 'super') {
         // super(args): call the superclass constructor (method `init`) with
         // `this` prepended. A missing `init` is a no-op at runtime.
+        if (c.staticContext) {
+          syntaxError("'super(...)' is not allowed in a static method", node.line);
+        }
         compileIdentRead(c, callee);
         c.emit(OP.GET_METHOD, node.line, c.chunk.constant('init'));
         compileIdentRead(c, { name: 'this', line: node.line });
@@ -4286,11 +4293,15 @@ function compileExpr(c, node) {
       ) {
         // super.method(args): resolve the method on the superclass (walking
         // its own chain), then call it with `this` as the first argument.
+        // In a static context there is no `this`: resolve a static method and
+        // pass no receiver.
         compileIdentRead(c, callee.object);
-        c.emit(OP.GET_METHOD, node.line, c.chunk.constant(callee.name));
-        compileIdentRead(c, { name: 'this', line: node.line });
+        c.emit(OP.GET_METHOD, node.line, c.chunk.constant(callee.name), c.staticContext ? 1 : 0);
+        if (!c.staticContext) {
+          compileIdentRead(c, { name: 'this', line: node.line });
+        }
         for (const arg of node.args) compileExpr(c, arg);
-        c.emit(OP.CALL, node.line, node.args.length + 1);
+        c.emit(OP.CALL, node.line, node.args.length + (c.staticContext ? 0 : 1));
         return;
       }
       if (callee.type === 'OptionalProp' || callee.type === 'OptionalIndex') {
@@ -5426,10 +5437,18 @@ class VM {
           if (!(cls instanceof LoomClass)) {
             this.fail(`super must be a class, got ${typeName(cls)}`);
           }
-          const method = this.findMethod(cls, chunk.constants[ins.a]);
+          const methodName = chunk.constants[ins.a];
+          if (ins.b) {
+            // Static context: `super.method(...)` resolves static methods.
+            const staticMethod = this.findStatic(cls, methodName);
+            if (staticMethod) stack.push(staticMethod);
+            else this.fail(`class ${cls.name} has no static method '${methodName}'`);
+            break;
+          }
+          const method = this.findMethod(cls, methodName);
           if (method) stack.push(method);
-          else if (chunk.constants[ins.a] === 'init') stack.push(this.noopInit);
-          else this.fail(`class ${cls.name} has no method '${chunk.constants[ins.a]}'`);
+          else if (methodName === 'init') stack.push(this.noopInit);
+          else this.fail(`class ${cls.name} has no method '${methodName}'`);
           break;
         }
 

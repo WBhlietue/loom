@@ -225,3 +225,7 @@ let iterSum = 0;
 for (let x in Iterable(4)) iterSum += x;
 assert(iterSum == 6, "custom iterable");
 
+class StaticBase { static tag() { return "base"; } }
+class StaticSub extends StaticBase { static tag() { return super.tag() + "+"; } }
+assert(StaticSub.tag() == "base+", "static super call");
+

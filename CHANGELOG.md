@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.94.0 — 2026-12-29
+
+### Added / Fixed
+
+- **`super.method(...)` in static contexts**: static methods, static
+  getters/setters and static field initializers can now call the parent's
+  static methods (`super.m()` walks the superclass chain and passes no
+  receiver). Instance-method `super.m()` is unchanged. `super(...)` inside a
+  static method is now a compile-time error
+  (`'super(...)' is not allowed in a static method`); calling an instance
+  method via static `super` fails with
+  `class X has no static method 'm'`.
+  - Implementation: `compileFunction` tracks a `staticContext` flag (nested
+    closures inherit it, `this`-binding methods do not); `GET_METHOD` gained
+    a static flag (operand `b`); `compileCall` omits the receiver in static
+    context.
+- 11 new core tests (now 816) and 1 new self-test assertion.
+- Docs: inheritance section, opcode table row, internals note.
+
 ## 1.93.0 — 2026-12-29
 
 ### Added

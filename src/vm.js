@@ -709,10 +709,18 @@ export class VM {
           if (!(cls instanceof LoomClass)) {
             this.fail(`super must be a class, got ${typeName(cls)}`);
           }
-          const method = this.findMethod(cls, chunk.constants[ins.a]);
+          const methodName = chunk.constants[ins.a];
+          if (ins.b) {
+            // Static context: `super.method(...)` resolves static methods.
+            const staticMethod = this.findStatic(cls, methodName);
+            if (staticMethod) stack.push(staticMethod);
+            else this.fail(`class ${cls.name} has no static method '${methodName}'`);
+            break;
+          }
+          const method = this.findMethod(cls, methodName);
           if (method) stack.push(method);
-          else if (chunk.constants[ins.a] === 'init') stack.push(this.noopInit);
-          else this.fail(`class ${cls.name} has no method '${chunk.constants[ins.a]}'`);
+          else if (methodName === 'init') stack.push(this.noopInit);
+          else this.fail(`class ${cls.name} has no method '${methodName}'`);
           break;
         }
 

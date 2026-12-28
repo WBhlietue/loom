@@ -148,7 +148,7 @@ class Chunk {
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
 | `MAKE_CLASS a` | 类名常量下标 | 弹出静态方法表、实例方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
-| `GET_METHOD a` | 方法名常量下标 | 弹出类值，沿继承链查找方法并压栈（用于 `super` 调用） |
+| `GET_METHOD a b` | 方法名常量下标、静态标记 | 弹出类值；`b=0` 沿继承链查找实例方法（`init` 缺失时给空构造器），`b=1`（静态上下文）查找静态方法；用于 `super` 调用 |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `INDEX_GET_SOFT` | | 同 `INDEX_GET`，但列表/字符串缺失或非整数下标返回 `nil`（解构模式使用） |
 | `ADD_LOCAL_IMM a b` / `SUB_LOCAL_IMM a b` | 局部槽号、立即数 | `x = x + b` / `x = x - b` 融合指令（仅语句形式）；`ADD` 对非数字回退到通用加法 |
@@ -223,6 +223,7 @@ class Chunk {
 - 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。
 - 带声明的 for-in：`parseFor` 用 `isDeclaredForIn()` 往前扫描（跳过 `[...]`/`{...}`/`(...)` 里的 token，遇到顶层的 `=` 或 `;` 就判定为 C 风格）来区分 `for (let x in ...)` 与 `for (let x = 0; ...)`；前者生成带 `isConst` 的 `ForIn` 节点，`compileForIn` 用 `declareLocal(..., isConst)` 与 `emitPatternChildren(..., isConst)` 声明循环变量，其余流程不变。
 - 自定义可迭代对象：`compileForIn` 在求值完被迭代表达式后、存入隐藏的 `$iter` 单元前发一条 `ITER_PREP`。`ITER_PREP` 检查值是否为实例且其类（沿继承链）有 `iter` 方法，有就调用一次并压入返回值；之后的 `LEN`/`ITER_GET`/`ITER_PAIR` 完全不变，所以列表、字符串、映射、实例（字段）与自定义 `iter()` 共用同一套循环代码。
+- 静态上下文与 `super`：`compileFunction` 给编译器打上 `staticContext` 标记（静态方法/访问器/静态字段初始化器为真；绑定 `this` 的实例方法为假；嵌套闭包继承外层标记）。静态上下文里 `super.method(args)` 不传 `this`、`GET_METHOD` 带静态标记去查 `findStatic()`；`super(...)` 在静态方法里直接编译报错。
 - 自定义字符串表示：`VM.stringify(value)` 对实例先查类上的 `str` 方法（沿继承链），有就 `callValue(method, [实例])` 并要求返回字符串，否则回退到 `show(value)`。`print`、`str`、`error` 与 `add()` 的字符串拼接路径都走它；`show`/`repr` 本身不调用用户代码，所以容器内部的实例仍显示为 `<instance 类名>`。
 - defer：`compileFunction` 先用 `hasDefer()` 扫一遍函数体（跳过嵌套函数/类的函数体），如果存在 `defer` 就声明一个隐藏列表局部（`MAKE_LIST 0; DECLARE_LOCAL`），把整个函数体包进一个合成的 `try/finally`（AST 上与普通 `try...finally` 相同，走同一套 `compileTryFinally` 与 `finallyStack` 内联机制），`finally` 体只有一条 `GET_LOCAL 列表; RUN_DEFERS`。每个 `defer expr;` 编译为 `GET_LOCAL 列表; CLOSURE(零参闭包，函数体是表达式语句); LIST_APPEND`，也就是把“退出时求值”的闭包压进列表。这样正常完成、`return`、`break`/`continue` 穿过 try、以及异常向外传播时都会经过这段 finally；`RUN_DEFERS` 倒序调用闭包。顶层（根 chunk）没有 `deferSlot`，写 `defer` 会在编译期报错。
 - 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET_SOFT; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。嵌套的列表/映射模式会为每一层再建一个隐藏局部并递归；`INDEX_GET_SOFT` 让缺失的列表元素返回 `nil` 而不是越界错误。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。带默认值的元素（`[a, b = 5] = ...`）在读出值后做 `DUP; CONST nil; EQ; JUMP_IF_FALSE keep; POP; <默认表达式>; keep:`，然后照常写回目标；默认值的目标本身也可以是嵌套模式或变量。

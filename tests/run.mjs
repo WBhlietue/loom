@@ -1272,6 +1272,20 @@ check('iter() sees instance fields', 'class Two { init(a, b) { this.a = a; this.
 check('plain lists and maps still iterate', 'for (x in [1, 2]) print(x); for (k in {a: 1}) print(k);', '1\n2\na\n');
 check('iter() with a class expression', 'let R = class { iter() { return [7, 8]; } }; let out = []; for (v in R()) push(out, v); print(out);', '[7, 8]\n');
 
+// ------------------------------------------- static super calls (1.94)
+
+check('static super method call', 'class A { static m() { return 1; } } class B extends A { static m() { return super.m() + 1; } } print(B.m());', '2\n');
+check('static super walks the chain', 'class A { static m() { return "a"; } } class B extends A { } class C extends B { static m() { return super.m() + "c"; } } print(C.m());', 'ac\n');
+check('static super through two levels', 'class A { static m() { return 1; } } class B extends A { static m() { return super.m() * 10; } } class C extends B { static m() { return super.m() + 5; } } print(C.m());', '15\n');
+check('static super with arguments', 'class A { static add(a, b) { return a + b; } } class B extends A { static add(a, b) { return super.add(a, b) * 2; } } print(B.add(1, 2));', '6\n');
+check('static getter can use super', 'class A { static get v() { return 1; } } class B extends A { static get v2() { return super.v + 1; } } print(B.v2);', '2\n');
+check('static field initializer can call super', 'class A { static m() { return 1; } } class B extends A { static v = super.m(); } print(B.v);', '1\n');
+check('static super method as a value', 'class A { static m() { return 3; } } class B extends A { static f() { let g = super.m; return g() + 1; } } print(B.f());', '4\n');
+check('instance super call still passes this', 'class A { init(x) { this.x = x; } m() { return this.x; } } class B extends A { m() { return super.m() + 1; } } print(B(1).m());', '2\n');
+check('nested closure in a static method inherits static context', 'class A { static m() { return 5; } } class B extends A { static f() { let g = fn() { return super.m() + 1; }; return g(); } } print(B.f());', '6\n');
+checkError('static super cannot call an instance method', 'class A { m() { return 1; } } class B extends A { static m() { return super.m(); } } B.m();', "has no static method 'm'");
+checkError('super(...) is rejected in static methods', 'class A { init() { } } class B extends A { static make() { super(); } }', "'super(...)' is not allowed in a static method");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
