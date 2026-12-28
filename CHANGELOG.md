@@ -23,6 +23,14 @@ version.
   merged `CALL` case costs more than the saved dispatch. Reverted; the
   measurement is recorded in `docs/internals.md`.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.43.0: CLI tests 64 in the manual, a
+  `loom time` row in the CLI table, the landing-page CLI list includes
+  `time`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (170 files / ~22,020 lines / 213
+  commits).
+
 ## 2.42.0 — 2026-12-29
 
 ### Added
