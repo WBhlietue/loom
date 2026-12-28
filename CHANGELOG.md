@@ -29,6 +29,14 @@ Highlights since 1.0:
 
 2.0.0 itself adds no code changes over 1.99.0; it marks the release.
 
+### Changed (GitHub Pages / REPORT / release)
+
+- The `pages` branch was refreshed to v2.0.0: a "2.0 里程碑" section on the
+  landing page, corrected stats (96 builtins, 847 tests, 24 examples, 11 CI
+  steps), version bump on the manual, and the playground bundle rebuilt.
+- REPORT statistics refreshed (141 files / ~18,520 lines / 126 commits).
+- GitHub release created: <https://github.com/WBhlietue/loom/releases/tag/v2.0.0>.
+
 ## 1.99.0 — 2026-12-29
 
 ### Added
