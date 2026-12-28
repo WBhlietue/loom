@@ -16,6 +16,15 @@ version.
   `reexport-ns-dup.loom`).
 - Docs: module syntax bullet + grammar, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.11.0: stats (43 module tests, 43
+  fixtures), the manual module example shows `export * as ns from
+  "./shapes.loom"` and the export-forms bullet lists it, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (149 files / ~19,480 lines / 148
+  commits).
+
 ## 2.10.0 — 2026-12-29
 
 ### Added
