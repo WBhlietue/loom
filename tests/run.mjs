@@ -1411,6 +1411,18 @@ checkError('toJson detects cycles through instance fields', 'class N { } let n =
 checkError('toJson method errors propagate', 'class E { toJson() { error("nope"); } } toJson(E());', 'nope');
 check('toJson with indent on an instance', 'class A { x = 1; } print(toJson(A(), 0));', '{"x":1}\n');
 
+// ------------------------------------------- optional calls (2.10)
+
+check('optional call on nil yields nil', 'let f = nil; print(f?.());', 'nil\n');
+check('optional call skips argument evaluation', 'let calls = 0; fn bump() { calls += 1; return 1; } let f = nil; print(f?.(bump()), calls);', 'nil 0\n');
+check('optional call on a function', 'let g = fn(x) { return x * 2; }; print(g?.(21));', '42\n');
+check('optional call keeps optional method calls working', 'class C { v = 3; get() { return this.v; } } print(C()?.get());', '3\n');
+check('optional method call on nil', 'let o = nil; print(o?.get());', 'nil\n');
+check('optional call skips spread arguments', 'let f = nil; print(f?.(...[1, 2]));', 'nil\n');
+check('optional call with spread arguments', 'let h = fn(a, b) { return a + b; }; print(h?.(...[1, 2]));', '3\n');
+checkError('optional call on a non-callable value', 'let bad = 5; bad?.(1);', 'cannot call value of type number');
+check('optional property chain still short-circuits one step', 'let p = nil; print(p?.x);', 'nil\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

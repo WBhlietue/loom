@@ -1305,6 +1305,29 @@ class Parser {
     return this.parsePostfix();
   }
 
+  // The `(a, b, ...rest)` part of a call, including the parentheses.
+  parseCallArgs() {
+    this.expect('op', '(', "'('");
+    const args = [];
+    if (!this.at('op', ')')) {
+      for (;;) {
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          args.push({ type: 'Spread', argument, line: this.peek().line });
+        } else {
+          args.push(this.parseExpression());
+        }
+        if (this.match('op', ',')) {
+          if (this.at('op', ')')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', ')', "')'");
+    return args;
+  }
+
   // A property name after `.` / `?.`: identifiers and keywords are both
   // allowed (so `ns.default` and `obj.class` work, like in JavaScript).
   parsePropertyName() {
@@ -1317,24 +1340,7 @@ class Parser {
     for (;;) {
       const t = this.peek();
       if (t.type === 'op' && t.value === '(') {
-        this.advance();
-        const args = [];
-        if (!this.at('op', ')')) {
-          for (;;) {
-            if (this.match('op', '...')) {
-              const argument = this.parseExpression();
-              args.push({ type: 'Spread', argument, line: t.line });
-            } else {
-              args.push(this.parseExpression());
-            }
-            if (this.match('op', ',')) {
-              if (this.at('op', ')')) break;
-              continue;
-            }
-            break;
-          }
-        }
-        this.expect('op', ')', "')'");
+        const args = this.parseCallArgs();
         expr = { type: 'Call', callee: expr, args, line: t.line };
         continue;
       }
@@ -1356,6 +1362,12 @@ class Parser {
 
       if (t.type === 'op' && t.value === '?.') {
         this.advance();
+        if (this.at('op', '(')) {
+          // Optional call: `f?.(args)`.
+          const args = this.parseCallArgs();
+          expr = { type: 'Call', callee: expr, args, optional: true, line: t.line };
+          continue;
+        }
         if (this.at('op', '[')) {
           this.advance();
           const index = this.parseExpression();
@@ -4519,6 +4531,38 @@ function compileExpr(c, node) {
         c.emit(OP.CALL, node.line, node.args.length + (c.staticContext ? 0 : 1));
         return;
       }
+      if (node.optional) {
+        // `f?.(args)`: if the callee is nil the call (and its arguments) is
+        // skipped and the result is nil.
+        compileExpr(c, callee);
+        c.emit(OP.DUP, node.line);
+        c.emit(OP.CONST, node.line, c.chunk.constant(null));
+        c.emit(OP.EQ, node.line);
+        const doCall = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+        c.emit(OP.POP, node.line);
+        c.emit(OP.NIL, node.line);
+        const endCall = c.emit(OP.JUMP, node.line, 0);
+        c.chunk.code[doCall].a = c.chunk.code.length;
+        if (hasSpread) {
+          c.emit(OP.MAKE_LIST, node.line, 0);
+          for (const arg of node.args) {
+            if (arg.type === 'Spread') {
+              compileExpr(c, arg.argument);
+              c.emit(OP.LIST_SPREAD, arg.line);
+            } else {
+              compileExpr(c, arg);
+              c.emit(OP.LIST_APPEND, node.line);
+            }
+          }
+          c.emit(OP.CALL_SPREAD, node.line, 0);
+        } else {
+          for (const arg of node.args) compileExpr(c, arg);
+          c.emit(OP.CALL, node.line, node.args.length);
+        }
+        c.chunk.code[endCall].a = c.chunk.code.length;
+        return;
+      }
+
       if (callee.type === 'OptionalProp' || callee.type === 'OptionalIndex') {
         // Optional call: if the base is nil the whole call (including argument
         // evaluation) is skipped and the result is nil.

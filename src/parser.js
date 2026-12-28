@@ -863,6 +863,29 @@ class Parser {
     return this.parsePostfix();
   }
 
+  // The `(a, b, ...rest)` part of a call, including the parentheses.
+  parseCallArgs() {
+    this.expect('op', '(', "'('");
+    const args = [];
+    if (!this.at('op', ')')) {
+      for (;;) {
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          args.push({ type: 'Spread', argument, line: this.peek().line });
+        } else {
+          args.push(this.parseExpression());
+        }
+        if (this.match('op', ',')) {
+          if (this.at('op', ')')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', ')', "')'");
+    return args;
+  }
+
   // A property name after `.` / `?.`: identifiers and keywords are both
   // allowed (so `ns.default` and `obj.class` work, like in JavaScript).
   parsePropertyName() {
@@ -875,24 +898,7 @@ class Parser {
     for (;;) {
       const t = this.peek();
       if (t.type === 'op' && t.value === '(') {
-        this.advance();
-        const args = [];
-        if (!this.at('op', ')')) {
-          for (;;) {
-            if (this.match('op', '...')) {
-              const argument = this.parseExpression();
-              args.push({ type: 'Spread', argument, line: t.line });
-            } else {
-              args.push(this.parseExpression());
-            }
-            if (this.match('op', ',')) {
-              if (this.at('op', ')')) break;
-              continue;
-            }
-            break;
-          }
-        }
-        this.expect('op', ')', "')'");
+        const args = this.parseCallArgs();
         expr = { type: 'Call', callee: expr, args, line: t.line };
         continue;
       }
@@ -914,6 +920,12 @@ class Parser {
 
       if (t.type === 'op' && t.value === '?.') {
         this.advance();
+        if (this.at('op', '(')) {
+          // Optional call: `f?.(args)`.
+          const args = this.parseCallArgs();
+          expr = { type: 'Call', callee: expr, args, optional: true, line: t.line };
+          continue;
+        }
         if (this.at('op', '[')) {
           this.advance();
           const index = this.parseExpression();

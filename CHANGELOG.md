@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.10.0 — 2026-12-29
+
+### Added
+
+- **Optional calls** `f?.(args)`: when the callee is `nil` the result is `nil`
+  and the arguments are not evaluated; spread arguments work
+  (`f?.(...xs)`). `a?.m(args)` / `a?.[i](args)` keep working as before.
+  - Implementation: `parseCallArgs` is shared with normal calls; the parser
+    emits a `Call` node with `optional: true`; the compiler guards the callee
+    with a nil check and emits `CALL` / `CALL_SPREAD`.
+- 9 new core tests (now 906) and 1 new self-test assertion.
+- Docs: operator table, optional-chaining section, grammar, internals note.
+
 ## 2.9.0 — 2026-12-29
 
 ### Added

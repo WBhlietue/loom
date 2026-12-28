@@ -231,6 +231,7 @@ class Chunk {
 - 命名空间导入：`import * as ns from "mod"` 与 `import "mod" as ns` 都编译成 `MAKE_MAP 0; IMPORT; MAP_SPREAD`，也就是把模块的导出映射**复制**成一个新的映射再绑定（`IMPORT` 压栈的是缓存的导出映射；`MAP_SPREAD` 把它的条目并入新映射）。`parseImport` 处理 `*` 形式；`parsePropertyName` 允许 `.`/`?.` 后面跟关键字，因此 `ns.default` 可读。
 - 默认 + 命名导入：`import d, { a, b as c } from "mod"` 解析成 `ImportDefaultNamed`（名字列表由 `parseImportNames` 解析，`ImportNamed` 共用它）；编译时只 `IMPORT` 一次，存进隐藏局部，再分别取 `"default"` 与各命名导出并用 `bindImportName` 绑定。
 - `toJson` 的实例支持：`convert()` 遇到 `LoomInstance` 时把它加入 `seen`（循环检测），若类（沿继承链）有 `toJson` 方法就调用它并转换返回值，否则把 `fields` 逐项转成对象；`seen` 在转换完成后移除。
+- 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。
 - `input`：VM 选项 `readLine` 是一个返回字符串或 `null` 的回调，内置 `input()` 直接调用它（没有就报错）。CLI 第一次调用时用 `readFileSync(0, 'utf8')` 读完整个标准输入，去掉一个行尾换行后按行切开并逐行返回，读完返回 `null`（Loom `nil`）；REPL 里没有提供该回调（stdin 由 readline 占用）。
 - `format` 的格式说明：占位符体按第一个 `:` 分成 `index` 与 `spec`；`spec` 为空则不格式化，`0` 后跟数字表示 0 填充右对齐，否则匹配 `[<>^]?数字`（默认右对齐、空格填充）；宽度按 `str()` 结果计算，不截断。

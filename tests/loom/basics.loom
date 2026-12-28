@@ -153,6 +153,7 @@ assert([1, 2] in [[1, 2], [3]], "in uses structural equality");
 assert("ell" in "hello" and not ("z" in "hello"), "in on string");
 let missing = nil;
 assert((missing?.x ?? "none") == "none", "optional chaining on nil");
+assert((missing?.(1) ?? "skipped") == "skipped", "optional call on nil");
 let nested = {a: {b: 2}};
 assert(nested?.a?.b == 2, "optional chain value");
 assert((nested?.a?.c ?? 7) == 7, "optional chain missing key");
