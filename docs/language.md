@@ -253,6 +253,20 @@ print(sum());                         // 0
 fn f(a, b = 2, ...rest) { return [a, b, rest]; }
 print(f(1, 3, 4, 5));                 // [1, 3, [4, 5]]
 ```
+
+- **展开实参**：调用参数里可以写 `...expr`（列表或字符串），把元素展开成多个实参。可以和普通实参混用、也可以出现多次，位置不限；展开源只求值一次。展开调用不会走尾调用优化。
+
+```loom
+fn sum(...xs) { let t = 0; for (x in xs) t += x; return t; }
+let nums = [1, 2, 3];
+print(sum(...nums));                  // 6
+print(sum(0, ...nums, 10));           // 16
+print(max(...nums), min(...nums));    // 3 1
+
+let pair = [2, 3];
+fn add(a, b) { return a + b; }
+print(add(...pair));                  // 5
+```
 - 递归：顶层 `fn` 与局部 `fn` 都支持自递归，也支持同一作用域内已声明函数的相互递归。
 - 匿名递归可以写成 `let f = fn(n) { ... f(n - 1) ... };`，因为局部变量单元在初始化表达式求值前就已创建。
 - 闭包指向函数的 `name` 和 `arity` 属性可读，例如 `f.arity`。
@@ -517,7 +531,8 @@ factor     = unary (('*' | '/' | '%') unary)* ;
 unary      = ('-' | '!' | '~' | 'not') unary | postfix ;
 postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT )* ;
 assignOp   = '=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|=' | '^=' | '<<=' | '>>=' ;
-args       = (expr (',' expr)* ','?)? ;
+args       = (arg (',' arg)* ','?)? ;
+arg        = '...'? expr ;
 primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | 'super' | IDENT
            | '(' expr ')' | listLit | mapLit | fnExpr ;
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;

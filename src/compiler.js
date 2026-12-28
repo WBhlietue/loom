@@ -318,6 +318,7 @@ function compileStmt(c, stmt) {
       if (
         value !== null &&
         value.type === 'Call' &&
+        value.args.every((arg) => arg.type !== 'Spread') &&
         c.handlerDepth === 0 &&
         c.finallyStack.length === 0 &&
         !isSuperCall(value)
@@ -897,6 +898,10 @@ function compileExpr(c, node) {
     }
     case 'Call': {
       const callee = node.callee;
+      const hasSpread = node.args.some((arg) => arg.type === 'Spread');
+      if (hasSpread && isSuperCall(node)) {
+        syntaxError('spread arguments are not supported in super calls', node.line);
+      }
       if (callee.type === 'Ident' && callee.name === 'super') {
         // super(args): call the superclass constructor (method `init`) with
         // `this` prepended. A missing `init` is a no-op at runtime.
@@ -921,6 +926,23 @@ function compileExpr(c, node) {
         c.emit(OP.CALL, node.line, node.args.length + 1);
         return;
       }
+      if (hasSpread) {
+        // Build the argument list at runtime: [callee, list] + CALL_SPREAD.
+        compileExpr(c, node.callee);
+        c.emit(OP.MAKE_LIST, node.line, 0);
+        for (const arg of node.args) {
+          if (arg.type === 'Spread') {
+            compileExpr(c, arg.argument);
+            c.emit(OP.LIST_SPREAD, arg.line);
+          } else {
+            compileExpr(c, arg);
+            c.emit(OP.LIST_APPEND, node.line);
+          }
+        }
+        c.emit(OP.CALL_SPREAD, node.line, 0);
+        return;
+      }
+
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
       c.emit(OP.CALL, node.line, node.args.length);

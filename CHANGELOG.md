@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.21.0 — 2026-12-28
+
+### Added
+
+- **Spread call arguments**: `f(0, ...xs, 10)` — lists and strings can be
+  expanded into call arguments at any position, mixed with normal arguments,
+  and used more than once. Each spread source is evaluated exactly once.
+  - Built at runtime: the compiler emits `MAKE_LIST`, then `LIST_APPEND` for
+    normal arguments and `LIST_SPREAD` for spread ones, then `CALL_SPREAD`.
+  - Works with closures, natives, classes and bound methods; interacts with
+    rest parameters correctly.
+  - Spread calls are not tail-call optimised (the argument list is built at
+    runtime).
+- 3 new opcodes: `CALL_SPREAD`, `LIST_APPEND`, `LIST_SPREAD` (62 total).
+- 10 new tests; the suite is now 311 tests.
+
+### Changed
+
+- Call arguments may be `...expr` (AST node `Spread`).
+- Docs: functions section, grammar (`arg = '...'? expr`), internals 8.3.
+
 ## 1.20.0 — 2026-12-28
 
 ### Added

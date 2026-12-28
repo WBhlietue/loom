@@ -604,6 +604,19 @@ check('rest arity property', 'fn f(a, b, ...rest) {} print(f.arity);', '2\n');
 check('rest parameter used by apply', 'fn apply(f, ...args) { return f(args[0], args[1]); } print(apply(fn(a, b) { return a * b; }, 3, 4));', '12\n');
 checkError('rest parameter must be last', 'fn f(...a, b) {}', 'rest parameter must be the last parameter');
 
+// ---------------------------------------------------------- spread calls (1.21)
+
+check('spread arguments', 'fn sum(...xs) { let t = 0; for (x in xs) t += x; return t; } let a = [1, 2, 3]; print(sum(...a)); print(sum(0, ...a, 10));', '6\n16\n');
+check('spread string', 'fn f(...xs) { return xs; } print(f(..."hi"));', '["h", "i"]\n');
+check('spread into fixed params', 'fn f(a, b, c) { return a + b + c; } let xs = [2, 3]; print(f(1, ...xs));', '6\n');
+check('spread into builtins', 'let xs = [1, 2]; print(max(...xs), min(...xs));', '2 1\n');
+check('spread with rest interaction', 'fn f(a, ...rest) { return [a, rest]; } print(f(...[1, 2, 3]));', '[1, [2, 3]]\n');
+check('spread evaluates once', 'let calls = 0; fn make() { calls += 1; return [1, 2]; } fn f(...xs) { return xs; } print(f(0, ...make()), calls);', '[0, 1, 2] 1\n');
+check('spread empty list', 'fn f(...xs) { return xs; } print(f(...[]));', '[]\n');
+check('spread in method call', 'class A { init() { this.v = 3; } add(x, y) { return this.v + x + y; } } print(A().add(...[1, 2]));', '6\n');
+check('spread return call', 'fn g(a, b) { return a + b; } fn f(xs) { return g(...xs); } print(f([2, 3]));', '5\n');
+checkError('spread expects list or string', 'fn f(...xs) { return xs; } f(...5);', 'spread expects');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

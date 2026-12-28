@@ -66,6 +66,9 @@ const OP = Object.freeze({
   ITER_PAIR: 56,
   CALL_TAIL: 57,
   ARG_COUNT: 58,
+  CALL_SPREAD: 59,
+  LIST_APPEND: 60,
+  LIST_SPREAD: 61,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -931,7 +934,12 @@ class Parser {
         const args = [];
         if (!this.at('op', ')')) {
           for (;;) {
-            args.push(this.parseExpression());
+            if (this.match('op', '...')) {
+              const argument = this.parseExpression();
+              args.push({ type: 'Spread', argument, line: t.line });
+            } else {
+              args.push(this.parseExpression());
+            }
             if (this.match('op', ',')) {
               if (this.at('op', ')')) break;
               continue;
@@ -2251,6 +2259,7 @@ function compileStmt(c, stmt) {
       if (
         value !== null &&
         value.type === 'Call' &&
+        value.args.every((arg) => arg.type !== 'Spread') &&
         c.handlerDepth === 0 &&
         c.finallyStack.length === 0 &&
         !isSuperCall(value)
@@ -2830,6 +2839,10 @@ function compileExpr(c, node) {
     }
     case 'Call': {
       const callee = node.callee;
+      const hasSpread = node.args.some((arg) => arg.type === 'Spread');
+      if (hasSpread && isSuperCall(node)) {
+        syntaxError('spread arguments are not supported in super calls', node.line);
+      }
       if (callee.type === 'Ident' && callee.name === 'super') {
         // super(args): call the superclass constructor (method `init`) with
         // `this` prepended. A missing `init` is a no-op at runtime.
@@ -2854,6 +2867,23 @@ function compileExpr(c, node) {
         c.emit(OP.CALL, node.line, node.args.length + 1);
         return;
       }
+      if (hasSpread) {
+        // Build the argument list at runtime: [callee, list] + CALL_SPREAD.
+        compileExpr(c, node.callee);
+        c.emit(OP.MAKE_LIST, node.line, 0);
+        for (const arg of node.args) {
+          if (arg.type === 'Spread') {
+            compileExpr(c, arg.argument);
+            c.emit(OP.LIST_SPREAD, arg.line);
+          } else {
+            compileExpr(c, arg);
+            c.emit(OP.LIST_APPEND, node.line);
+          }
+        }
+        c.emit(OP.CALL_SPREAD, node.line, 0);
+        return;
+      }
+
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
       c.emit(OP.CALL, node.line, node.args.length);
@@ -3305,6 +3335,41 @@ class VM {
         case OP.ARG_COUNT:
           stack.push(frame.argc);
           break;
+
+        case OP.LIST_APPEND: {
+          const value = stack.pop();
+          const list = stack[stack.length - 1];
+          list.push(value);
+          break;
+        }
+
+        case OP.LIST_SPREAD: {
+          const spread = stack.pop();
+          const list = stack[stack.length - 1];
+          if (Array.isArray(spread)) {
+            for (const v of spread) list.push(v);
+          } else if (typeof spread === 'string') {
+            for (const ch of spread) list.push(ch);
+          } else {
+            this.fail(`spread expects a list or string, got ${typeName(spread)}`);
+          }
+          break;
+        }
+
+        case OP.CALL_SPREAD: {
+          const fixed = ins.a;
+          const spread = stack.pop();
+          if (!Array.isArray(spread)) {
+            this.fail(`spread arguments must be a list, got ${typeName(spread)}`);
+          }
+          const base = stack.length - fixed;
+          const callee = stack[base - 1];
+          const args = stack.slice(base);
+          for (const v of spread) args.push(v);
+          stack.length = base - 1;
+          stack.push(this.callValue(callee, args));
+          break;
+        }
 
         case OP.CALL_TAIL: {
           const argc = ins.a;

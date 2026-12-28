@@ -61,6 +61,9 @@ export const OP = Object.freeze({
   ITER_PAIR: 56,
   CALL_TAIL: 57,
   ARG_COUNT: 58,
+  CALL_SPREAD: 59,
+  LIST_APPEND: 60,
+  LIST_SPREAD: 61,
 });
 
 export const OP_NAMES = Object.fromEntries(

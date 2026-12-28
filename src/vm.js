@@ -374,6 +374,41 @@ export class VM {
           stack.push(frame.argc);
           break;
 
+        case OP.LIST_APPEND: {
+          const value = stack.pop();
+          const list = stack[stack.length - 1];
+          list.push(value);
+          break;
+        }
+
+        case OP.LIST_SPREAD: {
+          const spread = stack.pop();
+          const list = stack[stack.length - 1];
+          if (Array.isArray(spread)) {
+            for (const v of spread) list.push(v);
+          } else if (typeof spread === 'string') {
+            for (const ch of spread) list.push(ch);
+          } else {
+            this.fail(`spread expects a list or string, got ${typeName(spread)}`);
+          }
+          break;
+        }
+
+        case OP.CALL_SPREAD: {
+          const fixed = ins.a;
+          const spread = stack.pop();
+          if (!Array.isArray(spread)) {
+            this.fail(`spread arguments must be a list, got ${typeName(spread)}`);
+          }
+          const base = stack.length - fixed;
+          const callee = stack[base - 1];
+          const args = stack.slice(base);
+          for (const v of spread) args.push(v);
+          stack.length = base - 1;
+          stack.push(this.callValue(callee, args));
+          break;
+        }
+
         case OP.CALL_TAIL: {
           const argc = ins.a;
           const base = stack.length - argc;

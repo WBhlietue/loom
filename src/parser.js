@@ -509,7 +509,12 @@ class Parser {
         const args = [];
         if (!this.at('op', ')')) {
           for (;;) {
-            args.push(this.parseExpression());
+            if (this.match('op', '...')) {
+              const argument = this.parseExpression();
+              args.push({ type: 'Spread', argument, line: t.line });
+            } else {
+              args.push(this.parseExpression());
+            }
             if (this.match('op', ',')) {
               if (this.at('op', ')')) break;
               continue;
