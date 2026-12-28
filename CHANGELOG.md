@@ -18,6 +18,14 @@ version.
 - 11 new core tests (now 1073) and 2 new self-test assertions.
 - Docs: operator table (new priority row), internals opcode row and note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.46.0: stats (80 opcodes, 1073
+  tests, ~209 assertions), the manual arithmetic row documents `**`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,280 lines / 220
+  commits).
+
 ## 2.45.0 — 2026-12-29
 
 ### Added
