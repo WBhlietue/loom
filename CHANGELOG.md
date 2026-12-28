@@ -21,6 +21,14 @@ version.
 - 15 new core tests (now 713) and 1 new self-test assertion.
 - Docs: new "自定义字符串表示" section with example, stdlib row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.83.0: stats (713 tests, ~176
+  assertions, 9 benchmarks), a new landing-page snippet for custom `str()`,
+  manual note for it, benchmark list extended with `concat`/`native`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (126 files / ~17,310 lines / 98 commits).
+
 ## 1.82.0 — 2026-12-29
 
 ### Changed (performance)
