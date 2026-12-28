@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.54.0 · 开始手册</div>
+  <div class="badge">Loom v2.55.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.54.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.55.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -305,7 +305,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
 node tests/run.mjs           # 1103 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 66 条 CLI + REPL 端到端测试
-node tests/examples.mjs      # 34 个示例的黄金输出（--update 重新生成）
+node tests/examples.mjs      # 35 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
@@ -384,6 +384,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>huffman.loom</code></td><td>霍夫曼编码：频次表 → 前缀树 → 编码表 → 编码/解码往返</td></tr>
       <tr><td><code>csv.loom</code></td><td>CSV 解析（引号字段、<code>""</code> 转义）与对齐报表</td></tr>
       <tr><td><code>perceptron.loom</code></td><td>感知机学习 AND（6 轮收敛，4/4 正确）</td></tr>
+      <tr><td><code>markov.loom</code></td><td>二元马尔可夫链：学习词转移 + <code>seedRandom</code> 可复现生成</td></tr>
     </tbody>
   </table>
 
@@ -415,7 +416,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.54.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.55.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
