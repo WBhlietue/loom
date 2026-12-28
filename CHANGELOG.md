@@ -16,6 +16,13 @@ version.
   chaining and `??`, JSON round trip, radix literals and separators. Example
   count is now 29; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.29.0: `idioms` added to the example
+  chips and manual table, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (162 files / ~20,800 lines / 184
+  commits).
+
 ## 2.28.0 — 2026-12-29
 
 ### Added
