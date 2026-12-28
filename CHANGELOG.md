@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.17.0 — 2026-12-29
+
+### Changed (performance / optimizer)
+
+- **`INDEX_CONST` (opcode 76)**: the optimizer fuses `CONST k; INDEX_GET`
+  (numeric/string `k`, not a jump target) into one instruction whose index
+  comes straight from the constant pool. Non-negative integer indices take a
+  list/string fast path, maps use a single `get`, everything else falls back
+  to `indexGet` (negative indices and out-of-range errors unchanged).
+  - New benchmark `benchmarks/index.loom` (500k iterations × 4 list reads):
+    137.1–137.6 ms before vs **134.6–134.8 ms** after (best of 15, ~2%);
+    the loop is 4 instructions shorter per iteration. The gain is small
+    because instruction dispatch is not the bottleneck — recorded honestly.
+  - Opcodes: 76 → **77**; bytecode disassembly shows `INDEX_CONST`.
+- 6 new core tests (now 952), 1 new CLI test (now 47), 1 new fixture.
+- Docs: opcode table row, optimizer note, benchmark tables.
+
 ## 2.16.0 — 2026-12-29
 
 ### Changed (performance)

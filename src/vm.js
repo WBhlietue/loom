@@ -705,6 +705,28 @@ export class VM {
           break;
         }
 
+        case OP.INDEX_CONST: {
+          // `obj[<constant>]`: the index comes from the constant pool, so the
+          // optimizer can drop the separate CONST instruction.
+          const object = stack.pop();
+          const key = chunk.constants[ins.a];
+          if (typeof key === 'number' && Number.isInteger(key) && key >= 0) {
+            if (Array.isArray(object) || typeof object === 'string') {
+              if (key < object.length) {
+                stack.push(object[key]);
+                break;
+              }
+            }
+          }
+          if (object instanceof Map) {
+            const value = object.get(key);
+            stack.push(value === undefined ? null : value);
+            break;
+          }
+          stack.push(this.indexGet(object, key));
+          break;
+        }
+
         case OP.INDEX_GET_SOFT: {
           const index = stack.pop();
           const object = stack.pop();

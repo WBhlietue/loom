@@ -83,6 +83,7 @@ const OP = Object.freeze({
   ITER_PREP: 73,
   ITER_KEYS: 74,
   ITER_ENTRIES: 75,
+  INDEX_CONST: 76,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -2956,6 +2957,23 @@ function optimizeChunk(chunk) {
         }
       }
 
+      // CONST k (number/string); INDEX_GET  ->  INDEX_CONST (k stays in the
+      // constant pool, the separate push is dropped).
+      if (
+        ins.op === OP.CONST &&
+        (typeof va.value === 'number' || typeof va.value === 'string') &&
+        i + 1 < old.length &&
+        !targets.has(i + 1) &&
+        old[i + 1].op === OP.INDEX_GET
+      ) {
+        map[i] = next.length;
+        map[i + 1] = next.length;
+        next.push({ op: OP.INDEX_CONST, a: ins.a, line: ins.line });
+        i += 2;
+        changed = true;
+        continue;
+      }
+
       // `push constant-like; pop` has no observable effect. Do not delete when
       // a jump lands on the POP: that would skip the pop of a value the jump
       // path pushed.
@@ -5824,6 +5842,28 @@ class VM {
           const index = stack.pop();
           const object = stack.pop();
           stack.push(this.indexGet(object, index));
+          break;
+        }
+
+        case OP.INDEX_CONST: {
+          // `obj[<constant>]`: the index comes from the constant pool, so the
+          // optimizer can drop the separate CONST instruction.
+          const object = stack.pop();
+          const key = chunk.constants[ins.a];
+          if (typeof key === 'number' && Number.isInteger(key) && key >= 0) {
+            if (Array.isArray(object) || typeof object === 'string') {
+              if (key < object.length) {
+                stack.push(object[key]);
+                break;
+              }
+            }
+          }
+          if (object instanceof Map) {
+            const value = object.get(key);
+            stack.push(value === undefined ? null : value);
+            break;
+          }
+          stack.push(this.indexGet(object, key));
           break;
         }
 

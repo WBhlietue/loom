@@ -1,0 +1,7 @@
+// 500,000 iterations of list index reads (2,000,000 INDEX_GET in total).
+let list = [1, 2, 3, 4];
+let total = 0;
+for (let i = 0; i < 500000; i += 1) {
+  total += list[0] + list[1] + list[2] + list[3];
+}
+print(total);

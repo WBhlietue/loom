@@ -78,6 +78,7 @@ export const OP = Object.freeze({
   ITER_PREP: 73,
   ITER_KEYS: 74,
   ITER_ENTRIES: 75,
+  INDEX_CONST: 76,
 });
 
 export const OP_NAMES = Object.fromEntries(

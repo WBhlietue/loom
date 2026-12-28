@@ -225,6 +225,23 @@ export function optimizeChunk(chunk) {
         }
       }
 
+      // CONST k (number/string); INDEX_GET  ->  INDEX_CONST (k stays in the
+      // constant pool, the separate push is dropped).
+      if (
+        ins.op === OP.CONST &&
+        (typeof va.value === 'number' || typeof va.value === 'string') &&
+        i + 1 < old.length &&
+        !targets.has(i + 1) &&
+        old[i + 1].op === OP.INDEX_GET
+      ) {
+        map[i] = next.length;
+        map[i + 1] = next.length;
+        next.push({ op: OP.INDEX_CONST, a: ins.a, line: ins.line });
+        i += 2;
+        changed = true;
+        continue;
+      }
+
       // `push constant-like; pop` has no observable effect. Do not delete when
       // a jump lands on the POP: that would skip the pop of a value the jump
       // path pushed.

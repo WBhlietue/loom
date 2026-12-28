@@ -1475,6 +1475,15 @@ check('nil instance fields stay nil', 'class A { x = nil; } print(A().x, A().x =
 check('has still sees nil values', 'print(has({a: nil}, "a"), has({}, "a"));', 'true false\n');
 check('map keys of other types still work', 'let m = {}; m[1] = "one"; m[true] = "yes"; print(m[1], m[true], m[2]);', 'one yes nil\n');
 
+// ------------------------------------------- constant index fusion (2.17)
+
+check('constant indices on lists and strings', 'print([10, 20, 30][1], "abc"[2], {a: 1}["a"]);', '20 c 1\n');
+check('negative constant indices fall back', 'print([1, 2, 3][-1], "abc"[-1]);', '3 c\n');
+check('dynamic indices still work', 'let k = 1; print([10, 20][k]);', '20\n');
+check('nested constant indices', 'print([[1, 2], [3, 4]][1][0]);', '3\n');
+checkError('constant index out of range still fails', '[1, 2][5];', 'list index 5 out of range');
+check('map constant keys', 'let m = {a: 1}; print(m["a"], m["b"]);', '1 nil\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -152,6 +152,7 @@ class Chunk {
 | `MAKE_CLASS a` | 类名常量下标 | 弹出静态方法表、实例方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
 | `GET_METHOD a b` | 方法名常量下标、静态标记 | 弹出类值；`b=0` 沿继承链查找实例方法（`init` 缺失时给空构造器），`b=1`（静态上下文）查找静态方法；用于 `super` 调用 |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
+| `INDEX_CONST` | `a` 常量下标 | `CONST k; INDEX_GET` 的融合形式：下标直接来自常量池，`a` 指向 `k` 的常量槽 |
 | `INDEX_GET_SOFT` | | 同 `INDEX_GET`，但列表/字符串缺失或非整数下标返回 `nil`（解构模式使用） |
 | `ADD_LOCAL_IMM a b` / `SUB_LOCAL_IMM a b` | 局部槽号、立即数 | `x = x + b` / `x = x - b` 融合指令（仅语句形式）；`ADD` 对非数字回退到通用加法 |
 | `ADD_GLOBAL_IMM a b` / `SUB_GLOBAL_IMM a b` | 名字常量下标、立即数 | 同上，针对全局变量；带单元缓存与 `const` 检查 |
@@ -236,6 +237,7 @@ class Chunk {
 - 带标签的块：`Labeled` 节点的子语句是 `Block` 时走 `compileLabeledBlock`，它把一个 `{ isBlock: true }` 的上下文压进 `c.loops`（复用 `breaks` 补丁表，标签由 `makeLoopContext` 从 `c.pendingLabel` 取走）；`break` 无标签时跳过 `isBlock` 项，`continue` 也不接受块标签，因此块不会改变原有循环语义。
 - `at`/`first`/`last`：直接读数组或字符串下标；`at` 把负下标换算成 `len + i`，越界返回 `nil`（不抛错），下标必须是整数。内置函数总数因此为 101。
 - 映射读取单次哈希：`GET_PROP` 对映射（以及 `indexGet` 对映射/实例字段）只做一次 `Map.get`，用 `undefined` 表示“缺失”再换成 `nil`（Loom 值里不会出现 JS `undefined`），省掉原来的 `has` + `get` 两次哈希查找。
+- 常量下标融合：优化器把 `CONST k; INDEX_GET`（`k` 是数字或字符串，且 `INDEX_GET` 不是跳转目标）替换成单条 `INDEX_CONST`，`a` 沿用常量池下标。`INDEX_CONST` 对非负整数下标走列表/字符串快路径，映射走单次 `get`，其余情况回退到 `indexGet`（所以负下标与越界错误行为不变）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

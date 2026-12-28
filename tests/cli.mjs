@@ -98,6 +98,12 @@ function check(name, predicate, detail) {
   check('disasm prints bytecode', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
 }
 
+{
+  const r = run(['disasm', 'tests/fixtures/index-const.loom']);
+  const ok = r.status === 0 && r.stdout.includes('INDEX_CONST') && !r.stdout.includes('INDEX_GET');
+  check('disasm shows fused constant indices', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 300))}`);
+}
+
 // ---------------------------------------------------------------- eval
 
 {
