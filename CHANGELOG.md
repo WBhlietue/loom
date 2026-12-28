@@ -4,6 +4,37 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.3.0 — 2026-12-28
+
+### Added
+
+- **`finally`** clause for `try` statements: `try … catch (e) … finally …`,
+  `try … finally …`, and `try … catch (e) …` are all valid (at least one of
+  `catch` / `finally` is required).
+- `finally` runs on normal completion, on exception propagation, and on
+  `return`, `break` and `continue` that leave the protected region. Nested
+  `finally` blocks run innermost first; control flow inside `finally`
+  overrides the pending one.
+- New opcodes: `TRY_FINALLY` (stores the **raw error object** in a hidden
+  slot) and `RETHROW` (re-throws it, preserving error kind and stack trace).
+- 22 new tests; the suite is now 151 tests.
+
+### Changed
+
+- The `Try` AST node now has optional `catchBlock` and `finallyBlock`.
+- The compiler tracks a `finallyStack` and inlines `finally` bodies at every
+  exit path (`compileFinallyChain`); `break`/`continue` pop handlers and run
+  the finally blocks they jump out of.
+- Error handling docs updated; `docs/internals.md` gained section 7.1 on the
+  compilation strategy.
+
+### Fixed
+
+- A runtime error passing through a `finally` used to be re-thrown as a plain
+  value if the finally was implemented by catching; the dedicated
+  `TRY_FINALLY`/`RETHROW` pair keeps `LoomRuntimeError` as a runtime error
+  (covered by the `finally rethrow keeps runtime error` test).
+
 ## 1.2.0 — 2026-12-28
 
 ### Changed (performance)

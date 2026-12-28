@@ -195,14 +195,21 @@ try {
   risky();
 } catch (e) {
   print("failed: " + e);
+} finally {
+  print("done");     // 正常完成、抛错、return、break、continue 都会执行
 }
 throw "something went wrong";   // 可以抛出任意值
 ```
 
 - `throw expr;` 抛出任意值。未捕获时错误消息为 `uncaught exception: <值的字符串形式>`。
 - `catch` 变量绑定：显式 `throw` 得到抛出的**值**；运行时错误（除零、未定义变量、越界等）得到错误的**消息字符串**。
-- 处理器可以嵌套，可以跨函数调用。`finally` 还没有实现。
-- `break` / `continue` 穿过 `try` 时会弹出对应的处理器；`return` 直接销毁栈帧。
+- `catch` 与 `finally` 至少出现一个。`catch` 需要绑定变量，`finally` 不需要；也可以只写 `try ... finally`。
+- `finally` 在正常完成、异常向外传播、`return`、`break`、`continue` 时都会执行。嵌套的 `finally` 由内向外执行。
+- 在 `finally` 里执行 `return` / `break` / `continue` / `throw` 会覆盖正在进行中的控制流（与 JavaScript 相同）。
+- 异常路径上，`finally` 完成后会重新抛出原来的错误，保留原来的错误类型与调用栈（运行时错误仍是运行时错误，`throw` 的值仍是那个值）。`finally` 自己抛出的新错误会取代旧错误。
+- 处理器可以嵌套，可以跨函数调用。
+- `break` / `continue` 穿过 `try` 时会先弹出对应的处理器、执行相关的 `finally`；`return` 会在返回前执行 `finally`。`catch` 变量只在 `catch` 块内可见。
+- 没有 `catch` 时，`finally` 跑完错误会继续向外传播。
 
 ## 9. 标准库
 
@@ -292,7 +299,7 @@ forStmt    = 'for' '(' IDENT 'in' expr ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' ';' ;
 continueStmt = 'continue' ';' ;
-tryStmt    = 'try' block 'catch' '(' IDENT ')' block ;
+tryStmt    = 'try' block ('catch' '(' IDENT ')' block)? ('finally' block)? ;
 throwStmt  = 'throw' expr ';' ;
 exprStmt   = expr ';' ;
 
@@ -329,7 +336,6 @@ fnExpr     = 'fn' params block ;
 - 只有 `false` 与 `nil` 为假。
 - 没有类与继承（用映射 + 闭包模拟对象，见 `examples/closures.loom`）。
 - 没有模块系统；所有顶层声明都是全局。
-- 没有 `finally`；`try/catch` 是唯一的异常结构。
 - 没有 `switch` 语句（用 `if`/`else if` 链或条件表达式）。
 - 位运算按 32 位有符号整数计算，且操作数必须是整数。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。

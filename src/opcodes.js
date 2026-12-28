@@ -53,6 +53,8 @@ export const OP = Object.freeze({
   SHL: 48,
   SHR: 49,
   BIT_NOT: 50,
+  TRY_FINALLY: 51,
+  RETHROW: 52,
 });
 
 export const OP_NAMES = Object.fromEntries(

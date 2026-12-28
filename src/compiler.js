@@ -37,6 +37,7 @@ class FuncCompiler {
     this.locals = []; // { name, depth, slot, isConst }
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
+    this.finallyStack = [];
     this.handlerDepth = 0;
   }
 
@@ -157,6 +158,39 @@ function popHandlers(c, targetDepth, line) {
   for (let d = c.handlerDepth; d > targetDepth; d--) c.emit(OP.POP_HANDLER, line);
 }
 
+// Number of `finally` blocks that a control transfer to `targetDepth` exits.
+// Entries are ordered outermost -> innermost by increasing handler depth, so
+// the matching entries always form a suffix of the stack.
+function finallyCountInside(c, targetDepth) {
+  let count = 0;
+  for (let i = c.finallyStack.length - 1; i >= 0; i--) {
+    if (c.finallyStack[i].handlerDepth > targetDepth) count++;
+    else break;
+  }
+  return count;
+}
+
+// Emits the last `count` finally bodies, innermost first, at the point of a
+// return / break / continue. Handler pops are emitted so that each body runs
+// at the handler depth it would normally have; the caller is responsible for
+// popping any remaining handlers and restoring the compiler's handler depth.
+function compileFinallyChain(c, count, line) {
+  if (count <= 0) return;
+  const baseStack = c.finallyStack;
+  const start = baseStack.length - count;
+
+  for (let i = baseStack.length - 1; i >= start; i--) {
+    const entry = baseStack[i];
+    popHandlers(c, entry.handlerDepth - 1, line);
+    c.handlerDepth = entry.handlerDepth - 1;
+
+    const savedStack = c.finallyStack;
+    c.finallyStack = baseStack.slice(0, i);
+    compileStmt(c, entry.block);
+    c.finallyStack = savedStack;
+  }
+}
+
 // -------------------------------------------------------------- statements
 
 function compileStmt(c, stmt) {
@@ -191,15 +225,29 @@ function compileStmt(c, stmt) {
     case 'Break': {
       const loop = c.loops[c.loops.length - 1];
       if (!loop) syntaxError("'break' outside of a loop", stmt.line);
+      const savedDepth = c.handlerDepth;
+      const count = finallyCountInside(c, loop.handlerDepth);
+      if (count > 0) compileFinallyChain(c, count, stmt.line);
       popHandlers(c, loop.handlerDepth, stmt.line);
+      c.handlerDepth = savedDepth;
       const j = c.emit(OP.JUMP, stmt.line, 0);
       loop.breaks.push(j);
       return;
     }
     case 'Continue': {
-      const loop = c.loops[c.loops.length - 1];
+      let loop = null;
+      for (let i = c.loops.length - 1; i >= 0; i--) {
+        if (!c.loops[i].isSwitch) {
+          loop = c.loops[i];
+          break;
+        }
+      }
       if (!loop) syntaxError("'continue' outside of a loop", stmt.line);
+      const savedDepth = c.handlerDepth;
+      const count = finallyCountInside(c, loop.handlerDepth);
+      if (count > 0) compileFinallyChain(c, count, stmt.line);
       popHandlers(c, loop.handlerDepth, stmt.line);
+      c.handlerDepth = savedDepth;
       const j = c.emit(OP.JUMP, stmt.line, 0);
       if (loop.continueTarget === null) loop.continues.push(j);
       else c.chunk.code[j].a = loop.continueTarget;
@@ -208,6 +256,11 @@ function compileStmt(c, stmt) {
     case 'Return': {
       if (stmt.value) compileExpr(c, stmt.value);
       else c.emit(OP.NIL, stmt.line);
+      const savedDepth = c.handlerDepth;
+      const count = c.finallyStack.length;
+      if (count > 0) compileFinallyChain(c, count, stmt.line);
+      popHandlers(c, 0, stmt.line);
+      c.handlerDepth = savedDepth;
       c.emit(OP.RETURN, stmt.line);
       return;
     }
@@ -359,6 +412,14 @@ function compileForIn(c, stmt) {
 }
 
 function compileTry(c, stmt) {
+  if (!stmt.finallyBlock) {
+    compileTryCatch(c, stmt);
+    return;
+  }
+  compileTryFinally(c, stmt);
+}
+
+function compileTryCatch(c, stmt) {
   c.scopeDepth++;
 
   const tryIns = c.emit(OP.TRY, stmt.line, 0, 0);
@@ -378,6 +439,70 @@ function compileTry(c, stmt) {
   c.chunk.code[jumpEnd].a = c.chunk.code.length;
 
   endScope(c);
+}
+
+// try / catch? / finally
+//
+// Layout (H = handler depth on entry):
+//
+//   TRY_FINALLY Lerr, errSlot        ; H -> H+1
+//     [TRY Lcatch, catchSlot]        ; optional, H+1 -> H+2
+//       try block
+//     POP_HANDLER; JUMP afterCatch
+//   Lcatch: (catch var scope) catch block
+//   afterCatch:
+//   POP_HANDLER                      ; H+1 -> H
+//   finally block                    ; normal path
+//   JUMP end
+//   Lerr: finally block; RETHROW errSlot
+//   end:
+//
+// The raw error object is stored in errSlot by the TRY_FINALLY handler, so the
+// rethrow keeps the original error kind and stack trace.
+function compileTryFinally(c, stmt) {
+  c.scopeDepth++;
+  const errSlot = c.locals.length;
+  c.locals.push({ name: '$err', depth: c.scopeDepth, slot: errSlot, isConst: false });
+  if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
+
+  const tryFinally = c.emit(OP.TRY_FINALLY, stmt.line, 0, errSlot);
+  c.handlerDepth++;
+  c.finallyStack.push({ block: stmt.finallyBlock, handlerDepth: c.handlerDepth });
+
+  if (stmt.catchBlock) {
+    const tryCatch = c.emit(OP.TRY, stmt.line, 0, 0);
+    c.handlerDepth++;
+    compileStmt(c, stmt.tryBlock);
+    c.handlerDepth--;
+    c.emit(OP.POP_HANDLER, stmt.line);
+    const jumpAfterCatch = c.emit(OP.JUMP, stmt.line, 0);
+
+    c.chunk.code[tryCatch].a = c.chunk.code.length;
+    c.scopeDepth++;
+    const catchSlot = declareLocal(c, stmt.catchName, false, stmt.line);
+    c.chunk.code[tryCatch].b = catchSlot;
+    compileStmt(c, stmt.catchBlock);
+    endScope(c);
+
+    c.chunk.code[jumpAfterCatch].a = c.chunk.code.length;
+  } else {
+    compileStmt(c, stmt.tryBlock);
+  }
+
+  // Normal completion.
+  c.handlerDepth--;
+  c.emit(OP.POP_HANDLER, stmt.line);
+  c.finallyStack.pop();
+  compileStmt(c, stmt.finallyBlock);
+  const jumpEnd = c.emit(OP.JUMP, stmt.line, 0);
+
+  // Exceptional completion.
+  c.chunk.code[tryFinally].a = c.chunk.code.length;
+  compileStmt(c, stmt.finallyBlock);
+  c.emit(OP.RETHROW, stmt.line, errSlot);
+
+  c.chunk.code[jumpEnd].a = c.chunk.code.length;
+  endScope(c); // errSlot scope
 }
 
 // ------------------------------------------------------------- expressions

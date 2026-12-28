@@ -261,6 +261,47 @@ check('compound with conditional rhs', 'let x = 1; x += true ? 2 : 3; print(x);'
 checkError('compound on const', 'const c = 1; c += 2;', 'constant');
 checkError('compound on local const', 'fn f() { const c = 1; c *= 2; } f();', 'constant');
 
+// ------------------------------------------------------------- finally (1.3)
+
+check('try finally without catch', 'try { print("t"); } finally { print("f"); }', 't\nf\n');
+check('try catch finally', 'try { throw "e"; } catch (e) { print("c:" + e); } finally { print("f"); }', 'c:e\nf\n');
+check('try finally error propagation', 'try { try { throw "e"; } finally { print("f"); } } catch (e) { print("c:" + e); }', 'f\nc:e\n');
+check('finally runs with runtime error', 'try { try { let x = 1 / 0; } finally { print("f"); } } catch (e) { print("c:" + e); }', 'f\nc:division by zero\n');
+check('finally on return', 'fn f() { try { return 1; } finally { print("f"); } } print(f());', 'f\n1\n');
+check('finally return overrides', 'fn f() { try { return 1; } finally { return 2; } } print(f());', '2\n');
+check('finally throw overrides return', 'fn f() { try { return 1; } finally { throw "x"; } } try { print(f()); } catch (e) { print("c:" + e); }', 'c:x\n');
+check('finally on break', 'for (x in [1, 2, 3]) { try { if (x == 2) break; print(x); } finally { print("f" + x); } } print("end");', '1\nf1\nf2\nend\n');
+check('finally on continue', 'for (x in [1, 2, 3]) { try { if (x == 2) continue; print(x); } finally { print("f" + x); } }', '1\nf1\nf2\n3\nf3\n');
+check('finally on break inside catch', 'for (x in [1, 2, 3]) { try { throw x; } catch (e) { if (e == 2) break; print(e); } finally { print("f" + x); } } print("end");', '1\nf1\nf2\nend\n');
+check('nested finally order on return', 'fn f() { try { try { return 1; } finally { print("inner"); } } finally { print("outer"); } } print(f());', 'inner\nouter\n1\n');
+check('nested finally order on error', 'try { try { try { throw "e"; } finally { print("a"); } } finally { print("b"); } } catch (e) { print("c:" + e); }', 'a\nb\nc:e\n');
+check('nested finally order on break', 'for (x in [1, 2]) { try { try { break; } finally { print("inner"); } } finally { print("outer"); } } print("end");', 'inner\nouter\nend\n');
+check('return value evaluated before finally', 'fn f() { let x = 0; try { return x; } finally { x = 5; print(x); } } print(f());', '5\n0\n');
+check('finally with catch rethrow', 'try { try { throw "a"; } catch (e) { throw "b"; } finally { print("f"); } } catch (e) { print("c:" + e); }', 'f\nc:b\n');
+check('finally with nested loops inside', 'try { for (x in range(3)) { print(x); } } finally { print("f"); }', '0\n1\n2\nf\n');
+check('finally with local variables', 'try { print("t"); } finally { let a = 1; let b = 2; print(a + b); }', 't\n3\n');
+check('finally not skipped by throw in catch', 'try { try { throw "a"; } catch (e) { throw "b"; } finally { print("f"); } } catch (e) { print(e); } print("after");', 'f\nb\nafter\n');
+checkError('try without catch or finally', 'try { print(1); }', "expected 'catch' or 'finally'");
+checkError('catch variable not visible in finally', 'try { throw "e"; } catch (e) { } finally { print(e); }', "undefined variable 'e'");
+
+{
+  const r = runCapture('try { let x = 1 / 0; } finally { print("f"); }');
+  if (r.output === 'f\n' && r.error instanceof LoomRuntimeError && r.error.message === 'division by zero') passed++;
+  else {
+    failed++;
+    failures.push(`finally rethrow keeps runtime error: got output ${JSON.stringify(r.output)} error ${r.error && r.error.message}`);
+  }
+}
+
+{
+  const r = runCapture('try { print("a"); } finally { print("b"); } throw "after";');
+  if (r.output === 'a\nb\n' && r.error && r.error.message.includes('after')) passed++;
+  else {
+    failed++;
+    failures.push(`finally leaves no stale handler: got output ${JSON.stringify(r.output)} error ${r.error && r.error.message}`);
+  }
+}
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

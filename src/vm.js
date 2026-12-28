@@ -445,12 +445,23 @@ export class VM {
         }
 
         case OP.TRY:
-          frame.handlers.push({ catchPc: ins.a, stackHeight: stack.length, slot: ins.b });
+          frame.handlers.push({ catchPc: ins.a, stackHeight: stack.length, slot: ins.b, raw: false });
+          break;
+
+        case OP.TRY_FINALLY:
+          frame.handlers.push({ catchPc: ins.a, stackHeight: stack.length, slot: ins.b, raw: true });
           break;
 
         case OP.POP_HANDLER:
           frame.handlers.pop();
           break;
+
+        case OP.RETHROW: {
+          const cell = frame.locals[ins.a];
+          const error = cell ? cell.value : null;
+          if (error instanceof LoomThrown || error instanceof LoomRuntimeError) throw error;
+          throw new LoomThrown(error, this.captureTrace());
+        }
 
         default:
           this.fail(`unknown opcode ${ins.op}`);
@@ -467,7 +478,11 @@ export class VM {
         const handler = frame.handlers.pop();
         this.stack.length = handler.stackHeight;
         let value;
-        if (err instanceof LoomThrown) value = err.value;
+        if (handler.raw) {
+          // A finally handler receives the error object itself so that RETHROW
+          // can preserve its kind and trace after the finally block has run.
+          value = err;
+        } else if (err instanceof LoomThrown) value = err.value;
         else if (err instanceof LoomRuntimeError) value = err.message;
         else value = String(err);
         frame.locals[handler.slot] = { value };

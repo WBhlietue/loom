@@ -107,6 +107,8 @@ class Chunk {
 | `ITER_GET` | | `for..in` 专用：列表/字符串取元素，映射取第 i 个键 |
 | `THROW` | | 弹出值并抛出 |
 | `TRY a b` | 捕获目标下标、捕获变量槽号 | 压入异常处理器，记录当前栈高度 |
+| `TRY_FINALLY a b` | finally 入口下标、错误对象槽号 | 压入 finally 处理器；错误对象原样存入槽 |
+| `RETHROW a` | 槽号 | 重新抛出处在该槽里的原始错误对象 |
 | `POP_HANDLER` | | 弹出最近的处理器 |
 
 反汇编示例（`fn add(a, b) { return a + b; } let x = add(2, 3); print(x);`）：
@@ -203,6 +205,15 @@ const upvalues = proto.upvalues.map((u) =>
 控制流跳出 `try` 的细节：`break`/`continue` 编译时知道当前函数内活跃的处理器数量，会先发射相应数量的 `POP_HANDLER` 再跳转；编译器为每层循环记录进入循环时的处理器深度。`return` 直接销毁帧，不会漏处理器。
 
 `try` 的 catch 变量槽号在编译完 `try` 块后才确定，然后回填 `TRY` 指令的 `b` 操作数。槽号可以复用，因为 catch 变量位于 `try` 语句自己的作用域里。
+
+### 7.1 finally 的编译
+
+虚拟机没有 `finally` 这一运行时概念，编译器用内联展开实现它：
+
+- 每个 `finally` 块会被编译进多条路径：正常路径（try/catch 之后）、异常路径（`TRY_FINALLY` 处理器把**原始错误对象**存入隐藏槽，执行 finally 后由 `RETHROW` 重新抛出）、以及每个穿出作用域的 `return` / `break` / `continue`。
+- 编译器维护 `finallyStack`，记录每层 finally 入栈时的处理器深度。控制转移时按"处理器深度大于目标循环深度"筛出需要执行的 finally，由内向外用 `compileFinallyChain` 内联：每展开一层，先发射足够的 `POP_HANDLER`，再把编译器的 `handlerDepth` 调到该 finally 正常执行时应有的深度，使 finally 内部的 `break`/`continue`/`return` 指向正确的目标。
+- 异常路径存的是错误对象本身（而不是 catch 变量那样的消息字符串），所以 `RETHROW` 能把原来的 `LoomRuntimeError` 或 `LoomThrown` 原样抛回外层，保留错误类型与调用栈。
+- 正常路径不允许 finally 被执行两次：离开 try 时 handler 先弹出，内联的 finally 运行在没有本层处理器的环境里；如果 finally 自己抛错，这个新错误直接向外传播（符合语言语义）。
 
 ## 8. 调用与嵌套运行循环
 

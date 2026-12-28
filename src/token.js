@@ -15,5 +15,5 @@ export const KEYWORDS = new Set([
   'break', 'continue',
   'true', 'false', 'nil',
   'and', 'or', 'not',
-  'try', 'catch', 'throw',
+  'try', 'catch', 'finally', 'throw',
 ]);

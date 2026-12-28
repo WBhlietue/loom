@@ -263,12 +263,24 @@ class Parser {
   parseTry() {
     const kw = this.advance();
     const tryBlock = this.parseBlock();
-    this.expect('keyword', 'catch', "'catch'");
-    this.expect('op', '(', "'('");
-    const name = this.expect('ident', undefined, 'catch variable name');
-    this.expect('op', ')', "')'");
-    const catchBlock = this.parseBlock();
-    return { type: 'Try', tryBlock, catchName: name.value, catchBlock, line: kw.line };
+    let catchName = null;
+    let catchBlock = null;
+    let finallyBlock = null;
+
+    if (this.match('keyword', 'catch')) {
+      this.expect('op', '(', "'('");
+      const name = this.expect('ident', undefined, 'catch variable name');
+      catchName = name.value;
+      this.expect('op', ')', "')'");
+      catchBlock = this.parseBlock();
+    }
+    if (this.match('keyword', 'finally')) {
+      finallyBlock = this.parseBlock();
+    }
+    if (!catchBlock && !finallyBlock) {
+      this.error("expected 'catch' or 'finally' after try block");
+    }
+    return { type: 'Try', tryBlock, catchName, catchBlock, finallyBlock, line: kw.line };
   }
 
   // ------------------------------------------------------------- expressions
