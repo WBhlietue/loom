@@ -1,19 +1,19 @@
 {
   "seed": 12345,
-  "iterations": 2000,
+  "iterations": 400,
   "programs": {
-    "ok": 257,
+    "ok": 44,
     "syntax": 0,
-    "runtime": 1743,
+    "runtime": 356,
     "internal": 0
   },
   "source": {
-    "ok": 3,
-    "syntax": 1997,
+    "ok": 1,
+    "syntax": 399,
     "internal": 0
   },
   "arithmetic": {
-    "ok": 1000,
+    "ok": 200,
     "mismatch": 0,
     "internal": 0
   },

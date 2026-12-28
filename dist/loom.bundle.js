@@ -592,17 +592,64 @@ class Parser {
 
   parseLet() {
     const kw = this.advance();
-    const name = this.expect('ident', undefined, 'variable name');
+    let name = null;
+    let pattern;
+    if (this.at('op', '[')) {
+      pattern = this.parseListPattern();
+    } else if (this.at('op', '{')) {
+      pattern = this.parseMapPattern();
+    } else {
+      const ident = this.expect('ident', undefined, 'variable name');
+      name = ident.value;
+      pattern = { kind: 'ident', names: [name], line: ident.line };
+    }
     this.expect('op', '=', "'='");
     const init = this.parseExpression();
     this.expectSemi();
     return {
       type: 'Let',
-      name: name.value,
+      name,
+      pattern,
       init,
       isConst: kw.value === 'const',
       line: kw.line,
     };
+  }
+
+  parseListPattern() {
+    const open = this.expect('op', '[', "'['");
+    const names = [];
+    if (!this.at('op', ']')) {
+      for (;;) {
+        const name = this.expect('ident', undefined, 'pattern variable');
+        names.push(name.value);
+        if (this.match('op', ',')) {
+          if (this.at('op', ']')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', ']', "']'");
+    return { kind: 'list', names, line: open.line };
+  }
+
+  parseMapPattern() {
+    const open = this.expect('op', '{', "'{'");
+    const names = [];
+    if (!this.at('op', '}')) {
+      for (;;) {
+        const name = this.expect('ident', undefined, 'pattern property');
+        names.push(name.value);
+        if (this.match('op', ',')) {
+          if (this.at('op', '}')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', '}', "'}'");
+    return { kind: 'map', names, line: open.line };
   }
 
   parseFnDecl() {
@@ -1915,6 +1962,7 @@ class FuncCompiler {
     this.moduleBase = parent ? parent.moduleBase : null;
     this.moduleRoot = false;
     this.exports = [];
+    this.tempCounter = 0;
   }
 
   emit(op, line, a = 0, b = 0) {
@@ -2192,21 +2240,54 @@ function compileStmt(c, stmt) {
   }
 }
 
-function compileLet(c, stmt) {
+function declareLetBinding(c, name, isConst, line) {
   if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, line, c.chunk.constant(name), isConst ? 1 : 0);
+  } else {
+    const slot = declareLocal(c, name, isConst, line);
+    c.emit(OP.DECLARE_LOCAL, line, slot);
+  }
+}
+
+function compileLet(c, stmt) {
+  if (stmt.name !== null && stmt.name !== undefined) {
+    if (isTopLevel(c)) {
+      compileExpr(c, stmt.init);
+      c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), stmt.isConst ? 1 : 0);
+      return;
+    }
+
+    // The cell is created before the initializer runs so that a lambda stored in
+    // the variable can refer to itself recursively ("let rec" style).
+    const slot = declareLocal(c, stmt.name, stmt.isConst, stmt.line);
+    c.emit(OP.NIL, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
     compileExpr(c, stmt.init);
-    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), stmt.isConst ? 1 : 0);
+    c.emit(OP.SET_LOCAL, stmt.line, slot);
+    c.emit(OP.POP, stmt.line);
     return;
   }
 
-  // The cell is created before the initializer runs so that a lambda stored in
-  // the variable can refer to itself recursively ("let rec" style).
-  const slot = declareLocal(c, stmt.name, stmt.isConst, stmt.line);
-  c.emit(OP.NIL, stmt.line);
-  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  // Destructuring declaration: evaluate the initializer once into a hidden
+  // local, then read each name out of it with INDEX_GET (list index or map
+  // key). The hidden local keeps a unique name so several destructuring
+  // statements in the same scope do not collide.
+  const tempName = `$destructure${c.tempCounter++}`;
+  const tempSlot = declareLocal(c, tempName, false, stmt.line);
   compileExpr(c, stmt.init);
-  c.emit(OP.SET_LOCAL, stmt.line, slot);
-  c.emit(OP.POP, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+
+  const pattern = stmt.pattern;
+  for (let i = 0; i < pattern.names.length; i++) {
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    if (pattern.kind === 'list') {
+      c.emit(OP.CONST, stmt.line, c.chunk.constant(i));
+    } else {
+      c.emit(OP.CONST, stmt.line, c.chunk.constant(pattern.names[i]));
+    }
+    c.emit(OP.INDEX_GET, stmt.line);
+    declareLetBinding(c, pattern.names[i], stmt.isConst, stmt.line);
+  }
 }
 
 function compileFnDecl(c, stmt) {
@@ -2327,6 +2408,9 @@ function compileExport(c, stmt) {
   else if (decl.type === 'FnDecl') name = decl.name;
   else if (decl.type === 'ClassDecl') name = decl.name;
   else syntaxError('expected a declaration after export', stmt.line);
+  if (name === null || name === undefined) {
+    syntaxError('export expects a simple name', stmt.line);
+  }
 
   compileStmt(c, decl);
 

@@ -14,7 +14,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：57 条指令；常量折叠、死代码删除、跳转清理（不折叠会抛错的表达式）。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 90.2%。
-- **可验证**：249 条语言测试 + 9 条模块测试 + 13 个示例程序的黄金输出 + 9 个演练场嵌入式示例的烟雾测试；另有随机程序/源码/算术差分的模糊测试器（2,000 轮零内部错误）。
+- **可验证**：264 条语言测试 + 9 条模块测试 + 13 个示例程序的黄金输出 + 9 个演练场嵌入式示例的烟雾测试；另有随机程序/源码/算术差分的模糊测试器（2,000 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -45,6 +45,9 @@ node benchmarks/run.mjs
 # 覆盖率与模糊测试
 node tools/coverage.mjs
 node tools/fuzz.mjs --iterations 2000 --seed 12345
+
+# 一条命令跑完整条验证流水线
+node tools/ci.mjs
 
 # 重新生成光线追踪图片（约 3 秒）
 node bin/loom.mjs run examples/raytrace.loom
@@ -103,7 +106,7 @@ dunno/
 │   ├── disasm.js           反汇编器
 │   └── index.js            对外 API
 ├── tests/
-│   ├── run.mjs             249 条核心测试
+│   ├── run.mjs             264 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
@@ -115,7 +118,8 @@ dunno/
 │   ├── ppm2png.mjs         手写 PNG 编码器 / PPM 解析器
 │   ├── verify-image.mjs    PNG 结构校验、像素比对、ASCII 预览
 │   ├── coverage.mjs        指令覆盖率统计（artifacts/coverage.json）
-│   └── fuzz.mjs            随机程序 / 源码 / 算术差分模糊测试
+│   ├── fuzz.mjs            随机程序 / 源码 / 算术差分模糊测试
+│   └── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg
 ├── playground.html         浏览器演练场
@@ -148,7 +152,7 @@ dunno/
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 249 passed, 0 failed
+Loom test suite: 264 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 Loom examples:   13 passed, 0 failed
 Loom playground: 9/9 embedded examples ran successfully

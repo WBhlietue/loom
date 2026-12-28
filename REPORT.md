@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.14.0** ｜ 15 个 git 提交 ｜ 249 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 9 个演练场示例，全部通过
+> 当前版本：**1.15.0** ｜ 264 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 9 个演练场示例，全部通过
 
 ---
 
@@ -41,6 +41,7 @@
 | 1.12.0 | 标准库扩充：`replace/indexOf/lastIndexOf/reverse/sum/flatten/entries/fromEntries/sign/trunc/clamp/toFixed` | +12 → 241 |
 | 1.13.0 | 双变量 `for (k, v in ...)`（`ITER_PAIR`） | +8 → 249 |
 | 1.14.0 | 演练场新增 3 个示例（类与继承、插值、控制流），共 9 个内嵌示例 | 9/9 |
+| 1.15.0 | let/const 解构声明（列表/映射模式）；	ools/ci.mjs 一键验证流水线 | +15 → 264 |
 
 ---
 
@@ -73,7 +74,7 @@
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 随机生成程序并执行、随机 token 汤喂给编译器、随机算术表达式对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
-| `tests/run.mjs` | 249 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 264 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 13 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 9 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 9 个内嵌示例 |
@@ -84,7 +85,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 249 passed, 0 failed
+Loom test suite: 264 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 Loom examples:  13 passed, 0 failed
 Loom playground: 9/9 embedded examples ran successfully

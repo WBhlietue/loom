@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 6319,
-    "executed": 5698,
-    "percent": 90.17249564804558
+    "total": 5280,
+    "executed": 4667,
+    "percent": 88.39015151515152
   },
   "results": [
     {
@@ -485,34 +485,6 @@
           "name": "<anonymous>",
           "total": 8,
           "covered": 6
-        }
-      ]
-    },
-    {
-      "file": "examples\\raytrace.loom",
-      "total": 1039,
-      "executed": 1031,
-      "percent": 99.23002887391723,
-      "chunks": [
-        {
-          "name": "<main>",
-          "total": 254,
-          "covered": 254
-        },
-        {
-          "name": "hitSpheres",
-          "total": 150,
-          "covered": 148
-        },
-        {
-          "name": "shade",
-          "total": 619,
-          "covered": 617
-        },
-        {
-          "name": "clamp",
-          "total": 16,
-          "covered": 12
         }
       ]
     },

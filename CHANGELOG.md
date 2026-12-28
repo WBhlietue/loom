@@ -4,6 +4,35 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.15.0 — 2026-12-28
+
+### Added
+
+- **Destructuring declarations** for `let`/`const`:
+  - `let [a, b] = list;` binds by index (strings work too).
+  - `let {x, y} = map;` binds by key; missing keys become `nil`.
+  - The initializer is evaluated exactly once (into a hidden local), extra
+    elements are ignored, list underflow still raises an index error.
+  - Only one level of plain variable names: no nested patterns, defaults, rest
+    parameters, or renaming. Destructured bindings cannot be exported.
+  - `const` applies to every binding.
+- 15 new tests; the suite is now 264 tests.
+- `tools/ci.mjs` + `npm run ci`: runs core/module/example/playground tests, a
+  fixed-seed fuzz pass, fast coverage, benchmarks and the image check, then
+  prints a pass/fail summary and exits non-zero on failure.
+
+### Changed
+
+- `Let` AST nodes carry a `pattern` (ident/list/map) plus the old `name` for
+  simple declarations; the compiler emits `INDEX_GET` per binding.
+- Grammar and variable docs describe destructuring.
+
+### Fixed
+
+- `tools/ppm2png.mjs`'s P3 parser used `Array.shift()` for every sample, which
+  is O(n) per call and made a 440×330 image take ~90 seconds to parse.
+  It now indexes the token array; the whole verify step dropped to ~0.16 s.
+
 ## 1.14.0 — 2026-12-28
 
 ### Added (playground)

@@ -99,12 +99,33 @@ print(a + b)                           // 位于文件/输入末尾时合法
 let x = 1;        // 可变
 const y = 2;      // 不可变：赋值会在编译期被拒绝
 x = x + 1;
+
+let [a, b] = [10, 20];        // 列表解构：a = 10, b = 20
+let {name, age} = {name: "Loom", age: 1};   // 映射解构
 ```
 
 - `let` / `const` 必须带初值。块级作用域，内层块可遮蔽外层同名变量，同一作用域内重复声明会报错。
 - 顶层声明（脚本最外层）是**全局变量**。为了让 REPL 好用，顶层允许重复定义同名变量（覆盖旧值）。
 - 局部变量存放在运行时"单元"（cell）里，闭包捕获的是单元本身，所以闭包之间的共享与每次循环的独立捕获都很自然。
 - `const` 的赋值检查：局部与闭包变量在编译期报错；全局变量在运行时检查。
+
+### 解构声明
+
+`let` / `const` 的左边可以是列表模式 `[a, b, c]` 或映射模式 `{x, y}`（键与变量同名）：
+
+- 初始化表达式只求值一次。
+- 列表模式按索引 `0, 1, 2, ...` 取值；字符串也可以（按字符）。
+- 映射模式按键名取值，缺失的键绑定为 `nil`。
+- 多余的项被忽略；列表元素不足会触发索引越界错误。
+- 模式只支持一层变量名：不支持嵌套模式、默认值、剩余收集（`...rest`）或重命名（`{a: b}`）。
+- `const [a] = [1];` 的每个绑定都是常量。
+- 解构声明不能被 `export`（`export` 只接受简单名字）。
+
+```loom
+let [first, second] = [1, 2];
+let {x, y} = point;          // x = point.x, y = point.y (nil if missing)
+const [head] = parts;
+```
 
 ## 4. 运算符
 
@@ -414,7 +435,9 @@ program    = statement* EOF ;
 statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switchStmt
            | forStmt | returnStmt | breakStmt | continueStmt | tryStmt
            | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
-letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
+letStmt    = ('let' | 'const') (IDENT | listPattern | mapPattern) '=' expr ';' ;
+listPattern = '[' (IDENT (',' IDENT)* ','?)? ']' ;
+mapPattern  = '{' (IDENT (',' IDENT)* ','?)? '}' ;
 fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' (IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';' ;

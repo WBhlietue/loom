@@ -2,7 +2,7 @@
 // Tests are grouped by language area; each case is a small Loom program whose
 // printed output (or expected error substring) is compared exactly.
 
-import { runCapture, compileSource, VM } from '../src/index.js';
+import { runCapture, compileSource, compileModule, VM } from '../src/index.js';
 import { LoomSyntaxError } from '../src/lexer.js';
 import { LoomRuntimeError } from '../src/vm.js';
 import { OP } from '../src/opcodes.js';
@@ -487,6 +487,37 @@ check('for two variables break continue', 'for (i, x in [10, 20, 30, 40]) { if (
 check('for two variables over instance', 'class A { init() { this.a = 1; this.b = 2; } } let out = []; for (k, v in A()) push(out, k + v); print(out);', '["a1", "b2"]\n');
 checkError('for two variables duplicate name', 'for (x, x in [1]) print(x);', 'already declared');
 checkError('for two variables non iterable', 'for (a, b in 5) print(a);', 'no length');
+
+// --------------------------------------------------------- destructuring (1.15)
+
+check('list destructuring', 'let [a, b, c] = [1, 2, 3]; print(a, b, c);', '1 2 3\n');
+check('list destructuring from string', 'let [x, y] = "hi"; print(x, y);', 'h i\n');
+check('map destructuring', 'let {x, y} = {x: 10, y: 20}; print(x + y);', '30\n');
+check('map destructuring missing key', 'let {a, b} = {a: 1}; print(a, b);', '1 nil\n');
+check('destructuring ignores extra values', 'let [a] = [1, 2, 3]; print(a);', '1\n');
+check('const destructuring', 'const [a, b] = [1, 2]; print(a + b);', '3\n');
+check('destructuring evaluates initializer once', 'let calls = 0; fn make() { calls += 1; return [1, 2]; } let [a, b] = make(); print(a, b, calls);', '1 2 1\n');
+check('destructuring inside function', 'fn f() { let [a, b] = [1, 2]; let {x} = {x: 3}; return a + b + x; } print(f());', '6\n');
+check('multiple destructuring in one scope', 'let [a, b] = [1, 2]; let [c, d] = [3, 4]; print(a + b + c + d);', '10\n');
+check('empty list pattern', 'let [] = [1, 2]; print("ok");', 'ok\n');
+check('destructuring inside loop body', 'let out = []; for (x in [[1, 2], [3, 4]]) { let [a, b] = x; push(out, a + b); } print(out);', '[3, 7]\n');
+checkError('const destructuring assignment', 'const [a] = [1]; a = 2;', 'constant');
+checkError('duplicate pattern variable', 'fn f() { let [a, a] = [1, 2]; } f();', 'already declared');
+checkError('list destructuring type error', 'let [a] = 5;', 'cannot index');
+
+{
+  let error = null;
+  try {
+    compileModule('export let [a] = [1];');
+  } catch (e) {
+    error = e;
+  }
+  if (error instanceof LoomSyntaxError && error.message.includes('simple name')) passed++;
+  else {
+    failed++;
+    failures.push(`export of destructuring: got ${error && error.message}`);
+  }
+}
 
 // -------------------------------------------------------------- summary
 

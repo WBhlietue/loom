@@ -51,18 +51,21 @@ export function encodePng(width, height, rgb) {
 export function parsePpm(text) {
   const withoutComments = text.replace(/^#.*$/gm, '');
   const tokens = withoutComments.split(/\s+/).filter((t) => t.length > 0);
-  const magic = tokens.shift();
+  let p = 0;
+  const magic = tokens[p++];
   if (magic !== 'P3') throw new Error(`unsupported PPM format ${magic} (only P3 is supported)`);
-  const width = Number(tokens.shift());
-  const height = Number(tokens.shift());
-  const maxValue = Number(tokens.shift());
+  const width = Number(tokens[p++]);
+  const height = Number(tokens[p++]);
+  const maxValue = Number(tokens[p++]);
   if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
     throw new Error('invalid PPM dimensions');
   }
   if (maxValue !== 255) throw new Error(`unsupported PPM max value ${maxValue}`);
   const rgb = Buffer.alloc(width * height * 3);
+  // Index into the token array instead of shift(): shift() is O(n) and made
+  // this function quadratic (a 440x330 image took over a minute to parse).
   for (let i = 0; i < rgb.length; i++) {
-    const v = Number(tokens.shift());
+    const v = Number(tokens[p++]);
     if (!Number.isInteger(v) || v < 0 || v > 255) throw new Error(`invalid sample at index ${i}`);
     rgb[i] = v;
   }
