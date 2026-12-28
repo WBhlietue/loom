@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.37.0 — 2026-12-29
+
+### Added
+
+- **`super.name++` / `++super.name` and `super.name ??= v` / `||= v` / `&&= v`**:
+  the update and short-circuit assignment forms now read through the
+  superclass getter and write through the `super` assignment semantics
+  (setter, otherwise own field); postfix increment yields the old value.
+  Loom truthiness applies (only `nil`/`false` are falsy, so `super.w ||= 7`
+  keeps `0`). Static contexts are unchanged.
+- 6 new core tests (now 1044) and 1 new self-test assertion.
+- Docs: class section, internals note.
+
 ## 2.36.0 — 2026-12-29
 
 ### Added

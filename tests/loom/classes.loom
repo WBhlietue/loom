@@ -252,3 +252,13 @@ class SetterSub extends SetterBase {
   test() { super.v = 3; return this._v; }
 }
 assert(SetterSub().test() == 6, "super assignment");
+
+class IncBase {
+  init() { this._v = 5; }
+  get v() { return this._v; }
+  set v(x) { this._v = x * 2; }
+}
+class IncSub extends IncBase {
+  test() { let old = super.v++; return [old, this._v]; }
+}
+assert(IncSub().test() == [5, 12], "super increment");

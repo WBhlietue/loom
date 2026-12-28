@@ -540,7 +540,7 @@ print(Rect(3, 4).describe());   // rect with area 12
 - `super(...)` 调用父类的 `init`，自动传入当前 `this`；父类没有 `init` 时这是空操作。
 - `super.method(args)` 在父类链上查找 `method` 并用当前 `this` 调用。它只支持方法调用形式；`super` 不能脱离类方法使用（在类方法之外会报未定义变量）。在 `static` 方法/访问器/静态字段初始化器里没有 `this`：`super.method(args)` 查找父类链上的**静态方法**并且不传接收者（找不到时报 `class X has no static method 'm'`）；在静态方法里写 `super(...)` 是编译错误。
 - **`super.name` 读取**：不带调用的属性读取也支持 —— 在实例方法里先在父类链上找 getter（用当前 `this` 调用），否则找方法并返回绑定方法（所以 `let f = super.greet; f()` 可用），都没有时报 `class X has no property 'name'`；在 `static` 上下文里依次查静态 getter（无参数调用）、静态字段、静态方法，都没有时报 `class X has no static property 'name'`。实例字段不在父类链上（字段属于实例），所以 `super.field` 不会读到字段。
-- **`super.name = v` 写入**：在实例方法里先找父类链上的 setter（用当前 `this` 调用），没有 setter 时在实例上创建/赋值同名字段（`super.x` 赋值不经过子类的 setter）；父类只有 getter 时报 `cannot set property 'name' on instance (it has a getter but no setter)`。复合赋值 `super.name += v` 先经父类 getter 读取再写回；赋值表达式的结果是赋入的值。`static` 上下文里的 `super.name = v` 仍是对父类静态字段的赋值。
+- **`super.name = v` 写入**：在实例方法里先找父类链上的 setter（用当前 `this` 调用），没有 setter 时在实例上创建/赋值同名字段（`super.x` 赋值不经过子类的 setter）；父类只有 getter 时报 `cannot set property 'name' on instance (it has a getter but no setter)`。复合赋值 `super.name += v` 先经父类 getter 读取再写回；赋值表达式的结果是赋入的值。`super.name++` / `++super.name` 以及短路赋值 `super.name ??= v` / `||= v` / `&&= v` 同样先经父类 getter 读取、再用 `super` 写入语义写回（真值规则与普通变量一致：只有 `nil` 与 `false` 为假）。`static` 上下文里的 `super.name = v` 仍是对父类静态字段的赋值。
 - 类的 `.name` 属性来自类本身；类值上的方法访问（例如 `A.area`）返回未绑定的方法闭包，通常只用于 `super` 调用。
 - 没有多继承、接口、抽象类或 `instanceof` 运算符；`type(instance)` 对子类实例仍然是 `"instance"`。
 

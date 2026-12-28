@@ -1782,6 +1782,31 @@ function compileExpr(c, node) {
         return;
       }
       if (target.type === 'Prop') {
+        if (
+          !c.staticContext &&
+          target.object.type === 'Ident' &&
+          target.object.name === 'super'
+        ) {
+          // `super.x++` / `++super.x`: read through the superclass getter,
+          // write through SUPER_SET (setter or own field).
+          const nameConst = c.chunk.constant(target.name);
+          const oldSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
+          compileIdentRead(c, target.object);
+          compileIdentRead(c, { name: 'this', line: node.line });
+          c.emit(OP.SUPER_PROP, node.line, nameConst, 0);
+          c.emit(OP.DECLARE_LOCAL, node.line, oldSlot);
+          compileIdentRead(c, target.object);
+          compileIdentRead(c, { name: 'this', line: node.line });
+          c.emit(OP.GET_LOCAL, node.line, oldSlot);
+          c.emit(OP.CONST, node.line, c.chunk.constant(1));
+          c.emit(delta, node.line);
+          c.emit(OP.SUPER_SET, node.line, nameConst);
+          if (!node.prefix) {
+            c.emit(OP.POP, node.line);
+            c.emit(OP.GET_LOCAL, node.line, oldSlot);
+          }
+          return;
+        }
         const objSlot = declareLocal(c, `$upd${c.tempCounter++}`, false, node.line);
         compileExpr(c, target.object);
         c.emit(OP.DECLARE_LOCAL, node.line, objSlot);
@@ -1997,6 +2022,31 @@ function compileAssignIf(c, node, mode) {
   }
 
   if (target.type === 'Prop') {
+    if (
+      !c.staticContext &&
+      target.object.type === 'Ident' &&
+      target.object.name === 'super'
+    ) {
+      // `super.x ??= v` (and ||=, &&=): read through the superclass getter,
+      // assign through SUPER_SET only when the test passes.
+      const nameConst = c.chunk.constant(target.name);
+      const valSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
+      compileIdentRead(c, target.object);
+      compileIdentRead(c, { name: 'this', line });
+      c.emit(OP.SUPER_PROP, line, nameConst, 0);
+      c.emit(OP.DUP, line);
+      emitTest();
+      const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
+      c.emit(OP.POP, line);
+      compileExpr(c, node.value);
+      c.emit(OP.DECLARE_LOCAL, line, valSlot);
+      compileIdentRead(c, target.object);
+      compileIdentRead(c, { name: 'this', line });
+      c.emit(OP.GET_LOCAL, line, valSlot);
+      c.emit(OP.SUPER_SET, line, nameConst);
+      c.chunk.code[jumpEnd].a = c.chunk.code.length;
+      return;
+    }
     const objSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
     compileExpr(c, target.object);
     c.emit(OP.DECLARE_LOCAL, line, objSlot);

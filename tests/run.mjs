@@ -1603,6 +1603,15 @@ check('super assignment yields the assigned value', 'class B3 { init() { this._v
 checkError('super assignment to a getter-only property fails', 'class G { get only() { return 1; } } class GS extends G { test() { super.only = 2; } } GS().test();', "cannot set property 'only' on instance (it has a getter but no setter)");
 check('super static assignment still sets the parent static field', 'class P { static n = 1; } class C extends P { static test() { super.n = 5; return super.n; } } print(C.test(), P.n);', '5 5\n');
 
+// ------------------------------------------- super update / assign-if (2.37)
+
+check('super postfix increment', 'class B { init() { this._v = 5; } get v() { return this._v; } set v(x) { this._v = x * 2; } } class S extends B { post() { let old = super.v++; return [old, this._v]; } } print(S().post());', '[5, 12]\n');
+check('super prefix increment', 'class B2 { init() { this._v = 5; } get v() { return this._v; } set v(x) { this._v = x * 2; } } class S2 extends B2 { pre() { let now = ++super.v; return [now, this._v]; } } print(S2().pre());', '[6, 12]\n');
+check('super ??= assigns when nil', 'class B3 { init() { this._w = nil; } get w() { return this._w; } set w(x) { this._w = x; } } class S3 extends B3 { test() { super.w ??= 4; let a = this._w; super.w ??= 5; return [a, this._w]; } } print(S3().test());', '[4, 4]\n');
+check('super ||= assigns when falsy', 'class B4 { init() { this._w = false; } get w() { return this._w; } set w(x) { this._w = x; } } class S4 extends B4 { test() { super.w ||= 7; return this._w; } } print(S4().test());', '7\n');
+check('super &&= assigns when truthy', 'class B5 { init() { this._w = 4; } get w() { return this._w; } set w(x) { this._w = x; } } class S5 extends B5 { test() { super.w &&= 8; return this._w; } } print(S5().test());', '8\n');
+check('super &&= skips when nil', 'class B6 { init() { this._w = nil; } get w() { return this._w; } set w(x) { this._w = x; } } class S6 extends B6 { test() { super.w &&= 8; return this._w; } } print(S6().test());', 'nil\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
