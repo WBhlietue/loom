@@ -1892,6 +1892,34 @@ function compileAssign(c, node) {
   }
 
   if (target.type === 'Prop') {
+    if (
+      !c.staticContext &&
+      target.object.type === 'Ident' &&
+      target.object.name === 'super'
+    ) {
+      // `super.x = v`: resolve a setter on the superclass chain with `this`,
+      // otherwise assign an own field. Compound forms read through the
+      // superclass getter first.
+      const nameConst = c.chunk.constant(target.name);
+      if (compound) {
+        const valSlot = declareLocal(c, `$sup${c.tempCounter++}`, false, node.line);
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        c.emit(OP.SUPER_PROP, node.line, nameConst, 0);
+        compileExpr(c, node.value);
+        c.emit(BINARY_OPS[compound], node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, valSlot);
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        c.emit(OP.GET_LOCAL, node.line, valSlot);
+      } else {
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        compileExpr(c, node.value);
+      }
+      c.emit(OP.SUPER_SET, node.line, nameConst);
+      return;
+    }
     compileExpr(c, target.object);
     if (compound) {
       c.emit(OP.DUP, node.line);

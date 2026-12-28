@@ -30,7 +30,7 @@ export function disassemble(chunk, indent = '') {
       const c = chunk.constants[ins.a];
       if (c instanceof Chunk) extra = ` <chunk ${c.name}>`;
       else extra = ` ${JSON.stringify(c)}`;
-    } else if (ins.op === 11 || ins.op === 12 || ins.op === 13 || ins.op === 24 || ins.op === 25 || ins.op === 76 || ins.op === 77) {
+    } else if (ins.op === 11 || ins.op === 12 || ins.op === 13 || ins.op === 24 || ins.op === 25 || ins.op === 76 || ins.op === 77 || ins.op === 78) {
       extra = ` ${JSON.stringify(chunk.constants[ins.a])}`;
     }
     const ops = operandText(ins);

@@ -242,3 +242,13 @@ class SuperSub extends SuperBase {
   test() { return super.label; }
 }
 assert(SuperSub().test() == "base", "super property read");
+
+class SetterBase {
+  init() { this._v = 0; }
+  get v() { return this._v; }
+  set v(x) { this._v = x * 2; }
+}
+class SetterSub extends SetterBase {
+  test() { super.v = 3; return this._v; }
+}
+assert(SetterSub().test() == 6, "super assignment");

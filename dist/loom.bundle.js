@@ -85,6 +85,7 @@ const OP = Object.freeze({
   ITER_ENTRIES: 75,
   INDEX_CONST: 76,
   SUPER_PROP: 77,
+  SUPER_SET: 78,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -5060,6 +5061,34 @@ function compileAssign(c, node) {
   }
 
   if (target.type === 'Prop') {
+    if (
+      !c.staticContext &&
+      target.object.type === 'Ident' &&
+      target.object.name === 'super'
+    ) {
+      // `super.x = v`: resolve a setter on the superclass chain with `this`,
+      // otherwise assign an own field. Compound forms read through the
+      // superclass getter first.
+      const nameConst = c.chunk.constant(target.name);
+      if (compound) {
+        const valSlot = declareLocal(c, `$sup${c.tempCounter++}`, false, node.line);
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        c.emit(OP.SUPER_PROP, node.line, nameConst, 0);
+        compileExpr(c, node.value);
+        c.emit(BINARY_OPS[compound], node.line);
+        c.emit(OP.DECLARE_LOCAL, node.line, valSlot);
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        c.emit(OP.GET_LOCAL, node.line, valSlot);
+      } else {
+        compileIdentRead(c, target.object);
+        compileIdentRead(c, { name: 'this', line: node.line });
+        compileExpr(c, node.value);
+      }
+      c.emit(OP.SUPER_SET, node.line, nameConst);
+      return;
+    }
     compileExpr(c, target.object);
     if (compound) {
       c.emit(OP.DUP, node.line);
@@ -6060,6 +6089,28 @@ class VM {
             break;
           }
           this.fail(`class ${cls.name} has no property '${name}'`);
+          break;
+        }
+
+        case OP.SUPER_SET: {
+          const name = chunk.constants[ins.a];
+          const value = stack.pop();
+          const self = stack.pop();
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+          if (!(self instanceof LoomInstance)) this.fail('super assignment requires an instance');
+          const setter = this.findSetter(cls, name);
+          if (setter) {
+            this.callValue(setter, [self, value]);
+            stack.push(value);
+            break;
+          }
+          if (this.findGetter(cls, name)) {
+            this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
+          }
+          self.fields.set(name, value);
+          self.methodCache.delete(name);
+          stack.push(value);
           break;
         }
 

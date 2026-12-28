@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.36.0 — 2026-12-29
+
+### Added
+
+- **`super.name = v` assignments**: in an instance method the superclass chain
+  is searched for a setter (called with `this`); without a setter the value is
+  written to an own field (bypassing subclass setters). Getter-only properties
+  fail with `cannot set property 'name' on instance (it has a getter but no
+  setter)`. Compound forms (`super.v += 3`) read through the superclass getter
+  first, and the assignment expression yields the assigned value. Static
+  contexts keep assigning the parent's static field.
+  - New opcode `SUPER_SET` (78) → **79 opcodes**.
+- 6 new core tests (now 1038) and 1 new self-test assertion.
+- Docs: class section, opcode table row, internals note.
+
 ## 2.35.0 — 2026-12-29
 
 ### Added

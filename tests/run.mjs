@@ -1594,6 +1594,15 @@ checkError('super read of a missing static member', 'class X2 { } class Y2 exten
 check('super calls still work', 'class Base { greet() { return "hi"; } } class Sub extends Base { greet() { return super.greet() + "!"; } } print(Sub().greet());', 'hi!\n');
 check('super(...) still works', 'class Base { init() { this.v = 1; } } class Sub extends Base { init() { super(); this.v += 1; } } print(Sub().v);', '2\n');
 
+// ------------------------------------------- super assignments (2.36)
+
+check('super assignment calls the superclass setter', 'class B { init() { this._v = 0; } get v() { return this._v; } set v(x) { this._v = x * 2; } } class S extends B { test() { super.v = 4; return this._v; } } print(S().test());', '8\n');
+check('compound super assignment reads through the superclass getter', 'class B2 { init() { this._v = 8; } get v() { return this._v; } set v(x) { this._v = x * 2; } } class S2 extends B2 { test() { super.v += 3; return this._v; } } print(S2().test());', '22\n');
+check('super assignment to an unknown property sets an own field', 'class N { init() { } } class NS extends N { test() { super.nope = 9; return this.nope; } } print(NS().test());', '9\n');
+check('super assignment yields the assigned value', 'class B3 { init() { this._v = 0; } set v(x) { this._v = x; } } class S3 extends B3 { test() { return (super.v = 5); } } print(S3().test());', '5\n');
+checkError('super assignment to a getter-only property fails', 'class G { get only() { return 1; } } class GS extends G { test() { super.only = 2; } } GS().test();', "cannot set property 'only' on instance (it has a getter but no setter)");
+check('super static assignment still sets the parent static field', 'class P { static n = 1; } class C extends P { static test() { super.n = 5; return super.n; } } print(C.test(), P.n);', '5 5\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

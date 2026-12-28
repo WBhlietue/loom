@@ -80,6 +80,7 @@ export const OP = Object.freeze({
   ITER_ENTRIES: 75,
   INDEX_CONST: 76,
   SUPER_PROP: 77,
+  SUPER_SET: 78,
 });
 
 export const OP_NAMES = Object.fromEntries(

@@ -801,6 +801,28 @@ export class VM {
           break;
         }
 
+        case OP.SUPER_SET: {
+          const name = chunk.constants[ins.a];
+          const value = stack.pop();
+          const self = stack.pop();
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+          if (!(self instanceof LoomInstance)) this.fail('super assignment requires an instance');
+          const setter = this.findSetter(cls, name);
+          if (setter) {
+            this.callValue(setter, [self, value]);
+            stack.push(value);
+            break;
+          }
+          if (this.findGetter(cls, name)) {
+            this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
+          }
+          self.fields.set(name, value);
+          self.methodCache.delete(name);
+          stack.push(value);
+          break;
+        }
+
         case OP.GET_METHOD: {
           const cls = stack.pop();
           if (!(cls instanceof LoomClass)) {
