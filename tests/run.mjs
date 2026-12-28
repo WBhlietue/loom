@@ -819,6 +819,23 @@ check('optional call with spread', 'class A { init() { this.v = 2; } add(a, b) {
 check('optional index on string', 'let s = "abc"; print(s?.[1]);', 'b\n');
 checkError('optional access on non-nil wrong type', 'let n = 5; print(n?.x);', 'has no property');
 
+// ------------------------------------------- optional catch binding (1.42)
+
+check('catch without binding', 'try { throw "x"; } catch { print("caught"); }', 'caught\n');
+check('catch without binding runtime error', 'try { let xs = []; print(xs[0]); } catch { print("nope"); }', 'nope\n');
+check('catch without binding with finally', 'try { throw "e"; } catch { print("c"); } finally { print("f"); }', 'c\nf\n');
+check('catch without binding leaves no variable', 'fn f() { try { throw 1; } catch { } return "ok"; } print(f());', 'ok\n');
+check('try finally without catch still works', 'try { print("t"); } finally { print("f"); }', 't\nf\n');
+check('catch with binding still works', 'try { throw 7; } catch (e) { print(e); }', '7\n');
+
+// ------------------------------------------- optimizer target safety (1.42)
+
+check(
+  'constant folding respects jump targets',
+  'print((0 ?? 5) == 0); print((false ? 1 : 2) + 3); print((nil ?? 5) == 5);',
+  'true\n5\ntrue\n',
+);
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

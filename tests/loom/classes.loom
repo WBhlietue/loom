@@ -142,3 +142,17 @@ class Down {
   }
 }
 assert(Down(100000).count() == "done", "method tail recursion");
+
+// static methods (own and chained through the class)
+class MathUtil {
+  static double(x) {
+    return x * 2;
+  }
+
+  static quad(x) {
+    return MathUtil.double(MathUtil.double(x));
+  }
+}
+assert(MathUtil.double(4) == 8, "static method");
+assert(MathUtil.quad(3) == 12, "static method calling static");
+

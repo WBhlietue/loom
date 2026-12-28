@@ -998,10 +998,11 @@ class Parser {
     let finallyBlock = null;
 
     if (this.match('keyword', 'catch')) {
-      this.expect('op', '(', "'('");
-      const name = this.expect('ident', undefined, 'catch variable name');
-      catchName = name.value;
-      this.expect('op', ')', "')'");
+      if (this.match('op', '(')) {
+        const name = this.expect('ident', undefined, 'catch variable name');
+        catchName = name.value;
+        this.expect('op', ')', "')'");
+      }
       catchBlock = this.parseBlock();
     }
     if (this.match('keyword', 'finally')) {
@@ -2192,8 +2193,10 @@ function optimizeChunk(chunk) {
         }
       }
 
-      // `push constant-like; pop` has no observable effect.
-      if (va.ok && i + 1 < old.length && old[i + 1].op === OP.POP) {
+      // `push constant-like; pop` has no observable effect. Do not delete when
+      // a jump lands on the POP: that would skip the pop of a value the jump
+      // path pushed.
+      if (va.ok && i + 1 < old.length && old[i + 1].op === OP.POP && !targets.has(i + 1)) {
         map[i] = next.length;
         map[i + 1] = next.length;
         i += 2;
@@ -2201,8 +2204,10 @@ function optimizeChunk(chunk) {
         continue;
       }
 
-      // CONST-like; CONST-like; binary-op
-      if (va.ok && i + 2 < old.length) {
+      // CONST-like; CONST-like; binary-op. Never fold across a jump target in
+      // the middle of the pattern (a jump may land on the second operand, as
+      // in `(x ?? 5) == 0`).
+      if (va.ok && i + 2 < old.length && !targets.has(i + 1) && !targets.has(i + 2)) {
         const vb = constValueOf(chunk, old[i + 1]);
         if (vb.ok && FOLDABLE_BINARY.has(old[i + 2].op)) {
           const folded = foldBinary(chunk, va.value, vb.value, old[i + 2].op, ins.line);
@@ -2219,7 +2224,7 @@ function optimizeChunk(chunk) {
       }
 
       // CONST-like; unary-op
-      if (va.ok && i + 1 < old.length && FOLDABLE_UNARY.has(old[i + 1].op)) {
+      if (va.ok && i + 1 < old.length && !targets.has(i + 1) && FOLDABLE_UNARY.has(old[i + 1].op)) {
         const folded = foldUnary(chunk, va.value, old[i + 1].op, ins.line);
         if (folded !== null) {
           map[i] = next.length;
@@ -3229,7 +3234,8 @@ function compileTryCatch(c, stmt) {
   const catchTarget = c.chunk.code.length;
   c.chunk.code[tryIns].a = catchTarget;
 
-  const slot = declareLocal(c, stmt.catchName, false, stmt.line);
+  const bindingName = stmt.catchName ?? `$catch${c.tempCounter++}`;
+  const slot = declareLocal(c, bindingName, false, stmt.line);
   c.chunk.code[tryIns].b = slot;
 
   compileStmt(c, stmt.catchBlock);
@@ -3276,7 +3282,8 @@ function compileTryFinally(c, stmt) {
 
     c.chunk.code[tryCatch].a = c.chunk.code.length;
     c.scopeDepth++;
-    const catchSlot = declareLocal(c, stmt.catchName, false, stmt.line);
+    const bindingName = stmt.catchName ?? `$catch${c.tempCounter++}`;
+    const catchSlot = declareLocal(c, bindingName, false, stmt.line);
     c.chunk.code[tryCatch].b = catchSlot;
     compileStmt(c, stmt.catchBlock);
     endScope(c);

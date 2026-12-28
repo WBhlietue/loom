@@ -566,10 +566,11 @@ class Parser {
     let finallyBlock = null;
 
     if (this.match('keyword', 'catch')) {
-      this.expect('op', '(', "'('");
-      const name = this.expect('ident', undefined, 'catch variable name');
-      catchName = name.value;
-      this.expect('op', ')', "')'");
+      if (this.match('op', '(')) {
+        const name = this.expect('ident', undefined, 'catch variable name');
+        catchName = name.value;
+        this.expect('op', ')', "')'");
+      }
       catchBlock = this.parseBlock();
     }
     if (this.match('keyword', 'finally')) {

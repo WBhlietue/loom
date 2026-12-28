@@ -4,6 +4,29 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.42.0 — 2026-12-28
+
+### Added
+
+- **Optional catch binding**: `try { ... } catch { ... }` — no variable needed.
+  The thrown value is still caught and discarded (compiled into a hidden
+  `$catchN` local); `try ... finally` and `catch (e)` work as before.
+- 6 new core tests (suite now 449).
+- Loom self-tests (`tests/loom/`) extended to cover the recent features
+  (`??`, `in`, `?.`, optional catch, static methods), now ~146 assertions.
+
+### Fixed
+
+- **Optimizer bug: constant folding swallowed jump targets.** `??` and `?:`
+  compile to short-circuit code whose jump target can land *inside* a
+  constant expression (`(0 ?? 5) == 0` → jump lands on the `CONST 0` of
+  `== 0`). The fold/delete pass then folded `CONST 5; CONST 0; EQ` across
+  that target, producing a `CALL` with a wrong stack. The pass now refuses to
+  fold or delete when an instruction after the start of the pattern is a jump
+  target (the increment-fusion pass already had this guard).
+  Regression test: `constant folding respects jump targets`; found by the
+  extended Loom self-test suite.
+
 ## 1.41.0 — 2026-12-28
 
 ### Added

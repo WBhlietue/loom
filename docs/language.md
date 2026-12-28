@@ -373,7 +373,7 @@ throw "something went wrong";   // 可以抛出任意值
 
 - `throw expr;` 抛出任意值。未捕获时错误消息为 `uncaught exception: <值的字符串形式>`。
 - `catch` 变量绑定：显式 `throw` 得到抛出的**值**；运行时错误（除零、未定义变量、越界等）得到错误的**消息字符串**。
-- `catch` 与 `finally` 至少出现一个。`catch` 需要绑定变量，`finally` 不需要；也可以只写 `try ... finally`。
+- `catch` 可以省略变量：`try { ... } catch { ... }`（不需要错误值或只关心是否出错时很有用）；此时错误值仍然被捕获但丢弃。`catch` 与 `finally` 至少出现一个；也可以只写 `try ... finally`。
 - `finally` 在正常完成、异常向外传播、`return`、`break`、`continue` 时都会执行。嵌套的 `finally` 由内向外执行。
 - 在 `finally` 里执行 `return` / `break` / `continue` / `throw` 会覆盖正在进行中的控制流（与 JavaScript 相同）。
 - 异常路径上，`finally` 完成后会重新抛出原来的错误，保留原来的错误类型与调用栈（运行时错误仍是运行时错误，`throw` 的值仍是那个值）。`finally` 自己抛出的新错误会取代旧错误。
@@ -620,7 +620,7 @@ forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' ';' ;
 continueStmt = 'continue' ';' ;
-tryStmt    = 'try' block ('catch' '(' IDENT ')' block)? ('finally' block)? ;
+tryStmt    = 'try' block ('catch' ('(' IDENT ')')? block)? ('finally' block)? ;
 throwStmt  = 'throw' expr ';' ;
 exprStmt   = expr ';' ;
 

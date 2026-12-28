@@ -144,3 +144,23 @@ assert(risky(false) == "ok" and log == ";finally", "finally on normal path");
 
 assert(type(1) == "number" and type("s") == "string" and type([]) == "list", "type names");
 assert(type({}) == "map" and type(print) == "function" and type(nil) == "nil", "more type names");
+
+// newer operators and optional catch binding
+assert((nil ?? 5) == 5 and (0 ?? 5) == 0 and (false ?? true) == false, "nullish coalescing");
+assert("a" in {a: 1} and not ("b" in {a: 1}), "in on map");
+assert(2 in [1, 2, 3] and not (4 in [1, 2, 3]), "in on list");
+assert([1, 2] in [[1, 2], [3]], "in uses structural equality");
+assert("ell" in "hello" and not ("z" in "hello"), "in on string");
+let missing = nil;
+assert((missing?.x ?? "none") == "none", "optional chaining on nil");
+let nested = {a: {b: 2}};
+assert(nested?.a?.b == 2, "optional chain value");
+assert((nested?.a?.c ?? 7) == 7, "optional chain missing key");
+let caughtNoBinding = false;
+try {
+  throw "x";
+} catch {
+  caughtNoBinding = true;
+}
+assert(caughtNoBinding, "optional catch binding");
+
