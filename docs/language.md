@@ -289,6 +289,7 @@ return value;
 - 也可以写两个循环变量：`for (i, x in list)` 中 `i` 是下标、`x` 是元素；`for (k, v in map)` 中 `k` 是键、`v` 是值；对字符串是 `(下标, 字符)`，对实例是 `(字段名, 字段值)`。
 - 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份（两个循环变量也一样）。
 - **模式循环变量**：单变量形式可以直接写解构模式：`for ([a, b] in pairs)`、`for ({x, y} in items)`，支持嵌套与默认值（与解构声明同样的规则）。每个元素先放进隐藏单元再解构，模式里的每个名字在每轮迭代都会得到新的单元；`for (i, [a, b] in ...)` 这种双变量+模式组合暂不支持。
+- **带声明的循环变量**：`for (let x in items)`、`for (const x in items)` 会声明循环变量（作用域仅在循环内，不会覆盖/泄露到外层）；`const` 变量在循环体里赋值是编译错误。也支持 `for (let i, x in items)` 与 `for (let [a, b] in pairs)` / `for (const {x} in items)`。`for (x in items)`（不带声明）仍会写入已有的外层变量。
 
 ```loom
 for ([a, b] in [[1, 2], [3, 4]]) {
@@ -873,6 +874,7 @@ switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
 switchItem = 'case' expr (',' expr)* ':' statement* | 'default' ':' statement* ;
 forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
            | 'for' '(' pattern 'in' expr ')' body
+           | 'for' '(' ('let' | 'const') pattern (',' IDENT)? 'in' expr ')' body
            | 'for' '(' (letStmt | exprStmt | ';') expr? ';' expr? ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' IDENT? ';' ;

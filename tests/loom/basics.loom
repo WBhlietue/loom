@@ -216,4 +216,8 @@ switch (2) {
 }
 assert(sw == 1, "multi-value case labels");
 
+let sum = 0;
+for (let v in [1, 2, 3]) sum += v;
+assert(sum == 6, "declared for-in variable");
+
 

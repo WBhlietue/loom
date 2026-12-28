@@ -1174,7 +1174,8 @@ function compileForIn(c, stmt) {
   const jumpEnd = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
 
   const eachName = stmt.pattern ? `$each${c.tempCounter++}` : stmt.name;
-  const varSlot = declareLocal(c, eachName, false, stmt.line);
+  const isConst = Boolean(stmt.isConst);
+  const varSlot = declareLocal(c, eachName, isConst, stmt.line);
   if (stmt.pattern) {
     // Pattern loop variable: read the element into a hidden cell, then
     // destructure it into fresh bindings for this iteration.
@@ -1182,9 +1183,9 @@ function compileForIn(c, stmt) {
     c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
     c.emit(OP.ITER_GET, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
-    emitPatternChildren(c, stmt.pattern, varSlot, false, stmt.line);
+    emitPatternChildren(c, stmt.pattern, varSlot, isConst, stmt.line);
   } else if (stmt.valueName) {
-    const valueSlot = declareLocal(c, stmt.valueName, false, stmt.line);
+    const valueSlot = declareLocal(c, stmt.valueName, isConst, stmt.line);
     // ITER_PAIR pushes (key/index, value/element) with the value on top.
     c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
     c.emit(OP.GET_LOCAL, stmt.line, indexSlot);

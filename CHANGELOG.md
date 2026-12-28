@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.91.0 — 2026-12-29
+
+### Added
+
+- **Declared for-in loop variables**: `for (let x in items)`, `for (const x in
+  items)`, `for (let i, x in items)`, `for (let [a, b] in pairs)` and
+  `for (const {x} in items)`. The loop variable is declared in the loop's own
+  scope (does not leak to an outer variable), gets a fresh cell per iteration,
+  and `const` variables are compile-time immutable. Plain `for (x in items)`
+  still assigns to the existing outer variable.
+  - Implementation: `isDeclaredForIn()` lookahead distinguishes declared
+    for-in from C-style `for (let x = 0; ...)`; `compileForIn` passes
+    `isConst` to `declareLocal`/`emitPatternChildren`.
+- 12 new core tests (now 778) and 1 new self-test assertion.
+- Docs: for-in section, grammar (`forStmt`), internals note.
+
 ## 1.90.0 — 2026-12-29
 
 ### Added (tooling)

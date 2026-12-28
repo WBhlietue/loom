@@ -1224,6 +1224,21 @@ check('case list with three values', 'let x = 2; switch (x) { case 1, 2, 3: prin
 check('case list does not match other values', 'let x = 9; switch (x) { case 1, 2, 3: print("low"); break; default: print("high"); }', 'high\n');
 checkError('case list with a trailing comma', 'switch (1) { case 1,: print("x"); }', "unexpected ':'");
 
+// ------------------------------------------- declared for-in variables (1.91)
+
+check('for (let v in list)', 'for (let v in [1, 2, 3]) print(v);', '1\n2\n3\n');
+check('for (const v in list)', 'for (const v in [4, 5]) print(v);', '4\n5\n');
+check('for (let i, v in list) gives index and value', 'for (let i, v in ["a", "b"]) print(i, v);', '0 a\n1 b\n');
+check('for (let [a, b] in pairs)', 'for (let [a, b] in [[1, 2], [3, 4]]) print(a + b);', '3\n7\n');
+check('for (const {x} in maps)', 'for (const {x} in [{x: 1}, {x: 2}]) print(x);', '1\n2\n');
+check('declared for-in variable is fresh per iteration', 'let fns = []; for (let v in [1, 2, 3]) { push(fns, fn() { return v; }); } print(fns[0](), fns[1](), fns[2]());', '1 2 3\n');
+check('declared for-in variable does not leak', 'let v = 9; for (let v in [1, 2]) { } print(v);', '9\n');
+checkError('const for-in variable is immutable', 'for (const v in [1, 2]) { v = 3; }', 'cannot assign to constant');
+check('let for-in variable is assignable', 'for (let v in [1, 2]) { v = v * 10; print(v); }', '10\n20\n');
+check('C-style for with let still works', 'for (let i = 0; i < 3; i += 1) print("c" + str(i));', 'c0\nc1\nc2\n');
+check('C-style for with multiple declarators still works', 'for (let i = 0, lim = 3; i < lim; i += 1) print("m" + str(i));', 'm0\nm1\nm2\n');
+check('for (let v in map) iterates keys', 'let m = {a: 1, b: 2}; let out = []; for (let k in m) push(out, k); sort(out); print(out);', '["a", "b"]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
