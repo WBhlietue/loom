@@ -1,0 +1,6 @@
+// Exports a list of existing top-level bindings.
+fn square(x) { return x * x; }
+fn cube(x) { return x * x * x; }
+const MAX = 100;
+
+export { square, cube, MAX };

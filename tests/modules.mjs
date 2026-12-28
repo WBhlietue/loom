@@ -164,6 +164,33 @@ check(
   '1\n2\n2\n',
 );
 
+// ----------------------------------------------------- named imports/exports
+
+check('named import and export list', () => runFixture('named-main.loom'), '16\n27\n100\n');
+
+check(
+  'named import of a missing export binds nil',
+  () => runProgram(
+    'import { nope } from "./shapes.loom";\nprint(nope);\n',
+    path.join(fixtures, 'inline-named-missing.loom'),
+  ),
+  'nil\n',
+);
+
+checkThrows(
+  'export list rejects unknown names',
+  () => compileModule('export { nope };\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("cannot export 'nope'"),
+  'cannot export error',
+);
+
+checkThrows(
+  'export list outside a module is rejected',
+  () => compileSource('fn f() {}\nexport { f };\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export outside module error',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

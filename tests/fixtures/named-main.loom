@@ -1,0 +1,5 @@
+import { square, cube, MAX } from "./shapes.loom";
+
+print(square(4));
+print(cube(3));
+print(MAX);

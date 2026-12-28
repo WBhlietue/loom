@@ -102,6 +102,8 @@ class Chunk {
 
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 
+命名导入 `import { a, b } from "路径";` 编译为 `IMPORT` 后用隐藏局部变量暂存导出映射，再逐个 `GET_LOCAL; CONST "a"; INDEX_GET;` 取出并声明绑定（模块顶层成为局部变量，主脚本顶层成为全局变量）；`export { a, b };` 不产生指令，编译时把已有的顶层局部槽加入 `c.exports`，模块末尾统一构造导出映射。缺失的命名导出取出 `nil`；导出不存在的名字或重复导出在编译期报错。
+
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 
 `show()` 是 `print`/`str`/字符串拼接使用的字符串化函数：字符串原样输出，列表与映射里的字符串用 `JSON.stringify` 加引号，函数显示为 `<fn name>`。`repr()` 用于嵌套元素。
@@ -303,28 +305,30 @@ const upvalues = proto.upvalues.map((u) =>
 
 ## 10. 打包与演练场
 
-`tools/build.mjs` 是一个只认识本仓库写法的极简打包器：按依赖顺序读取 9 个模块，删除 `import` 语句与 `export` 关键字，拼进一个 IIFE，并在结尾挂上 `globalThis.Loom = { run, runCapture, compileSource, VM, LoomSyntaxError, LoomRuntimeError }`。结果 `dist/loom.bundle.js` 是普通脚本，因此 `playground.html` 可以直接从 `file://` 打开，不需要服务器。
+`tools/build.mjs` 是一个只认识本仓库写法的极简打包器：按依赖顺序读取 10 个模块，删除 `import` 语句与 `export` 关键字，拼进一个 IIFE，并在结尾挂上 `globalThis.Loom = { run, runCapture, compileSource, VM, LoomSyntaxError, LoomRuntimeError }`。结果 `dist/loom.bundle.js` 是普通脚本，因此 `playground.html` 可以直接从 `file://` 打开，不需要服务器。
 
 `tools/serve.mjs` 提供可选的本地静态服务器。`tests/playground.mjs` 用 `node:vm` + 假 DOM 加载 bundle 与内联脚本，逐个执行页面里嵌入的示例并检查状态栏为"运行成功"。
 
 ## 11. 测试策略
 
-- `tests/run.mjs`：模块级与集成级测试（100+ 条），涵盖字面量、运算、作用域、闭包、循环、异常、标准库、语法错误、运行时错误消息、调用栈、REPL 编译模式。
+- `tests/run.mjs`：模块级与集成级测试（350 条），涵盖字面量、运算、作用域、闭包、循环、异常、类与继承、默认/剩余/展开参数、解构、尾调用、优化器、标准库、语法错误、运行时错误消息、调用栈、REPL 编译模式。
 - `tests/examples.mjs`：运行每个 `examples/*.loom`，输出与 `tests/expected/*.out` 精确比较；`--update` 重新生成基准输出。
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
-- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 90.2%，5698/6319）。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前约 90%；`node tools/coverage.mjs` 会写出 `artifacts/coverage.json`）。
 - `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
-- `tests/modules.mjs`：模块系统的 9 条测试（fixtures 在 `tests/fixtures/`）。
+- `tests/modules.mjs`：模块系统的 13 条测试（fixtures 在 `tests/fixtures/`）。
 
 ## 12. 已知限制与可行的扩展
 
-- 没有类、模块与 `finally`；`try/catch` 之外没有异常机制。
-- 数字只有双精度浮点；没有整数类型与大整数。
+- 没有整数类型与大整数；所有数字都是双精度浮点。
 - 字符串拼接与 `+` 共用一个运算符，混合类型会被隐式字符串化，这一点在大型程序里可能掩盖错误（一种替代方案是要求显式 `str()`）。
 - 列表/字符串越界报错而不是返回 `nil`，与部分脚本语言不同。
+- 没有内建正则表达式（`examples/regex.loom` 是用 Loom 写的演示性引擎）；没有异步/并发，也没有包管理器。
 - 没有垃圾回收的显式控制（交给 JS 运行时）；闭包形成环时由 JS GC 处理。
-- 没有尾调用优化，深递归受 `maxFrames`（默认 4000）限制。
+- 尾调用只在 `return f(...)` 且不在 `try`/`finally` 内时优化；深的非尾递归仍受 `maxFrames`（默认 4000）限制。
+- 只有单继承，没有接口/抽象类/`instanceof`，也没有 getter/setter。
+- 模块没有重导出（`export * from`）和默认导出；导入缺失的命名导出绑定为 `nil`。
 - 打包器只支持本仓库的模块写法，不是通用 ESM 打包器。
 - 标准库中的 `readFile`/`writeFile` 由宿主注入，默认 VM 没有文件访问能力（演练场因此是安全的）。

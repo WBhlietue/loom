@@ -250,8 +250,14 @@ function compileStmt(c, stmt) {
     case 'Import':
       compileImport(c, stmt);
       return;
+    case 'ImportNamed':
+      compileImportNamed(c, stmt);
+      return;
     case 'Export':
       compileExport(c, stmt);
+      return;
+    case 'ExportList':
+      compileExportList(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -551,6 +557,43 @@ function compileImport(c, stmt) {
   } else {
     const slot = declareLocal(c, stmt.name, false, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+}
+
+function compileImportNamed(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempName = `$import${c.tempCounter++}`;
+  const tempSlot = declareLocal(c, tempName, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  for (const name of stmt.names) {
+    c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(name));
+    c.emit(OP.INDEX_GET, stmt.line);
+    if (isTopLevel(c)) {
+      c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(name), 0);
+    } else {
+      const slot = declareLocal(c, name, false, stmt.line);
+      c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+    }
+  }
+}
+
+function compileExportList(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  for (const name of stmt.names) {
+    const local = resolveLocal(c, name);
+    if (!local) syntaxError(`cannot export '${name}'`, stmt.line);
+    if (c.exports.some((e) => e.name === name)) {
+      syntaxError(`duplicate export '${name}'`, stmt.line);
+    }
+    c.exports.push({ name, slot: local.slot });
   }
 }
 

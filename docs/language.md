@@ -432,10 +432,24 @@ print(math.counter);                   // 0（导出的是模块结束时的值�
 print(math.helper);                    // nil（未导出）
 ```
 
-- 语法：`import "路径" as 名字;`；`export let/const/fn/class ...`。
+也支持命名导入和导出列表：
+
+```loom
+// shapes.loom
+fn square(x) { return x * x; }
+const MAX = 100;
+export { square, MAX };
+
+// use.loom
+import { square, MAX } from "./shapes.loom";
+print(square(4));                      // 16
+print(MAX);                            // 100
+```
+
+- 语法：`import "路径" as 名字;`、`import { 名字, ... } from "路径";`；`export let/const/fn/class ...`、`export { 名字, ... };`。
 - 路径相对于**当前文件**；命令行里可以省略 `.loom` 扩展名。导入绑定就是一个普通的映射（map），因此 `math.add(...)` 就是映射属性访问。
 - 模块在**自己的局部作用域**里执行：模块顶层的 `let`/`fn`/`class` 是模块的局部变量，不会污染导入者，也不会与其他模块冲突。模块可以继续导入其他模块。
-- `export` 只能出现在模块顶层，且只能导出 `let`/`const`/`fn`/`class` 声明。
+- `export` 只能出现在模块顶层。声明式导出只能导出 `let`/`const`/`fn`/`class` 声明；`export { 名字, ... }` 可以导出之前已经声明的模块顶层局部变量，导出不存在的名字或重复导出会在编译期报错。`import { 名字 } from ...` 中如果模块没有导出这个名字，绑定为 `nil`。
 - 导出的是**模块执行结束时**的值快照（放进返回的映射里）。导出的函数是闭包，仍然共享并可以修改模块内部的局部变量：例如 `math.counter` 是快照 `0`，而 `math.bump()` 每次都返回递增后的值。
 - 同一个 VM 内每个模块**只执行一次**（按解析后的文件路径缓存）。循环导入（A → B → A）会报错 `circular import`。
 - 模块里的运行时错误会带上模块函数的调用栈；找不到文件时报告 `cannot resolve module`。
@@ -540,8 +554,10 @@ listPattern = '[' (IDENT (',' IDENT)* ','?)? ']' ;
 mapPattern  = '{' (IDENT (',' IDENT)* ','?)? '}' ;
 fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' ('static'? IDENT params block)* '}' ;
-importStmt = 'import' STRING 'as' IDENT ';' ;
-exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
+importStmt = 'import' STRING 'as' IDENT ';'
+           | 'import' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';' ;
+exportStmt = 'export' (letStmt | fnDecl | classDecl)
+           | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' ';' ;
 params     = '(' (param (',' param)* ','?)? ')' ;
 param      = '...' IDENT | IDENT ('=' expr)? ;
 block      = '{' statement* '}' ;

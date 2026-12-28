@@ -4,6 +4,32 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.25.0 — 2026-12-28
+
+### Added
+
+- **Named imports and export lists**:
+  - `import { square, MAX } from "./shapes.loom";`
+  - `export { square, MAX };`
+  - `export { ... }` exports existing module-top-level bindings (compiled by
+    recording their local slots); unknown names and duplicate exports are
+    compile-time errors.
+  - A missing named import binds `nil` (the module's export map is a plain
+    map).
+  - Works from scripts (bindings become globals) and from modules (bindings
+    become module locals); relative paths behave as before.
+- 4 new module tests (now 13 in `tests/modules.mjs`) with `tests/fixtures/
+  shapes.loom` and `named-main.loom`.
+
+### Changed
+
+- Parser: `parseImport` accepts the `{ ... } from "..."` form; `parseExport`
+  accepts `export { ... }`.
+- Compiler: `ImportNamed` emits `IMPORT` + hidden `$importN` local +
+  `INDEX_GET` per binding; `ExportList` only records exports.
+- Docs: modules section, grammar, internals (also refreshed stale limitation
+  list and module counts).
+
 ## 1.24.0 — 2026-12-28
 
 ### Added

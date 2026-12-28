@@ -264,6 +264,31 @@ class Parser {
 
   parseImport() {
     const kw = this.advance();
+    if (this.at('op', '{')) {
+      this.advance();
+      const names = [];
+      if (!this.at('op', '}')) {
+        for (;;) {
+          const n = this.expect('ident', undefined, 'imported name');
+          names.push(n.value);
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
+      }
+      this.expect('op', '}', "'}'");
+      const fromTok = this.peek();
+      if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+        this.error("expected 'from' after import list", fromTok);
+      }
+      this.advance();
+      const pathTok = this.expect('string', undefined, 'module path string');
+      this.expectSemi();
+      return { type: 'ImportNamed', specifier: pathTok.value, names, line: kw.line };
+    }
+
     const pathTok = this.expect('string', undefined, 'module path string');
     const asTok = this.peek();
     if (!(asTok.type === 'ident' && asTok.value === 'as')) {
@@ -277,6 +302,25 @@ class Parser {
 
   parseExport() {
     const kw = this.advance();
+    if (this.at('op', '{')) {
+      this.advance();
+      const names = [];
+      if (!this.at('op', '}')) {
+        for (;;) {
+          const n = this.expect('ident', undefined, 'exported name');
+          names.push(n.value);
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
+      }
+      this.expect('op', '}', "'}'");
+      this.expectSemi();
+      return { type: 'ExportList', names, line: kw.line };
+    }
+
     const t = this.peek();
     if (t.type !== 'keyword') this.error('expected a declaration after export', t);
     let decl;
