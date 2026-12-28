@@ -16,6 +16,13 @@ version.
   number/string keys.
 - Docs: stdlib row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.56.0: stats (1109 tests), the manual
+  stdlib list documents `sortBy` list keys, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (179 files / ~22,850 lines / 241
+  commits).
+
 ## 2.55.0 — 2026-12-29
 
 ### Added
