@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.24.0';
+const VERSION = '2.25.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -30,6 +30,7 @@ Usage:
   loom eval "code"            run code given on the command line
   loom repl                   interactive prompt
   loom test [dir|files...]    run .loom test files (default: tests/loom)
+  loom check <files...>      compile files without running them
   loom disasm <file.loom>     print bytecode
   loom version                print version
   loom help                   show this message
@@ -69,7 +70,34 @@ function resolveModule(specifier, fromPath) {
 }
 
 function runFile(file, { disasm = false, argv = [] } = {}) {
-  runSource(readProgram(file), resolve(process.cwd(), file), { disasm, argv });
+  let source;
+  try {
+    source = readProgram(file);
+  } catch {
+    console.error(`loom: no such file '${file}'`);
+    process.exitCode = 1;
+    return;
+  }
+  runSource(source, resolve(process.cwd(), file), { disasm, argv });
+}
+
+// `loom check <files...>`: compile without running, report syntax errors.
+function checkFiles(files) {
+  let failed = 0;
+  for (const file of files) {
+    try {
+      compileSource(readProgram(file), { basePath: resolve(process.cwd(), file) });
+      console.log(`ok   ${file}`);
+    } catch (error) {
+      if (error instanceof LoomSyntaxError || error instanceof SyntaxError || error instanceof RangeError) {
+        console.error(formatError(error));
+      } else {
+        console.error(`loom: no such file '${file}'`);
+      }
+      failed += 1;
+    }
+  }
+  if (failed > 0) process.exitCode = 1;
 }
 
 // `input()` reads stdin line by line. Node has no synchronous line reader, so
@@ -378,6 +406,13 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
   }
 } else if (command === 'test') {
   runTests(args.slice(1));
+} else if (command === 'check') {
+  if (!args[1]) {
+    console.error('loom check: missing file');
+    process.exitCode = 1;
+  } else {
+    checkFiles(args.slice(1));
+  }
 } else if (command === 'run') {
   if (!args[1]) {
     console.error('loom run: missing file');

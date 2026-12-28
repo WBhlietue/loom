@@ -356,6 +356,44 @@ const ok = r.status === 0 && r.stdout === '["solo"]\n["solo"]\n1\n';
 check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
+// ---------------------------------------------------------------- check
+
+{
+const r = run(['check', 'examples/fib.loom']);
+const ok = r.status === 0 && r.stdout === 'ok   examples/fib.loom\n';
+check('check compiles a file', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+const r = run(['check', 'examples/fib.loom', 'examples/astar.loom']);
+const ok = r.status === 0 && r.stdout === 'ok   examples/fib.loom\nok   examples/astar.loom\n';
+check('check accepts several files', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+const r = run(['check', 'tests/fixtures/cli-syntax.loom']);
+const ok = r.status === 1 && r.stderr.includes('Syntax error');
+check('check reports syntax errors', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+const r = run(['check']);
+const ok = r.status === 1 && r.stderr.includes('loom check: missing file');
+check('check without a file', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+const r = run(['check', 'no-such-file.loom']);
+const ok = r.status === 1 && r.stderr.includes("no such file 'no-such-file.loom'") && !r.stderr.includes('at ');
+check('check reports missing files cleanly', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+const r = run(['run', 'no-such-file.loom']);
+const ok = r.status === 1 && r.stderr.includes("no such file 'no-such-file.loom'") && !r.stderr.includes('node:fs');
+check('run reports missing files cleanly', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

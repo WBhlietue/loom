@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.25.0 — 2026-12-29
+
+### Added
+
+- **`loom check <files...>`**: compiles files without running them; prints
+  `ok   <file>` per file, reports syntax errors via the usual formatter, and
+  exits 1 if any file fails (or if no file was given). Relative imports are
+  resolved with the same `basePath` as `loom run`.
+- **Cleaner missing-file errors**: `loom run`/`loom disasm` (and `loom check`)
+  now print `loom: no such file '<file>'` and exit 1 instead of throwing a raw
+  Node stack trace.
+- 6 new CLI tests (now 57).
+- Docs: CLI tree line, language quick-run section, internals note.
+
 ## 2.24.0 — 2026-12-29
 
 ### Added

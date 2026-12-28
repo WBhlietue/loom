@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.24.0** ｜ 978 条核心测试 + 43 条模块测试 + 51 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.25.0** ｜ 978 条核心测试 + 43 条模块测试 + 57 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -153,6 +153,7 @@
 | 2.22.0 | 数学内置 `log`/`exp`/`log2`/`log10`/`asin`/`acos`/`atan`/`hypot(...)` | 内置 104 → 112；核心 +8 → 976 |
 | 2.23.0 | 审计工具 16 → 20 项检查（示例黄金输出/README 列表、每个内置都有测试）；补 `tan`/`atan2`/`clock` 测试 | +2 → 978 |
 | 2.24.0 | 内置 `argv()`：`loom run file.loom a b` 的额外参数（副本、默认为 `[]`） | 内置 112 → 113；CLI 49 → 51 |
+| 2.25.0 | 新命令 `loom check <files...>`（只编译不运行）；缺文件改为干净报错（不再抛 Node 栈） | CLI 51 → 57 |
 
 ---
 
@@ -202,7 +203,7 @@
 ```
 Loom test suite: 978 passed, 0 failed
 Loom modules:   43 passed, 0 failed
-Loom CLI:       51 passed, 0 failed
+Loom CLI:       57 passed, 0 failed
 Loom examples:  27 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~200 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -280,7 +281,7 @@ node tests/run.mjs          # 978 passed, 0 failed
 node tests/modules.mjs      # 43 passed, 0 failed
 node tests/examples.mjs     # 27 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 51 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 57 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json
