@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 8735,
-    "executed": 7892,
-    "percent": 90.3491700057241
+    "total": 9107,
+    "executed": 8262,
+    "percent": 90.72142308114637
   },
   "results": [
     {
@@ -667,6 +667,29 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\sortviz.loom",
+      "total": 372,
+      "executed": 370,
+      "percent": 99.46236559139786,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 321,
+          "covered": 321
+        },
+        {
+          "name": "makeBars",
+          "total": 41,
+          "covered": 39
+        },
+        {
+          "name": "snapshot",
+          "total": 10,
+          "covered": 10
         }
       ]
     },

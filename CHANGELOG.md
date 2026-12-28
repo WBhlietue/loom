@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.59.0 — 2026-12-28
+
+### Added
+
+- `examples/sortviz.loom`: insertion sort on 24 deterministic bars
+  (LCG `state = state * 48271 % 2147483647`) with four snapshots
+  (start, 1/3, 2/3, sorted) rendered as an SVG bar chart written to
+  `artifacts/sort.svg` (7,888 chars, 480×480). Prints comparisons (141),
+  moves (164), snapshot count and a `sorted: true` check.
+- Example count is now 20; golden output added.
+
 ## 1.58.0 — 2026-12-28
 
 ### Added

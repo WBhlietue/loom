@@ -14,7 +14,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：69 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 91.0%。
-- **可验证**：513 条语言测试 + 26 条模块测试 + 22 条 CLI 测试 + 19 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 153 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
+- **可验证**：513 条语言测试 + 26 条模块测试 + 22 条 CLI 测试 + 20 个示例程序的黄金输出 + 11 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（约 153 个 `assert`）；另有随机程序/源码/算术差分/集合内建/逻辑表达式五路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -123,7 +123,7 @@ dunno/
 │   ├── loom/               用 Loom 写的测试（断言 + 说明）
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
-├── examples/               19 个 Loom 示例程序 + JSON / Markdown 数据文件
+├── examples/               20 个 Loom 示例程序 + JSON / Markdown 数据文件
 ├── benchmarks/             6 个基准 + 运行器 + 结果
 ├── tools/
 │   ├── build.mjs           生成 dist/loom.bundle.js
@@ -135,7 +135,7 @@ dunno/
 │   ├── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验
 │   └── stats.mjs           工程统计（文件、行数、指令、内置函数、提交数）
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
-├── artifacts/              raytrace.png / raytrace.ppm / primes.svg
+├── artifacts/              raytrace.png / raytrace.ppm / primes.svg / sort.svg
 ├── playground.html         浏览器演练场
 ├── docs/                   language.md / internals.md
 ├── package.json
@@ -163,6 +163,7 @@ dunno/
 | `regex.loom` | 正则表达式引擎（回溯匹配） | 20 条匹配演示 |
 | `vm.loom` | 迷你栈式虚拟机（带汇编器） | 阶乘、素数、斐波那契、错误处理 |
 | `nbody.loom` | N 体模拟（辛欧拉积分） | 输出 `artifacts/nbody.svg` 轨迹图 |
+| `sortviz.loom` | 插入排序可视化 | 输出 4 个快照的 `artifacts/sort.svg` |
 | `queens.loom` | N 皇后（回溯） | n=6 有 4 解、n=8 有 92 解,打印第一个棋盘 |
 | `dijkstra.loom` | Dijkstra 最短路径 | 6 个节点的距离表（`nil` 表示不可达） |
 | `sudoku.loom` | 9×9 数独求解（回溯） | 打印完整解 |
@@ -174,7 +175,7 @@ dunno/
 ```
 Loom test suite: 513 passed, 0 failed
 Loom modules:   26 passed, 0 failed
-Loom examples:   19 passed, 0 failed
+Loom examples:   20 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
 ```
 

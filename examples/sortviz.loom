@@ -1,0 +1,67 @@
+// Sorting visualisation: insertion sort on 24 pseudo-random bars.
+// Records four snapshots (start, 1/3, 2/3, sorted) and writes artifacts/sort.svg.
+
+fn makeBars(n, seed) {
+  let bars = [];
+  let state = seed;
+  for (let i = 0; i < n; i += 1) {
+    state = (state * 48271) % 2147483647;
+    push(bars, 1 + state % 99);
+  }
+  return bars;
+}
+
+let bars = makeBars(24, 7);
+let snapshots = [];
+let comparisons = 0;
+let moves = 0;
+
+fn snapshot() {
+  push(snapshots, slice(bars, 0));
+}
+
+snapshot();
+
+for (let i = 1; i < len(bars); i += 1) {
+  let key = bars[i];
+  let j = i - 1;
+  while (j >= 0 and bars[j] > key) {
+    comparisons += 1;
+    bars[j + 1] = bars[j];
+    j -= 1;
+    moves += 1;
+  }
+  bars[j + 1] = key;
+  moves += 1;
+  if (i == 8 or i == 16) snapshot();
+}
+
+snapshot();
+
+let width = 480;
+let barWidth = 20;
+let rowHeight = 120;
+let rows = len(snapshots);
+let svg = "";
+svg += "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + str(width) + "\" height=\"" + str(rows * rowHeight) + "\" viewBox=\"0 0 " + str(width) + " " + str(rows * rowHeight) + "\">\n";
+svg += "  <rect width=\"100%\" height=\"100%\" fill=\"#101418\"/>\n";
+
+for (row, snap in snapshots) {
+  let y0 = row * rowHeight;
+  for (i, value in snap) {
+    let x = i * barWidth;
+    let h = value;
+    let color = "hsl(" + str(120 - value) + ", 70%, 55%)";
+    svg += "  <rect x=\"" + str(x + 1) + "\" y=\"" + str(y0 + rowHeight - h - 6) + "\" width=\"" + str(barWidth - 2) + "\" height=\"" + str(h) + "\" fill=\"" + color + "\" rx=\"2\"/>\n";
+  }
+}
+
+svg += "</svg>\n";
+writeFile("artifacts/sort.svg", svg);
+
+print("bars: " + str(len(bars)));
+print("comparisons: " + str(comparisons));
+print("moves: " + str(moves));
+print("snapshots: " + str(rows));
+print("sorted: " + str(bars == sort(bars)));
+print("wrote artifacts/sort.svg (" + str(len(svg)) + " chars)");

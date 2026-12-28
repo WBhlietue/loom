@@ -775,3 +775,4 @@ fnExpr     = 'fn' params block ;
 | `examples/queens.loom` | N 皇后回溯求解（n=6 与 n=8，打印 8 皇后的第一个解棋盘） |
 | `examples/dijkstra.loom` | 加权图上的 Dijkstra 最短路径（映射 + 列表 + 优先选择） |
 | `examples/sudoku.loom` | 9×9 数独求解（回溯 + 行列宫检查） |
+| `examples/sortviz.loom` | 插入排序可视化：记录 4 个快照并写出 `artifacts/sort.svg` |
