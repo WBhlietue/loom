@@ -15,6 +15,14 @@ version.
 - 3 new module tests (now 46) and 2 new fixtures.
 - Docs: modules section, grammar (`importStmt`), internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.38.0: module tests 46 in the manual,
+  a side-effect import bullet in the modules section, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (166 files / ~21,660 lines / 203
+  commits).
+
 ## 2.37.0 — 2026-12-29
 
 ### Added
