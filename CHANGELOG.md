@@ -20,6 +20,15 @@ version.
 - 15 new core tests (now 921) and 2 new self-test assertions.
 - Docs: lexer table + numeric-literal paragraph, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.13.0: stats (921 tests, ~195
+  assertions), the manual "变量与值" section and the landing-page operator card
+  now show `0xFF`/`0b1010`/`0o17`/`1_000_000`, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (151 files / ~19,650 lines / 152
+  commits).
+
 ## 2.12.0 — 2026-12-29
 
 ### Added
