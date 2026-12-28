@@ -19,4 +19,5 @@ export const KEYWORDS = new Set([
   'true', 'false', 'nil',
   'and', 'or', 'not',
   'try', 'catch', 'finally', 'throw',
+  'defer',
 ]);

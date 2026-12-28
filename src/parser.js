@@ -167,6 +167,12 @@ class Parser {
         }
         case 'try':
           return this.parseTry();
+        case 'defer': {
+          this.advance();
+          const expr = this.parseExpression();
+          this.expectSemi();
+          return { type: 'Defer', expr, line: t.line };
+        }
         case 'throw': {
           this.advance();
           const value = this.parseExpression();

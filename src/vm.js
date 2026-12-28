@@ -590,6 +590,15 @@ export class VM {
           break;
         }
 
+        case OP.RUN_DEFERS: {
+          // Run deferred closures (registered by `defer`) in reverse order.
+          const defers = stack.pop();
+          if (Array.isArray(defers)) {
+            for (let i = defers.length - 1; i >= 0; i--) this.callValue(defers[i], []);
+          }
+          break;
+        }
+
         case OP.MAP_REST: {
           // `{a, ...rest} = obj`: copy the source without the excluded keys.
           const source = stack.pop();

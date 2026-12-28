@@ -189,4 +189,12 @@ let ck = "dyn";
 let cm = {[ck]: 1};
 assert(cm.dyn == 1, "computed map key");
 
+let deferred = [];
+fn withDefer() {
+  defer push(deferred, 1);
+  defer push(deferred, 2);
+}
+withDefer();
+assert(deferred == [2, 1], "defer LIFO");
+
 

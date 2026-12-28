@@ -1071,6 +1071,20 @@ check('init without fields still works', 'class N { init() { this.x = 3; } } pri
 checkError('static fields are not supported', 'class C { static x = 1; }', 'static fields are not supported');
 checkError('accessors cannot have initializers', 'class C { get x = 1; }', 'accessors cannot have initializers');
 
+// ------------------------------------------- defer (1.77)
+
+check('defer runs in LIFO order at function exit', 'fn f() { defer print("a"); defer print("b"); print("body"); } f();', 'body\nb\na\n');
+check('defer runs on early return', 'fn f() { defer print("cleanup"); print("before"); return 1; } print(f());', 'before\ncleanup\n1\n');
+check('defer sees variables at exit time', 'fn f() { let x = 1; defer print(x); x = 2; } f();', '2\n');
+check('defer runs when an exception propagates', 'fn f() { defer print("cleanup"); throw "boom"; } try { f(); } catch (e) { print("caught " + e); }', 'cleanup\ncaught boom\n');
+check('defer ordering with an inner try/finally', 'let order = []; fn f() { defer push(order, 1); defer push(order, 2); try { defer push(order, 3); return; } finally { push(order, 4); } } f(); print(order);', '[4, 3, 2, 1]\n');
+check('defer in a for-in loop registers each iteration', 'let out = []; fn f() { for (v in [0, 1, 2]) defer push(out, v); } f(); print(out);', '[2, 1, 0]\n');
+check('defer inside a block runs at function exit', 'fn f() { if (true) { defer print("later"); } print("now"); } f();', 'now\nlater\n');
+check('defer belongs to the nearest function', 'fn outer() { fn inner() { defer print("inner defer"); } inner(); print("outer body"); } outer();', 'inner defer\nouter body\n');
+checkError('defer at top level is rejected', 'defer print("x");', 'only allowed inside a function');
+check('defer expression is not evaluated at registration', 'let n = 0; fn bump() { n += 1; return n; } fn f() { defer bump(); print("body " + str(n)); } f(); print(n);', 'body 0\n1\n');
+check('multiple defers with a return value', 'fn f() { defer print("d1"); defer print("d2"); return 5; } print(f());', 'd2\nd1\n5\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

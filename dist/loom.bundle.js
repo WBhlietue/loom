@@ -79,6 +79,7 @@ const OP = Object.freeze({
   MAP_SPREAD: 69,
   LIST_REST: 70,
   MAP_REST: 71,
+  RUN_DEFERS: 72,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -107,6 +108,7 @@ const KEYWORDS = new Set([
   'true', 'false', 'nil',
   'and', 'or', 'not',
   'try', 'catch', 'finally', 'throw',
+  'defer',
 ]);
 
 // ==================== src/lexer.js ====================
@@ -602,6 +604,12 @@ class Parser {
         }
         case 'try':
           return this.parseTry();
+        case 'defer': {
+          this.advance();
+          const expr = this.parseExpression();
+          this.expectSemi();
+          return { type: 'Defer', expr, line: t.line };
+        }
         case 'throw': {
           this.advance();
           const value = this.parseExpression();
@@ -2654,6 +2662,7 @@ class FuncCompiler {
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
     this.pendingLabel = null;
+    this.deferSlot = -1;
     this.finallyStack = [];
     this.handlerDepth = 0;
     this.moduleBase = parent ? parent.moduleBase : null;
@@ -3017,6 +3026,25 @@ function compileStmt(c, stmt) {
     case 'Try':
       compileTry(c, stmt);
       return;
+    case 'Defer': {
+      if (c.deferSlot < 0) syntaxError("'defer' is only allowed inside a function", stmt.line);
+      // Register a closure that evaluates the expression at function exit.
+      c.emit(OP.GET_LOCAL, stmt.line, c.deferSlot);
+      const thunkBody = {
+        type: 'Block',
+        body: [{ type: 'ExprStmt', expr: stmt.expr, line: stmt.line }],
+        line: stmt.line,
+      };
+      const thunk = compileFunction(c, { params: [], body: thunkBody, line: stmt.line }, '<defer>');
+      c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(thunk));
+      c.emit(OP.LIST_APPEND, stmt.line);
+      return;
+    }
+    case 'RunDefers': {
+      c.emit(OP.GET_LOCAL, stmt.line, stmt.slot);
+      c.emit(OP.RUN_DEFERS, stmt.line);
+      return;
+    }
     case 'Throw':
       compileExpr(c, stmt.value);
       c.emit(OP.THROW, stmt.line);
@@ -3206,11 +3234,52 @@ function compileFunction(c, node, name, options = {}) {
     }
   }
 
-  for (const s of node.body.body) compileStmt(f, s);
+  if (hasDefer(node.body)) {
+    // Functions with `defer` wrap their body in a synthetic try/finally; the
+    // finally body runs the deferred closures (stored in a hidden list local).
+    // Returns run it through the inline finally chain, exceptions through the
+    // handler, and normal completion through the normal-completion path.
+    const deferSlot = declareLocal(f, `$defers${f.tempCounter++}`, false, node.line);
+    f.deferSlot = deferSlot;
+    f.emit(OP.MAKE_LIST, node.line, 0);
+    f.emit(OP.DECLARE_LOCAL, node.line, deferSlot);
+    const finallyBlock = {
+      type: 'Block',
+      body: [{ type: 'RunDefers', slot: deferSlot, line: node.line }],
+      line: node.line,
+    };
+    compileStmt(f, {
+      type: 'Try',
+      tryBlock: node.body,
+      catchName: null,
+      catchBlock: null,
+      finallyBlock,
+      line: node.line,
+    });
+    f.deferSlot = -1;
+  } else {
+    for (const s of node.body.body) compileStmt(f, s);
+  }
 
   f.emit(OP.NIL, node.line);
   f.emit(OP.RETURN, node.line);
   return f.chunk;
+}
+
+// True if a function body contains a `defer` statement outside of any nested
+// function/class body (those get their own function-level defer list).
+function hasDefer(node) {
+  if (!node || typeof node !== 'object') return false;
+  if (Array.isArray(node)) return node.some(hasDefer);
+  if (node.type === 'Defer') return true;
+  if (node.type === 'FnDecl' || node.type === 'FnExpr' || node.type === 'ClassDecl' || node.type === 'ClassExpr') {
+    return false;
+  }
+  for (const key of Object.keys(node)) {
+    if (key === 'type' || key === 'line') continue;
+    if (hasDefer(node[key])) return true;
+  }
+  return false;
 }
 
 // class Name { init(..) {..} method(..) {..} }
@@ -4950,6 +5019,15 @@ class VM {
           if (Array.isArray(value)) stack.push(value.slice(ins.a));
           else if (typeof value === 'string') stack.push(value.slice(ins.a));
           else this.fail(`rest element expects a list or string, got ${typeName(value)}`);
+          break;
+        }
+
+        case OP.RUN_DEFERS: {
+          // Run deferred closures (registered by `defer`) in reverse order.
+          const defers = stack.pop();
+          if (Array.isArray(defers)) {
+            for (let i = defers.length - 1; i >= 0; i--) this.callValue(defers[i], []);
+          }
           break;
         }
 

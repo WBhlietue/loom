@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.77.0 — 2026-12-29
+
+### Added
+
+- **`defer expr;`**: registers an expression to run when the enclosing
+  function exits, in LIFO order. It runs on normal completion, on early
+  `return`, and when an exception propagates out of the function; inner
+  `try/finally` blocks run first. The expression is evaluated at exit time
+  (closures capture variable cells, so they see the value at exit); it belongs
+  to the nearest enclosing function; top-level `defer` is a compile error.
+  - Implementation: functions containing `defer` wrap their body in a
+    synthetic `try/finally` whose finally body runs the deferred closures from
+    a hidden list local; new opcode `RUN_DEFERS` (72 → 73 opcodes).
+  - A deferred expression that throws stops the remaining defers and propagates
+    the error.
+- 11 new core tests (now 651) and 1 new self-test assertion.
+- Docs: new `defer` section with example, grammar, internals note + opcode row.
+
 ## 1.76.0 — 2026-12-29
 
 ### Added

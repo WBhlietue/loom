@@ -437,6 +437,26 @@ throw "something went wrong";   // 可以抛出任意值
 - `break` / `continue` 穿过 `try` 时会先弹出对应的处理器、执行相关的 `finally`；`return` 会在返回前执行 `finally`。`catch` 变量只在 `catch` 块内可见。
 - 没有 `catch` 时，`finally` 跑完错误会继续向外传播。
 
+### defer
+
+`defer expr;` 在函数体里注册一个“退出时执行”的表达式：函数返回（正常返回或提前 `return`）以及异常向外传播时，已注册的表达式按**后进先出**顺序执行。实现上函数体被包进一个合成的 `try/finally`，`defer` 把表达式包成闭包存进隐藏列表，`finally` 里倒序调用。
+
+- 只能写在函数里（顶层写 `defer` 是编译错误）；`defer` 属于**最近的外层函数**，嵌套函数里的 `defer` 归那个函数。
+- 表达式**不是**在 `defer` 处求值，而是在退出时求值；闭包捕获的是变量单元，所以看到的是退出时的值（要固定值请先用 `let` 保存快照）。
+- 循环里每次执行到 `defer` 就注册一个（`for..in` 每轮新单元，因此闭包看到各自的值）。
+- 与 `finally` 的顺序：内层 `try/finally` 的 `finally` 先执行，然后才是外层函数的 `defer`（`defer` 自己按后进先出）。
+- 如果某个延迟表达式抛出错误，剩下的延迟表达式不会执行，错误向外传播。
+
+```loom
+fn readConfig() {
+  defer print("cleanup");       // 最后执行
+  let handle = openHandle();
+  defer closeHandle(handle);    // 先执行
+  if (!valid(handle)) return nil;
+  return parse(handle);
+}
+```
+
 ## 9. 类与实例
 
 ```loom
@@ -756,7 +776,7 @@ Runtime error: division by zero
 ```ebnf
 program    = statement* EOF ;
 statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switchStmt
-           | forStmt | returnStmt | breakStmt | continueStmt | tryStmt
+           | forStmt | returnStmt | breakStmt | continueStmt | tryStmt | 'defer' expr ';'
            | IDENT ':' (whileStmt | doStmt | forStmt) ;
            | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
 letStmt    = ('let' | 'const') pattern '=' expr ';' ;
