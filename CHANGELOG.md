@@ -18,6 +18,15 @@ version.
 - 10 new core tests (now 1023) and 1 new self-test assertion.
 - Docs: stdlib table rows, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.33.0: stats (1023 tests, ~202
+  assertions), the manual stdlib paragraph notes `count` (list or substring)
+  and `starts`/`ends` (string or list prefix/suffix), and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (163 files / ~21,010 lines / 192
+  commits).
+
 ## 2.32.0 — 2026-12-29
 
 ### Added
