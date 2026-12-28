@@ -1,7 +1,8 @@
 // One-command verification pipeline.
 //   node tools/ci.mjs
-// Runs the test suites, a fixed-seed fuzz pass, coverage, benchmarks and the
-// image verification, then prints a summary and exits non-zero on failure.
+// Runs the test suites, a fixed-seed fuzz pass, coverage, benchmarks, the
+// image verification and the docs/code consistency audit, then prints a
+// summary and exits non-zero on failure.
 
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,7 @@ const steps = [
   { name: 'coverage (fast)', args: ['tools/coverage.mjs', '--no-slow'] },
   { name: 'benchmarks', args: ['benchmarks/run.mjs'] },
   { name: 'image check', args: ['tools/verify-image.mjs', 'artifacts/raytrace.ppm', 'artifacts/raytrace.png'] },
+  { name: 'docs audit', args: ['tools/audit.mjs'] },
 ];
 
 const results = [];

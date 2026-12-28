@@ -4,6 +4,29 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.74.0 — 2026-12-29
+
+### Added (tooling)
+
+- `tools/audit.mjs`: a static consistency audit (16 checks) wired into
+  `tools/ci.mjs` (now 11 steps). It verifies:
+  - opcode numbering is contiguous `0..N-1` and names are unique; builtin
+    names are unique;
+  - every builtin is mentioned in `docs/language.md` and every opcode in
+    `docs/internals.md`;
+  - opcode/builtin counts stated in `README.md` / `REPORT.md`, the
+    `REPORT.md` final-numbers table and the example count all match the
+    repository;
+  - `package.json`, `bin/loom.mjs`, `CHANGELOG.md` and `REPORT.md` agree on
+    the current version, and every CHANGELOG version has a REPORT table row.
+  - The audit immediately caught one drift: REPORT claimed 60 `.loom` files
+    while the repository had 63; fixed.
+
+### Changed
+
+- `tools/ci.mjs` runs the audit as its 11th step; README tree updated.
+- REPORT: `.loom` file count corrected to 63 (caught by the new audit).
+
 ## 1.73.0 — 2026-12-29
 
 ### Added

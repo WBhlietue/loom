@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.73.0** ｜ 626 条核心测试 + 29 条模块测试 + 29 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.74.0** ｜ 626 条核心测试 + 29 条模块测试 + 29 条 CLI 测试 + 20 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**118 个工程文件、约 15,990 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**72 条字节码指令**、**87 个内置函数**、**60 个 `.loom` 源文件**、**约 5,640 行核心实现**。
+最终的量化规模：**118 个工程文件、约 15,990 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**72 条字节码指令**、**87 个内置函数**、**63 个 `.loom` 源文件**、**约 5,640 行核心实现**。
 
 ---
 
@@ -102,6 +102,7 @@
 | 1.71.0 | 默认导出别名 `export { x as default }` 与 `import { default as x }`；新增 `props.loom` 基准；模块测试 26 → 29 | 模块 +3 |
 | 1.72.0 | 标准库新增 `replaceFirst`/`lines`/`repeat`/`insert`/`removeAt`（内置 82 → 87） | +17 → 626 |
 | 1.73.0 | CLI 新增 `loom eval "code"`（别名 `-e`）；CLI 测试 22 → 29 | CLI +7 |
+| 1.74.0 | 新增 `tools/audit.mjs` 文档/代码一致性审计（16 项检查）并接入 CI（11 步） | 工具 +1 |
 
 ---
 
@@ -135,6 +136,7 @@
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
+| `tools/audit.mjs` | 文档/代码一致性审计（16 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行；接入 CI 第 11 步 |
 | `tests/run.mjs` | 626 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 20 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 29 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
@@ -255,7 +257,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 命令行 `bin/` | 1 个文件，约 325 行 |
 | 基准 `benchmarks/` | 7 个文件，约 109 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 118 个文件，约 15,990 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 72 / 87 / 60 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 72 / 87 / 63 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 189 KB |
 | git 提交 | 77 次（v1.0.0 → v1.70.0） |
 
