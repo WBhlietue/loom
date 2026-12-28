@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v2.0.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v2.1.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -67,7 +67,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
   <div class="stats">
     <div class="stat"><b>74</b><span>字节码指令</span></div>
     <div class="stat"><b>96</b><span>内置函数</span></div>
-    <div class="stat"><b>847</b><span>核心测试</span></div>
+    <div class="stat"><b>861</b><span>核心测试</span></div>
     <div class="stat"><b>24</b><span>示例程序</span></div>
     <div class="stat"><b>11</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
@@ -385,6 +385,14 @@ print(<span class="tok-s">"never printed"</span>);
       </div>
 
       <div class="code-card">
+        <div class="code-head">format 对齐</div>
+<pre>print(format(<span class="tok-s">"|{:>6}|{:<6}|{:^6}|"</span>, <span class="tok-s">"ab"</span>, <span class="tok-s">"ab"</span>, <span class="tok-s">"ab"</span>));
+<span class="tok-c">// |    ab|ab    |  ab  |</span>
+print(format(<span class="tok-s">"{:04}"</span>, <span class="tok-n">42</span>));        <span class="tok-c">// 0042</span>
+print(format(<span class="tok-s">"{0:>8} = {1}"</span>, <span class="tok-s">"total"</span>, <span class="tok-n">7</span>));  <span class="tok-c">//    total = 7</span></pre>
+      </div>
+
+      <div class="code-card">
         <div class="code-head">JSON · 标准库</div>
 <pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
 print(cfg.name, len(cfg.tags));
@@ -486,7 +494,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.0.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.1.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
