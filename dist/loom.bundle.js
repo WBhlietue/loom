@@ -978,6 +978,16 @@ class Parser {
     const kw = this.advance();
     this.expect('op', '(', "'('");
 
+    // Pattern loop variable: `for ([a, b] in pairs)`, `for ({x} in items)`.
+    if (this.at('op', '[') || this.at('op', '{')) {
+      const pattern = this.parsePattern();
+      this.expect('keyword', 'in', "'in'");
+      const iterable = this.parseExpression();
+      this.expect('op', ')', "')'");
+      const body = this.parseBody();
+      return { type: 'ForIn', name: null, valueName: null, pattern, iterable, body, line: kw.line };
+    }
+
     if (this.isForInHeader()) {
       const name = this.expect('ident', undefined, 'loop variable');
       let valueName = null;
@@ -3288,8 +3298,17 @@ function compileForIn(c, stmt) {
   c.emit(OP.LT, stmt.line);
   const jumpEnd = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
 
-  const varSlot = declareLocal(c, stmt.name, false, stmt.line);
-  if (stmt.valueName) {
+  const eachName = stmt.pattern ? `$each${c.tempCounter++}` : stmt.name;
+  const varSlot = declareLocal(c, eachName, false, stmt.line);
+  if (stmt.pattern) {
+    // Pattern loop variable: read the element into a hidden cell, then
+    // destructure it into fresh bindings for this iteration.
+    c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+    c.emit(OP.ITER_GET, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+    emitPatternChildren(c, stmt.pattern, varSlot, false, stmt.line);
+  } else if (stmt.valueName) {
     const valueSlot = declareLocal(c, stmt.valueName, false, stmt.line);
     // ITER_PAIR pushes (key/index, value/element) with the value on top.
     c.emit(OP.GET_LOCAL, stmt.line, iterSlot);

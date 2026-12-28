@@ -264,6 +264,16 @@ return value;
 - `for ... in` 对列表和字符串迭代元素，对映射迭代键（顺序为插入顺序）。
 - 也可以写两个循环变量：`for (i, x in list)` 中 `i` 是下标、`x` 是元素；`for (k, v in map)` 中 `k` 是键、`v` 是值；对字符串是 `(下标, 字符)`，对实例是 `(字段名, 字段值)`。
 - 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份（两个循环变量也一样）。
+- **模式循环变量**：单变量形式可以直接写解构模式：`for ([a, b] in pairs)`、`for ({x, y} in items)`，支持嵌套与默认值（与解构声明同样的规则）。每个元素先放进隐藏单元再解构，模式里的每个名字在每轮迭代都会得到新的单元；`for (i, [a, b] in ...)` 这种双变量+模式组合暂不支持。
+
+```loom
+for ([a, b] in [[1, 2], [3, 4]]) {
+  print(a + b);
+}
+for ({name, tag = "?"} in [{name: "a"}, {name: "b", tag: "x"}]) {
+  print(name + ":" + tag);
+}
+```
 - **C 风格 `for`**：`for (init; cond; update) body`。`init` 可以是 `let`/`const` 声明或表达式（也可以省略）；`cond` 在每轮开始前求值（省略表示永远为真）；`update` 在每轮结束后求值（省略则不执行）。`init` 里声明的变量作用域覆盖 `cond`、`update` 和循环体。`continue` 跳到 `update`，`break` 跳出循环。注意 C 风格 `for` 的循环变量在迭代之间**共享同一个单元**（类似 JS 的 `var`）；若想让每轮闭包捕获不同的值，在循环体里再写 `let x = i;`。
 - `do { ... } while (cond);` 先执行一次循环体再判断条件；循环体中的 `continue` 跳到条件判断处，`break` 直接结束循环。
 - `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器并执行相关的 `finally`。
@@ -654,6 +664,7 @@ doStmt     = 'do' body 'while' '(' expr ')' ';' ;
 switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
 switchItem = 'case' expr ':' statement* | 'default' ':' statement* ;
 forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
+           | 'for' '(' pattern 'in' expr ')' body
            | 'for' '(' (letStmt | exprStmt | ';') expr? ';' expr? ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' IDENT? ';' ;

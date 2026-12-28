@@ -546,6 +546,16 @@ class Parser {
     const kw = this.advance();
     this.expect('op', '(', "'('");
 
+    // Pattern loop variable: `for ([a, b] in pairs)`, `for ({x} in items)`.
+    if (this.at('op', '[') || this.at('op', '{')) {
+      const pattern = this.parsePattern();
+      this.expect('keyword', 'in', "'in'");
+      const iterable = this.parseExpression();
+      this.expect('op', ')', "')'");
+      const body = this.parseBody();
+      return { type: 'ForIn', name: null, valueName: null, pattern, iterable, body, line: kw.line };
+    }
+
     if (this.isForInHeader()) {
       const name = this.expect('ident', undefined, 'loop variable');
       let valueName = null;

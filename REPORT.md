@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.52.0** ｜ 473 条核心测试 + 21 条模块测试 + 19 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.53.0** ｜ 482 条核心测试 + 21 条模块测试 + 19 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -79,6 +79,7 @@
 | 1.50.0 | 模糊测试程序生成器扩展：解构声明/赋值、`??=`、标签循环、默认/剩余参数与展开调用；6,000 轮零失败 | 测试数不变 |
 | 1.51.0 | 命令行/REPL 端到端测试 `tests/cli.mjs`（15 条），接入 `npm test` 与 CI（10 步） | CLI +15 |
 | 1.52.0 | CLI 新增 `loom test [dir|files...]` 命令（默认 `tests/loom`，逐文件 ok/FAIL 与汇总）；CLI 测试 +4 → 19 | CLI +4 |
+| 1.53.0 | `for ... in` 支持模式循环变量 `for ([a, b] in pairs)` / `for ({x} in items)`（嵌套与默认值、每轮新单元） | +9 → 482 |
 
 ---
 
@@ -112,7 +113,7 @@
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构/标签循环/`??=`/默认与剩余参数/展开调用）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
-| `tests/run.mjs` | 473 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 482 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 19 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 21 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 149 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
@@ -125,7 +126,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 473 passed, 0 failed
+Loom test suite: 482 passed, 0 failed
 Loom modules:   21 passed, 0 failed
 Loom CLI:       19 passed, 0 failed
 Loom examples:  19 passed, 0 failed
@@ -195,7 +196,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 473 passed, 0 failed
+node tests/run.mjs          # 482 passed, 0 failed
 node tests/modules.mjs      # 21 passed, 0 failed
 node tests/examples.mjs     # 18 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
@@ -249,4 +250,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器、正则引擎、迷你虚拟机、N 体模拟器和 N 皇后/Dijkstra 求解器的小语言；有 473 条核心测试、21 条模块测试、19 个黄金示例、11 个演练场示例、6 个用 Loom 自己写的自测文件、五路模糊测试器、覆盖率工具、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器、正则引擎、迷你虚拟机、N 体模拟器和 N 皇后/Dijkstra 求解器的小语言；有 482 条核心测试、21 条模块测试、19 个黄金示例、11 个演练场示例、6 个用 Loom 自己写的自测文件、五路模糊测试器、覆盖率工具、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

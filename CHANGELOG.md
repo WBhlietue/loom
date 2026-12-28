@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.53.0 — 2026-12-28
+
+### Added
+
+- **Pattern loop variables in `for ... in`**: `for ([a, b] in pairs)` and
+  `for ({x, y} in items)`, with nested patterns and defaults using the same
+  rules as destructuring declarations. Each iteration reads the element into
+  a hidden cell and destructures it into fresh bindings (so closures capture
+  per-iteration values). Two-variable + pattern combinations are not supported.
+- 9 new tests; the suite is now 482 tests.
+
+### Changed
+
+- Parser: `parseFor` accepts a pattern before `in`.
+- Compiler: `compileForIn` handles `stmt.pattern` via `emitPatternChildren`.
+- Docs: loop section with examples, grammar, internals note.
+
 ## 1.52.0 — 2026-12-28
 
 ### Added

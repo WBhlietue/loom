@@ -866,6 +866,18 @@ check('nullish assignment local', 'fn f() { let x = nil; x ??= 9; return x; } pr
 check('nullish assignment on upvalue', 'fn make() { let x = nil; fn set(v) { x ??= v; return x; } set(4); set(5); return x; } print(make());', '4\n');
 checkError('nullish assignment const target', 'const c = nil; c ??= 1;', 'constant');
 
+// ------------------------------------------- pattern for-in (1.53)
+
+check('list pattern in for-in', 'let out = []; for ([a, b] in [[1, 2], [3, 4]]) push(out, a + b); print(out);', '[3, 7]\n');
+check('map pattern in for-in', 'let out = []; for ({x, y} in [{x: 1, y: 2}, {x: 3, y: 4}]) push(out, x * y); print(out);', '[2, 12]\n');
+check('nested pattern in for-in', 'let out = []; for ([[a], {b}] in [[[1], {b: 2}], [[3], {b: 4}]]) push(out, a + b); print(out);', '[3, 7]\n');
+check('pattern in for-in with defaults', 'let out = []; for ([a, b = 5] in [[1], [2, 3]]) push(out, a * b); print(out);', '[5, 6]\n');
+check('pattern in for-in fresh bindings per iteration', 'let fns = []; for ([a] in [[1], [2], [3]]) push(fns, fn() { return a; }); print(fns[0](), fns[1](), fns[2]());', '1 2 3\n');
+check('pattern in for-in over strings', 'let out = []; for ([c] in ["ab", "cd"]) push(out, c); print(out);', '["a", "c"]\n');
+checkError('pattern in for-in non-destructurable element', 'for ([a] in [1, 2]) print(a);', 'cannot index');
+check('two-variable for-in still works', 'let out = []; for (i, v in ["a", "b"]) push(out, [i, v]); print(out);', '[[0, "a"], [1, "b"]]\n');
+check('for-in single variable still works', 'let out = []; for (v in [1, 2]) push(out, v); print(out);', '[1, 2]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
