@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.22.0 — 2026-12-29
+
+### Added
+
+- **Math builtins**: `log`, `exp`, `log2`, `log10`, `asin`, `acos`, `atan`
+  (wrapping `Math.*`) and variadic `hypot(...)` (at least one argument,
+  `hypot(3, 4)` → 5). Builtins: 104 → **112**.
+- 8 new core tests (now 976) and 1 new self-test assertion.
+- Docs: math section, internals note.
+
 ## 2.21.0 — 2026-12-29
 
 ### Changed

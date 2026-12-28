@@ -1506,6 +1506,17 @@ check('unique keeps distinct instances', 'class P { x = 1; } print(len(unique([P
 check('unique keeps the first occurrence order', 'print(unique(["b", "a", "b", "c"]));', '["b", "a", "c"]\n');
 check('unique handles strings', 'print(unique(["a", "b", "a"]));', '["a", "b"]\n');
 
+// ------------------------------------------- math additions (2.22)
+
+check('log and exp', 'print(toFixed(log(1), 4), toFixed(log(2.718281828459045), 4), toFixed(exp(1), 6));', '0.0000 1.0000 2.718282\n');
+check('log2 and log10', 'print(log2(8), log10(1000));', '3 3\n');
+check('inverse trig', 'print(toFixed(asin(0), 4), toFixed(acos(1), 4), toFixed(atan(1), 4));', '0.0000 0.0000 0.7854\n');
+check('hypot', 'print(hypot(3, 4), hypot(1, 2, 2));', '5 3\n');
+check('hypot of one argument', 'print(hypot(-5));', '5\n');
+checkError('log expects a number', 'log("x");', 'log expects a number, got string');
+checkError('hypot needs an argument', 'hypot();', 'hypot expects at least one argument');
+checkError('asin expects a number', 'asin();', "expects 1 argument(s) but got 0");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

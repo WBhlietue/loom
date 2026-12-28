@@ -812,7 +812,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 
 ### 数学
 
-`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random` `seedRandom(n)` `sign` `trunc`，
+`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `asin` `acos` `atan` `log` `exp` `log2` `log10` `hypot(...)` `random` `seedRandom(n)` `sign` `trunc`，
 `clamp(x, low, high)`（`low <= high`），`toFixed(x, digits)`（返回定点小数字符串），
 以及变参的 `min` / `max`（也接受单个列表参数）。全局常量 `PI`。
 

@@ -2679,6 +2679,22 @@ function installBuiltins(vm) {
   def('cos', 1, (vm, [x]) => Math.cos(toNumber(vm, x, 'cos')));
   def('tan', 1, (vm, [x]) => Math.tan(toNumber(vm, x, 'tan')));
   def('atan2', 2, (vm, [y, x]) => Math.atan2(toNumber(vm, y, 'atan2'), toNumber(vm, x, 'atan2')));
+  def('log', 1, (vm, [x]) => Math.log(toNumber(vm, x, 'log')));
+  def('exp', 1, (vm, [x]) => Math.exp(toNumber(vm, x, 'exp')));
+  def('log2', 1, (vm, [x]) => Math.log2(toNumber(vm, x, 'log2')));
+  def('log10', 1, (vm, [x]) => Math.log10(toNumber(vm, x, 'log10')));
+  def('asin', 1, (vm, [x]) => Math.asin(toNumber(vm, x, 'asin')));
+  def('acos', 1, (vm, [x]) => Math.acos(toNumber(vm, x, 'acos')));
+  def('atan', 1, (vm, [x]) => Math.atan(toNumber(vm, x, 'atan')));
+  def('hypot', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('hypot expects at least one argument');
+    let sum = 0;
+    for (const value of args) {
+      const n = toNumber(vm, value, 'hypot');
+      sum += n * n;
+    }
+    return Math.sqrt(sum);
+  });
   // `random()` is Math.random unless `seedRandom(n)` installed a deterministic
   // Park–Miller generator on the VM (products stay below 2^53).
   def('random', 0, (vm) => {
