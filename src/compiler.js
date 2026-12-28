@@ -1726,6 +1726,18 @@ function compileExpr(c, node) {
       c.emit(OP.INDEX_GET, node.line);
       return;
     case 'Prop':
+      if (node.object.type === 'Ident' && node.object.name === 'super') {
+        // `super.x` read: resolve on the superclass (getter, then method, or
+        // the static variants in a static context).
+        compileIdentRead(c, node.object);
+        if (c.staticContext) {
+          c.emit(OP.SUPER_PROP, node.line, c.chunk.constant(node.name), 1);
+        } else {
+          compileIdentRead(c, { name: 'this', line: node.line });
+          c.emit(OP.SUPER_PROP, node.line, c.chunk.constant(node.name), 0);
+        }
+        return;
+      }
       compileExpr(c, node.object);
       c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
       return;

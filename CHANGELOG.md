@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.34.0 — 2026-12-29
+
+### Added
+
+- **`super.name` reads**: in an instance method `super.name` resolves on the
+  superclass chain — a getter is called with `this`, otherwise a method is
+  returned as a bound method (`let f = super.greet; f()`). In a static context
+  it looks up static getters (called with no arguments), static fields and
+  static methods. Missing members fail with `class X has no property 'name'` /
+  `class X has no static property 'name'`. Instance fields are not on the
+  class chain, so `super.field` does not read fields. `super.m(args)` and
+  `super(...)` are unchanged.
+  - New opcode `SUPER_PROP` (77) → **78 opcodes**.
+- 9 new core tests (now 1032) and 1 new self-test assertion.
+- Docs: class section, opcode table row, internals note.
+
 ## 2.33.0 — 2026-12-29
 
 ### Added

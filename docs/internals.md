@@ -153,6 +153,7 @@ class Chunk {
 | `GET_METHOD a b` | 方法名常量下标、静态标记 | 弹出类值；`b=0` 沿继承链查找实例方法（`init` 缺失时给空构造器），`b=1`（静态上下文）查找静态方法；用于 `super` 调用 |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `INDEX_CONST` | `a` 常量下标 | `CONST k; INDEX_GET` 的融合形式：下标直接来自常量池，`a` 指向 `k` 的常量槽 |
+| `SUPER_PROP` | `a` 名字常量、`b` 静态标志 | `super.name` 读取：实例上下文弹出 `this` 与父类，先找 getter（用 `this` 调用）、再找方法（返回绑定方法）；静态上下文只弹出父类，依次查静态 getter/静态字段/静态方法 |
 | `INDEX_GET_SOFT` | | 同 `INDEX_GET`，但列表/字符串缺失或非整数下标返回 `nil`（解构模式使用） |
 | `ADD_LOCAL_IMM a b` / `SUB_LOCAL_IMM a b` | 局部槽号、立即数 | `x = x + b` / `x = x - b` 融合指令（仅语句形式）；`ADD` 对非数字回退到通用加法 |
 | `ADD_GLOBAL_IMM a b` / `SUB_GLOBAL_IMM a b` | 名字常量下标、立即数 | 同上，针对全局变量；带单元缓存与 `const` 检查 |
@@ -247,6 +248,7 @@ class Chunk {
 - 访问器查找缓存：访问器在类创建时就固定了，`findAccessors(cls, name)` 把 `{ setter, getter }` 缓存在 `cls.accessorCache` 里；`setProp` 的实例分支因此只做一次缓存查找，而不是 `findSetter` + `findGetter` 两次沿父类链的遍历。
 - `format` 的格式说明：用正则 `^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbof])?$` 解析成「0 填充 / 对齐 / 宽度 / 精度 / 类型」；宽度、精度、类型都为空视为非法；`f` 或带精度时对数字调用 `toFixed`（默认 6 位，非数字报 `precision requires a number`，超过 100 位报错）；`x`/`X`/`b`/`o` 要求整数并用 `toString(radix)`（`X` 再转大写）；最后按宽度补齐。
 - `count`/`starts`/`ends` 的字符串与列表双形态：`count` 在第一个参数是字符串时用 `indexOf` 循环统计不重叠子串；`starts`/`ends` 在第一个参数是列表时把第二个参数当作前缀/后缀列表，用 `equals` 逐项比较（因此嵌套列表按深相等匹配）。
+- `super.name` 读取：编译器在 `Prop` 的 `object` 是标识符 `super` 时发 `SUPER_PROP`（实例上下文先压父类再压 `this`，静态上下文只压父类）；VM 按 `b` 区分两种上下文，依次查 getter/方法（或静态 getter/字段/方法），都找不到时报 `class X has no property 'name'` / `... no static property 'name'`。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

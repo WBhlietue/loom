@@ -539,6 +539,7 @@ print(Rect(3, 4).describe());   // rect with area 12
 - **结构器**：子类没有 `init` 时，创建实例会调用继承来的 `init`。子类定义了自己的 `init` 时，需要显式调用 `super(...)` 才会执行父类构造器（否则父类字段不会被初始化）。
 - `super(...)` 调用父类的 `init`，自动传入当前 `this`；父类没有 `init` 时这是空操作。
 - `super.method(args)` 在父类链上查找 `method` 并用当前 `this` 调用。它只支持方法调用形式；`super` 不能脱离类方法使用（在类方法之外会报未定义变量）。在 `static` 方法/访问器/静态字段初始化器里没有 `this`：`super.method(args)` 查找父类链上的**静态方法**并且不传接收者（找不到时报 `class X has no static method 'm'`）；在静态方法里写 `super(...)` 是编译错误。
+- **`super.name` 读取**：不带调用的属性读取也支持 —— 在实例方法里先在父类链上找 getter（用当前 `this` 调用），否则找方法并返回绑定方法（所以 `let f = super.greet; f()` 可用），都没有时报 `class X has no property 'name'`；在 `static` 上下文里依次查静态 getter（无参数调用）、静态字段、静态方法，都没有时报 `class X has no static property 'name'`。实例字段不在父类链上（字段属于实例），所以 `super.field` 不会读到字段。
 - 类的 `.name` 属性来自类本身；类值上的方法访问（例如 `A.area`）返回未绑定的方法闭包，通常只用于 `super` 调用。
 - 没有多继承、接口、抽象类或 `instanceof` 运算符；`type(instance)` 对子类实例仍然是 `"instance"`。
 

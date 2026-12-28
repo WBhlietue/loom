@@ -234,3 +234,11 @@ class StaticBase { static tag() { return "base"; } }
 class StaticSub extends StaticBase { static tag() { return super.tag() + "+"; } }
 assert(StaticSub.tag() == "base+", "static super call");
 
+
+class SuperBase {
+  get label() { return "base"; }
+}
+class SuperSub extends SuperBase {
+  test() { return super.label; }
+}
+assert(SuperSub().test() == "base", "super property read");

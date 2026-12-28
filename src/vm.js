@@ -761,6 +761,46 @@ export class VM {
           break;
         }
 
+        case OP.SUPER_PROP: {
+          const name = chunk.constants[ins.a];
+          if (ins.b) {
+            const cls = stack.pop();
+            if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+            const getter = this.findStaticGetter(cls, name);
+            if (getter) {
+              stack.push(this.callValue(getter, []));
+              break;
+            }
+            const field = this.findStaticField(cls, name);
+            if (field) {
+              stack.push(field.value);
+              break;
+            }
+            const staticMethod = this.findStatic(cls, name);
+            if (staticMethod) {
+              stack.push(staticMethod);
+              break;
+            }
+            this.fail(`class ${cls.name} has no static property '${name}'`);
+            break;
+          }
+          const self = stack.pop();
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) this.fail(`super must be a class, got ${typeName(cls)}`);
+          const getter = this.findGetter(cls, name);
+          if (getter) {
+            stack.push(this.callValue(getter, [self]));
+            break;
+          }
+          const method = this.findMethod(cls, name);
+          if (method) {
+            stack.push(new BoundMethod(method, self));
+            break;
+          }
+          this.fail(`class ${cls.name} has no property '${name}'`);
+          break;
+        }
+
         case OP.GET_METHOD: {
           const cls = stack.pop();
           if (!(cls instanceof LoomClass)) {

@@ -1582,6 +1582,18 @@ check('starts and ends use deep equality', 'print(starts([[1, 2], 3], [[1, 2]]),
 check('starts and ends on strings unchanged', 'print(starts("hello", "he"), ends("hello", "lo"));', 'true true\n');
 checkError('starts with a list needs a list prefix', 'starts([1], 1);', 'starts expects a list, got number');
 
+// ------------------------------------------- super property reads (2.34)
+
+check('super reads a getter', 'class Base { get label() { return "base"; } } class Sub extends Base { get label() { return "sub"; } test() { return super.label; } } print(Sub().test(), Sub().label);', 'base sub\n');
+check('super getter sees this', 'class Base { init() { this.v = 2; } get double() { return this.v * 2; } } class Sub extends Base { init() { super(); this.v = 5; } test() { return super.double; } } print(Sub().test());', '10\n');
+check('super method read returns a bound method', 'class Base { greet() { return "hi"; } } class Sub extends Base { test() { let f = super.greet; return f(); } } print(Sub().test());', 'hi\n');
+check('super walks multiple levels', 'class A { get v() { return 1; } } class B extends A { } class C extends B { test() { return super.v; } } print(C().test());', '1\n');
+check('super static getter, field and method', 'class SBase { static n = 3; static get kind() { return "B"; } static make() { return "made"; } } class SSub extends SBase { static test() { let f = super.make; return super.kind + "/" + str(super.n) + "/" + f(); } } print(SSub.test());', 'B/3/made\n');
+checkError('super read of a missing instance member', 'class X { } class Y extends X { test() { return super.nope; } } Y().test();', "class X has no property 'nope'");
+checkError('super read of a missing static member', 'class X2 { } class Y2 extends X2 { static test() { return super.nope; } } Y2.test();', "class X2 has no static property 'nope'");
+check('super calls still work', 'class Base { greet() { return "hi"; } } class Sub extends Base { greet() { return super.greet() + "!"; } } print(Sub().greet());', 'hi!\n');
+check('super(...) still works', 'class Base { init() { this.v = 1; } } class Sub extends Base { init() { super(); this.v += 1; } } print(Sub().v);', '2\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
