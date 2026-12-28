@@ -13,7 +13,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **完整的语言实现**：`let`/`const`、函数与闭包、递归、`if`/`while`/`for..in`、`break`/`continue`、`try`/`catch`/`throw`、列表、映射、字符串、深相等。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场。
-- **可验证**：210 条语言测试 + 10 个示例程序的黄金输出 + 6 个演练场嵌入式示例的烟雾测试，全部通过。
+- **可验证**：210 条语言测试 + 9 条模块测试 + 10 个示例程序的黄金输出 + 6 个演练场嵌入式示例的烟雾测试，全部通过。
 - **有作品**：用 Loom 自己写了 JSON 解析器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -35,6 +35,7 @@ node bin/loom.mjs disasm examples/fizzbuzz.loom
 # 运行全部测试
 node tests/run.mjs
 node tests/examples.mjs
+node tests/modules.mjs
 node tests/playground.mjs
 
 # 基准测试
@@ -85,7 +86,7 @@ print(totals);                       // {"1": 46, "0": 9}
 dunno/
 ├── bin/loom.mjs            命令行入口：run / repl / disasm / version
 ├── src/
-│   ├── opcodes.js          54 条操作码
+│   ├── opcodes.js          55 条操作码
 │   ├── token.js            词法单元类型与关键字
 │   ├── lexer.js            词法分析
 │   ├── parser.js           递归下降 + Pratt 解析器
@@ -137,6 +138,7 @@ dunno/
 
 ```
 Loom test suite: 210 passed, 0 failed
+Loom modules:    9 passed, 0 failed
 Loom examples:   10 passed, 0 failed
 Loom playground: 6/6 embedded examples ran successfully
 ```

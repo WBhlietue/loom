@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // Loom command line interface: run | repl | disasm | version | help
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VM, LoomRuntimeError } from '../src/vm.js';
-import { compileSource } from '../src/index.js';
+import { compileSource, compileModule } from '../src/index.js';
 import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -52,11 +52,21 @@ function readProgram(file) {
   return readFileSync(path, 'utf8');
 }
 
+// Host callbacks for `import`: resolve a specifier relative to the importing
+// file (the `.loom` extension may be omitted) and read its source.
+function resolveModule(specifier, fromPath) {
+  const baseDir = fromPath ? dirname(fromPath) : process.cwd();
+  let target = resolve(baseDir, specifier);
+  if (!existsSync(target) && existsSync(target + '.loom')) target += '.loom';
+  if (!existsSync(target)) return null;
+  return { id: target, source: readFileSync(target, 'utf8') };
+}
+
 function runFile(file, { disasm = false } = {}) {
   const source = readProgram(file);
   let chunk;
   try {
-    chunk = compileSource(source);
+    chunk = compileSource(source, { basePath: resolve(process.cwd(), file) });
   } catch (error) {
     console.error(formatError(error));
     process.exitCode = 1;
@@ -72,6 +82,8 @@ function runFile(file, { disasm = false } = {}) {
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    resolveModule,
+    compileModule,
   });
 
   try {
@@ -88,6 +100,8 @@ async function repl() {
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    resolveModule,
+    compileModule,
   });
 
   const rl = createInterface({
@@ -137,7 +151,10 @@ async function repl() {
 
     let chunk;
     try {
-      chunk = compileSource(buffer, { repl: true });
+      chunk = compileSource(buffer, {
+        repl: true,
+        basePath: resolve(process.cwd(), '<repl>'),
+      });
     } catch (error) {
       if (error instanceof LoomSyntaxError && error.eof) {
         rl.setPrompt('... ');

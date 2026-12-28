@@ -61,6 +61,7 @@ const OP = Object.freeze({
   TRY_FINALLY: 51,
   RETHROW: 52,
   MAKE_CLASS: 53,
+  IMPORT: 54,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -82,6 +83,7 @@ const TT = Object.freeze({
 
 const KEYWORDS = new Set([
   'let', 'const', 'fn', 'class', 'this', 'return',
+  'import', 'export',
   'if', 'else', 'while', 'do', 'for', 'in',
   'switch', 'case', 'default',
   'break', 'continue',
@@ -539,6 +541,10 @@ class Parser {
           return this.parseFnDecl();
         case 'class':
           return this.parseClass();
+        case 'import':
+          return this.parseImport();
+        case 'export':
+          return this.parseExport();
         case 'if':
           return this.parseIf();
         case 'while':
@@ -619,6 +625,31 @@ class Parser {
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
+  }
+
+  parseImport() {
+    const kw = this.advance();
+    const pathTok = this.expect('string', undefined, 'module path string');
+    const asTok = this.peek();
+    if (!(asTok.type === 'ident' && asTok.value === 'as')) {
+      this.error("expected 'as' after module path", asTok);
+    }
+    this.advance();
+    const name = this.expect('ident', undefined, 'import binding name');
+    this.expectSemi();
+    return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+  }
+
+  parseExport() {
+    const kw = this.advance();
+    const t = this.peek();
+    if (t.type !== 'keyword') this.error('expected a declaration after export', t);
+    let decl;
+    if (t.value === 'let' || t.value === 'const') decl = this.parseLet();
+    else if (t.value === 'fn') decl = this.parseFnDecl();
+    else if (t.value === 'class') decl = this.parseClass();
+    else this.error('expected a declaration after export', t);
+    return { type: 'Export', decl, line: kw.line };
   }
 
   parseParams() {
@@ -1510,6 +1541,9 @@ class FuncCompiler {
     this.loops = [];
     this.finallyStack = [];
     this.handlerDepth = 0;
+    this.moduleBase = parent ? parent.moduleBase : null;
+    this.moduleRoot = false;
+    this.exports = [];
   }
 
   emit(op, line, a = 0, b = 0) {
@@ -1543,6 +1577,7 @@ const BINARY_OPS = {
 
 function compileToChunk(program, options = {}) {
   const c = new FuncCompiler(null, '<main>');
+  c.moduleBase = options.basePath || null;
   const body = program.body;
   let lastLine = 1;
 
@@ -1559,6 +1594,30 @@ function compileToChunk(program, options = {}) {
   }
 
   c.emit(OP.NIL, lastLine);
+  c.emit(OP.RETURN, lastLine);
+  return c.chunk;
+}
+
+// Compiles a module: top-level declarations become function locals (isolated
+// from the importing program's globals), and the chunk returns a Map of the
+// exported names to their final values.
+function compileModuleToChunk(program, options = {}) {
+  const c = new FuncCompiler(null, options.moduleName || '<module>');
+  c.scopeDepth = 1; // module top-level declarations are function locals
+  c.moduleRoot = true;
+  c.moduleBase = options.basePath || options.moduleName || null;
+
+  let lastLine = 1;
+  for (const stmt of program.body) {
+    if (typeof stmt.line === 'number') lastLine = stmt.line;
+    compileStmt(c, stmt);
+  }
+
+  for (const exp of c.exports) {
+    c.emit(OP.CONST, lastLine, c.chunk.constant(exp.name));
+    c.emit(OP.GET_LOCAL, lastLine, exp.slot);
+  }
+  c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
   c.emit(OP.RETURN, lastLine);
   return c.chunk;
 }
@@ -1676,6 +1735,12 @@ function compileStmt(c, stmt) {
       return;
     case 'ClassDecl':
       compileClass(c, stmt);
+      return;
+    case 'Import':
+      compileImport(c, stmt);
+      return;
+    case 'Export':
+      compileExport(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -1846,6 +1911,43 @@ function compileClass(c, stmt) {
     c.emit(OP.SET_LOCAL, stmt.line, slot);
     c.emit(OP.POP, stmt.line);
   }
+}
+
+function compileImport(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    const slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+}
+
+function compileExport(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+
+  const decl = stmt.decl;
+  let name;
+  if (decl.type === 'Let') name = decl.name;
+  else if (decl.type === 'FnDecl') name = decl.name;
+  else if (decl.type === 'ClassDecl') name = decl.name;
+  else syntaxError('expected a declaration after export', stmt.line);
+
+  compileStmt(c, decl);
+
+  if (c.exports.some((e) => e.name === name)) {
+    syntaxError(`duplicate export '${name}'`, stmt.line);
+  }
+  const local = resolveLocal(c, name);
+  if (!local) syntaxError(`cannot export '${name}'`, stmt.line);
+  c.exports.push({ name, slot: local.slot });
 }
 
 function compileIf(c, stmt) {
@@ -2295,6 +2397,9 @@ class VM {
     this.writeFile = options.writeFile || null;
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
+    this.resolveModule = options.resolveModule || null;
+    this.compileModule = options.compileModule || null;
+    this.moduleCache = new Map();
     installBuiltins(this);
   }
 
@@ -2359,6 +2464,43 @@ class VM {
     const instance = new LoomInstance(cls);
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
+  }
+
+  // Loads (once), compiles and runs a module. The host supplies the two
+  // callbacks: resolveModule(specifier, fromPath) -> { id, source } | null,
+  // compileModule(source, options) -> Chunk.
+  loadModule(specifier, fromPath) {
+    if (!this.resolveModule || !this.compileModule) {
+      this.fail('import is not available in this host');
+    }
+    const resolved = this.resolveModule(specifier, fromPath);
+    if (!resolved || typeof resolved.id !== 'string' || typeof resolved.source !== 'string') {
+      this.fail(`cannot resolve module '${specifier}'`);
+    }
+    const cached = this.moduleCache.get(resolved.id);
+    if (cached) {
+      if (cached.loading) this.fail(`circular import of module '${resolved.id}'`);
+      return cached.exports;
+    }
+
+    const entry = { loading: true, exports: null };
+    this.moduleCache.set(resolved.id, entry);
+    try {
+      const chunk = this.compileModule(resolved.source, {
+        moduleName: resolved.id,
+        basePath: resolved.id,
+      });
+      const exports = this.callValue(new Closure(chunk, []), []);
+      if (!(exports instanceof Map)) {
+        this.fail(`module '${resolved.id}' did not produce an exports map`);
+      }
+      entry.exports = exports;
+      entry.loading = false;
+      return exports;
+    } catch (error) {
+      this.moduleCache.delete(resolved.id);
+      throw error;
+    }
   }
 
   // ---------------------------------------------------------- main loop
@@ -2722,6 +2864,13 @@ class VM {
           throw new LoomThrown(v, this.captureTrace());
         }
 
+        case OP.IMPORT: {
+          const specifier = chunk.constants[ins.a];
+          const fromPath = chunk.constants[ins.b];
+          stack.push(this.loadModule(specifier, fromPath));
+          break;
+        }
+
         case OP.TRY:
           frame.handlers.push({ catchPc: ins.a, stackHeight: stack.length, slot: ins.b, raw: false });
           break;
@@ -2967,6 +3116,10 @@ function compileSource(source, options = {}) {
   return compileToChunk(parse(lex(source)), options);
 }
 
+function compileModule(source, options = {}) {
+  return compileModuleToChunk(parse(lex(source)), options);
+}
+
 // Runs a whole program. Pass options.vm to reuse globals (REPL style).
 function run(source, options = {}) {
   const chunk = compileSource(source, options);
@@ -2983,6 +3136,8 @@ function runCapture(source, options = {}) {
     readFile: options.readFile,
     writeFile: options.writeFile,
     maxFrames: options.maxFrames,
+    resolveModule: options.resolveModule,
+    compileModule: options.compileModule,
   });
   try {
     const value = vm.interpret(compileSource(source));
@@ -2993,5 +3148,5 @@ function runCapture(source, options = {}) {
 }
 
 
-  globalThis.Loom = { run, runCapture, compileSource, VM, LoomSyntaxError, LoomRuntimeError };
+  globalThis.Loom = { run, runCapture, compileSource, compileModule, VM, LoomSyntaxError, LoomRuntimeError };
 })();

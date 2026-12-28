@@ -12,6 +12,7 @@ export const TT = Object.freeze({
 
 export const KEYWORDS = new Set([
   'let', 'const', 'fn', 'class', 'this', 'return',
+  'import', 'export',
   'if', 'else', 'while', 'do', 'for', 'in',
   'switch', 'case', 'default',
   'break', 'continue',

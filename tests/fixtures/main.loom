@@ -1,0 +1,20 @@
+let x = 1;
+
+import "./math.loom" as math;
+import "./greet" as greet;
+import "./isolation.loom" as iso;
+import "./chain.loom" as chain;
+
+print(math.add(2, 3));
+print(math.mul(4, 5));
+print(math.PI);
+print(math.bump());
+print(math.bump());
+print(math.counter);      // exported value snapshot: 0
+print(greet.greet("Loom"));
+let g = greet.Greeter("hi");
+print(g.say("there"));
+print(math.secret);       // not exported -> nil
+print(x);                 // the importer's own x
+print(iso.getX());        // the module's own x
+print(chain.doubleAdd(1, 2));

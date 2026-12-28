@@ -1,0 +1,169 @@
+// Module system tests: run with `node tests/modules.mjs`.
+// Uses fixtures in tests/fixtures/ and a host loader wired the same way as the
+// CLI (resolveModule + compileModule).
+
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { VM, LoomRuntimeError } from '../src/vm.js';
+import { LoomSyntaxError } from '../src/lexer.js';
+import { compileSource, compileModule, runCapture } from '../src/index.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fixtures = path.join(here, 'fixtures');
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function loader() {
+  return {
+    resolveModule(specifier, fromPath) {
+      const baseDir = fromPath ? path.dirname(fromPath) : fixtures;
+      let target = path.resolve(baseDir, specifier);
+      if (!existsSync(target) && existsSync(target + '.loom')) target += '.loom';
+      if (!existsSync(target)) return null;
+      return { id: target, source: readFileSync(target, 'utf8') };
+    },
+    compileModule,
+  };
+}
+
+function check(name, fn, expected) {
+  try {
+    const actual = fn();
+    if (actual === expected) {
+      passed++;
+    } else {
+      failed++;
+      failures.push(`${name}:\n    expected: ${JSON.stringify(expected)}\n    actual:   ${JSON.stringify(actual)}`);
+    }
+  } catch (error) {
+    failed++;
+    failures.push(`${name}: unexpected error ${error.name}: ${error.message}`);
+  }
+}
+
+function checkThrows(name, fn, predicate, description) {
+  try {
+    fn();
+    failed++;
+    failures.push(`${name}: expected an error (${description})`);
+  } catch (error) {
+    if (predicate(error)) {
+      passed++;
+    } else {
+      failed++;
+      failures.push(`${name}: wrong error ${error.name}: ${error.message}`);
+    }
+  }
+}
+
+function runProgram(source, basePath) {
+  const output = [];
+  const vm = new VM({ stdout: (s) => output.push(s), ...loader() });
+  vm.interpret(compileSource(source, { basePath }));
+  return output.join('');
+}
+
+function runFixture(file) {
+  const full = path.join(fixtures, file);
+  return runProgram(readFileSync(full, 'utf8'), full);
+}
+
+// ------------------------------------------------------------- main fixture
+
+check(
+  'module fixture program',
+  () => runFixture('main.loom'),
+  [
+    'math module loaded',
+    '5',
+    '20',
+    '3.141592653589793',
+    '1',
+    '2',
+    '0',
+    'hello Loom',
+    'hi there',
+    'nil',
+    '1',
+    '41',
+    '6',
+    '',
+  ].join('\n'),
+);
+
+// --------------------------------------------------------------- caching
+
+check(
+  'module is evaluated once and cached',
+  () => runProgram(
+    'import "./math.loom" as m1;\nimport "./math.loom" as m2;\nprint(m1.add(1, 2));\nprint(m2.add(3, 4));\nprint(m1.add == m2.add);\n',
+    path.join(fixtures, 'inline-cache.loom'),
+  ),
+  'math module loaded\n3\n7\ntrue\n',
+);
+
+// ----------------------------------------------------------------- errors
+
+checkThrows(
+  'circular imports are detected',
+  () => runProgram('import "./cycleA.loom" as a;\n', path.join(fixtures, 'inline-cycle.loom')),
+  (e) => e instanceof LoomRuntimeError && e.message.includes('circular import'),
+  'circular import error',
+);
+
+checkThrows(
+  'missing module reports a clear error',
+  () => runProgram('import "./does-not-exist.loom" as m;\n', path.join(fixtures, 'inline-missing.loom')),
+  (e) => e instanceof LoomRuntimeError && e.message.includes("cannot resolve module './does-not-exist.loom'"),
+  'cannot resolve module error',
+);
+
+{
+  const r = runCapture('import "./x.loom" as x;');
+  if (r.error instanceof LoomRuntimeError && r.error.message.includes('import is not available in this host')) passed++;
+  else {
+    failed++;
+    failures.push(`import without host loader: got ${r.error && r.error.message}`);
+  }
+}
+
+checkThrows(
+  'export is rejected in a main script',
+  () => compileSource('export let x = 1;'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export outside module syntax error',
+);
+
+checkThrows(
+  'export is rejected inside a function of a module',
+  () => compileModule('fn f() { export let x = 1; }\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export inside function syntax error',
+);
+
+checkThrows(
+  'a module runtime error propagates',
+  () => runProgram(
+    'import "./broken.loom" as b;\n',
+    path.join(fixtures, 'inline-broken.loom'),
+  ),
+  (e) => e instanceof LoomRuntimeError && e.message.includes('module boom'),
+  'module runtime error',
+);
+
+// module functions keep working after the module frame has returned
+check(
+  'exported closures keep module locals alive',
+  () => runProgram(
+    'import "./counter.loom" as c;\nprint(c.next());\nprint(c.next());\nprint(c.value());\n',
+    path.join(fixtures, 'inline-counter.loom'),
+  ),
+  '1\n2\n2\n',
+);
+
+console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
+for (const failure of failures) console.log('  FAIL ' + failure);
+if (failed) process.exitCode = 1;

@@ -4,6 +4,37 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.7.0 — 2026-12-28
+
+### Added
+
+- **Modules**: `import "path" as name;` and `export let/const/fn/class ...`.
+  - A module is compiled as a function chunk: its top-level declarations are
+    locals, so modules do not pollute the importer's globals.
+  - Modules return a Map of exported values; exported closures keep module
+    locals alive (shared, mutable state).
+  - Modules execute once per VM and are cached by resolved path; circular
+    imports raise `circular import of module '…'`; missing files raise
+    `cannot resolve module '…'`.
+  - Host callbacks: `resolveModule(specifier, fromPath)` and
+    `compileModule(source, options)`; both are wired up by the CLI. The
+    browser bundle has no loader and reports `import is not available in this
+    host`.
+  - `moduleBase` is carried through nested functions so relative imports
+    resolve against the module that contains the import statement.
+  - New opcode `IMPORT` (55 opcodes total).
+- 9 module tests with fixture files (`tests/modules.mjs`, `tests/fixtures/`).
+  The core suite remains at 210 tests.
+
+### Changed
+
+- New keywords: `import`, `export`. (`as` is contextual: it stays a valid
+  identifier.)
+- `index.js` exports `compileModule`; `tools/build.mjs` exposes it on
+  `globalThis.Loom`.
+- CLI: `run`/`disasm` pass the script path as the compiler's `basePath`; the
+  REPL resolves imports relative to the working directory.
+
 ## 1.6.0 — 2026-12-28
 
 ### Added

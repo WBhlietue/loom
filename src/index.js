@@ -2,13 +2,17 @@
 
 import { lex, LoomSyntaxError } from './lexer.js';
 import { parse } from './parser.js';
-import { compileToChunk } from './compiler.js';
+import { compileToChunk, compileModuleToChunk } from './compiler.js';
 import { VM, LoomRuntimeError } from './vm.js';
 
 export { VM, LoomSyntaxError, LoomRuntimeError };
 
 export function compileSource(source, options = {}) {
   return compileToChunk(parse(lex(source)), options);
+}
+
+export function compileModule(source, options = {}) {
+  return compileModuleToChunk(parse(lex(source)), options);
 }
 
 // Runs a whole program. Pass options.vm to reuse globals (REPL style).
@@ -27,6 +31,8 @@ export function runCapture(source, options = {}) {
     readFile: options.readFile,
     writeFile: options.writeFile,
     maxFrames: options.maxFrames,
+    resolveModule: options.resolveModule,
+    compileModule: options.compileModule,
   });
   try {
     const value = vm.interpret(compileSource(source));

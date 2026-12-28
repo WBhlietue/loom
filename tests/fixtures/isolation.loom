@@ -1,0 +1,4 @@
+// A module's top-level declarations are locals, not globals: this `x` must not
+// clobber the importer's `x`.
+let x = 41;
+export fn getX() { return x; }

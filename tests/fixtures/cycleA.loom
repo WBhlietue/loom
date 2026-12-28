@@ -1,0 +1,2 @@
+import "./cycleB.loom" as b;
+export let a = 1;

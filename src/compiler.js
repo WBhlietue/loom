@@ -39,6 +39,9 @@ class FuncCompiler {
     this.loops = [];
     this.finallyStack = [];
     this.handlerDepth = 0;
+    this.moduleBase = parent ? parent.moduleBase : null;
+    this.moduleRoot = false;
+    this.exports = [];
   }
 
   emit(op, line, a = 0, b = 0) {
@@ -72,6 +75,7 @@ const BINARY_OPS = {
 
 export function compileToChunk(program, options = {}) {
   const c = new FuncCompiler(null, '<main>');
+  c.moduleBase = options.basePath || null;
   const body = program.body;
   let lastLine = 1;
 
@@ -88,6 +92,30 @@ export function compileToChunk(program, options = {}) {
   }
 
   c.emit(OP.NIL, lastLine);
+  c.emit(OP.RETURN, lastLine);
+  return c.chunk;
+}
+
+// Compiles a module: top-level declarations become function locals (isolated
+// from the importing program's globals), and the chunk returns a Map of the
+// exported names to their final values.
+export function compileModuleToChunk(program, options = {}) {
+  const c = new FuncCompiler(null, options.moduleName || '<module>');
+  c.scopeDepth = 1; // module top-level declarations are function locals
+  c.moduleRoot = true;
+  c.moduleBase = options.basePath || options.moduleName || null;
+
+  let lastLine = 1;
+  for (const stmt of program.body) {
+    if (typeof stmt.line === 'number') lastLine = stmt.line;
+    compileStmt(c, stmt);
+  }
+
+  for (const exp of c.exports) {
+    c.emit(OP.CONST, lastLine, c.chunk.constant(exp.name));
+    c.emit(OP.GET_LOCAL, lastLine, exp.slot);
+  }
+  c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
   c.emit(OP.RETURN, lastLine);
   return c.chunk;
 }
@@ -205,6 +233,12 @@ function compileStmt(c, stmt) {
       return;
     case 'ClassDecl':
       compileClass(c, stmt);
+      return;
+    case 'Import':
+      compileImport(c, stmt);
+      return;
+    case 'Export':
+      compileExport(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -375,6 +409,43 @@ function compileClass(c, stmt) {
     c.emit(OP.SET_LOCAL, stmt.line, slot);
     c.emit(OP.POP, stmt.line);
   }
+}
+
+function compileImport(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    const slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+}
+
+function compileExport(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+
+  const decl = stmt.decl;
+  let name;
+  if (decl.type === 'Let') name = decl.name;
+  else if (decl.type === 'FnDecl') name = decl.name;
+  else if (decl.type === 'ClassDecl') name = decl.name;
+  else syntaxError('expected a declaration after export', stmt.line);
+
+  compileStmt(c, decl);
+
+  if (c.exports.some((e) => e.name === name)) {
+    syntaxError(`duplicate export '${name}'`, stmt.line);
+  }
+  const local = resolveLocal(c, name);
+  if (!local) syntaxError(`cannot export '${name}'`, stmt.line);
+  c.exports.push({ name, slot: local.slot });
 }
 
 function compileIf(c, stmt) {

@@ -1,0 +1,4 @@
+// Exported closures share and mutate module-local state.
+let n = 0;
+export fn next() { n += 1; return n; }
+export fn value() { return n; }

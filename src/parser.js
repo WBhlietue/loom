@@ -124,6 +124,10 @@ class Parser {
           return this.parseFnDecl();
         case 'class':
           return this.parseClass();
+        case 'import':
+          return this.parseImport();
+        case 'export':
+          return this.parseExport();
         case 'if':
           return this.parseIf();
         case 'while':
@@ -204,6 +208,31 @@ class Parser {
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
+  }
+
+  parseImport() {
+    const kw = this.advance();
+    const pathTok = this.expect('string', undefined, 'module path string');
+    const asTok = this.peek();
+    if (!(asTok.type === 'ident' && asTok.value === 'as')) {
+      this.error("expected 'as' after module path", asTok);
+    }
+    this.advance();
+    const name = this.expect('ident', undefined, 'import binding name');
+    this.expectSemi();
+    return { type: 'Import', specifier: pathTok.value, name: name.value, line: kw.line };
+  }
+
+  parseExport() {
+    const kw = this.advance();
+    const t = this.peek();
+    if (t.type !== 'keyword') this.error('expected a declaration after export', t);
+    let decl;
+    if (t.value === 'let' || t.value === 'const') decl = this.parseLet();
+    else if (t.value === 'fn') decl = this.parseFnDecl();
+    else if (t.value === 'class') decl = this.parseClass();
+    else this.error('expected a declaration after export', t);
+    return { type: 'Export', decl, line: kw.line };
   }
 
   parseParams() {

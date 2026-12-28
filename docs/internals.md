@@ -85,6 +85,8 @@ class Chunk {
 
 类与实例的实现思路：方法被编译成带隐藏第一参数 `this` 的闭包；类声明把方法闭包装进一个 `Map`，再用 `MAKE_CLASS` 构造 `LoomClass`。调用类值时，`instantiate()` 新建 `LoomInstance`，若存在 `init` 就以 `[实例, ...参数]` 调用它（返回值被忽略），否则直接返回实例。实例的字段存在自己的 `Map` 中，`GET_PROP` 先查字段，再查类方法并把方法包成绑定到该实例的 `BoundMethod`；`CALL` 遇到 `BoundMethod` 时把 `self` 插到实参前面。`keys`/`values`/`len`/`has`/`del`/下标访问/`for..in` 都把实例当作"字段映射"处理。目前没有继承。
 
+模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
+
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 
 `show()` 是 `print`/`str`/字符串拼接使用的字符串化函数：字符串原样输出，列表与映射里的字符串用 `JSON.stringify` 加引号，函数显示为 `<fn name>`。`repr()` 用于嵌套元素。
@@ -119,6 +121,7 @@ class Chunk {
 | `TRY_FINALLY a b` | finally 入口下标、错误对象槽号 | 压入 finally 处理器；错误对象原样存入槽 |
 | `RETHROW a` | 槽号 | 重新抛出处在该槽里的原始错误对象 |
 | `POP_HANDLER` | | 弹出最近的处理器 |
+| `IMPORT a b` | 模块路径常量下标、当前模块路径常量下标 | 运行（或取缓存）模块，把导出映射压栈 |
 
 反汇编示例（`fn add(a, b) { return a + b; } let x = add(2, 3); print(x);`）：
 

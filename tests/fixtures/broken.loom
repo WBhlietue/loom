@@ -1,0 +1,3 @@
+// A module that throws while being loaded.
+export let ok = 1;
+throw "module boom";

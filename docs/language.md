@@ -275,7 +275,36 @@ print(p.length());      // 5
 - 类是一等值：可以赋给变量、存进列表、作为参数传递。
 - 类可以在顶层或局部作用域声明；局部类可以被它的方法闭包捕获。
 - 继承与多态目前没有实现（见第 13 节的限制）。
-## 10. 标准库
+## 10. 模块
+
+```loom
+// math.loom
+export const PI = 3.14159;
+export let counter = 0;
+export fn add(a, b) { return a + b; }
+export fn bump() { counter += 1; return counter; }
+fn helper() { return "private"; }     // 未导出
+
+// main.loom
+import "./math.loom" as math;          // 路径相对当前文件
+print(math.add(2, 3));                 // 5
+print(math.PI);                        // 3.14159
+print(math.bump());                    // 1
+print(math.counter);                   // 0（导出的是模块结束时的值快照）
+print(math.helper);                    // nil（未导出）
+```
+
+- 语法：`import "路径" as 名字;`；`export let/const/fn/class ...`。
+- 路径相对于**当前文件**；命令行里可以省略 `.loom` 扩展名。导入绑定就是一个普通的映射（map），因此 `math.add(...)` 就是映射属性访问。
+- 模块在**自己的局部作用域**里执行：模块顶层的 `let`/`fn`/`class` 是模块的局部变量，不会污染导入者，也不会与其他模块冲突。模块可以继续导入其他模块。
+- `export` 只能出现在模块顶层，且只能导出 `let`/`const`/`fn`/`class` 声明。
+- 导出的是**模块执行结束时**的值快照（放进返回的映射里）。导出的函数是闭包，仍然共享并可以修改模块内部的局部变量：例如 `math.counter` 是快照 `0`，而 `math.bump()` 每次都返回递增后的值。
+- 同一个 VM 内每个模块**只执行一次**（按解析后的文件路径缓存）。循环导入（A → B → A）会报错 `circular import`。
+- 模块里的运行时错误会带上模块函数的调用栈；找不到文件时报告 `cannot resolve module`。
+- 只有宿主提供模块加载器时 `import` 才可用：命令行与 `run()` 支持；浏览器演练场没有加载器，会报 `import is not available in this host`。
+- 在 REPL 中导入时，相对路径基于当前工作目录。
+
+## 11. 标准库
 
 所有内置函数都是全局变量。除特别说明外，参数类型不对会抛出运行时错误。
 
@@ -329,7 +358,7 @@ print(p.length());      // 5
 
 CLI 中相对路径相对于**当前工作目录**。浏览器演练场不提供这两个函数。
 
-## 11. 错误
+## 12. 错误
 
 两类语言错误：
 
@@ -345,16 +374,18 @@ Runtime error: division by zero
 - 运行时错误带调用栈，最内层在最前面。
 - `throw` 的未捕获值会变成 `Runtime error: uncaught exception: ...`，并带上抛出位置的调用栈。
 
-## 12. 语法汇总
+## 13. 语法汇总
 
 ```ebnf
 program    = statement* EOF ;
-statement  = letStmt | fnDecl | ifStmt | whileStmt | doStmt | switchStmt
+statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switchStmt
            | forStmt | returnStmt | breakStmt | continueStmt | tryStmt
-           | throwStmt | block | exprStmt | ';' ;
+           | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
 letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
 fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT '{' (IDENT params block)* '}' ;
+importStmt = 'import' STRING 'as' IDENT ';' ;
+exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
 params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
 block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
@@ -398,18 +429,17 @@ fnExpr     = 'fn' params block ;
 
 （语法中的语句分号在输入末尾可省略；这里省略了这条便利规则。）
 
-## 13. 与常见语言的差异
+## 14. 与常见语言的差异
 
 - 字符串拼接用 `+`，不是 `..`；双引号支持 `${expr}` 插值，单引号是纯字符串。
 - 只有 `false` 与 `nil` 为假。
 - 类只支持单层：没有继承、`super` 或方法重载；构造器返回值被忽略。
 - 没有 `new` 关键字：类直接用 `Name(...)` 调用创建实例。
-- 没有模块系统；所有顶层声明都是全局。
-- 没有模块系统；所有顶层声明都是全局。
+- 脚本的顶层声明都是全局变量；模块通过 `import`/`export` 隔离，但没有包管理器、版本解析或搜索路径配置。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
 - 列表和字符串的索引越界是错误而不是返回 `nil`。
 
-## 14. 示例程序
+## 15. 示例程序
 
 | 文件 | 内容 |
 | --- | --- |

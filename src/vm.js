@@ -45,6 +45,9 @@ export class VM {
     this.writeFile = options.writeFile || null;
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
+    this.resolveModule = options.resolveModule || null;
+    this.compileModule = options.compileModule || null;
+    this.moduleCache = new Map();
     installBuiltins(this);
   }
 
@@ -109,6 +112,43 @@ export class VM {
     const instance = new LoomInstance(cls);
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
+  }
+
+  // Loads (once), compiles and runs a module. The host supplies the two
+  // callbacks: resolveModule(specifier, fromPath) -> { id, source } | null,
+  // compileModule(source, options) -> Chunk.
+  loadModule(specifier, fromPath) {
+    if (!this.resolveModule || !this.compileModule) {
+      this.fail('import is not available in this host');
+    }
+    const resolved = this.resolveModule(specifier, fromPath);
+    if (!resolved || typeof resolved.id !== 'string' || typeof resolved.source !== 'string') {
+      this.fail(`cannot resolve module '${specifier}'`);
+    }
+    const cached = this.moduleCache.get(resolved.id);
+    if (cached) {
+      if (cached.loading) this.fail(`circular import of module '${resolved.id}'`);
+      return cached.exports;
+    }
+
+    const entry = { loading: true, exports: null };
+    this.moduleCache.set(resolved.id, entry);
+    try {
+      const chunk = this.compileModule(resolved.source, {
+        moduleName: resolved.id,
+        basePath: resolved.id,
+      });
+      const exports = this.callValue(new Closure(chunk, []), []);
+      if (!(exports instanceof Map)) {
+        this.fail(`module '${resolved.id}' did not produce an exports map`);
+      }
+      entry.exports = exports;
+      entry.loading = false;
+      return exports;
+    } catch (error) {
+      this.moduleCache.delete(resolved.id);
+      throw error;
+    }
   }
 
   // ---------------------------------------------------------- main loop
@@ -470,6 +510,13 @@ export class VM {
         case OP.THROW: {
           const v = stack.pop();
           throw new LoomThrown(v, this.captureTrace());
+        }
+
+        case OP.IMPORT: {
+          const specifier = chunk.constants[ins.a];
+          const fromPath = chunk.constants[ins.b];
+          stack.push(this.loadModule(specifier, fromPath));
+          break;
         }
 
         case OP.TRY:

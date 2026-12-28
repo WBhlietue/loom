@@ -1,0 +1,10 @@
+// Exported helpers used by tests/modules.mjs.
+export const PI = 3.141592653589793;
+export let counter = 0;
+
+export fn add(a, b) { return a + b; }
+export fn mul(a, b) { return a * b; }
+export fn bump() { counter += 1; return counter; }
+
+fn secret() { return "hidden"; }
+print("math module loaded");
