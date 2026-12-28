@@ -15,6 +15,15 @@ version.
   expressions and `error: unexpected token 'eof'`.
 - Example count is now 21; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.75.0: stats (72 opcodes, 87 builtins,
+  626 tests, ~168 assertions, 21 examples), `calc` added to the example list
+  and manual, `loom eval` and `tools/audit.mjs` documented, module/CLI test
+  counts and benchmark list updated, playground bundle rebuilt.
+- REPORT project statistics refreshed (124 files / ~16,560 lines / 64 `.loom`
+  files / 86 commits).
+
 ## 1.74.0 — 2026-12-29
 
 ### Added (tooling)
