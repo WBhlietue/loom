@@ -1381,6 +1381,18 @@ check('contains on a map checks keys', 'print(contains({a: 1}, "a"), contains({a
 check('contains on strings is unchanged', 'print(contains("hello", "ell"), contains("hello", "xyz"));', 'true false\n');
 checkError('contains expects a string, list or map', 'contains(1, 1);', 'contains expects a string');
 
+// ------------------------------------------- map iteration snapshot (2.6)
+
+check('for-in over a map snapshot is stable when the map grows', 'let seen = []; let m = {a: 1, b: 2}; for (k in m) { push(seen, k); m["z"] = 9; } print(seen, len(m));', '["a", "b"] 3\n');
+check('two-variable map loop snapshot', 'let out = []; let m = {a: 1}; for (k, v in m) { push(out, k + "=" + str(v)); m["b"] = 2; } print(out);', '["a=1"]\n');
+check('map snapshot survives deletion', 'let seen = []; let m = {a: 1, b: 2}; for (k in m) { push(seen, k); del(m, "b"); } print(seen, len(m));', '["a", "b"] 1\n');
+check('instance field snapshot', 'class B { x = 1; } let b = B(); let seen = []; for (k in b) { push(seen, k); b.y = 2; } print(seen, len(b));', '["x"] 2\n');
+check('two-variable instance loop', 'class A { x = 1; y = 2; } for (k, v in A()) print(k, v);', 'x 1\ny 2\n');
+check('two-variable map loop order', 'for (k, v in {a: 1, b: 2}) print(k, v);', 'a 1\nb 2\n');
+check('two-variable list loop unchanged', 'for (i, v in ["a", "b"]) print(i, v);', '0 a\n1 b\n');
+check('two-variable string loop unchanged', 'for (i, ch in "ab") print(i, ch);', '0 a\n1 b\n');
+check('single-variable map loop yields keys', 'let keysOut = []; for (k in {a: 1, b: 2}) push(keysOut, k); print(keysOut);', '["a", "b"]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

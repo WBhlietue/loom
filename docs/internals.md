@@ -141,6 +141,8 @@ class Chunk {
 | `MAP_REST` | 排除键数组常量下标 | 弹出映射，压入不含这些键的新映射（映射模式的 `...rest`） |
 | `RUN_DEFERS` | | 弹出 `defer` 列表，按后进先出顺序调用其中的闭包（函数退出时执行） |
 | `ITER_PREP` | | 弹出值；若它是类上带 `iter` 方法的实例，就压入 `callValue(iter, [实例])` 的结果，否则原样压回（自定义可迭代对象） |
+| `ITER_KEYS` | | 弹出值；映射/实例换成键的快照数组（其他值原样压回），让单变量 `for..in` 对映射是 O(n) |
+| `ITER_ENTRIES` | | 弹出值；映射/实例换成 `IterPairs`（`[键, 值]` 快照，供 `for (k, v in ...)`），其他值原样压回 |
 | `MAP_MERGE` | | 把栈顶映射合并到其下方的映射（不覆盖已有键；`export *` 使用） |
 | `MAP_SPREAD` | | 把栈顶映射合并到其下方的映射（覆盖已有键；映射字面量 `{...base, a: 1}` 使用，后写优先） |
 | `IN` | | 弹出 `needle` 与 `haystack`，压入成员测试结果（映射键/实例字段/列表结构相等/字符串子串） |
@@ -223,6 +225,7 @@ class Chunk {
 - 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。
 - 带声明的 for-in：`parseFor` 用 `isDeclaredForIn()` 往前扫描（跳过 `[...]`/`{...}`/`(...)` 里的 token，遇到顶层的 `=` 或 `;` 就判定为 C 风格）来区分 `for (let x in ...)` 与 `for (let x = 0; ...)`；前者生成带 `isConst` 的 `ForIn` 节点，`compileForIn` 用 `declareLocal(..., isConst)` 与 `emitPatternChildren(..., isConst)` 声明循环变量，其余流程不变。
 - 自定义可迭代对象：`compileForIn` 在求值完被迭代表达式后、存入隐藏的 `$iter` 单元前发一条 `ITER_PREP`。`ITER_PREP` 检查值是否为实例且其类（沿继承链）有 `iter` 方法，有就调用一次并压入返回值；之后的 `LEN`/`ITER_GET`/`ITER_PAIR` 完全不变，所以列表、字符串、映射、实例（字段）与自定义 `iter()` 共用同一套循环代码。
+- 映射/实例迭代快照：`compileForIn` 在 `ITER_PREP` 之后按循环形式发 `ITER_KEYS`（单变量/模式）或 `ITER_ENTRIES`（双变量）。前者把 Map/实例换成键数组，后者换成 `IterPairs`（`entries` 是 `[键, 值]` 数组，`LEN` 与 `ITER_PAIR` 认识它）。原来每一步都要 `iterGet()` 从头数键（O(n²)），现在循环开始时只取一次快照（O(n)）；顺带的语义是：循环体内增删映射的键不会影响本轮迭代。
 - 静态上下文与 `super`：`compileFunction` 给编译器打上 `staticContext` 标记（静态方法/访问器/静态字段初始化器为真；绑定 `this` 的实例方法为假；嵌套闭包继承外层标记）。静态上下文里 `super.method(args)` 不传 `this`、`GET_METHOD` 带静态标记去查 `findStatic()`；`super(...)` 在静态方法里直接编译报错。
 - 解构 catch：`parseTry` 用 `parsePattern()` 解析 `catch (...)` 的绑定；`compileTryCatch` 与 `compileTryFinally` 都先用隐藏（或同名）局部接收 `TRY` 处理器存进来的错误值，再在 `catch` 块开头用 `emitPatternChildren()` 把模式绑定出来，所以嵌套/默认值/剩余与普通解构完全一致。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

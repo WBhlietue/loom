@@ -1,0 +1,5 @@
+let m = {};
+for (let i = 0; i < 10000; i += 1) m["k" + str(i)] = i;
+let total = 0;
+for (k in m) total += 1;
+print(total);

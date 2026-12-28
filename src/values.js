@@ -65,6 +65,15 @@ export class LoomExit extends Error {
   }
 }
 
+// A snapshot of [key, value] pairs taken at the start of a two-variable
+// `for (k, v in map)` loop, so iterating a map or instance is O(n) instead of
+// walking its keys on every step.
+export class IterPairs {
+  constructor(entries) {
+    this.entries = entries;
+  }
+}
+
 export function truthy(value) {
   return value !== false && value !== null;
 }

@@ -1167,6 +1167,9 @@ function compileForIn(c, stmt) {
   compileExpr(c, stmt.iterable);
   // Custom iterables: instances with an `iter` method are expanded first.
   c.emit(OP.ITER_PREP, stmt.line);
+  // Maps and instances are snapshotted once (keys for single-variable loops,
+  // [key, value] pairs for `for (k, v in ...)`), which keeps iteration O(n).
+  c.emit(stmt.valueName ? OP.ITER_ENTRIES : OP.ITER_KEYS, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, iterSlot);
   c.emit(OP.CONST, stmt.line, c.chunk.constant(0));
   c.emit(OP.DECLARE_LOCAL, stmt.line, indexSlot);

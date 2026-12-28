@@ -13,6 +13,7 @@ import {
   LoomClass,
   LoomInstance,
   BoundMethod,
+  IterPairs,
   typeName,
   show,
   equals,
@@ -616,6 +617,25 @@ export class VM {
           break;
         }
 
+        case OP.ITER_KEYS: {
+          // Snapshot the keys of a map/instance once, so single-variable
+          // `for..in` over maps is O(n) instead of O(n^2).
+          const value = stack.pop();
+          if (value instanceof Map) stack.push(Array.from(value.keys()));
+          else if (value instanceof LoomInstance) stack.push(Array.from(value.fields.keys()));
+          else stack.push(value);
+          break;
+        }
+
+        case OP.ITER_ENTRIES: {
+          // Snapshot [key, value] pairs for two-variable `for (k, v in ...)`.
+          const value = stack.pop();
+          if (value instanceof Map) stack.push(new IterPairs(Array.from(value.entries())));
+          else if (value instanceof LoomInstance) stack.push(new IterPairs(Array.from(value.fields.entries())));
+          else stack.push(value);
+          break;
+        }
+
         case OP.MAP_REST: {
           // `{a, ...rest} = obj`: copy the source without the excluded keys.
           const source = stack.pop();
@@ -908,14 +928,19 @@ export class VM {
 
         case OP.LEN: {
           const v = stack.pop();
-          stack.push(this.lengthOf(v));
+          if (Array.isArray(v) || typeof v === 'string') stack.push(v.length);
+          else if (v instanceof Map) stack.push(v.size);
+          else stack.push(this.lengthOf(v));
           break;
         }
 
         case OP.ITER_PAIR: {
           const index = stack.pop();
           const object = stack.pop();
-          if (Array.isArray(object) || typeof object === 'string') {
+          if (object instanceof IterPairs) {
+            const pair = object.entries[index];
+            stack.push(pair[0], pair[1]);
+          } else if (Array.isArray(object) || typeof object === 'string') {
             stack.push(index, object[index]);
           } else if (object instanceof Map || object instanceof LoomInstance) {
             const keys = object instanceof Map ? object.keys() : object.fields.keys();
@@ -937,7 +962,8 @@ export class VM {
         case OP.ITER_GET: {
           const index = stack.pop();
           const object = stack.pop();
-          stack.push(this.iterGet(object, index));
+          if (Array.isArray(object) || typeof object === 'string') stack.push(object[index]);
+          else stack.push(this.iterGet(object, index));
           break;
         }
 
@@ -1097,6 +1123,7 @@ export class VM {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;
     if (value instanceof LoomInstance) return value.fields.size;
+    if (value instanceof IterPairs) return value.entries.length;
     this.fail(`value of type ${typeName(value)} has no length`);
   }
 

@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.6.0 — 2026-12-29
+
+### Changed (performance)
+
+- **Map/instance iteration is now O(n) instead of O(n²)**: `for..in` over a
+  map or instance snapshots its keys (single-variable/pattern loops) or
+  `[key, value]` pairs (two-variable loops) once at loop start. New opcodes
+  `ITER_KEYS` (74) and `ITER_ENTRIES` (75) → **76 opcodes**; `IterPairs` is
+  understood by `LEN` and `ITER_PAIR`.
+  - A/B with the new `benchmarks/mapiter.loom` (10,000-key map): 108.9 ms
+    before vs **15.5 ms** after (best of 3) — the build phase alone is
+    ~16.6 ms, so iteration itself became essentially free.
+  - Semantics: adding/removing keys during the loop no longer affects the
+    current iteration (documented).
+- 9 new core tests (now 885) and 1 new self-test assertion.
+- Docs: for-in snapshot note, opcode table rows, internals note; benchmark
+  tables updated (10 benchmarks).
+
 ## 2.5.0 — 2026-12-29
 
 ### Added
