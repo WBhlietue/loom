@@ -122,6 +122,8 @@ class Parser {
           return this.parseLet();
         case 'fn':
           return this.parseFnDecl();
+        case 'class':
+          return this.parseClass();
         case 'if':
           return this.parseIf();
         case 'while':
@@ -186,6 +188,22 @@ class Parser {
     const params = this.parseParams();
     const body = this.parseBlock();
     return { type: 'FnDecl', name: name.value, params, body, line: kw.line };
+  }
+
+  parseClass() {
+    const kw = this.advance();
+    const name = this.expect('ident', undefined, 'class name');
+    this.expect('op', '{', "'{'");
+    const methods = [];
+    while (!this.at('op', '}')) {
+      if (this.at('eof')) this.error("expected '}' but found end of input");
+      const m = this.expect('ident', undefined, 'method name');
+      const params = this.parseParams();
+      const body = this.parseBlock();
+      methods.push({ name: m.value, params, body, line: m.line });
+    }
+    this.expect('op', '}', "'}'");
+    return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
   }
 
   parseParams() {
@@ -448,6 +466,10 @@ class Parser {
       return { type: 'Ident', name: t.value, line: t.line };
     }
     if (t.type === 'keyword') {
+      if (t.value === 'this') {
+        this.advance();
+        return { type: 'Ident', name: 'this', line: t.line };
+      }
       if (t.value === 'true' || t.value === 'false') {
         this.advance();
         return { type: 'BoolLit', value: t.value === 'true', line: t.line };

@@ -55,6 +55,7 @@ export const OP = Object.freeze({
   BIT_NOT: 50,
   TRY_FINALLY: 51,
   RETHROW: 52,
+  MAKE_CLASS: 53,
 });
 
 export const OP_NAMES = Object.fromEntries(

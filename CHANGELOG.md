@@ -4,6 +4,34 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.6.0 — 2026-12-28
+
+### Added
+
+- **Classes and instances**:
+  - `class Name { init(...) { ... } method(...) { ... } }`.
+  - Instances are created by calling the class: `Name(args)`. No `new` keyword.
+  - `this` is a hidden first parameter compiled like a normal local, so it can
+    be captured by closures created inside methods.
+  - Methods are stored on the class, fields on the instance. Reading a method
+    through an instance yields a **bound method** value; detached methods keep
+    their receiver.
+  - Fields shadow methods. Instances support `len`/`keys`/`values`/`has`/`del`,
+    `obj[k]` indexing and `for ... in` (over field names).
+  - `type(Class)` is `"class"`, `type(instance)` is `"instance"`.
+  - New opcode `MAKE_CLASS` (54 opcodes total); new value types `LoomClass`,
+    `LoomInstance`, `BoundMethod`.
+- 19 new tests; the suite is now 210 tests.
+
+### Changed
+
+- New keywords: `class`, `this`.
+- Compiler: `compileFunction` accepts a hidden `thisName` parameter for methods;
+  method chunks are named `Class.method` in stack traces.
+- `CALL`/`callValue`/`GET_PROP`/`SET_PROP`/`indexGet`/`indexSet`/`lengthOf`/
+  `iterGet` and several builtins understand instances.
+- Docs: new section 9 (classes), section numbers shifted, grammar updated.
+
 ## 1.5.0 — 2026-12-28
 
 ### Added

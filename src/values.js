@@ -15,6 +15,31 @@ export class NativeFn {
   }
 }
 
+// A class value: methods is a Map<string, Closure>, ctor is the `init` method.
+export class LoomClass {
+  constructor(name, methods) {
+    this.name = name;
+    this.methods = methods;
+    this.ctor = methods.has('init') ? methods.get('init') : null;
+  }
+}
+
+// An instance: fields live in a plain Map; methods live on the class.
+export class LoomInstance {
+  constructor(cls) {
+    this.cls = cls;
+    this.fields = new Map();
+  }
+}
+
+// A method closure bound to an instance; calling it prepends `self`.
+export class BoundMethod {
+  constructor(closure, self) {
+    this.closure = closure;
+    this.self = self;
+  }
+}
+
 export function truthy(value) {
   return value !== false && value !== null;
 }
@@ -26,7 +51,9 @@ export function typeName(value) {
   if (typeof value === 'boolean') return 'bool';
   if (Array.isArray(value)) return 'list';
   if (value instanceof Map) return 'map';
-  if (value instanceof Closure || value instanceof NativeFn) return 'function';
+  if (value instanceof LoomClass) return 'class';
+  if (value instanceof LoomInstance) return 'instance';
+  if (value instanceof Closure || value instanceof NativeFn || value instanceof BoundMethod) return 'function';
   return 'unknown';
 }
 
@@ -52,6 +79,9 @@ export function show(value) {
   }
   if (value instanceof Closure) return `<fn ${value.chunk.name}>`;
   if (value instanceof NativeFn) return `<native ${value.name}>`;
+  if (value instanceof LoomClass) return `<class ${value.name}>`;
+  if (value instanceof LoomInstance) return `<instance ${value.cls.name}>`;
+  if (value instanceof BoundMethod) return `<bound method ${value.closure.chunk.name}>`;
   return String(value);
 }
 
@@ -96,11 +126,14 @@ export function equals(a, b, seen = null) {
 }
 
 export function isCallable(value) {
-  return value instanceof Closure || value instanceof NativeFn;
+  return value instanceof Closure || value instanceof NativeFn ||
+    value instanceof LoomClass || value instanceof BoundMethod;
 }
 
 export function callableName(value) {
   if (value instanceof Closure) return value.chunk.name;
   if (value instanceof NativeFn) return value.name;
+  if (value instanceof LoomClass) return value.name;
+  if (value instanceof BoundMethod) return value.closure.chunk.name;
   return '?';
 }

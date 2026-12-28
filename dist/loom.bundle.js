@@ -60,6 +60,7 @@ const OP = Object.freeze({
   BIT_NOT: 50,
   TRY_FINALLY: 51,
   RETHROW: 52,
+  MAKE_CLASS: 53,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -80,7 +81,7 @@ const TT = Object.freeze({
 });
 
 const KEYWORDS = new Set([
-  'let', 'const', 'fn', 'return',
+  'let', 'const', 'fn', 'class', 'this', 'return',
   'if', 'else', 'while', 'do', 'for', 'in',
   'switch', 'case', 'default',
   'break', 'continue',
@@ -536,6 +537,8 @@ class Parser {
           return this.parseLet();
         case 'fn':
           return this.parseFnDecl();
+        case 'class':
+          return this.parseClass();
         case 'if':
           return this.parseIf();
         case 'while':
@@ -600,6 +603,22 @@ class Parser {
     const params = this.parseParams();
     const body = this.parseBlock();
     return { type: 'FnDecl', name: name.value, params, body, line: kw.line };
+  }
+
+  parseClass() {
+    const kw = this.advance();
+    const name = this.expect('ident', undefined, 'class name');
+    this.expect('op', '{', "'{'");
+    const methods = [];
+    while (!this.at('op', '}')) {
+      if (this.at('eof')) this.error("expected '}' but found end of input");
+      const m = this.expect('ident', undefined, 'method name');
+      const params = this.parseParams();
+      const body = this.parseBlock();
+      methods.push({ name: m.value, params, body, line: m.line });
+    }
+    this.expect('op', '}', "'}'");
+    return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
   }
 
   parseParams() {
@@ -862,6 +881,10 @@ class Parser {
       return { type: 'Ident', name: t.value, line: t.line };
     }
     if (t.type === 'keyword') {
+      if (t.value === 'this') {
+        this.advance();
+        return { type: 'Ident', name: 'this', line: t.line };
+      }
       if (t.value === 'true' || t.value === 'false') {
         this.advance();
         return { type: 'BoolLit', value: t.value === 'true', line: t.line };
@@ -979,6 +1002,31 @@ class NativeFn {
   }
 }
 
+// A class value: methods is a Map<string, Closure>, ctor is the `init` method.
+class LoomClass {
+  constructor(name, methods) {
+    this.name = name;
+    this.methods = methods;
+    this.ctor = methods.has('init') ? methods.get('init') : null;
+  }
+}
+
+// An instance: fields live in a plain Map; methods live on the class.
+class LoomInstance {
+  constructor(cls) {
+    this.cls = cls;
+    this.fields = new Map();
+  }
+}
+
+// A method closure bound to an instance; calling it prepends `self`.
+class BoundMethod {
+  constructor(closure, self) {
+    this.closure = closure;
+    this.self = self;
+  }
+}
+
 function truthy(value) {
   return value !== false && value !== null;
 }
@@ -990,7 +1038,9 @@ function typeName(value) {
   if (typeof value === 'boolean') return 'bool';
   if (Array.isArray(value)) return 'list';
   if (value instanceof Map) return 'map';
-  if (value instanceof Closure || value instanceof NativeFn) return 'function';
+  if (value instanceof LoomClass) return 'class';
+  if (value instanceof LoomInstance) return 'instance';
+  if (value instanceof Closure || value instanceof NativeFn || value instanceof BoundMethod) return 'function';
   return 'unknown';
 }
 
@@ -1016,6 +1066,9 @@ function show(value) {
   }
   if (value instanceof Closure) return `<fn ${value.chunk.name}>`;
   if (value instanceof NativeFn) return `<native ${value.name}>`;
+  if (value instanceof LoomClass) return `<class ${value.name}>`;
+  if (value instanceof LoomInstance) return `<instance ${value.cls.name}>`;
+  if (value instanceof BoundMethod) return `<bound method ${value.closure.chunk.name}>`;
   return String(value);
 }
 
@@ -1060,12 +1113,15 @@ function equals(a, b, seen = null) {
 }
 
 function isCallable(value) {
-  return value instanceof Closure || value instanceof NativeFn;
+  return value instanceof Closure || value instanceof NativeFn ||
+    value instanceof LoomClass || value instanceof BoundMethod;
 }
 
 function callableName(value) {
   if (value instanceof Closure) return value.chunk.name;
   if (value instanceof NativeFn) return value.name;
+  if (value instanceof LoomClass) return value.name;
+  if (value instanceof BoundMethod) return value.closure.chunk.name;
   return '?';
 }
 
@@ -1124,7 +1180,8 @@ function installBuiltins(vm) {
   def('len', 1, (vm, [value]) => {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;
-    vm.fail(`len expects a list, string or map, got ${typeName(value)}`);
+    if (value instanceof LoomInstance) return value.fields.size;
+    vm.fail(`len expects a list, string, map or instance, got ${typeName(value)}`);
   });
 
   def('str', 1, (vm, [value]) => show(value));
@@ -1170,24 +1227,28 @@ function installBuiltins(vm) {
   });
 
   def('keys', 1, (vm, [value]) => {
-    if (!(value instanceof Map)) vm.fail(`keys expects a map, got ${typeName(value)}`);
-    return [...value.keys()];
+    if (value instanceof Map) return [...value.keys()];
+    if (value instanceof LoomInstance) return [...value.fields.keys()];
+    vm.fail(`keys expects a map or instance, got ${typeName(value)}`);
   });
 
   def('values', 1, (vm, [value]) => {
-    if (!(value instanceof Map)) vm.fail(`values expects a map, got ${typeName(value)}`);
-    return [...value.values()];
+    if (value instanceof Map) return [...value.values()];
+    if (value instanceof LoomInstance) return [...value.fields.values()];
+    vm.fail(`values expects a map or instance, got ${typeName(value)}`);
   });
 
   def('has', 2, (vm, [container, key]) => {
     if (container instanceof Map) return container.has(key);
+    if (container instanceof LoomInstance) return container.fields.has(key);
     if (Array.isArray(container)) return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
     if (typeof container === 'string') return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
-    vm.fail(`has expects a map, list or string, got ${typeName(container)}`);
+    vm.fail(`has expects a map, list, string or instance, got ${typeName(container)}`);
   });
 
   def('del', 2, (vm, [map, key]) => {
-    if (!(map instanceof Map)) vm.fail(`del expects a map, got ${typeName(map)}`);
+    if (map instanceof LoomInstance) return map.fields.delete(key);
+    if (!(map instanceof Map)) vm.fail(`del expects a map or instance, got ${typeName(map)}`);
     return map.delete(key);
   });
 
@@ -1613,6 +1674,9 @@ function compileStmt(c, stmt) {
     case 'FnDecl':
       compileFnDecl(c, stmt);
       return;
+    case 'ClassDecl':
+      compileClass(c, stmt);
+      return;
     case 'Block': {
       c.scopeDepth++;
       for (const s of stmt.body) compileStmt(c, s);
@@ -1727,9 +1791,14 @@ function compileFnDecl(c, stmt) {
   c.emit(OP.POP, stmt.line);
 }
 
-function compileFunction(c, node, name) {
+function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
-  f.chunk.arity = node.params.length;
+  f.chunk.arity = node.params.length + (options.thisName ? 1 : 0);
+
+  if (options.thisName) {
+    f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });
+    if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
+  }
 
   for (const p of node.params) {
     for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
@@ -1744,6 +1813,39 @@ function compileFunction(c, node, name) {
   f.emit(OP.NIL, node.line);
   f.emit(OP.RETURN, node.line);
   return f.chunk;
+}
+
+// class Name { init(..) {..} method(..) {..} }
+// Methods are closures with a hidden first parameter `this`. The class itself
+// is a value holding a Map of methods; `init` is picked out as the constructor.
+function compileClass(c, stmt) {
+  const isGlobal = isTopLevel(c);
+  let slot = -1;
+  if (!isGlobal) {
+    slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.NIL, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+
+  for (const method of stmt.methods) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.${method.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, stmt.methods.length);
+  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
+
+  if (isGlobal) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    c.emit(OP.SET_LOCAL, stmt.line, slot);
+    c.emit(OP.POP, stmt.line);
+  }
 }
 
 function compileIf(c, stmt) {
@@ -2222,6 +2324,8 @@ class VM {
   // the CLI, which calls top-level functions by name.
   callValue(fn, args) {
     if (fn instanceof NativeFn) return this.callNative(fn, args);
+    if (fn instanceof LoomClass) return this.instantiate(fn, args);
+    if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
       if (args.length < fn.chunk.arity) {
         this.fail(`'${fn.chunk.name}' expects ${fn.chunk.arity} argument(s) but got ${args.length}`);
@@ -2247,6 +2351,14 @@ class VM {
       this.fail(`'${fn.name}' expects ${fn.arity} argument(s) but got ${args.length}`);
     }
     return fn.fn(this, args);
+  }
+
+  // Creates an instance and runs `init` with the instance as its first
+  // argument. The constructor's return value is ignored (Python-style).
+  instantiate(cls, args) {
+    const instance = new LoomInstance(cls);
+    if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
+    return instance;
   }
 
   // ---------------------------------------------------------- main loop
@@ -2370,6 +2482,14 @@ class VM {
             const args = stack.slice(base);
             stack.length = base - 1;
             stack.push(this.callNative(callee, args));
+          } else if (callee instanceof LoomClass) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.instantiate(callee, args));
+          } else if (callee instanceof BoundMethod) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
           } else if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
             if (argc < calleeChunk.arity) {
@@ -2441,6 +2561,13 @@ class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.MAKE_CLASS: {
+          const methods = stack.pop();
+          const name = chunk.constants[ins.a];
+          stack.push(new LoomClass(name, methods));
           break;
         }
 
@@ -2721,6 +2848,7 @@ class VM {
   lengthOf(value) {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;
+    if (value instanceof LoomInstance) return value.fields.size;
     this.fail(`value of type ${typeName(value)} has no length`);
   }
 
@@ -2728,9 +2856,10 @@ class VM {
   iterGet(object, index) {
     if (Array.isArray(object)) return object[index];
     if (typeof object === 'string') return object[index];
-    if (object instanceof Map) {
+    if (object instanceof Map || object instanceof LoomInstance) {
+      const keys = object instanceof Map ? object.keys() : object.fields.keys();
       let i = 0;
-      for (const key of object.keys()) {
+      for (const key of keys) {
         if (i === index) return key;
         i++;
       }
@@ -2751,6 +2880,9 @@ class VM {
     if (object instanceof Map) {
       return object.has(index) ? object.get(index) : null;
     }
+    if (object instanceof LoomInstance) {
+      return object.fields.has(index) ? object.fields.get(index) : null;
+    }
     this.fail(`cannot index value of type ${typeName(object)}`);
   }
 
@@ -2762,6 +2894,10 @@ class VM {
     }
     if (object instanceof Map) {
       object.set(index, value);
+      return;
+    }
+    if (object instanceof LoomInstance) {
+      object.fields.set(index, value);
       return;
     }
     this.fail(`cannot assign to an index of ${typeName(object)}`);
@@ -2778,6 +2914,16 @@ class VM {
   }
 
   getProp(object, name) {
+    if (object instanceof LoomInstance) {
+      if (object.fields.has(name)) return object.fields.get(name);
+      const method = object.cls.methods.get(name);
+      if (method) return new BoundMethod(method, object);
+      this.fail(`value of type instance has no property '${name}'`);
+    }
+    if (object instanceof LoomClass) {
+      if (name === 'name') return object.name;
+      this.fail(`class ${object.name} has no property '${name}'`);
+    }
     if (object instanceof Map) return object.has(name) ? object.get(name) : null;
     if (Array.isArray(object) || typeof object === 'string') {
       if (name === 'length') return object.length;
@@ -2799,6 +2945,10 @@ class VM {
   setProp(object, name, value) {
     if (object instanceof Map) {
       object.set(name, value);
+      return;
+    }
+    if (object instanceof LoomInstance) {
+      object.fields.set(name, value);
       return;
     }
     this.fail(`cannot set property '${name}' on ${typeName(object)}`);

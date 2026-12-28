@@ -203,6 +203,9 @@ function compileStmt(c, stmt) {
     case 'FnDecl':
       compileFnDecl(c, stmt);
       return;
+    case 'ClassDecl':
+      compileClass(c, stmt);
+      return;
     case 'Block': {
       c.scopeDepth++;
       for (const s of stmt.body) compileStmt(c, s);
@@ -317,9 +320,14 @@ function compileFnDecl(c, stmt) {
   c.emit(OP.POP, stmt.line);
 }
 
-function compileFunction(c, node, name) {
+function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
-  f.chunk.arity = node.params.length;
+  f.chunk.arity = node.params.length + (options.thisName ? 1 : 0);
+
+  if (options.thisName) {
+    f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });
+    if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
+  }
 
   for (const p of node.params) {
     for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
@@ -334,6 +342,39 @@ function compileFunction(c, node, name) {
   f.emit(OP.NIL, node.line);
   f.emit(OP.RETURN, node.line);
   return f.chunk;
+}
+
+// class Name { init(..) {..} method(..) {..} }
+// Methods are closures with a hidden first parameter `this`. The class itself
+// is a value holding a Map of methods; `init` is picked out as the constructor.
+function compileClass(c, stmt) {
+  const isGlobal = isTopLevel(c);
+  let slot = -1;
+  if (!isGlobal) {
+    slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.NIL, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+
+  for (const method of stmt.methods) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.${method.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, stmt.methods.length);
+  c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
+
+  if (isGlobal) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    c.emit(OP.SET_LOCAL, stmt.line, slot);
+    c.emit(OP.POP, stmt.line);
+  }
 }
 
 function compileIf(c, stmt) {

@@ -10,6 +10,9 @@ import { OP } from './opcodes.js';
 import {
   Closure,
   NativeFn,
+  LoomClass,
+  LoomInstance,
+  BoundMethod,
   typeName,
   show,
   equals,
@@ -71,6 +74,8 @@ export class VM {
   // the CLI, which calls top-level functions by name.
   callValue(fn, args) {
     if (fn instanceof NativeFn) return this.callNative(fn, args);
+    if (fn instanceof LoomClass) return this.instantiate(fn, args);
+    if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
       if (args.length < fn.chunk.arity) {
         this.fail(`'${fn.chunk.name}' expects ${fn.chunk.arity} argument(s) but got ${args.length}`);
@@ -96,6 +101,14 @@ export class VM {
       this.fail(`'${fn.name}' expects ${fn.arity} argument(s) but got ${args.length}`);
     }
     return fn.fn(this, args);
+  }
+
+  // Creates an instance and runs `init` with the instance as its first
+  // argument. The constructor's return value is ignored (Python-style).
+  instantiate(cls, args) {
+    const instance = new LoomInstance(cls);
+    if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
+    return instance;
   }
 
   // ---------------------------------------------------------- main loop
@@ -219,6 +232,14 @@ export class VM {
             const args = stack.slice(base);
             stack.length = base - 1;
             stack.push(this.callNative(callee, args));
+          } else if (callee instanceof LoomClass) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.instantiate(callee, args));
+          } else if (callee instanceof BoundMethod) {
+            const args = stack.slice(base);
+            stack.length = base - 1;
+            stack.push(this.callValue(callee.closure, [callee.self, ...args]));
           } else if (callee instanceof Closure) {
             const calleeChunk = callee.chunk;
             if (argc < calleeChunk.arity) {
@@ -290,6 +311,13 @@ export class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.MAKE_CLASS: {
+          const methods = stack.pop();
+          const name = chunk.constants[ins.a];
+          stack.push(new LoomClass(name, methods));
           break;
         }
 
@@ -570,6 +598,7 @@ export class VM {
   lengthOf(value) {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;
+    if (value instanceof LoomInstance) return value.fields.size;
     this.fail(`value of type ${typeName(value)} has no length`);
   }
 
@@ -577,9 +606,10 @@ export class VM {
   iterGet(object, index) {
     if (Array.isArray(object)) return object[index];
     if (typeof object === 'string') return object[index];
-    if (object instanceof Map) {
+    if (object instanceof Map || object instanceof LoomInstance) {
+      const keys = object instanceof Map ? object.keys() : object.fields.keys();
       let i = 0;
-      for (const key of object.keys()) {
+      for (const key of keys) {
         if (i === index) return key;
         i++;
       }
@@ -600,6 +630,9 @@ export class VM {
     if (object instanceof Map) {
       return object.has(index) ? object.get(index) : null;
     }
+    if (object instanceof LoomInstance) {
+      return object.fields.has(index) ? object.fields.get(index) : null;
+    }
     this.fail(`cannot index value of type ${typeName(object)}`);
   }
 
@@ -611,6 +644,10 @@ export class VM {
     }
     if (object instanceof Map) {
       object.set(index, value);
+      return;
+    }
+    if (object instanceof LoomInstance) {
+      object.fields.set(index, value);
       return;
     }
     this.fail(`cannot assign to an index of ${typeName(object)}`);
@@ -627,6 +664,16 @@ export class VM {
   }
 
   getProp(object, name) {
+    if (object instanceof LoomInstance) {
+      if (object.fields.has(name)) return object.fields.get(name);
+      const method = object.cls.methods.get(name);
+      if (method) return new BoundMethod(method, object);
+      this.fail(`value of type instance has no property '${name}'`);
+    }
+    if (object instanceof LoomClass) {
+      if (name === 'name') return object.name;
+      this.fail(`class ${object.name} has no property '${name}'`);
+    }
     if (object instanceof Map) return object.has(name) ? object.get(name) : null;
     if (Array.isArray(object) || typeof object === 'string') {
       if (name === 'length') return object.length;
@@ -648,6 +695,10 @@ export class VM {
   setProp(object, name, value) {
     if (object instanceof Map) {
       object.set(name, value);
+      return;
+    }
+    if (object instanceof LoomInstance) {
+      object.fields.set(name, value);
       return;
     }
     this.fail(`cannot set property '${name}' on ${typeName(object)}`);

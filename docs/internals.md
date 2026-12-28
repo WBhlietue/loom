@@ -78,6 +78,12 @@ class Chunk {
 | list | `Array` |
 | map | `Map` |
 | function | `Closure` 或 `NativeFn` |
+| class | `LoomClass`（`name`、方法 `Map`、`init` 构造器） |
+| instance | `LoomInstance`（`cls`、字段 `Map`） |
+
+`Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。绑定方法 `BoundMethod` 持有 `{ closure, self }`，是 `GET_PROP` 在实例上找不到字段、却找到类方法时返回的值。值类型判断集中在 `values.js`，虚拟机与标准库共用。
+
+类与实例的实现思路：方法被编译成带隐藏第一参数 `this` 的闭包；类声明把方法闭包装进一个 `Map`，再用 `MAKE_CLASS` 构造 `LoomClass`。调用类值时，`instantiate()` 新建 `LoomInstance`，若存在 `init` 就以 `[实例, ...参数]` 调用它（返回值被忽略），否则直接返回实例。实例的字段存在自己的 `Map` 中，`GET_PROP` 先查字段，再查类方法并把方法包成绑定到该实例的 `BoundMethod`；`CALL` 遇到 `BoundMethod` 时把 `self` 插到实参前面。`keys`/`values`/`len`/`has`/`del`/下标访问/`for..in` 都把实例当作"字段映射"处理。目前没有继承。
 
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 
@@ -99,6 +105,7 @@ class Chunk {
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
+| `MAKE_CLASS a` | 类名常量下标 | 弹出方法表（Map），构造类值；`init` 方法成为构造器 |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |

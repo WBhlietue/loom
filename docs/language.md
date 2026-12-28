@@ -85,7 +85,9 @@ print(a + b)                           // 位于文件/输入末尾时合法
 | 空 | `nil` | 唯一的空值 |
 | 列表 | `list` | 可变有序数组，索引从 0 开始，支持负索引 |
 | 映射 | `map` | 哈希表，键可以是任意值；点号访问等价于字符串键 |
-| 函数 | `function` | 用户闭包与原生函数 |
+| 函数 | `function` | 用户闭包、原生函数与绑定方法 |
+| 类 | `class` | 方法表的集合，可调用以创建实例 |
+| 实例 | `instance` | 由类创建，字段存在自己的映射里 |
 
 **真值规则**：只有 `false` 和 `nil` 为假；`0`、`""`、`[]`、`{}` 都为真（和 Lua 相同，与 JavaScript 不同）。
 
@@ -244,7 +246,36 @@ throw "something went wrong";   // 可以抛出任意值
 - `break` / `continue` 穿过 `try` 时会先弹出对应的处理器、执行相关的 `finally`；`return` 会在返回前执行 `finally`。`catch` 变量只在 `catch` 块内可见。
 - 没有 `catch` 时，`finally` 跑完错误会继续向外传播。
 
-## 9. 标准库
+## 9. 类与实例
+
+```loom
+class Point {
+  init(x, y) {          // 构造器（可选），首参是隐藏的 this
+    this.x = x;
+    this.y = y;
+  }
+  length() {
+    return sqrt(this.x * this.x + this.y * this.y);
+  }
+}
+
+let p = Point(3, 4);
+print(p.x, p.y);        // 3 4
+print(p.length());      // 5
+```
+
+- `class Name { 方法... }` 声明一个类。类必须用 `Name(args...)` 调用（没有 `new` 关键字）；调用的结果是新实例。
+- `init` 是构造器：创建实例后自动以 `this` + 参数调用。它没有声明也可以。构造器的返回值被忽略。
+- 方法体里的 `this` 是隐藏的第一个参数（一个普通局部变量）。它可以在方法内嵌套的闭包里被捕获并使用。
+- **字段**是实例自己的：`this.x = ...` 会在该实例上新建/覆盖字段。不同实例的字段互不影响。
+- **方法**存在类上：读取 `p.length` 时如果实例上没有同名字段，会得到一个绑定到 `p` 的方法值；它可以被存进变量、作为参数传递，`this` 仍然是 `p`。
+- 字段会遮蔽同名方法（`p.length = 5` 之后 `p.length` 是 5）。查找顺序：字段 → 类方法。
+- 实例支持 `len`、`keys`、`values`、`has`、`del` 以及 `obj["key"]` 下标访问，行为与映射一致；`for ... in 实例` 迭代字段名。
+- `type(SomeClass)` 是 `"class"`，`type(instance)` 是 `"instance"`。`print` 实例显示为 `<instance Point>`。
+- 类是一等值：可以赋给变量、存进列表、作为参数传递。
+- 类可以在顶层或局部作用域声明；局部类可以被它的方法闭包捕获。
+- 继承与多态目前没有实现（见第 13 节的限制）。
+## 10. 标准库
 
 所有内置函数都是全局变量。除特别说明外，参数类型不对会抛出运行时错误。
 
@@ -298,7 +329,7 @@ throw "something went wrong";   // 可以抛出任意值
 
 CLI 中相对路径相对于**当前工作目录**。浏览器演练场不提供这两个函数。
 
-## 10. 错误
+## 11. 错误
 
 两类语言错误：
 
@@ -314,7 +345,7 @@ Runtime error: division by zero
 - 运行时错误带调用栈，最内层在最前面。
 - `throw` 的未捕获值会变成 `Runtime error: uncaught exception: ...`，并带上抛出位置的调用栈。
 
-## 11. 语法汇总
+## 12. 语法汇总
 
 ```ebnf
 program    = statement* EOF ;
@@ -323,6 +354,7 @@ statement  = letStmt | fnDecl | ifStmt | whileStmt | doStmt | switchStmt
            | throwStmt | block | exprStmt | ';' ;
 letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
 fnDecl     = 'fn' IDENT params block ;
+classDecl  = 'class' IDENT '{' (IDENT params block)* '}' ;
 params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
 block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
@@ -356,7 +388,7 @@ unary      = ('-' | '!' | '~' | 'not') unary | postfix ;
 postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT )* ;
 assignOp   = '=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|=' | '^=' | '<<=' | '>>=' ;
 args       = (expr (',' expr)* ','?)? ;
-primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | IDENT
+primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | IDENT
            | '(' expr ')' | listLit | mapLit | fnExpr ;
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;
 mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
@@ -366,17 +398,18 @@ fnExpr     = 'fn' params block ;
 
 （语法中的语句分号在输入末尾可省略；这里省略了这条便利规则。）
 
-## 12. 与常见语言的差异
+## 13. 与常见语言的差异
 
 - 字符串拼接用 `+`，不是 `..`；双引号支持 `${expr}` 插值，单引号是纯字符串。
 - 只有 `false` 与 `nil` 为假。
-- 没有类与继承（用映射 + 闭包模拟对象，见 `examples/closures.loom`）。
+- 类只支持单层：没有继承、`super` 或方法重载；构造器返回值被忽略。
+- 没有 `new` 关键字：类直接用 `Name(...)` 调用创建实例。
 - 没有模块系统；所有顶层声明都是全局。
 - 没有模块系统；所有顶层声明都是全局。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
 - 列表和字符串的索引越界是错误而不是返回 `nil`。
 
-## 13. 示例程序
+## 14. 示例程序
 
 | 文件 | 内容 |
 | --- | --- |

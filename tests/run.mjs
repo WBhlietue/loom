@@ -358,6 +358,30 @@ checkError('template unterminated expression', 'print("a ${1 + 2");', 'untermina
   }
 }
 
+// ------------------------------------------------------------ classes (1.6)
+
+check('class basic', 'class Point { init(x, y) { this.x = x; this.y = y; } sum() { return this.x + this.y; } } let p = Point(2, 3); print(p.x, p.y, p.sum());', '2 3 5\n');
+check('class methods are bound', 'class C { init() { this.n = 0; } inc() { this.n += 1; return this.n; } } let c = C(); let f = c.inc; print(f()); print(f()); print(c.n);', '1\n2\n2\n');
+check('class without init', 'class A { hi() { return "hi"; } } let a = A(); print(a.hi());', 'hi\n');
+check('method calls method', 'class A { init() { this.v = 10; } get() { return this.v; } double() { return this.get() * 2; } } print(A().double());', '20\n');
+check('multiple instances are independent', 'class Counter { init() { this.n = 0; } inc() { this.n += 1; return this.n; } } let a = Counter(); let b = Counter(); a.inc(); a.inc(); print(a.n, b.n);', '2 0\n');
+check('class values are first class', 'class A { init() { this.x = 1; } } let K = A; let a = K(); print(a.x);', '1\n');
+check('class field shadows method', 'class A { m() { return 1; } } let a = A(); print(a.m()); a.m = 5; print(a.m);', '1\n5\n');
+check('class init args', 'class A { init(a) { this.a = a; } } print(A(7).a);', '7\n');
+check('class init return value ignored', 'class A { init() { this.x = 1; return 99; } } print(A().x);', '1\n');
+check('this inside nested closure', 'class A { init() { this.n = 1; } make() { return fn() { this.n += 1; return this.n; }; } } let a = A(); let f = a.make(); print(f(), f());', '2 3\n');
+check('class name visible in methods', 'class A { make() { return A; } } print(type(A().make()));', 'class\n');
+check('type of class and instance', 'class A {} print(type(A)); print(type(A()));', 'class\ninstance\n');
+check('instance as map-like', 'class A { init() { this.a = 1; this.b = 2; } } let x = A(); print(len(x)); print(keys(x)); print(has(x, "a")); x["c"] = 3; print(x.c);', '2\n["a", "b"]\ntrue\n3\n');
+check('for over instance keys', 'class A { init() { this.a = 1; this.b = 2; } } let x = A(); let t = 0; for (k in x) t += x[k]; print(t);', '3\n');
+check('class in local scope', 'fn make() { class A { init(v) { this.v = v; } } return A(5); } print(make().v);', '5\n');
+check('method recursion', 'class A { init() { this.n = 0; } rec(x) { if (x == 0) return 0; return x + this.rec(x - 1); } } print(A().rec(4));', '10\n');
+check('garbage collection friendly closure method', 'class A { init() { this.n = 0; } counter() { return fn() { this.n += 1; return this.n; }; } } let c = A().counter(); print(c(), c());', '1 2\n');
+check('print instance and class', 'class A {} print(A()); print(A);', '<instance A>\n<class A>\n');
+checkError('method not found', 'class A {} let a = A(); a.nope();', 'no property');
+checkError('this outside class', 'print(this);', "undefined variable 'this'");
+checkError('class keyword cannot be variable', 'let class = 1;', 'expected variable name');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -2,6 +2,7 @@
 
 import {
   NativeFn,
+  LoomInstance,
   truthy,
   typeName,
   show,
@@ -59,7 +60,8 @@ export function installBuiltins(vm) {
   def('len', 1, (vm, [value]) => {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;
-    vm.fail(`len expects a list, string or map, got ${typeName(value)}`);
+    if (value instanceof LoomInstance) return value.fields.size;
+    vm.fail(`len expects a list, string, map or instance, got ${typeName(value)}`);
   });
 
   def('str', 1, (vm, [value]) => show(value));
@@ -105,24 +107,28 @@ export function installBuiltins(vm) {
   });
 
   def('keys', 1, (vm, [value]) => {
-    if (!(value instanceof Map)) vm.fail(`keys expects a map, got ${typeName(value)}`);
-    return [...value.keys()];
+    if (value instanceof Map) return [...value.keys()];
+    if (value instanceof LoomInstance) return [...value.fields.keys()];
+    vm.fail(`keys expects a map or instance, got ${typeName(value)}`);
   });
 
   def('values', 1, (vm, [value]) => {
-    if (!(value instanceof Map)) vm.fail(`values expects a map, got ${typeName(value)}`);
-    return [...value.values()];
+    if (value instanceof Map) return [...value.values()];
+    if (value instanceof LoomInstance) return [...value.fields.values()];
+    vm.fail(`values expects a map or instance, got ${typeName(value)}`);
   });
 
   def('has', 2, (vm, [container, key]) => {
     if (container instanceof Map) return container.has(key);
+    if (container instanceof LoomInstance) return container.fields.has(key);
     if (Array.isArray(container)) return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
     if (typeof container === 'string') return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
-    vm.fail(`has expects a map, list or string, got ${typeName(container)}`);
+    vm.fail(`has expects a map, list, string or instance, got ${typeName(container)}`);
   });
 
   def('del', 2, (vm, [map, key]) => {
-    if (!(map instanceof Map)) vm.fail(`del expects a map, got ${typeName(map)}`);
+    if (map instanceof LoomInstance) return map.fields.delete(key);
+    if (!(map instanceof Map)) vm.fail(`del expects a map or instance, got ${typeName(map)}`);
     return map.delete(key);
   });
 
