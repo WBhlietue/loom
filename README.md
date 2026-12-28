@@ -10,7 +10,7 @@
 | `style.css` | 站点样式（零依赖，深色主题，响应式） |
 | `assets/` | 图标与示例作品（raytrace.png、nbody.svg、sort.svg、primes.svg） |
 
-站点内容对应 `master` 分支的 **v2.8.0**。
+站点内容对应 `master` 分支的 **v2.9.0**。
 
 ## 更新站点
 

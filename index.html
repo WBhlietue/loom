@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v2.8.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v2.9.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -67,7 +67,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
   <div class="stats">
     <div class="stat"><b>76</b><span>字节码指令</span></div>
     <div class="stat"><b>96</b><span>内置函数</span></div>
-    <div class="stat"><b>889</b><span>核心测试</span></div>
+    <div class="stat"><b>897</b><span>核心测试</span></div>
     <div class="stat"><b>24</b><span>示例程序</span></div>
     <div class="stat"><b>11</b><span>CI 步骤</span></div>
     <div class="stat"><b>92%</b><span>指令覆盖率</span></div>
@@ -401,6 +401,16 @@ print(contains({k: <span class="tok-n">1</span>}, <span class="tok-s">"k"</span>
       </div>
 
       <div class="code-card">
+        <div class="code-head">toJson · 实例</div>
+<pre><span class="tok-k">class</span> <span class="tok-t">Point</span> {
+  <span class="tok-f">init</span>(x, y) { <span class="tok-k">this</span>.x = x; <span class="tok-k">this</span>.y = y; }
+  <span class="tok-f">toJson</span>() { <span class="tok-k">return</span> {x: <span class="tok-k">this</span>.x, y: <span class="tok-k">this</span>.y}; }
+}
+print(toJson(Point(<span class="tok-n">1</span>, <span class="tok-n">2</span>)));   <span class="tok-c">// {"x":1,"y":2}</span>
+print(toJson(parseJson(<span class="tok-s">"[1,2,3]"</span>)));  <span class="tok-c">// [1,2,3]</span></pre>
+      </div>
+
+      <div class="code-card">
         <div class="code-head">JSON · 标准库</div>
 <pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
 print(cfg.name, len(cfg.tags));
@@ -508,7 +518,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.8.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.9.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
