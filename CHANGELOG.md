@@ -17,6 +17,16 @@ version.
   and 3,000 iterations (seed 4242): all five passes clean — 0 syntax errors,
   0 internal errors, 0 mismatches, 0 saved failures.
 
+### Changed (GitHub Pages)
+
+- The `pages` branch was refreshed to v1.70.0: stats updated (72 opcodes,
+  82 builtins, 609 tests, ~163 self-test assertions), a new landing-page
+  snippet for destructuring defaults/rest and computed keys, manual updated
+  with the new destructuring/computed-key notes, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (118 files / ~15,990 lines / 60 `.loom`
+  files / 77 commits).
+
 ## 1.69.0 — 2026-12-29
 
 ### Added
