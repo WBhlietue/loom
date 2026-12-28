@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.92.0 — 2026-12-29
+
+### Added (stdlib)
+
+- `format(template, ...args)` (93 → 94 builtins): `{}` inserts arguments in
+  order, `{0}`/`{1}` insert by index, `{{`/`}}` produce literal braces; values
+  go through `str()` (so custom `str` methods apply). Extra arguments are
+  ignored; missing arguments, unknown placeholders and unmatched braces are
+  runtime errors with clear messages.
+- 16 new core tests (now 794) and 1 new self-test assertion.
+- Docs: stdlib table row.
+
 ## 1.91.0 — 2026-12-29
 
 ### Added

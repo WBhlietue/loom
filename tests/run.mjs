@@ -1239,6 +1239,25 @@ check('C-style for with let still works', 'for (let i = 0; i < 3; i += 1) print(
 check('C-style for with multiple declarators still works', 'for (let i = 0, lim = 3; i < lim; i += 1) print("m" + str(i));', 'm0\nm1\nm2\n');
 check('for (let v in map) iterates keys', 'let m = {a: 1, b: 2}; let out = []; for (let k in m) push(out, k); sort(out); print(out);', '["a", "b"]\n');
 
+// ------------------------------------------- format builtin (1.92)
+
+check('format with positional placeholders', 'print(format("Hello {}, you have {} messages", "Ada", 3));', 'Hello Ada, you have 3 messages\n');
+check('format with several placeholders', 'print(format("{} + {} = {}", 1, 2, 3));', '1 + 2 = 3\n');
+check('format without placeholders', 'print(format("no placeholders"));', 'no placeholders\n');
+check('format with explicit indexes', 'print(format("{1} before {0}", "a", "b"));', 'b before a\n');
+check('format with escaped braces', 'print(format("{{literal}}"));', '{literal}\n');
+check('format stringifies values', 'print(format("{}", nil), format("{}", true), format("{}", [1, 2]));', 'nil true [1, 2]\n');
+check('format uses custom str methods', 'class P { str() { return "P!"; } } print(format("p={}", P()));', 'p=P!\n');
+check('format ignores extra arguments', 'print(format("{}", "x", "extra"));', 'x\n');
+check('format with adjacent placeholders', 'print(format("{}{}{}", "a", "b", "c"));', 'abc\n');
+checkError('format missing an argument', 'format("{} {}", 1);', 'format: missing argument for placeholder #2');
+checkError('format missing the first argument', 'format("{}");', 'format: missing argument for placeholder #1');
+checkError('format with an unmatched open brace', 'format("{", 1);', "format: unmatched '{' in template");
+checkError('format with an unmatched close brace', 'format("}");', "format: unmatched '}' in template");
+checkError('format with an unknown placeholder', 'format("{x}", 1);', "format: unknown placeholder '{x}'");
+checkError('format expects a string template', 'format(1);', 'format expects a string as its first argument');
+checkError('format expects at least one argument', 'format();', 'format expects at least 1 argument');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -68,6 +68,53 @@ export function installBuiltins(vm) {
 
   def('str', 1, (vm, [value]) => vm.stringify(value));
 
+  def('format', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('format expects at least 1 argument');
+    const template = args[0];
+    if (typeof template !== 'string') vm.fail('format expects a string as its first argument');
+    let out = '';
+    let next = 1; // next positional argument
+    let placeholder = 0; // 1-based placeholder counter for error messages
+    for (let i = 0; i < template.length; i++) {
+      const ch = template[i];
+      if (ch === '{') {
+        if (template[i + 1] === '{') {
+          out += '{';
+          i += 1;
+          continue;
+        }
+        const close = template.indexOf('}', i + 1);
+        if (close === -1) vm.fail("format: unmatched '{' in template");
+        const spec = template.slice(i + 1, close);
+        placeholder += 1;
+        let value;
+        if (spec === '') {
+          if (next >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
+          value = args[next];
+          next += 1;
+        } else if (/^\d+$/.test(spec)) {
+          const at = Number(spec) + 1;
+          if (at >= args.length) vm.fail(`format: missing argument for placeholder #${placeholder}`);
+          value = args[at];
+        } else {
+          vm.fail(`format: unknown placeholder '{${spec}}'`);
+        }
+        out += vm.stringify(value);
+        i = close;
+      } else if (ch === '}') {
+        if (template[i + 1] === '}') {
+          out += '}';
+          i += 1;
+          continue;
+        }
+        vm.fail("format: unmatched '}' in template");
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  });
+
   def('num', 1, (vm, [value]) => {
     if (typeof value === 'number') return value;
     if (typeof value === 'boolean') return value ? 1 : 0;
