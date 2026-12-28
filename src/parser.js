@@ -3,25 +3,43 @@
 import { lex, LoomSyntaxError } from './lexer.js';
 
 const INFIX = {
-  '=': { prec: 1, rightAssoc: true, kind: 'assign' },
-  '==': { prec: 4, rightAssoc: false, kind: 'binary' },
-  '!=': { prec: 4, rightAssoc: false, kind: 'binary' },
-  '<': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '<=': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '>': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '>=': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '+': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '-': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '*': { prec: 7, rightAssoc: false, kind: 'binary' },
-  '/': { prec: 7, rightAssoc: false, kind: 'binary' },
-  '%': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '=': { prec: 1, rightAssoc: true, kind: 'assign', op: null },
+  '+=': { prec: 1, rightAssoc: true, kind: 'assign', op: '+' },
+  '-=': { prec: 1, rightAssoc: true, kind: 'assign', op: '-' },
+  '*=': { prec: 1, rightAssoc: true, kind: 'assign', op: '*' },
+  '/=': { prec: 1, rightAssoc: true, kind: 'assign', op: '/' },
+  '%=': { prec: 1, rightAssoc: true, kind: 'assign', op: '%' },
+  '&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&' },
+  '|=': { prec: 1, rightAssoc: true, kind: 'assign', op: '|' },
+  '^=': { prec: 1, rightAssoc: true, kind: 'assign', op: '^' },
+  '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
+  '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
+  '==': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '!=': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '<': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '<=': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '>': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '>=': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '|': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '^': { prec: 8, rightAssoc: false, kind: 'binary' },
+  '&': { prec: 9, rightAssoc: false, kind: 'binary' },
+  '<<': { prec: 10, rightAssoc: false, kind: 'binary' },
+  '>>': { prec: 10, rightAssoc: false, kind: 'binary' },
+  '+': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '-': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '*': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '/': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '%': { prec: 12, rightAssoc: false, kind: 'binary' },
 };
+
+// The conditional operator sits between assignment (1) and `or` (3).
+const CONDITIONAL_PREC = 2;
 
 function infixInfo(tok) {
   if (tok.type === 'op') return INFIX[tok.value] || null;
   if (tok.type === 'keyword') {
-    if (tok.value === 'or') return { prec: 2, rightAssoc: false, kind: 'logical' };
-    if (tok.value === 'and') return { prec: 3, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'or') return { prec: 3, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'and') return { prec: 4, rightAssoc: false, kind: 'logical' };
   }
   return null;
 }
@@ -259,12 +277,23 @@ class Parser {
     let left = this.parseUnary();
     for (;;) {
       const t = this.peek();
+
+      // Conditional operator: cond ? then : else (right associative).
+      if (t.type === 'op' && t.value === '?' && CONDITIONAL_PREC >= minPrec) {
+        this.advance();
+        const thenExpr = this.parseExpression(1);
+        this.expect('op', ':', "':'");
+        const elseExpr = this.parseExpression(1);
+        left = { type: 'Conditional', cond: left, then: thenExpr, else: elseExpr, line: t.line };
+        continue;
+      }
+
       const info = infixInfo(t);
       if (!info || info.prec < minPrec) break;
       this.advance();
       const right = this.parseExpression(info.rightAssoc ? info.prec : info.prec + 1);
       if (info.kind === 'assign') {
-        left = { type: 'Assign', target: left, value: right, line: t.line };
+        left = { type: 'Assign', target: left, value: right, op: info.op || null, line: t.line };
       } else if (info.kind === 'logical') {
         left = { type: 'Logical', op: t.value, left, right, line: t.line };
       } else {
@@ -276,7 +305,7 @@ class Parser {
 
   parseUnary() {
     const t = this.peek();
-    if (t.type === 'op' && (t.value === '-' || t.value === '!')) {
+    if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
       return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
     }

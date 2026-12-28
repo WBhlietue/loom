@@ -236,6 +236,31 @@ checkReplValue('repl assignment value', 'let a = 1; a = 9', 9);
   }
 }
 
+// -------------------------------------------- 1.1: bitwise / ternary / compound
+
+check('bitwise operators', 'print(6 & 3); print(6 | 3); print(6 ^ 3); print(1 << 4); print(16 >> 2); print(~5); print(-1 & 255);', '2\n7\n5\n16\n4\n-6\n255\n');
+check('bitwise precedence', 'print(1 + 2 << 3); print(1 | 2 & 4); print(2 * 3 & 7); print(5 ^ 1 | 2); print(16 >> 1 + 1);', '24\n1\n6\n6\n4\n');
+checkError('bitwise requires integers', 'print(1.5 & 2);', 'integers');
+checkError('bitwise requires numbers', 'print("a" | 1);', 'integers');
+
+check('conditional expression', 'print(1 < 2 ? "yes" : "no"); print(false ? 1 : 2); print(nil ? 1 : 2);', 'yes\n2\n2\n');
+check('conditional nested', 'print(false ? 1 : true ? 2 : 3); print(true ? false ? "a" : "b" : "c");', '2\nb\n');
+check('conditional with calls', 'let x = 0; x = true ? 5 : 6; print(x); let y = 1; print(y > 0 ? y + 1 : y - 1);', '5\n2\n');
+check('conditional short circuits', 'let n = 0; fn side() { n = n + 1; return true; } print(true ? 1 : side()); print(false ? side() : 2); print(n);', '1\n2\n0\n');
+check('conditional precedence with or', 'print(false or true ? "a" : "b"); print(false ? "c" : false or true ? "d" : "e");', 'a\nd\n');
+check('conditional with collections', 'print(true ? {a: 1} : {b: 2}); print(false ? [1] : [2, 3]);', '{"a": 1}\n[2, 3]\n');
+
+check('compound assignment', 'let x = 5; x += 2; x *= 3; x -= 1; x /= 2; x %= 4; print(x);', '2\n');
+check('compound bitwise assignment', 'let x = 6; x &= 3; print(x); x |= 8; print(x); x ^= 1; print(x); x <<= 2; print(x); x >>= 1; print(x);', '2\n10\n11\n44\n22\n');
+check('compound string assignment', 'let s = "ab"; s += "cd"; print(s);', 'abcd\n');
+check('compound on list element', 'let l = [1, 2]; l[0] += 10; l[1] *= 3; print(l);', '[11, 6]\n');
+check('compound on map property', 'let m = {a: 1}; m.a += 5; m["b"] = 2; m["b"] *= 4; print(m);', '{"a": 6, "b": 8}\n');
+check('compound on upvalue', 'fn make() { let n = 1; let inc = fn() { n += 5; return n; }; inc(); return n; } print(make());', '6\n');
+check('compound is an expression', 'let x = 1; let y = (x += 2); print(x, y);', '3 3\n');
+check('compound with conditional rhs', 'let x = 1; x += true ? 2 : 3; print(x);', '3\n');
+checkError('compound on const', 'const c = 1; c += 2;', 'constant');
+checkError('compound on local const', 'fn f() { const c = 1; c *= 2; } f();', 'constant');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -46,6 +46,13 @@ export const OP = Object.freeze({
   TRY: 41,
   POP_HANDLER: 42,
   ITER_GET: 43,
+  DUP2: 44,
+  BIT_AND: 45,
+  BIT_OR: 46,
+  BIT_XOR: 47,
+  SHL: 48,
+  SHR: 49,
+  BIT_NOT: 50,
 });
 
 export const OP_NAMES = Object.fromEntries(

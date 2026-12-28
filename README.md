@@ -85,7 +85,7 @@ print(totals);                       // {"1": 46, "0": 9}
 dunno/
 ├── bin/loom.mjs            命令行入口：run / repl / disasm / version
 ├── src/
-│   ├── opcodes.js          44 条操作码
+│   ├── opcodes.js          51 条操作码
 │   ├── token.js            词法单元类型与关键字
 │   ├── lexer.js            词法分析
 │   ├── parser.js           递归下降 + Pratt 解析器

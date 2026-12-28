@@ -62,6 +62,11 @@ const BINARY_OPS = {
   '<=': OP.LE,
   '>': OP.GT,
   '>=': OP.GE,
+  '&': OP.BIT_AND,
+  '|': OP.BIT_OR,
+  '^': OP.BIT_XOR,
+  '<<': OP.SHL,
+  '>>': OP.SHR,
 };
 
 export function compileToChunk(program, options = {}) {
@@ -411,7 +416,9 @@ function compileExpr(c, node) {
       return;
     case 'Unary':
       compileExpr(c, node.operand);
-      c.emit(node.op === '-' ? OP.NEG : OP.NOT, node.line);
+      if (node.op === '-') c.emit(OP.NEG, node.line);
+      else if (node.op === '~') c.emit(OP.BIT_NOT, node.line);
+      else c.emit(OP.NOT, node.line);
       return;
     case 'Binary': {
       const op = BINARY_OPS[node.op];
@@ -433,6 +440,16 @@ function compileExpr(c, node) {
     case 'Assign':
       compileAssign(c, node);
       return;
+    case 'Conditional': {
+      compileExpr(c, node.cond);
+      const jumpFalse = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+      compileExpr(c, node.then);
+      const jumpEnd = c.emit(OP.JUMP, node.line, 0);
+      c.chunk.code[jumpFalse].a = c.chunk.code.length;
+      compileExpr(c, node.else);
+      c.chunk.code[jumpEnd].a = c.chunk.code.length;
+      return;
+    }
     case 'Call':
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
@@ -457,14 +474,28 @@ function compileExpr(c, node) {
   }
 }
 
+function compileIdentRead(c, node) {
+  const r = resolve(c, node.name);
+  if (r.kind === 'local') c.emit(OP.GET_LOCAL, node.line, r.slot);
+  else if (r.kind === 'upvalue') c.emit(OP.GET_UPVALUE, node.line, r.index);
+  else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
+}
+
 function compileAssign(c, node) {
   const target = node.target;
+  const compound = node.op || null;
 
   if (target.type === 'Ident') {
     const r = resolve(c, target.name);
     if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, node.line);
 
-    compileExpr(c, node.value);
+    if (compound) {
+      compileIdentRead(c, target);
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     if (r.kind === 'local') c.emit(OP.SET_LOCAL, node.line, r.slot);
     else if (r.kind === 'upvalue') c.emit(OP.SET_UPVALUE, node.line, r.index);
     else c.emit(OP.SET_GLOBAL, node.line, c.chunk.constant(target.name));
@@ -474,14 +505,29 @@ function compileAssign(c, node) {
   if (target.type === 'Index') {
     compileExpr(c, target.object);
     compileExpr(c, target.index);
-    compileExpr(c, node.value);
+    if (compound) {
+      // Evaluate object and index once, read, combine, then write back.
+      c.emit(OP.DUP2, node.line);
+      c.emit(OP.INDEX_GET, node.line);
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     c.emit(OP.INDEX_SET, node.line);
     return;
   }
 
   if (target.type === 'Prop') {
     compileExpr(c, target.object);
-    compileExpr(c, node.value);
+    if (compound) {
+      c.emit(OP.DUP, node.line);
+      c.emit(OP.GET_PROP, node.line, c.chunk.constant(target.name));
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     c.emit(OP.SET_PROP, node.line, c.chunk.constant(target.name));
     return;
   }

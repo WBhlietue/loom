@@ -51,6 +51,13 @@ const OP = Object.freeze({
   TRY: 41,
   POP_HANDLER: 42,
   ITER_GET: 43,
+  DUP2: 44,
+  BIT_AND: 45,
+  BIT_OR: 46,
+  BIT_XOR: 47,
+  SHL: 48,
+  SHR: 49,
+  BIT_NOT: 50,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -95,9 +102,12 @@ class LoomSyntaxError extends Error {
 
 // Longest operators first so that "==" wins over "=".
 const OPERATORS = [
+  '<<=', '>>=',
   '==', '!=', '<=', '>=',
-  '+', '-', '*', '/', '%', '<', '>', '=', '!',
-  '(', ')', '{', '}', '[', ']', ',', ';', ':', '.',
+  '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
+  '<<', '>>',
+  '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
+  '(', ')', '{', '}', '[', ']', ',', ';', ':', '.', '?',
 ];
 
 function lex(source) {
@@ -252,25 +262,43 @@ function lex(source) {
 
 
 const INFIX = {
-  '=': { prec: 1, rightAssoc: true, kind: 'assign' },
-  '==': { prec: 4, rightAssoc: false, kind: 'binary' },
-  '!=': { prec: 4, rightAssoc: false, kind: 'binary' },
-  '<': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '<=': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '>': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '>=': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '+': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '-': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '*': { prec: 7, rightAssoc: false, kind: 'binary' },
-  '/': { prec: 7, rightAssoc: false, kind: 'binary' },
-  '%': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '=': { prec: 1, rightAssoc: true, kind: 'assign', op: null },
+  '+=': { prec: 1, rightAssoc: true, kind: 'assign', op: '+' },
+  '-=': { prec: 1, rightAssoc: true, kind: 'assign', op: '-' },
+  '*=': { prec: 1, rightAssoc: true, kind: 'assign', op: '*' },
+  '/=': { prec: 1, rightAssoc: true, kind: 'assign', op: '/' },
+  '%=': { prec: 1, rightAssoc: true, kind: 'assign', op: '%' },
+  '&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&' },
+  '|=': { prec: 1, rightAssoc: true, kind: 'assign', op: '|' },
+  '^=': { prec: 1, rightAssoc: true, kind: 'assign', op: '^' },
+  '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
+  '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
+  '==': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '!=': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '<': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '<=': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '>': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '>=': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '|': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '^': { prec: 8, rightAssoc: false, kind: 'binary' },
+  '&': { prec: 9, rightAssoc: false, kind: 'binary' },
+  '<<': { prec: 10, rightAssoc: false, kind: 'binary' },
+  '>>': { prec: 10, rightAssoc: false, kind: 'binary' },
+  '+': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '-': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '*': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '/': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '%': { prec: 12, rightAssoc: false, kind: 'binary' },
 };
+
+// The conditional operator sits between assignment (1) and `or` (3).
+const CONDITIONAL_PREC = 2;
 
 function infixInfo(tok) {
   if (tok.type === 'op') return INFIX[tok.value] || null;
   if (tok.type === 'keyword') {
-    if (tok.value === 'or') return { prec: 2, rightAssoc: false, kind: 'logical' };
-    if (tok.value === 'and') return { prec: 3, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'or') return { prec: 3, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'and') return { prec: 4, rightAssoc: false, kind: 'logical' };
   }
   return null;
 }
@@ -508,12 +536,23 @@ class Parser {
     let left = this.parseUnary();
     for (;;) {
       const t = this.peek();
+
+      // Conditional operator: cond ? then : else (right associative).
+      if (t.type === 'op' && t.value === '?' && CONDITIONAL_PREC >= minPrec) {
+        this.advance();
+        const thenExpr = this.parseExpression(1);
+        this.expect('op', ':', "':'");
+        const elseExpr = this.parseExpression(1);
+        left = { type: 'Conditional', cond: left, then: thenExpr, else: elseExpr, line: t.line };
+        continue;
+      }
+
       const info = infixInfo(t);
       if (!info || info.prec < minPrec) break;
       this.advance();
       const right = this.parseExpression(info.rightAssoc ? info.prec : info.prec + 1);
       if (info.kind === 'assign') {
-        left = { type: 'Assign', target: left, value: right, line: t.line };
+        left = { type: 'Assign', target: left, value: right, op: info.op || null, line: t.line };
       } else if (info.kind === 'logical') {
         left = { type: 'Logical', op: t.value, left, right, line: t.line };
       } else {
@@ -525,7 +564,7 @@ class Parser {
 
   parseUnary() {
     const t = this.peek();
-    if (t.type === 'op' && (t.value === '-' || t.value === '!')) {
+    if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
       return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
     }
@@ -1188,6 +1227,11 @@ const BINARY_OPS = {
   '<=': OP.LE,
   '>': OP.GT,
   '>=': OP.GE,
+  '&': OP.BIT_AND,
+  '|': OP.BIT_OR,
+  '^': OP.BIT_XOR,
+  '<<': OP.SHL,
+  '>>': OP.SHR,
 };
 
 function compileToChunk(program, options = {}) {
@@ -1537,7 +1581,9 @@ function compileExpr(c, node) {
       return;
     case 'Unary':
       compileExpr(c, node.operand);
-      c.emit(node.op === '-' ? OP.NEG : OP.NOT, node.line);
+      if (node.op === '-') c.emit(OP.NEG, node.line);
+      else if (node.op === '~') c.emit(OP.BIT_NOT, node.line);
+      else c.emit(OP.NOT, node.line);
       return;
     case 'Binary': {
       const op = BINARY_OPS[node.op];
@@ -1559,6 +1605,16 @@ function compileExpr(c, node) {
     case 'Assign':
       compileAssign(c, node);
       return;
+    case 'Conditional': {
+      compileExpr(c, node.cond);
+      const jumpFalse = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+      compileExpr(c, node.then);
+      const jumpEnd = c.emit(OP.JUMP, node.line, 0);
+      c.chunk.code[jumpFalse].a = c.chunk.code.length;
+      compileExpr(c, node.else);
+      c.chunk.code[jumpEnd].a = c.chunk.code.length;
+      return;
+    }
     case 'Call':
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
@@ -1583,14 +1639,28 @@ function compileExpr(c, node) {
   }
 }
 
+function compileIdentRead(c, node) {
+  const r = resolve(c, node.name);
+  if (r.kind === 'local') c.emit(OP.GET_LOCAL, node.line, r.slot);
+  else if (r.kind === 'upvalue') c.emit(OP.GET_UPVALUE, node.line, r.index);
+  else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
+}
+
 function compileAssign(c, node) {
   const target = node.target;
+  const compound = node.op || null;
 
   if (target.type === 'Ident') {
     const r = resolve(c, target.name);
     if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, node.line);
 
-    compileExpr(c, node.value);
+    if (compound) {
+      compileIdentRead(c, target);
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     if (r.kind === 'local') c.emit(OP.SET_LOCAL, node.line, r.slot);
     else if (r.kind === 'upvalue') c.emit(OP.SET_UPVALUE, node.line, r.index);
     else c.emit(OP.SET_GLOBAL, node.line, c.chunk.constant(target.name));
@@ -1600,14 +1670,29 @@ function compileAssign(c, node) {
   if (target.type === 'Index') {
     compileExpr(c, target.object);
     compileExpr(c, target.index);
-    compileExpr(c, node.value);
+    if (compound) {
+      // Evaluate object and index once, read, combine, then write back.
+      c.emit(OP.DUP2, node.line);
+      c.emit(OP.INDEX_GET, node.line);
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     c.emit(OP.INDEX_SET, node.line);
     return;
   }
 
   if (target.type === 'Prop') {
     compileExpr(c, target.object);
-    compileExpr(c, node.value);
+    if (compound) {
+      c.emit(OP.DUP, node.line);
+      c.emit(OP.GET_PROP, node.line, c.chunk.constant(target.name));
+      compileExpr(c, node.value);
+      c.emit(BINARY_OPS[compound], node.line);
+    } else {
+      compileExpr(c, node.value);
+    }
     c.emit(OP.SET_PROP, node.line, c.chunk.constant(target.name));
     return;
   }
@@ -1759,6 +1844,10 @@ class VM {
 
         case OP.DUP:
           stack.push(stack[stack.length - 1]);
+          break;
+
+        case OP.DUP2:
+          stack.push(stack[stack.length - 2], stack[stack.length - 1]);
           break;
 
         case OP.DECLARE_LOCAL:
@@ -2005,6 +2094,26 @@ class VM {
           break;
         }
 
+        case OP.BIT_AND:
+        case OP.BIT_OR:
+        case OP.BIT_XOR:
+        case OP.SHL:
+        case OP.SHR: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(this.bitwise(a, b, ins.op));
+          break;
+        }
+
+        case OP.BIT_NOT: {
+          const v = stack.pop();
+          if (typeof v !== 'number' || !Number.isInteger(v)) {
+            this.fail(`bitwise operators require integers, got ${typeName(v)}`);
+          }
+          stack.push(~v);
+          break;
+        }
+
         case OP.LEN: {
           const v = stack.pop();
           stack.push(this.lengthOf(v));
@@ -2111,6 +2220,24 @@ class VM {
       case OP.GE: return a >= b;
     }
     return false;
+  }
+
+  // Bitwise operations work on 32-bit signed integers (JavaScript semantics).
+  bitwise(a, b, op) {
+    if (
+      typeof a !== 'number' || typeof b !== 'number' ||
+      !Number.isInteger(a) || !Number.isInteger(b)
+    ) {
+      this.fail(`bitwise operators require integers, got ${typeName(a)} and ${typeName(b)}`);
+    }
+    switch (op) {
+      case OP.BIT_AND: return a & b;
+      case OP.BIT_OR: return a | b;
+      case OP.BIT_XOR: return a ^ b;
+      case OP.SHL: return a << b;
+      case OP.SHR: return a >> b;
+    }
+    return 0;
   }
 
   lengthOf(value) {

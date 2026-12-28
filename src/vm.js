@@ -151,6 +151,10 @@ export class VM {
           stack.push(stack[stack.length - 1]);
           break;
 
+        case OP.DUP2:
+          stack.push(stack[stack.length - 2], stack[stack.length - 1]);
+          break;
+
         case OP.DECLARE_LOCAL:
           frame.locals[ins.a] = { value: stack.pop() };
           break;
@@ -395,6 +399,26 @@ export class VM {
           break;
         }
 
+        case OP.BIT_AND:
+        case OP.BIT_OR:
+        case OP.BIT_XOR:
+        case OP.SHL:
+        case OP.SHR: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(this.bitwise(a, b, ins.op));
+          break;
+        }
+
+        case OP.BIT_NOT: {
+          const v = stack.pop();
+          if (typeof v !== 'number' || !Number.isInteger(v)) {
+            this.fail(`bitwise operators require integers, got ${typeName(v)}`);
+          }
+          stack.push(~v);
+          break;
+        }
+
         case OP.LEN: {
           const v = stack.pop();
           stack.push(this.lengthOf(v));
@@ -501,6 +525,24 @@ export class VM {
       case OP.GE: return a >= b;
     }
     return false;
+  }
+
+  // Bitwise operations work on 32-bit signed integers (JavaScript semantics).
+  bitwise(a, b, op) {
+    if (
+      typeof a !== 'number' || typeof b !== 'number' ||
+      !Number.isInteger(a) || !Number.isInteger(b)
+    ) {
+      this.fail(`bitwise operators require integers, got ${typeName(a)} and ${typeName(b)}`);
+    }
+    switch (op) {
+      case OP.BIT_AND: return a & b;
+      case OP.BIT_OR: return a | b;
+      case OP.BIT_XOR: return a ^ b;
+      case OP.SHL: return a << b;
+      case OP.SHR: return a >> b;
+    }
+    return 0;
   }
 
   lengthOf(value) {

@@ -87,7 +87,7 @@ class Chunk {
 | --- | --- | --- |
 | `CONST a` | 常量下标 | 压入常量 |
 | `NIL` `TRUE` `FALSE` | | 压入对应值 |
-| `POP` / `DUP` | | 弹出 / 复制栈顶 |
+| `POP` / `DUP` / `DUP2` | | 弹出／复制栈顶／复制栈顶两个值（用于索引的复合赋值） |
 | `DECLARE_LOCAL a` | 槽号 | 弹出值，新建单元 `{value}` 放进槽 |
 | `GET_LOCAL a` / `SET_LOCAL a` | 槽号 | 读取／写入单元（写入不弹栈） |
 | `GET_UPVALUE a` / `SET_UPVALUE a` | upvalue 下标 | 通过闭包持有的单元读写 |
@@ -100,6 +100,7 @@ class Chunk {
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
+| `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数） |
 | `NOT` | | 逻辑非（真值规则见语言文档） |
 | `EQ` `NEQ` `LT` `LE` `GT` `GE` | | 深比较与有序比较 |
 | `LEN` | | 弹出值，压入长度 |
