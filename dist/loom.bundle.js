@@ -1540,6 +1540,62 @@ function installBuiltins(vm) {
 
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
 
+  // ---------------------------------------------------------------- JSON
+
+  def('parseJson', 1, (vm, [text]) => {
+    const source = toString(vm, text, 'parseJson');
+    let parsed;
+    try {
+      parsed = JSON.parse(source);
+    } catch (error) {
+      vm.fail(`invalid JSON: ${error.message}`);
+    }
+    const convert = (value) => {
+      if (value === null || typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') {
+        return value;
+      }
+      if (Array.isArray(value)) return value.map(convert);
+      const map = new Map();
+      for (const [key, item] of Object.entries(value)) map.set(key, convert(item));
+      return map;
+    };
+    return convert(parsed);
+  });
+
+  def('toJson', -1, (vm, args) => {
+    if (args.length < 1 || args.length > 2) vm.fail('toJson expects 1 or 2 arguments');
+    const indent = args.length === 2 ? args[1] : undefined;
+    let space;
+    if (indent !== undefined && indent !== null) {
+      if (typeof indent === 'number') space = Math.max(0, Math.min(10, Math.trunc(indent)));
+      else if (typeof indent === 'string') space = indent;
+      else vm.fail('toJson indent must be a number or string');
+    }
+    const seen = new Set();
+    const convert = (value) => {
+      if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
+      if (typeof value === 'number') {
+        if (!Number.isFinite(value)) vm.fail('cannot serialize non-finite number to JSON');
+        return value;
+      }
+      if (Array.isArray(value) || value instanceof Map) {
+        if (seen.has(value)) vm.fail('cannot serialize circular structure to JSON');
+        seen.add(value);
+        let result;
+        if (Array.isArray(value)) {
+          result = value.map(convert);
+        } else {
+          result = {};
+          for (const [key, item] of value) result[show(key)] = convert(item);
+        }
+        seen.delete(value);
+        return result;
+      }
+      vm.fail(`cannot serialize ${typeName(value)} to JSON`);
+    };
+    return JSON.stringify(convert(args[0]), null, space);
+  });
+
   // ---------------------------------------------------------- collections
 
   def('push', -1, (vm, args) => {

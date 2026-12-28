@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 8698,
-    "executed": 7855,
-    "percent": 90.30811680846172
+    "total": 8731,
+    "executed": 7888,
+    "percent": 90.34474859695338
   },
   "results": [
     {
@@ -784,6 +784,19 @@
           "name": "fib",
           "total": 20,
           "covered": 18
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\forin.loom",
+      "total": 33,
+      "executed": 33,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 33,
+          "covered": 33
         }
       ]
     },

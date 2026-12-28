@@ -878,6 +878,25 @@ checkError('pattern in for-in non-destructurable element', 'for ([a] in [1, 2]) 
 check('two-variable for-in still works', 'let out = []; for (i, v in ["a", "b"]) push(out, [i, v]); print(out);', '[[0, "a"], [1, "b"]]\n');
 check('for-in single variable still works', 'let out = []; for (v in [1, 2]) push(out, v); print(out);', '[1, 2]\n');
 
+// ------------------------------------------- JSON builtins (1.55)
+
+check('parseJson object', 'let v = parseJson("{\\"a\\": 1, \\"b\\": [true, null]}"); print(v.a, v.b[0], v.b[1], len(keys(v)));', '1 true nil 2\n');
+check('parseJson numbers', 'let v = parseJson("[-1.5e2, 0, 3.25]"); print(v);', '[-150, 0, 3.25]\n');
+check('parseJson nested', 'let v = parseJson("{\\"x\\": {\\"y\\": [1, {\\"z\\": 2}]}}"); print(v.x.y[1].z);', '2\n');
+check('parseJson string escapes', 'let v = parseJson("\\"a\\\\u0042c\\\\n\\""); print(v);', 'aBc\n\n');
+check('toJson basic', 'print(toJson({a: 1, b: [true, nil], c: "hi"}));', '{"a":1,"b":[true,null],"c":"hi"}\n');
+check('toJson pretty with number indent', 'print(toJson([1, 2], 2));', '[\n  1,\n  2\n]\n');
+check('toJson pretty with string indent', 'print(toJson([1], "--"));', '[\n--1\n]\n');
+check('toJson string escaping', 'print(toJson("a\\"b\\n"));', '"a\\"b\\n"\n');
+check('toJson non-string map keys', 'print(toJson({1: "a", true: "b"}));', '{"1":"a","true":"b"}\n');
+check('JSON round trip', 'let text = toJson({list: [1, 2, {nested: true}], name: "loom"}); let back = parseJson(text); print(back.list[2].nested, back.name, toJson(back) == text);', 'true loom true\n');
+checkError('toJson without arguments', 'toJson();', 'toJson expects');
+checkError('toJson rejects functions', 'toJson(print);', 'cannot serialize');
+checkError('toJson rejects circular structure', 'let a = []; push(a, a); toJson(a);', 'circular');
+checkError('parseJson rejects invalid input', 'parseJson("{bad}");', 'invalid JSON');
+checkError('parseJson rejects trailing comma', 'parseJson("[1,]");', 'invalid JSON');
+checkError('parseJson requires a string', 'parseJson(42);', 'parseJson');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

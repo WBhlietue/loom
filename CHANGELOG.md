@@ -4,6 +4,32 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.55.0 — 2026-12-28
+
+### Added
+
+- **JSON builtins**: `parseJson(text)` and `toJson(value, indent?)`.
+  - `parseJson` uses the host `JSON.parse` and converts objects to maps,
+    arrays to lists and `null` to `nil`; invalid input throws
+    `invalid JSON: ...`.
+  - `toJson` serialises lists/maps/primitives, turns map keys into JSON keys
+    with `str()`, supports a numeric (clamped 0–10) or string indent, and
+    rejects circular structures, non-finite numbers and non-serialisable
+    values with clear messages.
+  - 16 new tests (now 498); docs: new JSON section in the standard library
+    chapter.
+- `benchmarks/forin.loom`: sums 1,000,000 elements with `for..in`
+  (~230 ms best of 5); benchmark count is now 6.
+
+### Notes
+
+- Tried two micro-optimisations for the `for..in` loop: inlining the
+  array/string fast path of `ITER_GET` and of `LEN`. Repeated A/B runs
+  (best of 7) showed both within noise (ITER_GET: 224–249 ms inline vs
+  224–228 ms baseline; LEN: 222–232 ms vs 228–228 ms), so both changes were
+  reverted rather than kept without evidence. The new benchmark records the
+  baseline for future work.
+
 ## 1.54.0 — 2026-12-28
 
 ### Added

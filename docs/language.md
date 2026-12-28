@@ -561,6 +561,19 @@ print(square(5));              // 25
 | `error(msg)` | 抛出运行时错误 |
 | `clock()` | 自 VM 创建起的秒数（浮点） |
 
+### JSON
+
+| 名称 | 说明 |
+| --- | --- |
+| `parseJson(text)` | 解析 JSON 字符串：对象→映射、数组→列表、`null`→`nil`；无效 JSON 抛错（`invalid JSON: ...`） |
+| `toJson(value, indent?)` | 序列化为 JSON 字符串；`nil`→`null`，列表→数组，映射→对象（非字符串键用 `str()` 转成键名）；`indent` 可为数字（最多 10 个空格）或字符串；循环引用、函数/实例、非有限数字会抛错 |
+
+```loom
+let config = parseJson("{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}");
+print(config.name, len(config.tags));
+print(toJson({ok: true, items: [1, 2]}, 2));
+```
+
 ### 集合与高阶函数
 
 | 名称 | 说明 |
