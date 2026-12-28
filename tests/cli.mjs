@@ -261,6 +261,32 @@ function check(name, predicate, detail) {
   check('loom test reports a non-zero exit', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
 }
 
+// ------------------------------------------------------------------ input
+
+{
+  const r = run(['run', 'tests/fixtures/cli-input.loom'], { input: 'alpha\nbeta' });
+  const ok = r.status === 0 && r.stdout === '[alpha] [beta]\nnil\n' && r.stderr === '';
+  check('input reads stdin line by line', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-input.loom'], { input: 'alpha\nbeta\n' });
+  const ok = r.status === 0 && r.stdout === '[alpha] [beta]\nnil\n';
+  check('input ignores one trailing newline', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['run', 'tests/fixtures/cli-input-one.loom']);
+  const ok = r.status === 0 && r.stdout === 'v=nil\n';
+  check('input returns nil at EOF', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['eval', 'print("v=" + str(input()))'], { input: 'x\n' });
+  const ok = r.status === 0 && r.stdout === 'v=x\n';
+  check('input works in eval', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

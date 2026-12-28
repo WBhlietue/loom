@@ -60,6 +60,11 @@ export function installBuiltins(vm) {
     return null;
   });
 
+  def('input', 0, (vm) => {
+    if (!vm.readLine) vm.fail('input is not available in this host');
+    return vm.readLine();
+  });
+
   def('len', 1, (vm, [value]) => {
     if (Array.isArray(value) || typeof value === 'string') return value.length;
     if (value instanceof Map) return value.size;

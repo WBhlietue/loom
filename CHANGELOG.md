@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.98.0 — 2026-12-29
+
+### Added
+
+- **`input()` builtin** (95 → 96 builtins): reads one line from standard input
+  (line terminator stripped; `nil` at EOF). Provided by the CLI for `run`,
+  `eval` and `test`; hosts without stdin (browser playground, REPL) fail with
+  `input is not available in this host`.
+  - Implementation: new VM option `readLine` (returns string or `null`);
+    the CLI slurps stdin once with `readFileSync(0, 'utf8')`, strips one
+    trailing newline and splits into lines.
+- 1 new core test (now 837), 4 new CLI tests (now 41), 2 new fixtures.
+- Docs: stdlib table row, internals note.
+
 ## 1.97.0 — 2026-12-29
 
 ### Added

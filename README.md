@@ -121,7 +121,7 @@ dunno/
 │   ├── disasm.js           反汇编器
 │   └── index.js            对外 API
 ├── tests/
-│   ├── run.mjs             836 条核心测试
+│   ├── run.mjs             837 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── modules.mjs         29 条模块系统测试
 │   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
@@ -184,7 +184,7 @@ dunno/
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 836 passed, 0 failed
+Loom test suite: 837 passed, 0 failed
 Loom modules:   30 passed, 0 failed
 Loom examples:   24 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully

@@ -42,6 +42,7 @@ export class VM {
     this.stdout = options.stdout || ((s) => process.stdout.write(s));
     this.readFile = options.readFile || null;
     this.writeFile = options.writeFile || null;
+    this.readLine = options.readLine || null;
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;

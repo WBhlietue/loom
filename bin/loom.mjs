@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '1.97.0';
+const VERSION = '1.98.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -72,6 +72,31 @@ function runFile(file, { disasm = false } = {}) {
   runSource(readProgram(file), resolve(process.cwd(), file), { disasm });
 }
 
+// `input()` reads stdin line by line. Node has no synchronous line reader, so
+// the whole of stdin is slurped on the first call and split into lines; EOF
+// yields null (Loom nil).
+function makeStdinReader() {
+  let lines = null;
+  let next = 0;
+  return () => {
+    if (lines === null) {
+      let text = '';
+      try {
+        text = readFileSync(0, 'utf8');
+      } catch {
+        text = '';
+      }
+      // Drop one trailing newline so "a\nb\n" is two lines and an empty stdin
+      // is zero lines (both then end in nil at EOF).
+      if (text.endsWith('\n')) text = text.slice(0, -1);
+      if (text.endsWith('\r')) text = text.slice(0, -1);
+      lines = text === '' ? [] : text.split(/\r?\n/);
+    }
+    if (next >= lines.length) return null;
+    return lines[next++];
+  };
+}
+
 // Compiles and runs source text. `basePath` anchors relative imports (for
 // `loom eval` it is `<eval>` in the current directory).
 function runSource(source, basePath, { disasm = false } = {}) {
@@ -93,6 +118,7 @@ function runSource(source, basePath, { disasm = false } = {}) {
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    readLine: makeStdinReader(),
     resolveModule,
     compileModule,
   });
@@ -139,6 +165,7 @@ function runTestFile(full) {
     stdout: () => {},
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    readLine: makeStdinReader(),
     resolveModule,
     compileModule,
   });

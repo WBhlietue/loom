@@ -1,0 +1,4 @@
+let first = input();
+let second = input();
+print("[" + str(first) + "] [" + str(second) + "]");
+print(str(input()));

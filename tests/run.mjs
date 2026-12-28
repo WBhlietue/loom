@@ -1326,6 +1326,7 @@ check('catch pattern with a loop over a field', 'try { throw {items: [1, 2]}; } 
 }
 checkError('exit rejects a non-integer code', 'exit("x");', 'exit expects an integer status code');
 checkError('exit accepts at most one argument', 'exit(1, 2);', 'exit expects at most 1 argument');
+checkError('input is not available without a host reader', 'input();', 'input is not available in this host');
 {
   const r = runCapture('let r = exit();');
   if (r.error && r.error.name === 'LoomExit' && r.error.code === 0) passed++;
