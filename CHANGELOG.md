@@ -21,6 +21,15 @@ version.
 - 14 new core tests (now 562).
 - Docs: lists/maps section, grammar (`listItem`/`mapItem`), internals note.
 
+### Changed (GitHub Pages)
+
+- The `pages` branch was refreshed to v1.65.0: stats updated (70 opcodes,
+  82 builtins, 562 tests), three new snippets on the landing page (spread
+  literals + named function expressions, class expressions + accessors, JSON
+  builtins), the manual now documents the new features (named function
+  expressions, literal spread, class expressions, accessors, JSON), and the
+  bundled playground was rebuilt.
+
 ## 1.64.0 — 2026-12-29
 
 ### Added
