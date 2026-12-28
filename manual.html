@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.55.0 · 开始手册</div>
+  <div class="badge">Loom v2.56.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.55.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.56.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -239,6 +239,7 @@ print(r.w);                               <span class="tok-c">// 5</span></pre>
   <code>split(str, sep, limit?)</code>（限制分段数）、<code>contains</code>（字符串子串／列表深相等／映射按键），
   以及 <code>avg</code>/<code>count</code>（列表计数或子串次数）/<code>starts</code>/<code>ends</code>（字符串前缀后缀，或列表的前缀/后缀列表）/<code>minBy</code>/<code>maxBy</code>/<code>mapValues</code>/<code>mapKeys</code>、
   <code>flatMap</code>/<code>partition</code>/<code>findLast</code>/<code>findLastIndex</code>/<code>sumBy</code>、
+<code>sortBy(list, fn)</code>（键可以是数字、字符串或列表，列表键逐项比较 → 多关键字排序）、
 <code>unique(list)</code>（去重，容器按深相等比较）、
 <code>at(x, i)</code>（支持负下标）、<code>first</code>/<code>last</code>、
   <code>seedRandom(n)</code>（让 <code>random()</code> 变成可复现的 Park–Miller 序列）、
@@ -302,7 +303,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1103 条核心测试
+node tests/run.mjs           # 1109 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 66 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 35 个示例的黄金输出（--update 重新生成）
@@ -416,7 +417,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.55.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.56.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
