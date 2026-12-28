@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.39.0 — 2026-12-29
+
+### Added
+
+- **REPL `.reset`**: drops all globals by swapping in a fresh VM (the host
+  callbacks are rebuilt by `makeReplVm()`); `.help` lists it.
+- **REPL close fix**: buffered `line` events arriving after the readline
+  interface closed (`.exit`/`.quit`/EOF) are now ignored instead of calling
+  `prompt()` on a dead interface, which crashed with `ERR_USE_AFTER_CLOSE`
+  and exit code 1 when input was piped.
+- 3 new CLI tests (now 60).
+- Docs: README REPL line, language quick-start, internals note.
+
 ## 2.38.0 — 2026-12-29
 
 ### Added

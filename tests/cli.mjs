@@ -359,6 +359,22 @@ check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JS
 // ---------------------------------------------------------------- check
 
 {
+  const r = run(['repl'], { input: '1 + 2\n.exit\n' });
+  check('repl exits cleanly after .exit', r.status === 0 && !r.stderr.includes('ERR_USE_AFTER_CLOSE'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: 'let x = 5\nprint(x)\n.reset\nprint(x)\n.exit\n' });
+  const ok = r.stdout.includes('5') && r.stdout.includes('session reset') && r.stderr.includes("undefined variable 'x'");
+  check('repl .reset drops globals', ok, `stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: '.help\n.exit\n' });
+  check('repl help lists .reset', r.stdout.includes('.reset'), `stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
 const r = run(['check', 'examples/fib.loom']);
 const ok = r.status === 0 && r.stdout === 'ok   examples/fib.loom\n';
 check('check compiles a file', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);

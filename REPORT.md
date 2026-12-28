@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.38.0** ｜ 1044 条核心测试 + 46 条模块测试 + 57 条 CLI 测试 + 29 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.39.0** ｜ 1044 条核心测试 + 46 条模块测试 + 60 条 CLI 测试 + 29 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -167,6 +167,7 @@
 | 2.36.0 | `super.name = v` 写入（父类 setter 或实例字段；复合赋值经父类 getter 读取）；新指令 `SUPER_SET`（78 → 79 指令） | +6 → 1038 |
 | 2.37.0 | `super.name++`/`++super.name` 与 `super.name ??= v`/`||= v`/`&&= v`（经父类 getter 读、`SUPER_SET` 写） | +6 → 1044 |
 | 2.38.0 | 副作用导入 `import "路径";`（只求值不绑定；仍按路径缓存，重复导入只运行一次） | 模块 +3 → 46 |
+| 2.39.0 | REPL `.reset`（丢弃全局变量，换新 VM）；修复管道输入下 `.exit` 后 `ERR_USE_AFTER_CLOSE` 崩溃 | CLI 57 → 60 |
 
 ---
 
@@ -216,7 +217,7 @@
 ```
 Loom test suite: 1044 passed, 0 failed
 Loom modules:   46 passed, 0 failed
-Loom CLI:       57 passed, 0 failed
+Loom CLI:       60 passed, 0 failed
 Loom examples:  29 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~205 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -295,7 +296,7 @@ node tests/run.mjs          # 1044 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 29 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 57 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 60 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

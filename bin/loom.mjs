@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.38.0';
+const VERSION = '2.39.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -252,9 +252,10 @@ function runTests(args) {
   if (failed > 0) process.exitCode = 1;
 }
 
-async function repl() {
-  console.log(`Loom ${VERSION} REPL. Type .exit to quit, .help for help.`);
-  const vm = new VM({
+// The VM used by the REPL: same host callbacks as `loom run`, but stdout
+// writes straight to the terminal. `.reset` builds a fresh one.
+function makeReplVm() {
+  return new VM({
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
@@ -265,6 +266,11 @@ async function repl() {
     resolveModule,
     compileModule,
   });
+}
+
+async function repl() {
+  console.log(`Loom ${VERSION} REPL. Type .exit to quit, .help for help.`);
+  let vm = makeReplVm();
 
   const rl = createInterface({
     input: process.stdin,
@@ -275,9 +281,13 @@ async function repl() {
 
   let buffer = '';
   let timing = false;
+  let closed = false;
   rl.prompt();
 
   rl.on('line', (line) => {
+    // A closed interface (`.exit`, `.quit`, EOF) may still deliver buffered
+    // lines; ignore them instead of prompting on a dead readline.
+    if (closed) return;
     const trimmed = line.trim();
 
     if (buffer === '' && trimmed.startsWith('.')) {
@@ -286,7 +296,15 @@ async function repl() {
         return;
       }
       if (trimmed === '.help') {
-        console.log('  .exit      quit\n  .globals   list global names\n  .load FILE load and run a file in this session\n  .time      toggle timing of each evaluation\n  .clear     clear the input buffer');
+        console.log('  .exit      quit\n  .globals   list global names\n  .load FILE load and run a file in this session\n  .time      toggle timing of each evaluation\n  .reset     drop all globals (fresh VM)\n  .clear     clear the input buffer');
+        rl.prompt();
+        return;
+      }
+      if (trimmed === '.reset') {
+        vm = makeReplVm();
+        buffer = '';
+        console.log('session reset');
+        rl.setPrompt('loom> ');
         rl.prompt();
         return;
       }
@@ -382,6 +400,7 @@ async function repl() {
   });
 
   rl.on('close', () => {
+    closed = true;
     console.log('');
   });
 

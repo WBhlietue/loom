@@ -38,7 +38,7 @@ node bin/loom.mjs check examples/*.loom        # 只编译不运行（语法检�
 node tests/run.mjs                             # 运行测试
 ```
 
-REPL 命令：`.help`、`.globals`、`.load FILE`、`.time`（切换每次求值的计时输出）、`.clear`、`.exit`。
+REPL 命令：`.help`、`.globals`、`.load FILE`、`.time`（切换每次求值的计时输出）、`.reset`（丢弃所有全局变量，换一个全新的 VM）、`.clear`（清空多行输入缓冲）、`.exit`。
 
 ---
 
