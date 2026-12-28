@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 13647,
-    "executed": 12640,
-    "percent": 92.62108888400381
+    "total": 14034,
+    "executed": 13014,
+    "percent": 92.7319367250962
   },
   "results": [
     {
@@ -383,6 +383,49 @@
           "name": "hex",
           "total": 48,
           "covered": 44
+        }
+      ]
+    },
+    {
+      "file": "examples\\huffman.loom",
+      "total": 387,
+      "executed": 374,
+      "percent": 96.64082687338501,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 110,
+          "covered": 110
+        },
+        {
+          "name": "frequencies",
+          "total": 43,
+          "covered": 41
+        },
+        {
+          "name": "buildTree",
+          "total": 103,
+          "covered": 98
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "collectCodes",
+          "total": 33,
+          "covered": 33
+        },
+        {
+          "name": "encode",
+          "total": 35,
+          "covered": 33
+        },
+        {
+          "name": "decode",
+          "total": 58,
+          "covered": 56
         }
       ]
     },

@@ -1,0 +1,67 @@
+// Huffman coding: character frequencies -> prefix tree -> codes -> round trip.
+
+fn frequencies(text) {
+  let freq = {};
+  for (ch in chars(text)) freq[ch] = (freq[ch] ?? 0) + 1;
+  return freq;
+}
+
+// Nodes are maps: {weight, symbol (nil for internal nodes), left, right}.
+fn buildTree(freq) {
+  let nodes = [];
+  for (ch in keys(freq)) {
+    push(nodes, {weight: freq[ch], symbol: ch, left: nil, right: nil});
+  }
+  if (len(nodes) == 1) return nodes[0];
+  while (len(nodes) > 1) {
+    let sorted = sortBy(nodes, fn(n) { return n.weight; });
+    let a = sorted[0];
+    let b = sorted[1];
+    nodes = slice(sorted, 2);
+    push(nodes, {weight: a.weight + b.weight, symbol: nil, left: a, right: b});
+  }
+  return nodes[0];
+}
+
+fn collectCodes(node, prefix, table) {
+  if (node.symbol != nil) {
+    table[node.symbol] = prefix;
+    return;
+  }
+  collectCodes(node.left, prefix + "0", table);
+  collectCodes(node.right, prefix + "1", table);
+}
+
+fn encode(text, table) {
+  let out = "";
+  for (ch in chars(text)) out += table[ch];
+  return out;
+}
+
+fn decode(bits, tree) {
+  let out = "";
+  let node = tree;
+  for (bit in chars(bits)) {
+    node = bit == "0" ? node.left : node.right;
+    if (node.symbol != nil) {
+      out += node.symbol;
+      node = tree;
+    }
+  }
+  return out;
+}
+
+let text = "abracadabra";
+let freq = frequencies(text);
+let tree = buildTree(freq);
+let table = {};
+collectCodes(tree, "", table);
+
+for (ch in sort(keys(table))) {
+  print(format("  {} -> {:>4}  ({}x)", ch, table[ch], freq[ch]));
+}
+
+let bits = encode(text, table);
+print(format("{} chars -> {} bits ({} bytes)", len(text), len(bits), ceil(len(bits) / 8)));
+print("decoded: " + decode(bits, tree));
+print("round trip ok: " + str(decode(bits, tree) == text));

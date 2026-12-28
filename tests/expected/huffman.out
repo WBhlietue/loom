@@ -1,0 +1,8 @@
+  a ->    0  (5x)
+  b ->  110  (2x)
+  c ->  100  (1x)
+  d ->  101  (1x)
+  r ->  111  (2x)
+11 chars -> 23 bits (3 bytes)
+decoded: abracadabra
+round trip ok: true

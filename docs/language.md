@@ -987,3 +987,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/idioms.loom` | 语言惯用法速查：解构与展开、闭包、`switch` 守卫、带标签块、`defer`、`try/catch`、高阶函数、类/`iter()`、可选链、JSON、进制字面量 |
 | `examples/turing.loom` | 图灵机解释器：转移表用嵌套映射表示，驱动二进制加一与一元加一两个机器 |
 | `examples/diff.loom` | 行级 diff：LCS 表 + 回溯，输出 `-`/`+`/` ` 前缀的差异 |
+| `examples/huffman.loom` | 霍夫曼编码：频次表 → 前缀树 → 编码表 → 编码与解码往返 |

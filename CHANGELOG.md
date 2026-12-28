@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.44.0 — 2026-12-29
+
+### Added
+
+- `examples/huffman.loom`: Huffman coding end to end — character frequencies,
+  a prefix tree built by repeatedly merging the two lightest nodes, a code
+  table collected by walking the tree, encoding and decoding with a round-trip
+  check. `abracadabra` becomes 23 bits (3 bytes) with codes a=0, b=110, c=100,
+  d=101, r=111. Example count is now 32; golden output added.
+
 ## 2.43.0 — 2026-12-29
 
 ### Added
