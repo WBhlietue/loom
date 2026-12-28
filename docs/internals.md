@@ -231,6 +231,7 @@ class Chunk {
 - 命名空间导入：`import * as ns from "mod"` 与 `import "mod" as ns` 都编译成 `MAKE_MAP 0; IMPORT; MAP_SPREAD`，也就是把模块的导出映射**复制**成一个新的映射再绑定（`IMPORT` 压栈的是缓存的导出映射；`MAP_SPREAD` 把它的条目并入新映射）。`parseImport` 处理 `*` 形式；`parsePropertyName` 允许 `.`/`?.` 后面跟关键字，因此 `ns.default` 可读。
 - 默认 + 命名导入：`import d, { a, b as c } from "mod"` 解析成 `ImportDefaultNamed`（名字列表由 `parseImportNames` 解析，`ImportNamed` 共用它）；编译时只 `IMPORT` 一次，存进隐藏局部，再分别取 `"default"` 与各命名导出并用 `bindImportName` 绑定。
 - `toJson` 的实例支持：`convert()` 遇到 `LoomInstance` 时把它加入 `seen`（循环检测），若类（沿继承链）有 `toJson` 方法就调用它并转换返回值，否则把 `fields` 逐项转成对象；`seen` 在转换完成后移除。
+- 宿主文件钩子：VM 选项 `readFile` / `writeFile` / `appendFile` / `fileExists` 分别支撑 `readFile`、`writeFile`、`appendFile`、`exists`；没有对应钩子的宿主（如演练场、单元测试 VM）不会安装这些内置函数，或调用时得到 `... is not available in this host`。CLI、示例测试与覆盖率工具都提供了完整钩子（路径相对当前工作目录或仓库根）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。

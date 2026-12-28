@@ -2,7 +2,8 @@
 // Run with `node tests/cli.mjs`.
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -16,7 +17,7 @@ const failures = [];
 
 function run(args, options = {}) {
   const result = spawnSync(process.execPath, [bin, ...args], {
-    cwd: root,
+    cwd: options.cwd || root,
     input: options.input,
     encoding: 'utf8',
     timeout: 60000,
@@ -303,6 +304,24 @@ function check(name, predicate, detail) {
   const r = run(['eval', 'print("v=" + str(input()))'], { input: 'x\n' });
   const ok = r.status === 0 && r.stdout === 'v=x\n';
   check('input works in eval', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+// ------------------------------------------------------------------ host files
+
+{
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'loom-cli-files-'));
+const r = run(['run', path.join(root, 'tests', 'fixtures', 'cli-files.loom')], { cwd: tmp });
+const notes = path.join(tmp, 'notes.txt');
+const written = existsSync(notes) ? readFileSync(notes, 'utf8') : null;
+const ok = r.status === 0 && r.stdout === 'one\ntwo\nthree\n\ntrue false true\nreset\nagain\n\n' && written === 'reset\nagain\n';
+check('writeFile/appendFile/readFile/exists', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} written=${JSON.stringify(written)}`);
+rmSync(tmp, { recursive: true, force: true });
+}
+
+{
+const r = run(['run', 'tests/fixtures/cli-exists-bad.loom']);
+const ok = r.status === 1 && r.stderr.includes('exists expects a string, got number');
+check('exists rejects a non-string path', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
 }
 
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);

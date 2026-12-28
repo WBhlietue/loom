@@ -2,7 +2,7 @@
 //   node tests/examples.mjs            compare against tests/expected/*.out
 //   node tests/examples.mjs --update   regenerate the expected files
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { VM } from '../src/vm.js';
@@ -30,6 +30,8 @@ for (const file of files) {
     stdout: (s) => output.push(s),
     readFile: (p) => readFileSync(path.resolve(root, p), 'utf8'),
     writeFile: (p, text) => writeFileSync(path.resolve(root, p), text, 'utf8'),
+    appendFile: (p, text) => appendFileSync(path.resolve(root, p), text, 'utf8'),
+    fileExists: (p) => existsSync(path.resolve(root, p)),
   });
 
   let text;

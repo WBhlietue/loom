@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Loom command line interface: run | repl | disasm | version | help
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.11.0';
+const VERSION = '2.12.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -118,6 +118,8 @@ function runSource(source, basePath, { disasm = false } = {}) {
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    fileExists: (p) => existsSync(resolve(process.cwd(), p)),
     readLine: makeStdinReader(),
     resolveModule,
     compileModule,
@@ -165,6 +167,8 @@ function runTestFile(full) {
     stdout: () => {},
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    fileExists: (p) => existsSync(resolve(process.cwd(), p)),
     readLine: makeStdinReader(),
     resolveModule,
     compileModule,
@@ -220,6 +224,8 @@ async function repl() {
     stdout: (s) => process.stdout.write(s),
     readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
     writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    appendFile: (p, text) => appendFileSync(resolve(process.cwd(), p), text, 'utf8'),
+    fileExists: (p) => existsSync(resolve(process.cwd(), p)),
     resolveModule,
     compileModule,
   });

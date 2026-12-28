@@ -31,6 +31,8 @@ export function runCapture(source, options = {}) {
     stdout: (s) => chunks.push(s),
     readFile: options.readFile,
     writeFile: options.writeFile,
+    appendFile: options.appendFile,
+    fileExists: options.fileExists,
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,

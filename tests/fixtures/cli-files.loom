@@ -1,0 +1,9 @@
+// Exercises the host file builtins; run with the cwd set to a temp directory.
+writeFile("notes.txt", "one\n");
+appendFile("notes.txt", "two\n");
+appendFile("notes.txt", "three\n");
+print(readFile("notes.txt"));
+print(exists("notes.txt"), exists("missing.txt"), exists("."));
+writeFile("notes.txt", "reset\n");
+appendFile("notes.txt", "again\n");
+print(readFile("notes.txt"));

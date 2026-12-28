@@ -900,10 +900,20 @@ export function installBuiltins(vm) {
 
   if (vm.readFile) {
     def('readFile', 1, (vm, [path]) => vm.readFile(toString(vm, path, 'readFile')));
+    def('exists', 1, (vm, [path]) => {
+      const target = toString(vm, path, 'exists');
+      if (!vm.fileExists) vm.fail('exists is not available in this host');
+      return vm.fileExists(target);
+    });
   }
   if (vm.writeFile) {
     def('writeFile', 2, (vm, [path, text]) => {
       vm.writeFile(toString(vm, path, 'writeFile'), toString(vm, text, 'writeFile'));
+      return null;
+    });
+    def('appendFile', 2, (vm, [path, text]) => {
+      if (!vm.appendFile) vm.fail('appendFile is not available in this host');
+      vm.appendFile(toString(vm, path, 'appendFile'), toString(vm, text, 'appendFile'));
       return null;
     });
   }

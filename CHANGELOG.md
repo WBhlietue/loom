@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.12.0 — 2026-12-29
+
+### Added
+
+- **`appendFile(path, text)`** and **`exists(path)`** host builtins:
+  `appendFile` appends UTF-8 text (creating the file if needed);
+  `exists` reports whether a path exists (file or directory).
+  - New VM hooks `appendFile` / `fileExists` (wired in the CLI, the example
+    test runner and the coverage tool; `runCapture` passes them through).
+  - Builtins: 96 → **98**.
+- 2 new CLI tests (now 46) using a temp working directory, plus 2 fixtures
+  (`cli-files.loom`, `cli-exists-bad.loom`).
+- Docs: stdlib table rows, internals note.
+
 ## 2.11.0 — 2026-12-29
 
 ### Added
