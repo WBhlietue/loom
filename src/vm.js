@@ -569,6 +569,18 @@ export class VM {
           break;
         }
 
+        case OP.MAP_SPREAD: {
+          // `{...base, a: 1}`: merge the map on top of the stack into the map
+          // below it; later entries win.
+          const source = stack.pop();
+          const target = stack[stack.length - 1];
+          if (!(source instanceof Map)) {
+            this.fail(`map spread expects a map, got ${typeName(source)}`);
+          }
+          for (const [key, value] of source) target.set(key, value);
+          break;
+        }
+
         case OP.MAP_MERGE: {
           // Merge the map on top of the stack into the map below it, keeping
           // existing keys (explicit exports win over `export *`).

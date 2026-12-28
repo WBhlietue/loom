@@ -1218,17 +1218,50 @@ function compileExpr(c, node) {
       else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
       return;
     }
-    case 'ListLit':
-      for (const el of node.elements) compileExpr(c, el);
-      c.emit(OP.MAKE_LIST, node.line, node.elements.length);
-      return;
-    case 'MapLit':
-      for (const pair of node.pairs) {
-        compileExpr(c, pair.key);
-        compileExpr(c, pair.value);
+    case 'ListLit': {
+      const hasSpread = node.elements.some((el) => el.type === 'Spread');
+      if (!hasSpread) {
+        for (const el of node.elements) compileExpr(c, el);
+        c.emit(OP.MAKE_LIST, node.line, node.elements.length);
+        return;
       }
-      c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+      c.emit(OP.MAKE_LIST, node.line, 0);
+      for (const el of node.elements) {
+        if (el.type === 'Spread') {
+          compileExpr(c, el.argument);
+          c.emit(OP.LIST_SPREAD, el.line);
+        } else {
+          compileExpr(c, el);
+          c.emit(OP.LIST_APPEND, node.line);
+        }
+      }
       return;
+    }
+    case 'MapLit': {
+      const hasSpread = node.pairs.some((pair) => pair.spread === true);
+      if (!hasSpread) {
+        for (const pair of node.pairs) {
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+        }
+        c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+        return;
+      }
+      c.emit(OP.MAKE_MAP, node.line, 0);
+      for (const pair of node.pairs) {
+        if (pair.spread) {
+          compileExpr(c, pair.argument);
+          c.emit(OP.MAP_SPREAD, pair.line);
+        } else {
+          c.emit(OP.DUP, node.line);
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+          c.emit(OP.INDEX_SET, node.line);
+          c.emit(OP.POP, node.line);
+        }
+      }
+      return;
+    }
     case 'Unary':
       compileExpr(c, node.operand);
       if (node.op === '-') c.emit(OP.NEG, node.line);

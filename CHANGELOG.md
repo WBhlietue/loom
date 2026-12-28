@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.65.0 — 2026-12-29
+
+### Added
+
+- **Spread in list and map literals**:
+  - `[0, ...xs, 3]` spreads a list or string into a list literal;
+  - `{...base, b: 3}` spreads a map into a map literal (later entries win,
+    including explicit keys written after a spread);
+  - spread expressions are evaluated once per occurrence; non-list/string
+    (list) or non-map (map) sources fail with clear messages;
+  - literals without spreads keep the old `MAKE_LIST n` / `MAKE_MAP n`
+    bytecode, so existing programs are unchanged.
+- New opcode `MAP_SPREAD` (69 → 70 opcodes); list spread reuses `LIST_APPEND`
+  / `LIST_SPREAD`.
+- 14 new core tests (now 562).
+- Docs: lists/maps section, grammar (`listItem`/`mapItem`), internals note.
+
 ## 1.64.0 — 2026-12-29
 
 ### Added

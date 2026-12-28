@@ -138,6 +138,7 @@ class Chunk {
 | `LIST_APPEND` | | 把栈顶值追加到其下方的列表（构建参数列表） |
 | `LIST_SPREAD` | | 把栈顶列表/字符串的元素追加到其下方的列表 |
 | `MAP_MERGE` | | 把栈顶映射合并到其下方的映射（不覆盖已有键；`export *` 使用） |
+| `MAP_SPREAD` | | 把栈顶映射合并到其下方的映射（覆盖已有键；映射字面量 `{...base, a: 1}` 使用，后写优先） |
 | `IN` | | 弹出 `needle` 与 `haystack`，压入成员测试结果（映射键/实例字段/列表结构相等/字符串子串） |
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
@@ -210,6 +211,7 @@ class Chunk {
 - `switch` 也编译为普通跳转：判别式求值一次放进隐藏局部变量，前面是一组"比较并跳到对应 case 入口"的分发代码，后面按源码顺序排列各个 case 的主体以保留贯穿语义；`break` 的目标是 switch 末尾。`do ... while` 则是"先体后条件"的循环。
 - 可选链和 `??` 没有专门指令，都是短路控制流：`a?.b` 编译为 `求值 a; DUP; CONST nil; EQ; JUMP_IF_FALSE get; POP; NIL; JUMP end; get: GET_PROP b; end:`；可选调用 `a?.m(args)` 把整段调用（包括实参求值）放进 `get` 分支，因此基值为 `nil` 时实参完全不求值；`??` 用同一套 `DUP; CONST nil; EQ` 判断。`x ??= expr` 由 `compileNullishAssign` 单独编译：变量目标直接 `读 x; DUP; EQ nil; JUMP_IF_FALSE end; POP; 求值 expr; 存储`；属性/下标目标先用隐藏局部保存对象与下标（属性目标只保存对象），保证它们只求值一次，右侧也只在需要时求值一次。
 - 循环：`while`/`do`/C 风格 `for` 都直接编译为条件跳转加 `JUMP` 回边；`break` 和 `continue` 在编译期记录待修补的跳转位置。C 风格 `for` 的 `init` 在自己的作用域里编译（`let` 声明的变量挂在循环作用域上），`continue` 跳到 `update` 开始处（没有 `update` 时直接跳到回边的 `JUMP`）。C 风格 `for` 的循环变量是单个单元、迭代间共享；`for ... in` 则每轮重新 `DECLARE_LOCAL`，所以每次迭代都有新的单元。带标签的循环通过 `makeLoopContext()` 把 `pendingLabel` 挂到循环上下文上；`break label`/`continue label` 从 `c.loops` 栈里按标签找到目标上下文，找不到就是编译错误，其余处理（`finally` 链、处理器弹出、跳转回填）与无标签形式完全相同。模式循环变量（`for ([a, b] in xs)`）先把 `ITER_GET` 的结果放进一个隐藏单元，再用与解构声明相同的 `emitPatternChildren` 展开；每轮 `DECLARE_LOCAL` 都会创建新的绑定单元。
+- 字面量展开：含 `...` 的列表字面量先 `MAKE_LIST 0`，普通元素 `LIST_APPEND`、展开元素 `LIST_SPREAD`；含 `...` 的映射字面量先 `MAKE_MAP 0`，普通键值用 `DUP; 键; 值; INDEX_SET; POP` 写入（后写的覆盖先写的），展开用 `MAP_SPREAD` 把上层映射的条目并入下层（同样后写覆盖先写）。不含展开的字面量仍走 `MAKE_LIST n` / `MAKE_MAP n` 快路径，字节码不变。
 - 解构赋值（`[a, b] = xs`、`({x} = m)`）先求值右侧并存进一个隐藏局部变量（`$assignN`），再对每个变量执行 `GET_LOCAL; CONST idx/key; INDEX_GET_SOFT; 存储; POP`，最后把右侧的值重新压栈作为表达式结果。嵌套的列表/映射模式会为每一层再建一个隐藏局部并递归；`INDEX_GET_SOFT` 让缺失的列表元素返回 `nil` 而不是越界错误。映射字面量的简写（`{x, y}`）在解析器里直接展开成 `{x: x, y: y}`，所以解构赋值目标就是一个普通的 `MapLit` 节点。
 - 解构声明（`let [a, {x} = {}] = ...`）同样先把右侧存进隐藏局部，再递归绑定：每个模式元素读出来（`INDEX_GET_SOFT`），如果带默认值就生成一段 `DUP; CONST nil; EQ; JUMP_IF_FALSE keep; POP; <默认表达式>; keep:` 的代码，然后绑定到变量（顶层是全局变量，局部是新建单元）。嵌套模式的值先存进一个新的隐藏局部再继续展开，因此任意深度都只是多几个隐藏局部。
 - 代价是每个局部变量一次对象分配，换来的是实现清晰与语义正确。这是有意为之的取舍。

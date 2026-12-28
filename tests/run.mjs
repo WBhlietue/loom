@@ -959,6 +959,23 @@ check('anonymous function expression still works', 'let f = fn(x) { return x * 2
 check('named function expression binds locally, not globally', 'let fact = 1; fn t() { let f = fn fact(n) { return n <= 1 ? 1 : n * fact(n - 1); }; return f(4); } print(t(), fact);', '24 1\n');
 checkError('named function expression is not hoisted', 'print(fact); let f = fn fact(n) { return n; };', 'undefined variable');
 
+// ------------------------------------------- spread in list/map literals (1.65)
+
+check('list literal spread', 'let xs = [1, 2]; print([0, ...xs, 3]);', '[0, 1, 2, 3]\n');
+check('list literal spread of string', 'print([..."ab", "c"]);', '["a", "b", "c"]\n');
+check('list literal spread order', 'let calls = []; fn add(x) { push(calls, x); return x; } print([add(1), ...[add(2), add(3)], add(4)], calls);', '[1, 2, 3, 4] [1, 2, 3, 4]\n');
+check('list literal empty spread', 'print([...[], 5]);', '[5]\n');
+check('map literal spread', 'let base = {a: 1, b: 2}; print({...base, b: 3, c: 4});', '{"a": 1, "b": 3, "c": 4}\n');
+check('map literal later spread wins', 'print({a: 1, ...{a: 2}});', '{"a": 2}\n');
+check('map literal multiple spreads', 'print({...{a: 1}, ...{b: 2}, a: 3});', '{"a": 3, "b": 2}\n');
+check('map literal spread then string key', 'let m = {x: 1}; print({...m, "y": 2});', '{"x": 1, "y": 2}\n');
+check('nested spread literals', 'print([[1, ...[2, 3]], {a: 1, ...{b: 2}}]);', '[[1, 2, 3], {"a": 1, "b": 2}]\n');
+check('spread in function argument still works', 'fn f(a, b, c) { return a + b + c; } print(f(1, ...[2, 3]));', '6\n');
+check('spread expression evaluated once per occurrence', 'let n = 0; fn src() { n += 1; return [1, 2]; } print([...src(), ...src()], n);', '[1, 2, 1, 2] 2\n');
+check('destructuring still works after spread support', 'let [a, b] = [1, 2]; let {x} = {x: 5}; print(a, b, x);', '1 2 5\n');
+checkError('list spread of a number is rejected', 'print([...1]);', 'spread expects a list or string');
+checkError('map spread of a number is rejected', 'print({...1});', 'map spread expects a map');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

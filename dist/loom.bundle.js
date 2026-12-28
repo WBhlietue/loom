@@ -76,6 +76,7 @@ const OP = Object.freeze({
   ADD_GLOBAL_IMM: 66,
   SUB_GLOBAL_IMM: 67,
   IN: 68,
+  MAP_SPREAD: 69,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -1293,7 +1294,12 @@ class Parser {
     const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
-        elements.push(this.parseExpression());
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          elements.push({ type: 'Spread', argument, line: argument.line });
+        } else {
+          elements.push(this.parseExpression());
+        }
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
           continue;
@@ -1310,6 +1316,15 @@ class Parser {
     const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          pairs.push({ spread: true, argument, line: argument.line });
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
         const keyTok = this.peek();
         let key;
         if (keyTok.type === 'string') {
@@ -3723,17 +3738,50 @@ function compileExpr(c, node) {
       else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
       return;
     }
-    case 'ListLit':
-      for (const el of node.elements) compileExpr(c, el);
-      c.emit(OP.MAKE_LIST, node.line, node.elements.length);
-      return;
-    case 'MapLit':
-      for (const pair of node.pairs) {
-        compileExpr(c, pair.key);
-        compileExpr(c, pair.value);
+    case 'ListLit': {
+      const hasSpread = node.elements.some((el) => el.type === 'Spread');
+      if (!hasSpread) {
+        for (const el of node.elements) compileExpr(c, el);
+        c.emit(OP.MAKE_LIST, node.line, node.elements.length);
+        return;
       }
-      c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+      c.emit(OP.MAKE_LIST, node.line, 0);
+      for (const el of node.elements) {
+        if (el.type === 'Spread') {
+          compileExpr(c, el.argument);
+          c.emit(OP.LIST_SPREAD, el.line);
+        } else {
+          compileExpr(c, el);
+          c.emit(OP.LIST_APPEND, node.line);
+        }
+      }
       return;
+    }
+    case 'MapLit': {
+      const hasSpread = node.pairs.some((pair) => pair.spread === true);
+      if (!hasSpread) {
+        for (const pair of node.pairs) {
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+        }
+        c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+        return;
+      }
+      c.emit(OP.MAKE_MAP, node.line, 0);
+      for (const pair of node.pairs) {
+        if (pair.spread) {
+          compileExpr(c, pair.argument);
+          c.emit(OP.MAP_SPREAD, pair.line);
+        } else {
+          c.emit(OP.DUP, node.line);
+          compileExpr(c, pair.key);
+          compileExpr(c, pair.value);
+          c.emit(OP.INDEX_SET, node.line);
+          c.emit(OP.POP, node.line);
+        }
+      }
+      return;
+    }
     case 'Unary':
       compileExpr(c, node.operand);
       if (node.op === '-') c.emit(OP.NEG, node.line);
@@ -4688,6 +4736,18 @@ class VM {
           for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
           stack.length = start;
           stack.push(map);
+          break;
+        }
+
+        case OP.MAP_SPREAD: {
+          // `{...base, a: 1}`: merge the map on top of the stack into the map
+          // below it; later entries win.
+          const source = stack.pop();
+          const target = stack[stack.length - 1];
+          if (!(source instanceof Map)) {
+            this.fail(`map spread expects a map, got ${typeName(source)}`);
+          }
+          for (const [key, value] of source) target.set(key, value);
           break;
         }
 

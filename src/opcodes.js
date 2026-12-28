@@ -71,6 +71,7 @@ export const OP = Object.freeze({
   ADD_GLOBAL_IMM: 66,
   SUB_GLOBAL_IMM: 67,
   IN: 68,
+  MAP_SPREAD: 69,
 });
 
 export const OP_NAMES = Object.fromEntries(

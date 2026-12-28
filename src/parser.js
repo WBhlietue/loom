@@ -861,7 +861,12 @@ class Parser {
     const elements = [];
     if (!this.at('op', ']')) {
       for (;;) {
-        elements.push(this.parseExpression());
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          elements.push({ type: 'Spread', argument, line: argument.line });
+        } else {
+          elements.push(this.parseExpression());
+        }
         if (this.match('op', ',')) {
           if (this.at('op', ']')) break;
           continue;
@@ -878,6 +883,15 @@ class Parser {
     const pairs = [];
     if (!this.at('op', '}')) {
       for (;;) {
+        if (this.match('op', '...')) {
+          const argument = this.parseExpression();
+          pairs.push({ spread: true, argument, line: argument.line });
+          if (this.match('op', ',')) {
+            if (this.at('op', '}')) break;
+            continue;
+          }
+          break;
+        }
         const keyTok = this.peek();
         let key;
         if (keyTok.type === 'string') {
