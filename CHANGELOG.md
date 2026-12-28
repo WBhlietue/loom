@@ -14,6 +14,15 @@ version.
   prints the maze as ASCII with the 56-step shortest path marked by dots.
   Example count is now 26; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.5.0: stats (876 tests, ~189
+  assertions, 26 examples), `maze` added to the example chips and manual
+  table, a new landing-page snippet for `split`/`contains`, manual stdlib
+  paragraph updated, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (145 files / ~18,880 lines / 135
+  commits).
+
 ## 2.4.0 — 2026-12-29
 
 ### Changed (stdlib)
