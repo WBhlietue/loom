@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.27.0 — 2026-12-29
+
+### Changed (testing)
+
+- The fuzzer's random-program generator (kind 22) now emits `switch`
+  statements with multi-value labels, a `when` guard, optional fallthrough
+  (the first case sometimes omits `break`) and a `default`, so the new
+  `switch`/guard code paths are fuzzed together with everything else.
+  Verified clean: 1,500 iterations on seed 12345 and 3,000 iterations each on
+  seeds 777 and 4242 (0 internal errors, 0 mismatches).
+- No test/docs count changes (generator only).
+
 ## 2.26.0 — 2026-12-29
 
 ### Added

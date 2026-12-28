@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.26.0** ｜ 985 条核心测试 + 43 条模块测试 + 57 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.27.0** ｜ 985 条核心测试 + 43 条模块测试 + 57 条 CLI 测试 + 27 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -155,6 +155,7 @@
 | 2.24.0 | 内置 `argv()`：`loom run file.loom a b` 的额外参数（副本、默认为 `[]`） | 内置 112 → 113；CLI 49 → 51 |
 | 2.25.0 | 新命令 `loom check <files...>`（只编译不运行）；缺文件改为干净报错（不再抛 Node 栈） | CLI 51 → 57 |
 | 2.26.0 | `switch` 的 `case 值 when 条件` 守卫（只在相等成立后求值，假则继续下一个标签） | +7 → 985 |
+| 2.27.0 | 模糊测试器新增 `switch` 生成（多值标签、`when` 守卫、可选贯穿、`default`） | 测试数不变 |
 
 ---
 

@@ -117,7 +117,7 @@ function genProgram(r) {
   const stmtCount = 3 + int(r, 8);
 
   for (let i = 0; i < stmtCount; i++) {
-    const kind = int(r, 23);
+    const kind = int(r, 24);
 
     if (kind < 3 || (vars.length === 0 && fns.length === 0)) {
       const name = newName();
@@ -226,6 +226,14 @@ function genProgram(r) {
       const fn = `dt${i}`;
       lines.push(`fn ${fn}() { defer print("cleanup${i}"); throw ${genExpr(r, vars, 0)}; }`);
       lines.push(`try { ${fn}(); } catch (e) { print("caught${i} " + str(e)); }`);
+    } else if (kind === 22) {
+      // switch with multi-value labels, a guard, fallthrough and a default
+      lines.push(`switch (${genExpr(r, vars, 1)}) {`);
+      const breakFirst = r() < 0.5 ? ' break;' : '';
+      lines.push(`  case ${genExpr(r, vars, 0)}: print("s${i}");${breakFirst}`);
+      lines.push(`  case ${genExpr(r, vars, 0)}, ${genExpr(r, vars, 0)} when ${genExpr(r, vars, 0)}: print("g${i}"); break;`);
+      lines.push(`  default: print("d${i}");`);
+      lines.push(`}`);
     } else if (fns.length === 0 && r() < 0.5) {
       const fname = `f${i}`;
       const body = genExpr(r, ['a', 'b'], 2);
