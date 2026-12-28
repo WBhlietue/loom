@@ -1,0 +1,57 @@
+// Base64 encoding/decoding with plain Loom: bit/division arithmetic, ord/chr,
+// string indexing and a round-trip check.
+//
+// Only ASCII text is demonstrated here (each character is one byte).
+
+let B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+fn base64Encode(text) {
+  let out = "";
+  let i = 0;
+  while (i < len(text)) {
+    let b0 = ord(text[i]);
+    let b1 = i + 1 < len(text) ? ord(text[i + 1]) : nil;
+    let b2 = i + 2 < len(text) ? ord(text[i + 2]) : nil;
+    let n = b0 * 65536 + (b1 == nil ? 0 : b1) * 256 + (b2 == nil ? 0 : b2);
+    out += B64[floor(n / 262144) % 64];
+    out += B64[floor(n / 4096) % 64];
+    if (b1 == nil) {
+      out += "==";
+    } else if (b2 == nil) {
+      out += B64[floor(n / 64) % 64];
+      out += "=";
+    } else {
+      out += B64[floor(n / 64) % 64];
+      out += B64[n % 64];
+    }
+    i += 3;
+  }
+  return out;
+}
+
+fn base64Decode(text) {
+  let out = "";
+  let i = 0;
+  while (i < len(text)) {
+    let c0 = indexOf(B64, text[i]);
+    let c1 = indexOf(B64, text[i + 1]);
+    let c2 = text[i + 2] == "=" ? nil : indexOf(B64, text[i + 2]);
+    let c3 = text[i + 3] == "=" ? nil : indexOf(B64, text[i + 3]);
+    let n = c0 * 262144 + c1 * 4096 + (c2 == nil ? 0 : c2) * 64 + (c3 == nil ? 0 : c3);
+    out += chr(floor(n / 65536) % 256);
+    if (c2 != nil) out += chr(floor(n / 256) % 256);
+    if (c3 != nil) out += chr(n % 256);
+    i += 4;
+  }
+  return out;
+}
+
+let samples = ["", "Loom", "Hello, Loom!", "abc", "ab", "a"];
+for (s in samples) {
+  let encoded = base64Encode(s);
+  let decoded = base64Decode(encoded);
+  print(str(s) + " -> " + encoded + " -> " + decoded + " " + str(decoded == s));
+}
+
+print("---");
+print(base64Encode("The quick brown fox jumps over the lazy dog"));

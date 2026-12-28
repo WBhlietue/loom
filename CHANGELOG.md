@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.97.0 — 2026-12-29
+
+### Added
+
+- `examples/base64.loom`: Base64 encode/decode written in Loom (`ord`/`chr`,
+  division/modulo bit extraction, `=` padding, string indexing, `indexOf`),
+  with a round-trip check over 6 samples plus a long sentence. All encoded
+  values were cross-checked against Node's `Buffer.from(s).toString('base64')`
+  and match. Example count is now 24; golden output added.
+
 ## 1.96.0 — 2026-12-29
 
 ### Added
