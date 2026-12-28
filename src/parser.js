@@ -290,10 +290,6 @@ class Parser {
       if (this.at('eof')) this.error("expected '}' but found end of input");
       const isStatic = this.match('keyword', 'static') !== null;
       let kind = 'method';
-      if (isStatic && (this.at('ident', 'get') || this.at('ident', 'set'))) {
-        const next = this.peek(1);
-        if (next.type === 'ident') this.error('static accessors are not supported', this.peek());
-      }
       if (this.at('ident', 'get') || this.at('ident', 'set')) {
         const next = this.peek(1);
         if (next.type === 'ident') kind = this.advance().value;

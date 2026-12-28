@@ -722,10 +722,6 @@ class Parser {
       if (this.at('eof')) this.error("expected '}' but found end of input");
       const isStatic = this.match('keyword', 'static') !== null;
       let kind = 'method';
-      if (isStatic && (this.at('ident', 'get') || this.at('ident', 'set'))) {
-        const next = this.peek(1);
-        if (next.type === 'ident') this.error('static accessors are not supported', this.peek());
-      }
       if (this.at('ident', 'get') || this.at('ident', 'set')) {
         const next = this.peek(1);
         if (next.type === 'ident') kind = this.advance().value;
@@ -1356,13 +1352,15 @@ class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 class LoomClass {
-  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
     this.superclass = superclass;
     this.getters = getters || new Map();
     this.setters = setters || new Map();
+    this.staticGetters = staticGetters || new Map();
+    this.staticSetters = staticSetters || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
@@ -3071,7 +3069,7 @@ function compileClass(c, stmt) {
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
   for (const method of stmt.methods) {
-    if (!method.isStatic) continue;
+    if (!method.isStatic || method.kind !== 'method') continue;
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
@@ -3081,8 +3079,34 @@ function compileClass(c, stmt) {
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
-  const staticCount = stmt.methods.filter((m) => m.isStatic).length;
+  const staticCount = stmt.methods.filter((m) => m.isStatic && m.kind === 'method').length;
   c.emit(OP.MAKE_MAP, stmt.line, staticCount);
+
+  const staticGetters = stmt.methods.filter((m) => m.isStatic && m.kind === 'get');
+  for (const method of staticGetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.static get ${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticGetters.length);
+
+  const staticSetters = stmt.methods.filter((m) => m.isStatic && m.kind === 'set');
+  for (const method of staticSetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.static set ${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
 
@@ -4568,6 +4592,8 @@ class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const staticSetters = stack.pop();
+          const staticGetters = stack.pop();
           const statics = stack.pop();
           const setters = stack.pop();
           const getters = stack.pop();
@@ -4576,7 +4602,7 @@ class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters));
           break;
         }
 
@@ -5035,6 +5061,10 @@ class VM {
     if (haystack instanceof LoomInstance) {
       return haystack.fields.has(needle) || this.findGetter(haystack.cls, needle) !== null || this.findSetter(haystack.cls, needle) !== null;
     }
+    if (haystack instanceof LoomClass) {
+      if (needle === 'name') return true;
+      return this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
+    }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
       return false;
@@ -5095,6 +5125,25 @@ class VM {
     return null;
   }
 
+  // Static accessor lookup (walking the superclass chain).
+  findStaticGetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticGetters.has(name)) return current.staticGetters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
+  findStaticSetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticSetters.has(name)) return current.staticSetters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   getProp(object, name) {
     if (object instanceof LoomInstance) {
       const getter = this.findGetter(object.cls, name);
@@ -5111,8 +5160,11 @@ class VM {
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
-      // Static methods are looked up first (walking the superclass chain), then
-      // instance methods are exposed raw for `super`-style resolution.
+      // Static getters run on every read; then static methods (walking the
+      // superclass chain), then instance methods are exposed raw for
+      // `super`-style resolution.
+      const staticGetter = this.findStaticGetter(object, name);
+      if (staticGetter) return this.callValue(staticGetter, []);
       const staticMethod = this.findStatic(object, name);
       if (staticMethod) return staticMethod;
       const method = this.findMethod(object, name);
@@ -5153,6 +5205,14 @@ class VM {
       object.fields.set(name, value);
       object.methodCache.delete(name);
       return;
+    }
+    if (object instanceof LoomClass) {
+      const setter = this.findStaticSetter(object, name);
+      if (setter) {
+        this.callValue(setter, [value]);
+        return;
+      }
+      this.fail(`cannot set property '${name}' on class ${object.name}`);
     }
     this.fail(`cannot set property '${name}' on ${typeName(object)}`);
   }

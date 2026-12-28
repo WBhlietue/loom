@@ -913,7 +913,14 @@ check('getter this inside closure', 'class P { init(v) { this._v = v; } get gett
 checkError('getter-only property cannot be set', 'class P { get x() { return 1; } } let p = P(); p.x = 2;', 'getter but no setter');
 checkError('getter with parameters is rejected', 'class P { get x(a) { return 1; } }', 'getter must have no parameters');
 checkError('setter with two parameters is rejected', 'class P { set x(a, b) { } }', 'setter must have exactly one parameter');
-checkError('static accessors are rejected', 'class P { static get x() { return 1; } }', 'static accessors are not supported');
+check('static getter', 'class C { static get version() { return 3; } } print(C.version);', '3\n');
+check('static getter and setter via closure', 'let store = 0; class C { static get n() { return store; } static set n(v) { store = v * 2; } } C.n = 4; print(C.n, store);', '8 8\n');
+check('static getter inherited', 'class A { static get v() { return 1; } } class B extends A { } print(B.v);', '1\n');
+check('static setter inherited', 'let s = 0; class A { static set v(x) { s = x + 1; } static get v() { return s; } } class B extends A { } B.v = 5; print(B.v);', '6\n');
+check('static accessor visible to in', 'class C { static get v() { return 1; } } print("v" in C, "w" in C);', 'true false\n');
+check('static getter wins over static method of same name', 'class C { static get v() { return 1; } static v() { return 2; } } print(C.v);', '1\n');
+checkError('setting unknown class property still fails', 'class C { } C.x = 1;', 'cannot set property');
+checkError('static getter with parameters is rejected', 'class C { static get x(a) { return 1; } }', 'getter must have no parameters');
 
 // -------------------------------------------------------------- summary
 

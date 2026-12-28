@@ -105,7 +105,7 @@ class Chunk {
 
 实例还带一个 `methodCache`（`Map<名字, BoundMethod>`）：第一次取 `obj.m` 时沿父类链查到方法闭包并生成绑定方法，之后直接复用同一个对象。因此 `a.m == a.m` 为真，反复调用方法不再每轮分配绑定对象。用 `setProp`/`INDEX_SET` 写入同名字段时会删除对应缓存项，字段优先于方法的规则不变（字段一旦存在就遮蔽方法，`del` 掉字段后方法重新可见）。绑定方法缓存的收益在方法密集的单对象循环里比较明显；`benchmarks/methods.loom` 的 best-of-5 从 ~291 ms 降到 ~284 ms（同一台机器噪声约 ±10%，所以这个数字只作参考）。
 
-访问器：类还保存 `getters` 与 `setters` 两个映射（同样沿父类链查找）。`GET_PROP` 遇到实例时先查 getter 并 `callValue(getter, [实例])`（不缓存结果，每次读取都重新计算），没有 getter 才看字段与方法；`SET_PROP` 先查 setter 并 `callValue(setter, [实例, 值])`，只有 getter 没有 setter 时报错，否则写字段。`MAKE_CLASS` 现在从栈上依次弹出静态方法表、setter 表、getter 表、实例方法表和父类。`in` 在实例上也会检查访问器名，但 `keys`/`len` 仍只统计字段。
+访问器：类还保存 `getters`/`setters`（实例）与 `staticGetters`/`staticSetters`（静态）四个映射（同样沿父类链查找）。`GET_PROP` 遇到实例时先查 getter 并 `callValue(getter, [实例])`（不缓存结果，每次读取都重新计算），没有 getter 才看字段与方法；`SET_PROP` 先查 setter 并 `callValue(setter, [实例, 值])`，只有 getter 没有 setter 时报错，否则写字段。类值上的 `GET_PROP` 先看 `staticGetters`（`callValue(getter, [])`），再看静态方法，最后才是实例方法（供 `super` 使用）；`SET_PROP` 在类上只接受静态 setter，否则报错。`MAKE_CLASS` 现在从栈上依次弹出静态 setter 表、静态 getter 表、静态方法表、setter 表、getter 表、实例方法表和父类。`in` 在实例上检查字段与访问器，在类上检查名字、静态访问器与静态方法；但 `keys`/`len` 仍只统计字段。
 
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 

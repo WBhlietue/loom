@@ -493,11 +493,12 @@ print(Vec.zero().x);       // 0
 ### 访问器（getter / setter）
 
 - 类体里可以写 `get 名字() { ... }` 和 `set 名字(值) { ... }`。读取 `obj.名字` 时调用 getter（`this` 绑定到该实例），写入 `obj.名字 = v` 时调用 setter。
-- getter 必须没有参数，setter 必须恰好一个参数；`static get`/`static set` 暂不支持（编译期报错）。
-- 每次读取都会重新计算，不缓存；getter/setter 会沿继承链查找，子类同名访问器遮蔽父类的。
-- 只有 getter 没有 setter 时写入会报错（`... has a getter but no setter`）；有 setter 时赋值表达式的值仍然是右侧的值（setter 的返回值被忽略）。
-- `in` 也能看到访问器（`"x" in obj` 为真），但 `keys(obj)`/`len(obj)` 仍然只统计字段。
-- getter/setter 的方法体里可以使用方法、`this` 和闭包捕获的 `this`。
+- 前面加 `static` 就是静态访问器：`static get`/`static set` 放在类上，通过 `类名.名字` 读写；静态访问器没有 `this`（和静态方法一样，可以捕获定义处的局部变量）；写入 `类名.名字 = v` 时调用静态 setter，没有静态 setter 的类属性写入仍然报错。
+- getter 必须没有参数，setter 必须恰好一个参数；实例与静态访问器都沿继承链查找，子类同名访问器遮蔽父类的。
+- 每次读取都会重新计算，不缓存。
+- 只有 getter 没有 setter 时写入会报错（实例上是 `... has a getter but no setter`）；有 setter 时赋值表达式的值仍然是右侧的值（setter 的返回值被忽略）。
+- `in` 也能看到访问器（`"x" in obj`、`"v" in ClassName` 为真），但 `keys(obj)`/`len(obj)` 仍然只统计字段。
+- 访问器的方法体里可以使用方法、`this`（实例访问器）和闭包捕获的 `this`。
 
 ```loom
 class Temperature {
@@ -510,6 +511,14 @@ let t = Temperature(100);
 print(t.fahrenheit);      // 212
 t.celsius = 0;
 print(t.fahrenheit);      // 32
+
+let unit = "C";
+class Scale {
+  static get unit() { return unit; }
+  static set unit(v) { unit = v; }
+}
+Scale.unit = "F";
+print(Scale.unit);        // F
 ```
 
 ## 10. 模块
@@ -683,8 +692,8 @@ mapEntry   = IDENT (':' patternBinding | ('=' expr)?) ;
 fnDecl     = 'fn' IDENT params block ;
 classDecl  = 'class' IDENT ('extends' expr)? '{' methodDecl* '}' ;
 methodDecl = 'static'? IDENT params block
-           | 'get' IDENT '(' ')' block
-           | 'set' IDENT '(' IDENT ')' block ;
+           | 'static'? 'get' IDENT '(' ')' block
+           | 'static'? 'set' IDENT '(' IDENT ')' block ;
 importStmt = 'import' STRING 'as' IDENT ';'
            | 'import' '{' (IDENT ('as' IDENT)? (',' IDENT ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';' ;

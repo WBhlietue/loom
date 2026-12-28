@@ -584,6 +584,8 @@ export class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const staticSetters = stack.pop();
+          const staticGetters = stack.pop();
           const statics = stack.pop();
           const setters = stack.pop();
           const getters = stack.pop();
@@ -592,7 +594,7 @@ export class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters));
           break;
         }
 
@@ -1051,6 +1053,10 @@ export class VM {
     if (haystack instanceof LoomInstance) {
       return haystack.fields.has(needle) || this.findGetter(haystack.cls, needle) !== null || this.findSetter(haystack.cls, needle) !== null;
     }
+    if (haystack instanceof LoomClass) {
+      if (needle === 'name') return true;
+      return this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
+    }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
       return false;
@@ -1111,6 +1117,25 @@ export class VM {
     return null;
   }
 
+  // Static accessor lookup (walking the superclass chain).
+  findStaticGetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticGetters.has(name)) return current.staticGetters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
+  findStaticSetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticSetters.has(name)) return current.staticSetters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   getProp(object, name) {
     if (object instanceof LoomInstance) {
       const getter = this.findGetter(object.cls, name);
@@ -1127,8 +1152,11 @@ export class VM {
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
-      // Static methods are looked up first (walking the superclass chain), then
-      // instance methods are exposed raw for `super`-style resolution.
+      // Static getters run on every read; then static methods (walking the
+      // superclass chain), then instance methods are exposed raw for
+      // `super`-style resolution.
+      const staticGetter = this.findStaticGetter(object, name);
+      if (staticGetter) return this.callValue(staticGetter, []);
       const staticMethod = this.findStatic(object, name);
       if (staticMethod) return staticMethod;
       const method = this.findMethod(object, name);
@@ -1169,6 +1197,14 @@ export class VM {
       object.fields.set(name, value);
       object.methodCache.delete(name);
       return;
+    }
+    if (object instanceof LoomClass) {
+      const setter = this.findStaticSetter(object, name);
+      if (setter) {
+        this.callValue(setter, [value]);
+        return;
+      }
+      this.fail(`cannot set property '${name}' on class ${object.name}`);
     }
     this.fail(`cannot set property '${name}' on ${typeName(object)}`);
   }

@@ -4,6 +4,31 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.60.0 — 2026-12-28
+
+### Added
+
+- **Static accessors**: `static get name() { ... }` and
+  `static set name(v) { ... }` in classes. They live on the class, are looked
+  up along the superclass chain, have no `this` (like static methods they can
+  capture enclosing locals), and are reached through `ClassName.name`.
+  - `GET_PROP` on a class checks static getters before static methods;
+    `SET_PROP` on a class accepts a static setter and otherwise keeps failing
+    with `cannot set property ... on class ...`.
+  - `in` now works on classes: `"v" in C` checks `name`, static accessors and
+    static methods.
+  - `LoomClass` gained `staticGetters`/`staticSetters`; `MAKE_CLASS` now pops
+    seven values (static setters, static getters, static methods, setters,
+    getters, instance methods, superclass).
+- 8 new core tests replacing the old "static accessors are rejected" check
+  (now 520 tests) and 1 new self-test assertion.
+
+### Changed
+
+- Parser: `static get`/`static set` are accepted; getter/setter parameter
+  checks apply to static accessors too.
+- Docs: accessor section, grammar, internals note.
+
 ## 1.59.0 — 2026-12-28
 
 ### Added

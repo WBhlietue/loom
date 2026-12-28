@@ -176,3 +176,16 @@ box.value = 10;
 assert(box.value == 11, "setter");
 assert("value" in box, "getter visible to in");
 
+let unit = "C";
+class Scale {
+  static get unit() {
+    return unit;
+  }
+
+  static set unit(v) {
+    unit = v;
+  }
+}
+Scale.unit = "F";
+assert(Scale.unit == "F", "static accessor");
+

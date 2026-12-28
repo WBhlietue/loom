@@ -650,7 +650,7 @@ function compileClass(c, stmt) {
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
   for (const method of stmt.methods) {
-    if (!method.isStatic) continue;
+    if (!method.isStatic || method.kind !== 'method') continue;
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
@@ -660,8 +660,34 @@ function compileClass(c, stmt) {
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
-  const staticCount = stmt.methods.filter((m) => m.isStatic).length;
+  const staticCount = stmt.methods.filter((m) => m.isStatic && m.kind === 'method').length;
   c.emit(OP.MAKE_MAP, stmt.line, staticCount);
+
+  const staticGetters = stmt.methods.filter((m) => m.isStatic && m.kind === 'get');
+  for (const method of staticGetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.static get ${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticGetters.length);
+
+  const staticSetters = stmt.methods.filter((m) => m.isStatic && m.kind === 'set');
+  for (const method of staticSetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.static set ${method.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(stmt.name));
 
