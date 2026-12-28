@@ -1229,12 +1229,26 @@ function compileSwitch(c, stmt) {
 
   const testJumps = [];
   for (let i = 0; i < stmt.cases.length; i++) {
+    const guard = stmt.cases[i].guard;
     for (const test of stmt.cases[i].tests) {
       c.emit(OP.GET_LOCAL, stmt.line, discSlot);
       compileExpr(c, test);
       c.emit(OP.EQ, stmt.line);
-      const jump = c.emit(OP.JUMP_IF_TRUE, stmt.line, 0);
-      testJumps.push({ jump, caseIndex: i });
+      if (guard) {
+        // `case v when cond:`: the guard is only evaluated after the
+        // discriminant equals `v`; a false guard continues with the next test.
+        const skipGuard = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+        compileExpr(c, guard);
+        const guardFailed = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+        const jump = c.emit(OP.JUMP, stmt.line, 0);
+        testJumps.push({ jump, caseIndex: i });
+        const nextTest = c.chunk.code.length;
+        c.chunk.code[skipGuard].a = nextTest;
+        c.chunk.code[guardFailed].a = nextTest;
+      } else {
+        const jump = c.emit(OP.JUMP_IF_TRUE, stmt.line, 0);
+        testJumps.push({ jump, caseIndex: i });
+      }
     }
   }
   const fallbackJump = c.emit(OP.JUMP, stmt.line, 0);

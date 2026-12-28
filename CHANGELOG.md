@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.26.0 — 2026-12-29
+
+### Added
+
+- **`case` guards in `switch`**: `case 值 when 条件:` matches only when the
+  discriminant equals the label **and** the guard is truthy; the guard is
+  evaluated only after the equality holds (so it has no side effects when the
+  value differs) and a false guard continues with the next label. Works with
+  multi-value labels (`case 1, 2 when c:`), sees outer variables, and
+  `default` has no guard.
+  - Implementation: `parseSwitch` records `cases[i].guard`; `compileSwitch`
+    emits `EQ; JUMP_IF_FALSE skipGuard; guard; JUMP_IF_FALSE nextTest; JUMP body`.
+- 7 new core tests (now 985) and 1 new self-test assertion.
+- Docs: switch section, grammar (`switchItem`), internals note.
+
 ## 2.25.0 — 2026-12-29
 
 ### Added

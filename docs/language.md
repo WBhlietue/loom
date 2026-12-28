@@ -330,6 +330,7 @@ print(out);                        // [[0, 0], [1, 0], [2, 0]]
 - `break` 只跳出 `switch`（或循环）；`continue` 总是针对外层的循环，在 `switch` 里直接写 `continue` 而外层没有循环是编译错误。
 - 每个 `case` 的语句有自己的块级作用域。
 - `switch` 的判别式、`case` 标签可以是任意表达式（不要求是常量）。
+- **`case` 守卫**：`case 值 when 条件:` —— 只有当判别式与某个 `case` 值相等**并且**守卫表达式为真时才匹配；守卫只在相等成立之后才求值（不相等时不会求值，也不会有副作用），守卫为假则继续比较下一个标签。守卫可以跟多值 `case 1, 2 when 条件:` 一起用，也可以引用外层变量；`default` 不带守卫。
 
 ## 6. 函数与闭包
 
@@ -892,7 +893,7 @@ body       = block | statement ;
 whileStmt  = 'while' '(' expr ')' body ;
 doStmt     = 'do' body 'while' '(' expr ')' ';' ;
 switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
-switchItem = 'case' expr (',' expr)* ':' statement* | 'default' ':' statement* ;
+switchItem = 'case' expr (',' expr)* ('when' expr)? ':' statement* | 'default' ':' statement* ;
 forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
            | 'for' '(' pattern 'in' expr ')' body
            | 'for' '(' ('let' | 'const') pattern (',' IDENT)? 'in' expr ')' body

@@ -251,3 +251,10 @@ seedRandom(42);
 assert(random() == r1, "seeded random repeats");
 
 assert(log2(8) == 3 and log10(100) == 2 and hypot(3, 4) == 5, "math helpers");
+
+let guardHit = "";
+switch (7) {
+  case 7 when 7 > 6: guardHit = "yes"; break;
+  default: guardHit = "no";
+}
+assert(guardHit == "yes", "switch guard");

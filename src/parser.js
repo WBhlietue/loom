@@ -655,12 +655,18 @@ class Parser {
       if (this.at('eof')) this.error("expected '}' but found end of input");
 
       if (this.match('keyword', 'case')) {
-        // `case a, b, c:` is sugar for several case labels sharing one body.
+        // `case a, b, c:` is sugar for several case labels sharing one body;
+        // an optional `when <expr>` guard must also be truthy for the match.
         const tests = [this.parseExpression()];
         while (this.match('op', ',')) tests.push(this.parseExpression());
+        let guard = null;
+        if (this.at('ident', 'when')) {
+          this.advance();
+          guard = this.parseExpression();
+        }
         this.expect('op', ':', "':'");
-        if (current === null || current.body.length > 0 || current.isDefault) {
-          current = { tests: [], body: [], isDefault: false };
+        if (current === null || current.body.length > 0 || current.isDefault || current.guard || guard) {
+          current = { tests: [], body: [], isDefault: false, guard };
           cases.push(current);
         }
         for (const test of tests) current.tests.push(test);
@@ -671,7 +677,7 @@ class Parser {
         if (sawDefault) this.error('duplicate default clause in switch');
         sawDefault = true;
         this.expect('op', ':', "':'");
-        current = { tests: [], body: [], isDefault: true };
+        current = { tests: [], body: [], isDefault: true, guard: null };
         cases.push(current);
         continue;
       }

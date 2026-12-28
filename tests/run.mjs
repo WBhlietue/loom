@@ -1522,6 +1522,16 @@ checkError('asin expects a number', 'asin();', "expects 1 argument(s) but got 0"
 check('tan and atan2', 'print(toFixed(tan(0), 4), toFixed(atan2(1, 1), 4));', '0.0000 0.7854\n');
 check('clock returns elapsed seconds', 'let a = clock(); let b = clock(); print(b >= a and a >= 0);', 'true\n');
 
+// ------------------------------------------- switch guards (2.26)
+
+check('switch guard true matches', 'let x = 2; switch (x) { case 1 when false: print("a"); break; case 2 when true: print("b"); break; default: print("d"); }', 'b\n');
+check('switch guard false falls through to default', 'switch (2) { case 2 when false: print("a"); break; default: print("d"); }', 'd\n');
+check('switch guard sees outer variables', 'let n = 5; switch (3) { case 3 when n > 4: print("big"); break; case 3 when n < 4: print("small"); break; }', 'big\n');
+check('switch guard with several labels', 'switch (2) { case 1, 2 when 1 == 2: print("no"); break; case 1, 2 when 2 == 2: print("yes"); break; }', 'yes\n');
+check('switch guard is not evaluated when the value differs', 'let hits = 0; fn g() { hits += 1; return true; } switch (9) { case 1 when g(): print("x"); break; default: print("d"); } print(hits);', 'd\n0\n');
+check('switch without a guard still matches', 'switch (1) { case 1: print("plain"); break; }', 'plain\n');
+check('switch guard false continues to the next label', 'switch (3) { case 3 when false: print("no"); break; case 3: print("second"); break; }', 'second\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

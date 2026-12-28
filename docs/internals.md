@@ -243,6 +243,7 @@ class Chunk {
 - 数学内置函数直接包 `Math.*`（`log`/`exp`/`log2`/`log10`/`asin`/`acos`/`atan`）；`hypot` 是变参：逐项平方求和再开方，至少需要一个参数。
 - 脚本参数：VM 选项 `argv`（字符串数组）支撑 `argv()`，每次返回 `.slice()` 副本；CLI 把 `loom run file.loom` 之后的参数原样传入（隐式文件形式 `loom file.loom a b` 同样），`loom test` 的文件运行器传空数组，其他宿主默认为 `[]`。
 - `loom check <files...>`：对每个文件只做 `compileSource`（带 `basePath`，因此相对导入的路径解析与运行一致），成功打印 `ok   <file>`；语法错误交给 `formatError`；读文件失败报 `loom: no such file '<file>'`（`run`/`disasm` 也改为同样的干净报错，不再抛 Node 栈）。
+- `case ... when 守卫`：`parseSwitch` 在标签列表后检查 `when` 并解析守卫表达式，存进 `cases[i].guard`（带守卫的 `case` 不与前面的空体 `case` 合并）；`compileSwitch` 对每个标签发 `GET_LOCAL 判别式; 标签; EQ; JUMP_IF_FALSE 跳过守卫; 守卫; JUMP_IF_FALSE 下一个标签; JUMP 进入分支`，两条失败跳转都指向下一个标签的起点，所以守卫只在相等之后求值。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
 - `exit`：内置函数抛出 `LoomExit`（`values.js` 里的普通 JS 错误，带 `code`）。`runLoop` 只对 `LoomThrown`/`LoomRuntimeError` 做展开，所以 `LoomExit` 会直接穿过 `try/catch`、`finally` 与 `defer` 到达宿主；CLI 捕获它并设置 `process.exitCode`，`loom test` 把 `exit(0)` 当作通过、非 0 当作失败。
