@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.39.0** ｜ 433 条核心测试 + 18 条模块测试 + 15 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.40.0** ｜ 433 条核心测试 + 18 条模块测试 + 16 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -10,7 +10,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**87 个工程文件、约 11,980 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**69 条字节码指令**、**74 个内置函数**、**36 个 `.loom` 源文件**、**4,600+ 行核心实现**。
+最终的量化规模：**87 个工程文件、约 11,980 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**69 条字节码指令**、**74 个内置函数**、**37 个 `.loom` 源文件**、**4,600+ 行核心实现**。
 
 ---
 
@@ -66,6 +66,7 @@
 | 1.37.0 | VM 数字运算快速路径 + 窥孔优化器融合增量赋值（`ADD/SUB_*_IMM`，4 条新指令） | +8 → 414 |
 | 1.38.0 | 空值合并 `??`（只把 `nil` 当缺失，短路，优先级在 `? :` 与 `or` 之间） | +10 → 424 |
 | 1.39.0 | 成员测试 `in`（映射键/实例字段/列表结构相等/字符串子串；`IN` 指令） | +9 → 433 |
+| 1.40.0 | `examples/nbody.loom`：N 体模拟（辛欧拉积分）输出 SVG 轨迹（`artifacts/nbody.svg`） | 示例 15 → 16 |
 
 ---
 
@@ -100,7 +101,7 @@
 | `tools/fuzz.mjs` | 四路：随机程序执行、随机 token 汤喂编译器、随机算术表达式对比 JS 参考实现、随机集合内建流水线对比 JS 参考实现；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tests/run.mjs` | 433 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
-| `tests/examples.mjs` | 15 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
+| `tests/examples.mjs` | 16 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 18 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、约 135 个 `assert(...)`，覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
@@ -113,7 +114,7 @@
 ```
 Loom test suite: 433 passed, 0 failed
 Loom modules:    9 passed, 0 failed
-Loom examples:  15 passed, 0 failed
+Loom examples:  16 passed, 0 failed
 Loom playground: 11/11 embedded examples ran successfully
 
 Fuzz report (seed 12345, 2000 iterations)
@@ -211,7 +212,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 命令行 `bin/` | 1 个文件，约 225 行 |
 | 基准 `benchmarks/` | 4 个文件，约 65 行 |
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 87 个文件，约 11,980 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 69 / 74 / 36 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 69 / 74 / 37 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 114 KB |
 | git 提交 | 38 次（v1.0.0 → v1.34.0） |
 
@@ -230,4 +231,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. 结语
 
-从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 433 条测试、18 条模块测试、15 个黄金示例、11 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器的小语言；有 433 条测试、18 条模块测试、16 个黄金示例、11 个演练场示例、覆盖率工具、模糊测试器、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。

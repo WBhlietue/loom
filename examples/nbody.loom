@@ -1,0 +1,86 @@
+// N-body simulation of a sun with two planets. Initial velocities are chosen
+// for circular orbits (v = sqrt(G*M/r)); a symplectic Euler step integrates
+// positions and velocities. The result is drawn as SVG trails.
+
+let W = 720;
+let H = 480;
+let STEPS = 4000;
+let DT = 0.02;
+let G = 1;
+let SCALE = 3.2;
+let SAMPLE = 5;
+
+let bodies = [
+  {name: "sun", mass: 100, x: 0, y: 0, vx: 0, vy: 0, color: "#ffd166", radius: 9, trail: nil},
+  {name: "mercury", mass: 0.2, x: 30, y: 0, vx: 0, vy: 1.8257, color: "#4cc9f0", radius: 2.5, trail: []},
+  {name: "venus", mass: 0.5, x: 60, y: 0, vx: 0, vy: 1.291, color: "#f72585", radius: 3.5, trail: []},
+];
+
+fn acceleration(index) {
+  let body = bodies[index];
+  let ax = 0;
+  let ay = 0;
+  for (j, other in bodies) {
+    if (j == index) continue;
+    let dx = other.x - body.x;
+    let dy = other.y - body.y;
+    let dist2 = dx * dx + dy * dy;
+    if (dist2 < 4) dist2 = 4;
+    let dist = sqrt(dist2);
+    let pull = G * other.mass / (dist2 * dist);
+    ax += pull * dx;
+    ay += pull * dy;
+  }
+  return [ax, ay];
+}
+
+// Symplectic Euler: update all velocities from the current positions, then move.
+for (step in range(0, STEPS)) {
+  let accs = [];
+  for (i, b in bodies) push(accs, acceleration(i));
+  for (i, b in bodies) {
+    let a = accs[i];
+    b.vx += a[0] * DT;
+    b.vy += a[1] * DT;
+    b.x += b.vx * DT;
+    b.y += b.vy * DT;
+    if (b.trail != nil and step % SAMPLE == 0) push(b.trail, [b.x, b.y]);
+  }
+}
+
+fn sx(x) {
+  return toFixed(W / 2 + x * SCALE, 1);
+}
+
+fn sy(y) {
+  return toFixed(H / 2 + y * SCALE, 1);
+}
+
+let parts = [];
+push(parts, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + str(W) + "\" height=\"" + str(H) + "\" viewBox=\"0 0 " + str(W) + " " + str(H) + "\">");
+push(parts, "<rect width=\"" + str(W) + "\" height=\"" + str(H) + "\" fill=\"#0b1020\"/>");
+push(parts, "<g fill=\"none\" stroke-width=\"1\">");
+
+let points = 0;
+for (b in bodies) {
+  if (b.trail == nil) continue;
+  let pts = [];
+  for (p in b.trail) {
+    push(pts, sx(p[0]) + "," + sy(p[1]));
+    points += 1;
+  }
+  push(parts, "<polyline stroke=\"" + b.color + "\" stroke-opacity=\"0.7\" points=\"" + join(pts, " ") + "\"/>");
+}
+push(parts, "</g>");
+
+for (b in bodies) {
+  push(parts, "<circle cx=\"" + sx(b.x) + "\" cy=\"" + sy(b.y) + "\" r=\"" + str(b.radius) + "\" fill=\"" + b.color + "\"/>");
+}
+push(parts, "<text x=\"14\" y=\"26\" fill=\"#9aa4c7\" font-family=\"monospace\" font-size=\"13\">Loom N-body: 3 bodies, " + str(STEPS) + " steps</text>");
+push(parts, "</svg>");
+
+let svg = join(parts, "\n") + "\n";
+writeFile("artifacts/nbody.svg", svg);
+print("simulated 3 bodies for " + str(STEPS) + " steps");
+print("trail points: " + str(points));
+print("wrote artifacts/nbody.svg (" + str(len(svg)) + " chars)");

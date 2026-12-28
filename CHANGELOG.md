@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.40.0 — 2026-12-28
+
+### Added
+
+- `examples/nbody.loom`: N-body simulation (a sun with two planets) written in
+  Loom:
+  - circular-orbit initial velocities `v = sqrt(G*M/r)`, accelerating each
+    body from the others with softening, and symplectic Euler integration
+    (`DT = 0.02`, 4000 steps);
+  - the two planets record sampled trail points and the program writes an SVG
+    (`artifacts/nbody.svg`, ~19.8 KB) with a dark background, orbit trails and
+    the three bodies; stdout prints the body/step counts, trail point count and
+    file size;
+  - 800 sampled points per trail; coordinates stay inside the 720×480 canvas.
+- Example count is now 16; golden suite covers all 16.
+
+### Notes
+
+- First run of the example showed the sun itself drifting slightly (361.3,
+  241.8 instead of 360, 240): that is physically correct, planets pull the sun
+  too.
+
 ## 1.39.0 — 2026-12-28
 
 ### Added

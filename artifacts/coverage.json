@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 7247,
-    "executed": 6433,
-    "percent": 88.7677659721264
+    "total": 7840,
+    "executed": 7017,
+    "percent": 89.50255102040816
   },
   "results": [
     {
@@ -429,6 +429,34 @@
           "name": "renderMarkdown",
           "total": 307,
           "covered": 305
+        }
+      ]
+    },
+    {
+      "file": "examples\\nbody.loom",
+      "total": 593,
+      "executed": 584,
+      "percent": 98.4822934232715,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 456,
+          "covered": 456
+        },
+        {
+          "name": "acceleration",
+          "total": 113,
+          "covered": 108
+        },
+        {
+          "name": "sx",
+          "total": 12,
+          "covered": 10
+        },
+        {
+          "name": "sy",
+          "total": 12,
+          "covered": 10
         }
       ]
     },
