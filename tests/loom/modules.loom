@@ -3,6 +3,7 @@
 import { square, cube, MAX } from "../fixtures/shapes.loom";
 import "../fixtures/shapes.loom" as mathAlias;
 import { doubleSquare } from "../fixtures/reexport-named.loom";
+import Point from "../fixtures/default-class.loom";
 
 assert(square(4) == 16, "named import: square");
 assert(cube(3) == 27, "named import: cube");
@@ -13,3 +14,4 @@ assert(mathAlias.MAX == 100, "namespace import: const");
 assert(mathAlias.missing == nil, "namespace import: missing is nil");
 
 assert(doubleSquare(6) == 72, "export from another module");
+assert(Point(2, 3).sum() == 5, "default import");

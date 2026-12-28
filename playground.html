@@ -130,7 +130,7 @@
       <option value="classes">类与继承</option>
       <option value="templates">字符串插值</option>
       <option value="controlflow">switch / do-while / finally</option>
-      <option value="modern">现代语法：解构 / 默认参数 / 展开 / C 风格 for</option>
+      <option value="modern">现代语法：解构 / 展开 / ?? / ?. / 标签循环</option>
       <option value="inheritance">继承与静态工厂</option>
     </select>
     <button class="primary" id="run">▶ 运行</button>
@@ -446,6 +446,21 @@ for (let i = 1; i <= 10; i += 1) {
   total += i;
 }
 print("C 风格 for: " + total);
+
+let settings = {theme: nil};
+print("??: " + (settings?.theme ?? "default"));
+settings.theme ??= "dark";
+print("??=: " + settings?.theme);
+print("in: " + ("theme" in settings) + ", " + ("missing" in settings));
+
+let out = [];
+outer: for (let i = 0; i < 3; i += 1) {
+  for (let j = 0; j < 3; j += 1) {
+    if (j == 1) continue outer;
+    push(out, [i, j]);
+  }
+}
+print("label: " + str(out));
 
 class Counter {
   init(start = 0) { this.n = start; }

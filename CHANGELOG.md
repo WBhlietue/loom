@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.49.0 — 2026-12-28
+
+### Added
+
+- `examples/sudoku.loom`: 9×9 Sudoku solver using backtracking with row,
+  column and 3×3 box checks; prints the solved grid. Golden test covers it.
+- Playground "modern" example now also demonstrates `??`, `?.`, `??=`, `in`
+  and a labeled loop (`outer: for (...)` + `continue outer`).
+- Loom self-tests extended with `??=`, labeled continue and a default import;
+  ~149 assertions.
+- Example count is now 19.
+
 ## 1.48.0 — 2026-12-28
 
 ### Added

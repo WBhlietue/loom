@@ -164,3 +164,17 @@ try {
 }
 assert(caughtNoBinding, "optional catch binding");
 
+let box = {};
+box.value ??= 4;
+box.value ??= 5;
+assert(box.value == 4, "nullish assignment");
+let loopOut = [];
+outer: for (let i = 0; i < 3; i += 1) {
+  for (let j = 0; j < 3; j += 1) {
+    if (j == 1) continue outer;
+    push(loopOut, [i, j]);
+  }
+}
+assert(loopOut == [[0, 0], [1, 0], [2, 0]], "labeled continue");
+
+

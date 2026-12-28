@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 8328,
-    "executed": 7498,
-    "percent": 90.03362151777138
+    "total": 8698,
+    "executed": 7855,
+    "percent": 90.30811680846172
   },
   "results": [
     {
@@ -667,6 +667,39 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\sudoku.loom",
+      "total": 370,
+      "executed": 357,
+      "percent": 96.48648648648648,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 167,
+          "covered": 162
+        },
+        {
+          "name": "findEmpty",
+          "total": 38,
+          "covered": 36
+        },
+        {
+          "name": "possible",
+          "total": 89,
+          "covered": 87
+        },
+        {
+          "name": "solve",
+          "total": 71,
+          "covered": 69
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
         }
       ]
     },

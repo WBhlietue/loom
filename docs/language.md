@@ -723,3 +723,4 @@ fnExpr     = 'fn' params block ;
 | `examples/nbody.loom` | N 体模拟（太阳 + 两颗行星，辛欧拉积分），输出 SVG 轨迹到 `artifacts/nbody.svg` |
 | `examples/queens.loom` | N 皇后回溯求解（n=6 与 n=8，打印 8 皇后的第一个解棋盘） |
 | `examples/dijkstra.loom` | 加权图上的 Dijkstra 最短路径（映射 + 列表 + 优先选择） |
+| `examples/sudoku.loom` | 9×9 数独求解（回溯 + 行列宫检查） |
