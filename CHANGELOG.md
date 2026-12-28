@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.54.0 — 2026-12-28
+
+### Added
+
+- REPL command `.load <file>`: compiles and runs a file inside the current
+  REPL session (globals and functions persist, so they can be used on later
+  lines); missing files report `cannot load '<file>': ENOENT`; compile/runtime
+  errors are formatted like elsewhere. `.help` lists it.
+- 3 new CLI tests (now 22) for `.load` success, missing file and `.help`.
+- Fixture `tests/fixtures/cli-load.loom`.
+
 ## 1.53.0 — 2026-12-28
 
 ### Added

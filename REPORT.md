@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.53.0** ｜ 482 条核心测试 + 21 条模块测试 + 19 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.54.0** ｜ 482 条核心测试 + 21 条模块测试 + 22 条 CLI 测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -80,6 +80,7 @@
 | 1.51.0 | 命令行/REPL 端到端测试 `tests/cli.mjs`（15 条），接入 `npm test` 与 CI（10 步） | CLI +15 |
 | 1.52.0 | CLI 新增 `loom test [dir|files...]` 命令（默认 `tests/loom`，逐文件 ok/FAIL 与汇总）；CLI 测试 +4 → 19 | CLI +4 |
 | 1.53.0 | `for ... in` 支持模式循环变量 `for ([a, b] in pairs)` / `for ({x} in items)`（嵌套与默认值、每轮新单元） | +9 → 482 |
+| 1.54.0 | REPL 命令 `.load <file>`（在当前会话加载并运行文件）；CLI 测试 +3 → 22 | CLI +3 |
 
 ---
 
@@ -128,7 +129,7 @@
 ```
 Loom test suite: 482 passed, 0 failed
 Loom modules:   21 passed, 0 failed
-Loom CLI:       19 passed, 0 failed
+Loom CLI:       22 passed, 0 failed
 Loom examples:  19 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~149 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -200,7 +201,7 @@ node tests/run.mjs          # 482 passed, 0 failed
 node tests/modules.mjs      # 21 passed, 0 failed
 node tests/examples.mjs     # 18 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 19 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 22 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

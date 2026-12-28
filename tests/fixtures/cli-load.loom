@@ -1,0 +1,6 @@
+// Fixture for REPL `.load`: defines a function and prints a line.
+fn triple(x) {
+  return x * 3;
+}
+
+print("loaded");

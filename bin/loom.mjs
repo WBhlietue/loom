@@ -11,7 +11,7 @@ import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 
-const VERSION = '1.53.0';
+const VERSION = '1.54.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -195,7 +195,32 @@ async function repl() {
         return;
       }
       if (trimmed === '.help') {
-        console.log('  .exit      quit\n  .globals   list global names\n  .clear     clear the input buffer');
+        console.log('  .exit      quit\n  .globals   list global names\n  .load FILE load and run a file in this session\n  .clear     clear the input buffer');
+        rl.prompt();
+        return;
+      }
+      if (trimmed === '.load' || trimmed.startsWith('.load ')) {
+        const file = trimmed.slice(5).trim();
+        if (file === '') {
+          console.log('usage: .load <file.loom>');
+          rl.prompt();
+          return;
+        }
+        const full = resolve(process.cwd(), file);
+        let source;
+        try {
+          source = readFileSync(full, 'utf8');
+        } catch (error) {
+          console.error(`cannot load '${file}': ${error && error.code ? error.code : error}`);
+          rl.prompt();
+          return;
+        }
+        try {
+          const chunk = compileSource(source, { basePath: full });
+          vm.interpret(chunk);
+        } catch (error) {
+          console.error(formatError(error));
+        }
         rl.prompt();
         return;
       }

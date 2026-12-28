@@ -156,6 +156,24 @@ function check(name, predicate, detail) {
   check('repl exits cleanly on EOF', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
+{
+  const r = run(['repl'], { input: '.load tests/fixtures/cli-load.loom\ntriple(4)\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('loaded') && r.stdout.includes('12');
+  check('repl .load runs a file into the session', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: '.load missing-file.loom\n.exit\n' });
+  const ok = r.status === 0 && r.stderr.includes("cannot load 'missing-file.loom'");
+  check('repl .load reports missing files', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl'], { input: '.help\n.exit\n' });
+  const ok = r.status === 0 && r.stdout.includes('.load FILE');
+  check('repl .help mentions .load', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
 console.log(`\nLoom CLI: ${passed} passed, ${failed} failed`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;
