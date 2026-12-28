@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.42.0';
+const VERSION = '2.43.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -30,7 +30,8 @@ Usage:
   loom eval "code"            run code given on the command line
   loom repl                   interactive prompt
   loom test [dir|files...]    run .loom test files (default: tests/loom)
-  loom check <files...>      compile files without running them
+  loom check <files...>       compile files without running them
+  loom time <file> [args...]  run a file and report the elapsed time (stderr)
   loom disasm <file.loom>     print bytecode
   loom version                print version
   loom help                   show this message
@@ -79,6 +80,22 @@ function runFile(file, { disasm = false, argv = [] } = {}) {
     return;
   }
   runSource(source, resolve(process.cwd(), file), { disasm, argv });
+}
+
+// `loom time <file.loom> [args...]`: run the file and report the elapsed
+// wall-clock time on stderr (stdout stays clean for piping).
+function timeFile(file, { argv = [] } = {}) {
+  let source;
+  try {
+    source = readProgram(file);
+  } catch {
+    console.error(`loom: no such file '${file}'`);
+    process.exitCode = 1;
+    return;
+  }
+  const started = performance.now();
+  runSource(source, resolve(process.cwd(), file), { argv });
+  console.error(`loom time: ${(performance.now() - started).toFixed(1)} ms`);
 }
 
 // `loom check <files...>`: compile without running, report syntax errors.
@@ -438,6 +455,13 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
     process.exitCode = 1;
   } else {
     runFile(args[1], { argv: args.slice(2) });
+  }
+} else if (command === 'time') {
+  if (!args[1]) {
+    console.error('loom time: missing file');
+    process.exitCode = 1;
+  } else {
+    timeFile(args[1], { argv: args.slice(2) });
   }
 } else if (command === 'disasm') {
   if (!args[1]) {

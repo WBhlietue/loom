@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.43.0 — 2026-12-29
+
+### Added
+
+- **`loom time <file.loom> [args...]`**: runs a program like `loom run` and
+  prints `loom time: N ms` to stderr (stdout stays clean for piping); script
+  arguments are passed through, and a missing file reports
+  `loom: no such file '<file>'` with exit code 1.
+- 4 new CLI tests (now 64).
+- Docs: README CLI tree, language quick-start, internals note.
+
+### Changed (experiment, reverted)
+
+- Tried fusing `GET_GLOBAL <name>; CALL` into a `CALL_GLOBAL` opcode. With a
+  500k-call `len()` micro-benchmark it measured 108–112 ms vs 105–106 ms for
+  the baseline (best of 15), i.e. 3–6% **slower** — the extra branching in the
+  merged `CALL` case costs more than the saved dispatch. Reverted; the
+  measurement is recorded in `docs/internals.md`.
+
 ## 2.42.0 — 2026-12-29
 
 ### Added

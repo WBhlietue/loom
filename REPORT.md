@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.42.0** ｜ 1053 条核心测试 + 46 条模块测试 + 60 条 CLI 测试 + 31 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.43.0** ｜ 1053 条核心测试 + 46 条模块测试 + 64 条 CLI 测试 + 31 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -171,6 +171,7 @@
 | 2.40.0 | 示例 `turing.loom`：转移表即数据的图灵机解释器（二进制加一 3 步、一元加一 4 步、无规则停机） | 示例 29 → 30 |
 | 2.41.0 | 多行字符串 `"""..."""`（可跨行、保留缩进、支持转义与 `${}` 插值） | +9 → 1053 |
 | 2.42.0 | 示例 `diff.loom`：行级 diff（LCS 表 + 回溯，输出 `-`/`+`/空格 前缀） | 示例 30 → 31 |
+| 2.43.0 | 新命令 `loom time <file> [args...]`（运行并把耗时打到 stderr）；试过的 `CALL_GLOBAL` 融合实测慢 3–6%，已回退 | CLI 60 → 64 |
 
 ---
 
@@ -220,7 +221,7 @@
 ```
 Loom test suite: 1053 passed, 0 failed
 Loom modules:   46 passed, 0 failed
-Loom CLI:       60 passed, 0 failed
+Loom CLI:       64 passed, 0 failed
 Loom examples:  31 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (~205 assert calls)
 Loom playground: 11/11 embedded examples ran successfully
@@ -299,7 +300,7 @@ node tests/run.mjs          # 1053 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 31 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 60 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 64 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

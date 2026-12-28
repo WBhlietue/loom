@@ -35,6 +35,7 @@ node bin/loom.mjs run examples/fizzbuzz.loom   # 运行程序
 node bin/loom.mjs repl                         # 交互式 REPL
 node bin/loom.mjs disasm examples/fizzbuzz.loom # 查看字节码
 node bin/loom.mjs check examples/*.loom        # 只编译不运行（语法检查）
+node bin/loom.mjs time examples/fib.loom       # 运行并把耗时打印到 stderr
 node tests/run.mjs                             # 运行测试
 ```
 

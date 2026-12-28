@@ -356,6 +356,30 @@ const ok = r.status === 0 && r.stdout === '["solo"]\n["solo"]\n1\n';
 check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
+// ---------------------------------------------------------------- time
+
+{
+  const r = run(['time', 'examples/fib.loom']);
+  const ok = r.status === 0 && r.stdout.includes('fib(78) = 8944394323791464') && /loom time: [0-9]+\.[0-9] ms/.test(r.stderr);
+  check('time command runs the file and reports ms on stderr', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['time', 'tests/fixtures/cli-argv.loom', 'a', 'b']);
+  const ok = r.status === 0 && r.stdout.includes('["a", "b"]') && r.stdout.includes('2') && /loom time: /.test(r.stderr);
+  check('time passes script arguments', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+}
+
+{
+  const r = run(['time']);
+  check('time without a file', r.status === 1 && r.stderr.includes('loom time: missing file'), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['time', 'no-such-file.loom']);
+  check('time reports missing files cleanly', r.status === 1 && r.stderr.includes("no such file 'no-such-file.loom'"), `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 // ---------------------------------------------------------------- check
 
 {

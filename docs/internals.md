@@ -255,6 +255,7 @@ class Chunk {
 - 副作用导入：`import "路径";` 解析成 `ImportSideEffect`，编译为 `IMPORT <路径>; POP`（丢掉导出映射）；模块仍然按路径缓存，所以重复导入只求值一次。`import "路径" as 名字;` 仍走 `Import`（命名空间副本）。
 - REPL：`makeReplVm()` 每次新建一个带宿主回调的 VM；`.reset` 换成新 VM（所有全局变量消失），`.clear` 只清空多行缓冲。readline 关闭后仍可能收到缓冲中的 `line` 事件，因此 `line` 处理函数开头用 `closed` 标志直接返回，避免在已关闭的接口上调用 `prompt()`（否则会抛 `ERR_USE_AFTER_CLOSE`）。
 - 多行字符串：词法分析器看到 `"""` 时走双引号字符串的同一分支，但允许 `\n`（换行后 `line++`、`col = 1`），并在遇到连续三个 `"` 时结束；`${}` 插值、转义与 `TEMPLATE` token 的生成方式都与普通双引号字符串相同。
+- `loom time <file> [args...]`：与 `run` 相同的加载/编译/执行路径，额外用 `performance.now()` 量耗时并把 `loom time: N ms` 打到 **stderr**（stdout 保持干净，方便管道）；缺文件与 `run` 一样报 `loom: no such file`。曾经试过把 `GET_GLOBAL <name>; CALL` 融合成 `CALL_GLOBAL`，但实测（50 万次 `len()` 调用）反而慢 3–6%，已回退。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
