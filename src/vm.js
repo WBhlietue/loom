@@ -83,7 +83,8 @@ export class VM {
     if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
       if (args.length < fn.chunk.minArity) this.arityError(fn.chunk, args.length);
-      if (args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
+      const restSlot = fn.chunk.restSlot;
+      if (restSlot < 0 && args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
       if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
       const frame = {
         closure: fn,
@@ -95,6 +96,11 @@ export class VM {
       };
       for (let i = 0; i < fn.chunk.arity; i++) {
         frame.locals[i] = { value: i < args.length ? args[i] : null };
+      }
+      if (restSlot >= 0) {
+        const rest = [];
+        for (let i = fn.chunk.arity; i < args.length; i++) rest.push(args[i]);
+        frame.locals[restSlot] = { value: rest };
       }
       this.frames.push(frame);
       return this.runLoop(this.frames.length - 1);
@@ -349,6 +355,11 @@ export class VM {
             for (let i = 0; i < calleeChunk.arity; i++) {
               next.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < argc; i++) rest.push(stack[base + i]);
+              next.locals[calleeChunk.restSlot] = { value: rest };
+            }
             stack.length = base - 1;
             this.frames.push(next);
             frame = next;
@@ -379,6 +390,11 @@ export class VM {
             frame.handlers = [];
             for (let i = 0; i < calleeChunk.arity; i++) {
               frame.locals[i] = { value: i < argc ? stack[base + i] : null };
+            }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < argc; i++) rest.push(stack[base + i]);
+              frame.locals[calleeChunk.restSlot] = { value: rest };
             }
             stack.length = frame.stackBase;
             chunk = calleeChunk;

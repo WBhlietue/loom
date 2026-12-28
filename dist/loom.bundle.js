@@ -113,6 +113,7 @@ class LoomSyntaxError extends Error {
 
 // Longest operators first so that "==" wins over "=".
 const OPERATORS = [
+  '...',
   '<<=', '>>=',
   '==', '!=', '<=', '>=',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
@@ -712,10 +713,19 @@ class Parser {
     const params = [];
     if (!this.at('op', ')')) {
       for (;;) {
+        if (this.at('op', '...')) {
+          this.advance();
+          const rest = this.expect('ident', undefined, 'rest parameter name');
+          params.push({ name: rest.value, default: null, rest: true });
+          if (this.match('op', ',')) {
+            if (!this.at('op', ')')) this.error('rest parameter must be the last parameter');
+          }
+          break;
+        }
         const p = this.expect('ident', undefined, 'parameter name');
         let defaultValue = null;
         if (this.match('op', '=')) defaultValue = this.parseExpression();
-        params.push({ name: p.value, default: defaultValue });
+        params.push({ name: p.value, default: defaultValue, rest: false });
         if (this.match('op', ',')) {
           if (this.at('op', ')')) break;
           continue;
@@ -1943,6 +1953,7 @@ class Chunk {
     this.arity = 0;
     this.minArity = 0; // parameters without defaults (plus hidden `this`)
     this.paramOffset = 0; // 1 for methods, which receive `this` first
+    this.restSlot = -1; // local slot of the rest parameter, or -1
     this.maxLocals = 0;
   }
 
@@ -2344,14 +2355,17 @@ function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
   const offset = options.thisName ? 1 : 0;
   const params = node.params;
+  const hasRest = params.length > 0 && params[params.length - 1].rest === true;
+  const fixedCount = hasRest ? params.length - 1 : params.length;
 
   let lastRequired = -1;
-  for (let i = 0; i < params.length; i++) {
+  for (let i = 0; i < fixedCount; i++) {
     if (params[i].default === null) lastRequired = i;
   }
-  f.chunk.arity = params.length + offset;
+  f.chunk.arity = fixedCount + offset;
   f.chunk.minArity = offset + lastRequired + 1;
   f.chunk.paramOffset = offset;
+  f.chunk.restSlot = hasRest ? offset + fixedCount : -1;
 
   if (options.thisName) {
     f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });
@@ -3001,7 +3015,8 @@ class VM {
     if (fn instanceof BoundMethod) return this.callValue(fn.closure, [fn.self, ...args]);
     if (fn instanceof Closure) {
       if (args.length < fn.chunk.minArity) this.arityError(fn.chunk, args.length);
-      if (args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
+      const restSlot = fn.chunk.restSlot;
+      if (restSlot < 0 && args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
       if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
       const frame = {
         closure: fn,
@@ -3013,6 +3028,11 @@ class VM {
       };
       for (let i = 0; i < fn.chunk.arity; i++) {
         frame.locals[i] = { value: i < args.length ? args[i] : null };
+      }
+      if (restSlot >= 0) {
+        const rest = [];
+        for (let i = fn.chunk.arity; i < args.length; i++) rest.push(args[i]);
+        frame.locals[restSlot] = { value: rest };
       }
       this.frames.push(frame);
       return this.runLoop(this.frames.length - 1);
@@ -3267,6 +3287,11 @@ class VM {
             for (let i = 0; i < calleeChunk.arity; i++) {
               next.locals[i] = { value: i < argc ? stack[base + i] : null };
             }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < argc; i++) rest.push(stack[base + i]);
+              next.locals[calleeChunk.restSlot] = { value: rest };
+            }
             stack.length = base - 1;
             this.frames.push(next);
             frame = next;
@@ -3297,6 +3322,11 @@ class VM {
             frame.handlers = [];
             for (let i = 0; i < calleeChunk.arity; i++) {
               frame.locals[i] = { value: i < argc ? stack[base + i] : null };
+            }
+            if (calleeChunk.restSlot >= 0) {
+              const rest = [];
+              for (let i = calleeChunk.arity; i < argc; i++) rest.push(stack[base + i]);
+              frame.locals[calleeChunk.restSlot] = { value: rest };
             }
             stack.length = frame.stackBase;
             chunk = calleeChunk;

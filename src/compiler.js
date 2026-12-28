@@ -20,6 +20,7 @@ export class Chunk {
     this.arity = 0;
     this.minArity = 0; // parameters without defaults (plus hidden `this`)
     this.paramOffset = 0; // 1 for methods, which receive `this` first
+    this.restSlot = -1; // local slot of the rest parameter, or -1
     this.maxLocals = 0;
   }
 
@@ -421,14 +422,17 @@ function compileFunction(c, node, name, options = {}) {
   const f = new FuncCompiler(c, name);
   const offset = options.thisName ? 1 : 0;
   const params = node.params;
+  const hasRest = params.length > 0 && params[params.length - 1].rest === true;
+  const fixedCount = hasRest ? params.length - 1 : params.length;
 
   let lastRequired = -1;
-  for (let i = 0; i < params.length; i++) {
+  for (let i = 0; i < fixedCount; i++) {
     if (params[i].default === null) lastRequired = i;
   }
-  f.chunk.arity = params.length + offset;
+  f.chunk.arity = fixedCount + offset;
   f.chunk.minArity = offset + lastRequired + 1;
   f.chunk.paramOffset = offset;
+  f.chunk.restSlot = hasRest ? offset + fixedCount : -1;
 
   if (options.thisName) {
     f.locals.push({ name: options.thisName, depth: f.scopeDepth, slot: 0, isConst: false });

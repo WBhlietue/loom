@@ -238,6 +238,21 @@ class Box {
   init(size, label = "box") { this.size = size; this.label = label; }
 }
 ```
+
+- **剩余参数**：最后一个形参可以写成 `...name`，它收集调用时多出来的所有实参（一个列表；没有多余实参时是空列表）。它不计入 `arity`，可以与默认参数一起使用；方法里的 `this` 不会进入这个列表。
+
+```loom
+fn sum(...xs) {
+  let total = 0;
+  for (x in xs) total += x;
+  return total;
+}
+print(sum(1, 2, 3));                  // 6
+print(sum());                         // 0
+
+fn f(a, b = 2, ...rest) { return [a, b, rest]; }
+print(f(1, 3, 4, 5));                 // [1, 3, [4, 5]]
+```
 - 递归：顶层 `fn` 与局部 `fn` 都支持自递归，也支持同一作用域内已声明函数的相互递归。
 - 匿名递归可以写成 `let f = fn(n) { ... f(n - 1) ... };`，因为局部变量单元在初始化表达式求值前就已创建。
 - 闭包指向函数的 `name` 和 `arity` 属性可读，例如 `f.arity`。
@@ -470,7 +485,7 @@ classDecl  = 'class' IDENT ('extends' expr)? '{' (IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';' ;
 exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
 params     = '(' (param (',' param)* ','?)? ')' ;
-param      = IDENT ('=' expr)? ;
+param      = '...' IDENT | IDENT ('=' expr)? ;
 block      = '{' statement* '}' ;
 ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
 body       = block | statement ;

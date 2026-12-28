@@ -15,6 +15,7 @@ export class LoomSyntaxError extends Error {
 
 // Longest operators first so that "==" wins over "=".
 const OPERATORS = [
+  '...',
   '<<=', '>>=',
   '==', '!=', '<=', '>=',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',

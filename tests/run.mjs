@@ -591,6 +591,19 @@ check('default parameter with tail call', 'fn f(a, b = 10) { if (a <= 0) return 
 check('default parameter arity property', 'fn f(a, b = 2) { return a; } print(f.arity);', '2\n');
 check('default parameter in closure', 'fn make(base = 5) { return fn(x = base) { return x; }; } print(make()(), make()(9));', '5 9\n');
 
+// ------------------------------------------------------ rest parameters (1.20)
+
+check('rest parameters basic', 'fn f(a, ...rest) { return rest; } print(f(1)); print(f(1, 2, 3));', '[]\n[2, 3]\n');
+check('rest parameters only', 'fn f(...xs) { return xs; } print(f()); print(f(1, "a", true));', '[]\n[1, "a", true]\n');
+check('rest parameters sum', 'fn sum(...xs) { let t = 0; for (x in xs) t += x; return t; } print(sum(1, 2, 3, 4)); print(sum());', '10\n0\n');
+check('rest with defaults', 'fn f(a, b = 2, ...rest) { return [a, b, rest]; } print(f(1)); print(f(1, 3, 4, 5));', '[1, 2, []]\n[1, 3, [4, 5]]\n');
+check('rest in method', 'class A { init(...xs) { this.n = len(xs); } total(...xs) { return sum(xs); } } let a = A(1, 2, 3); print(a.n); print(a.total(4, 5));', '3\n9\n');
+check('rest does not include this', 'class A { init(...xs) { this.xs = xs; } } print(A(1, 2).xs);', '[1, 2]\n');
+check('rest with tail call', 'fn f(n, acc, ...rest) { if (n == 0) return acc + len(rest); return f(n - 1, acc + 1, "x"); } print(f(100000, 0));', '100001\n');
+check('rest arity property', 'fn f(a, b, ...rest) {} print(f.arity);', '2\n');
+check('rest parameter used by apply', 'fn apply(f, ...args) { return f(args[0], args[1]); } print(apply(fn(a, b) { return a * b; }, 3, 4));', '12\n');
+checkError('rest parameter must be last', 'fn f(...a, b) {}', 'rest parameter must be the last parameter');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

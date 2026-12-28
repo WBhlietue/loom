@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.20.0 — 2026-12-28
+
+### Added
+
+- **Rest parameters**: the last parameter may be written `...name`. Calls with
+  extra arguments collect the remainder into a list (empty when there are no
+  extras). The rest parameter does not count towards `arity`, works together
+  with default parameters, and never includes a method's `this`.
+  - Chunks carry `restSlot`; frames are initialised by copying the fixed
+    parameters and then building the rest list from the remaining arguments
+    (`CALL`, `CALL_TAIL`, `callValue`).
+  - New lexer token `...`.
+- 10 new tests; the suite is now 301 tests.
+
+### Changed
+
+- `parseParams()` accepts `...ident` as the last parameter and rejects any
+  parameter after it.
+- Docs: function section + grammar (`param = '...' IDENT | IDENT ('=' expr)?`);
+  internals 8.2 extended.
+
 ## 1.19.0 — 2026-12-28
 
 ### Added
