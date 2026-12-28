@@ -130,6 +130,7 @@ class Chunk {
 | `EQ` `NEQ` `LT` `LE` `GT` `GE` | | 深比较与有序比较 |
 | `LEN` | | 弹出值，压入长度 |
 | `ITER_GET` | | `for..in` 专用：列表/字符串取元素，映射取第 i 个键 |
+| `ITER_PAIR` | | 双变量 `for..in`：压入键/下标与值/元素（值在栈顶） |
 | `THROW` | | 弹出值并抛出 |
 | `TRY a b` | 捕获目标下标、捕获变量槽号 | 压入异常处理器，记录当前栈高度 |
 | `TRY_FINALLY a b` | finally 入口下标、错误对象槽号 | 压入 finally 处理器；错误对象原样存入槽 |

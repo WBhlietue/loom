@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.13.0 — 2026-12-28
+
+### Added
+
+- **Two-variable `for ... in`**: `for (i, x in list)` yields index + element;
+  `for (k, v in map)` yields key + value; strings yield (index, character) and
+  instances yield (field name, field value). Both variables get fresh cells
+  per iteration.
+- New opcode `ITER_PAIR` (57 opcodes total).
+- 8 new tests; the suite is now 249 tests.
+
+### Changed
+
+- `ForIn` AST node gained an optional `valueName`; the parser accepts
+  `for (a, b in expr)`; the compiler declares both loop variables in the loop
+  scope and emits `ITER_PAIR` + two `DECLARE_LOCAL`s per iteration.
+- Grammar and control-flow docs updated.
+
 ## 1.12.0 — 2026-12-28
 
 ### Added (standard library)

@@ -58,6 +58,7 @@ export const OP = Object.freeze({
   MAKE_CLASS: 53,
   IMPORT: 54,
   GET_METHOD: 55,
+  ITER_PAIR: 56,
 });
 
 export const OP_NAMES = Object.fromEntries(

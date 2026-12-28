@@ -63,6 +63,7 @@ const OP = Object.freeze({
   MAKE_CLASS: 53,
   IMPORT: 54,
   GET_METHOD: 55,
+  ITER_PAIR: 56,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -771,11 +772,16 @@ class Parser {
     const kw = this.advance();
     this.expect('op', '(', "'('");
     const name = this.expect('ident', undefined, 'loop variable');
+    let valueName = null;
+    if (this.match('op', ',')) {
+      const second = this.expect('ident', undefined, 'second loop variable');
+      valueName = second.value;
+    }
     this.expect('keyword', 'in', "'in'");
     const iterable = this.parseExpression();
     this.expect('op', ')', "')'");
     const body = this.parseBody();
-    return { type: 'ForIn', name: name.value, iterable, body, line: kw.line };
+    return { type: 'ForIn', name: name.value, valueName, iterable, body, line: kw.line };
   }
 
   parseReturn() {
@@ -2455,11 +2461,21 @@ function compileForIn(c, stmt) {
   const jumpEnd = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
 
   const varSlot = declareLocal(c, stmt.name, false, stmt.line);
-  c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
-  c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
-  c.emit(OP.ITER_GET, stmt.line);
-  // A fresh cell per iteration gives each iteration its own loop variable.
-  c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  if (stmt.valueName) {
+    const valueSlot = declareLocal(c, stmt.valueName, false, stmt.line);
+    // ITER_PAIR pushes (key/index, value/element) with the value on top.
+    c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+    c.emit(OP.ITER_PAIR, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, valueSlot);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  } else {
+    c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+    c.emit(OP.ITER_GET, stmt.line);
+    // A fresh cell per iteration gives each iteration its own loop variable.
+    c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  }
 
   const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
   c.loops.push(ctx);
@@ -3294,6 +3310,28 @@ class VM {
         case OP.LEN: {
           const v = stack.pop();
           stack.push(this.lengthOf(v));
+          break;
+        }
+
+        case OP.ITER_PAIR: {
+          const index = stack.pop();
+          const object = stack.pop();
+          if (Array.isArray(object) || typeof object === 'string') {
+            stack.push(index, object[index]);
+          } else if (object instanceof Map || object instanceof LoomInstance) {
+            const keys = object instanceof Map ? object.keys() : object.fields.keys();
+            let i = 0;
+            let key = null;
+            for (const k of keys) {
+              if (i === index) { key = k; break; }
+              i++;
+            }
+            stack.push(key);
+            if (object instanceof Map) stack.push(object.has(key) ? object.get(key) : null);
+            else stack.push(object.fields.has(key) ? object.fields.get(key) : null);
+          } else {
+            this.fail(`cannot iterate over value of type ${typeName(object)}`);
+          }
           break;
         }
 

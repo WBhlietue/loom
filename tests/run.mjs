@@ -477,6 +477,17 @@ checkError('flatten depth type', 'print(flatten([1], -1));', 'non-negative');
 checkError('clamp order', 'print(clamp(1, 5, 2));', 'low <= high');
 checkError('reverse type', 'print(reverse(5));', 'expects a list or string');
 
+// ---------------------------------------------- two-variable for-in (1.13)
+
+check('for with index and value', 'let out = []; for (i, x in ["a", "b"]) push(out, i + ":" + x); print(out);', '["0:a", "1:b"]\n');
+check('for with key and value on map', 'let out = []; for (k, v in {a: 1, b: 2}) push(out, k + "=" + v); print(out);', '["a=1", "b=2"]\n');
+check('for two variables over string', 'for (i, ch in "hi") print(i, ch);', '0 h\n1 i\n');
+check('for two variables closures', 'let fs = []; for (i, x in ["a", "b"]) push(fs, fn() { return i + ":" + x; }); print(fs[0](), fs[1]());', '0:a 1:b\n');
+check('for two variables break continue', 'for (i, x in [10, 20, 30, 40]) { if (i == 1) continue; if (i == 3) break; print(i, x); }', '0 10\n2 30\n');
+check('for two variables over instance', 'class A { init() { this.a = 1; this.b = 2; } } let out = []; for (k, v in A()) push(out, k + v); print(out);', '["a1", "b2"]\n');
+checkError('for two variables duplicate name', 'for (x, x in [1]) print(x);', 'already declared');
+checkError('for two variables non iterable', 'for (a, b in 5) print(a);', 'no length');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

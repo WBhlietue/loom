@@ -537,6 +537,28 @@ export class VM {
           break;
         }
 
+        case OP.ITER_PAIR: {
+          const index = stack.pop();
+          const object = stack.pop();
+          if (Array.isArray(object) || typeof object === 'string') {
+            stack.push(index, object[index]);
+          } else if (object instanceof Map || object instanceof LoomInstance) {
+            const keys = object instanceof Map ? object.keys() : object.fields.keys();
+            let i = 0;
+            let key = null;
+            for (const k of keys) {
+              if (i === index) { key = k; break; }
+              i++;
+            }
+            stack.push(key);
+            if (object instanceof Map) stack.push(object.has(key) ? object.get(key) : null);
+            else stack.push(object.fields.has(key) ? object.fields.get(key) : null);
+          } else {
+            this.fail(`cannot iterate over value of type ${typeName(object)}`);
+          }
+          break;
+        }
+
         case OP.ITER_GET: {
           const index = stack.pop();
           const object = stack.pop();

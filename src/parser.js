@@ -353,11 +353,16 @@ class Parser {
     const kw = this.advance();
     this.expect('op', '(', "'('");
     const name = this.expect('ident', undefined, 'loop variable');
+    let valueName = null;
+    if (this.match('op', ',')) {
+      const second = this.expect('ident', undefined, 'second loop variable');
+      valueName = second.value;
+    }
     this.expect('keyword', 'in', "'in'");
     const iterable = this.parseExpression();
     this.expect('op', ')', "')'");
     const body = this.parseBody();
-    return { type: 'ForIn', name: name.value, iterable, body, line: kw.line };
+    return { type: 'ForIn', name: name.value, valueName, iterable, body, line: kw.line };
   }
 
   parseReturn() {

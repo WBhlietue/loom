@@ -589,11 +589,21 @@ function compileForIn(c, stmt) {
   const jumpEnd = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
 
   const varSlot = declareLocal(c, stmt.name, false, stmt.line);
-  c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
-  c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
-  c.emit(OP.ITER_GET, stmt.line);
-  // A fresh cell per iteration gives each iteration its own loop variable.
-  c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  if (stmt.valueName) {
+    const valueSlot = declareLocal(c, stmt.valueName, false, stmt.line);
+    // ITER_PAIR pushes (key/index, value/element) with the value on top.
+    c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+    c.emit(OP.ITER_PAIR, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, valueSlot);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  } else {
+    c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+    c.emit(OP.ITER_GET, stmt.line);
+    // A fresh cell per iteration gives each iteration its own loop variable.
+    c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+  }
 
   const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
   c.loops.push(ctx);

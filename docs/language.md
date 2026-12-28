@@ -178,7 +178,8 @@ return value;
 
 - `if`、`while`、`do`、`for` 的主体可以是花括号块，也可以是单条语句；单条语句会被当作隐式块处理，拥有自己的作用域。
 - `for ... in` 对列表和字符串迭代元素，对映射迭代键（顺序为插入顺序）。
-- 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份。
+- 也可以写两个循环变量：`for (i, x in list)` 中 `i` 是下标、`x` 是元素；`for (k, v in map)` 中 `k` 是键、`v` 是值；对字符串是 `(下标, 字符)`，对实例是 `(字段名, 字段值)`。
+- 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份（两个循环变量也一样）。
 - `do { ... } while (cond);` 先执行一次循环体再判断条件；循环体中的 `continue` 跳到条件判断处，`break` 直接结束循环。
 - `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器并执行相关的 `finally`。
 - `return` 不带值相当于 `return nil;`。顶层 `return` 会结束整个程序。
@@ -426,7 +427,7 @@ whileStmt  = 'while' '(' expr ')' body ;
 doStmt     = 'do' body 'while' '(' expr ')' ';' ;
 switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
 switchItem = 'case' expr ':' statement* | 'default' ':' statement* ;
-forStmt    = 'for' '(' IDENT 'in' expr ')' body ;
+forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body ;
 returnStmt = 'return' expr? ';' ;
 breakStmt  = 'break' ';' ;
 continueStmt = 'continue' ';' ;

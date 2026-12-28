@@ -8,7 +8,7 @@
 
 ## 0. 一句话总结
 
-你给了我一个空文件夹和"随便做什么，把 token 花掉"的许可；我把这次会话变成了一次完整的、可复现的软件工程：**手写词法分析器、解析器、字节码编译器、栈式虚拟机、标准库、CLI、REPL、反汇编器、浏览器演练场，写了 241 条单元测试与 9 条模块测试、13 个示例程序、3 个基准，并用这门语言自己渲染了一张光线追踪图片、一张 SVG 质数图表、一个 JSON 解析器、一个 Markdown 渲染器、一个 Lisp 解释器、一个 Brainfuck 解释器和 16 个 Loom 源文件。**
+你给了我一个空文件夹和"随便做什么，把 token 花掉"的许可；我把这次会话变成了一次完整的、可复现的软件工程：**手写词法分析器、解析器、字节码编译器、栈式虚拟机、标准库、CLI、REPL、反汇编器、浏览器演练场，写了 249 条单元测试与 9 条模块测试、13 个示例程序、3 个基准，并用这门语言自己渲染了一张光线追踪图片、一张 SVG 质数图表、一个 JSON 解析器、一个 Markdown 渲染器、一个 Lisp 解释器、一个 Brainfuck 解释器和 16 个 Loom 源文件。**
 
 所有东西都在这个文件夹里，运行 `node tests/run.mjs`、`node tests/examples.mjs`、`node tests/playground.mjs` 即可复现全部结论。
 
@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | 语言核心 | 词法、解析、编译器、VM、标准库 | `src/` |
 | 命令行 | `run` / `repl` / `disasm` / `version` | `bin/loom.mjs` |
-| 测试 | 241 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 6 个演练场示例 | `tests/` |
+| 测试 | 249 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 6 个演练场示例 | `tests/` |
 | 示例 | FizzBuzz、fib、闭包、快排、生命游戏、Mandelbrot、词频、JSON、质数图表、光线追踪 | `examples/` |
 | 基准 | fib、循环、排序 + `results.json` | `benchmarks/` |
 | 浏览器 | 单文件 bundle + 交互式演练场 | `dist/loom.bundle.js`、`playground.html` |
@@ -63,7 +63,7 @@
 1. **词法分析器**（`src/lexer.js`）——数字（整数、小数、指数）、单/双引号字符串（7 种转义）、标识符、关键字、23 个运算符与标点、行注释与块注释；每个 token 带行列号。
 2. **解析器**（`src/parser.js`）——语句用递归下降，表达式用 Pratt 解析器（9 级优先级、右结合的赋值）。支持 `let`/`const`、函数声明与匿名函数、`if`/`else if`/`else`、`while`、`for..in`、`break`/`continue`、`return`、`try`/`catch`/`throw`、列表/映射字面量、索引、属性访问、方法式调用。输入末尾可以省略分号（为 REPL 优化）。
 3. **编译器**（`src/compiler.js`）——把 AST 编成 `Chunk`：指令数组、常量池、upvalue 描述、最大局部变量数。实现了作用域、闭包捕获、短路逻辑、循环变量每轮新建、`try/catch` 的处理器深度追踪。
-4. **虚拟机**（`src/vm.js`）——递归调用帧的栈式 VM：56 条指令（v1.1 位运算与 `DUP2`，v1.3 `TRY_FINALLY`/`RETHROW`，v1.6 `MAKE_CLASS`，v1.7 `IMPORT`，v1.10 `GET_METHOD`）；局部变量放在堆上的"单元"里，闭包捕获单元引用；异常用显式处理器栈展开，不依赖 JS 的 `try/catch` 做控制流；支持从原生函数安全地重入 VM（`map`/`sort` 的回调）。
+4. **虚拟机**（`src/vm.js`）——递归调用帧的栈式 VM：57 条指令（v1.1 位运算与 `DUP2`，v1.3 `TRY_FINALLY`/`RETHROW`，v1.6 `MAKE_CLASS`，v1.7 `IMPORT`，v1.10 `GET_METHOD`，v1.13 `ITER_PAIR`）；局部变量放在堆上的"单元"里，闭包捕获单元引用；异常用显式处理器栈展开，不依赖 JS 的 `try/catch` 做控制流；支持从原生函数安全地重入 VM（`map`/`sort` 的回调）。
 5. **运行时值**（`src/values.js`）与**标准库**（`src/builtins.js`）——数字/字符串/布尔/nil/列表/映射/函数；61 个内置函数（集合、字符串、数学、高阶函数、宿主 I/O）；不依赖第三方库。
 
 语言特性一览：深相等（带环保护）、闭包共享与每轮独立捕获、`for..in` 支持列表/字符串/映射、`throw` 任意值、运行时错误可被 `catch`、带函数名与行号的调用栈、`const` 编译期/运行时检查、顶层声明可重定义以支持 REPL。
@@ -74,7 +74,7 @@
 
 ### 3.3 测试
 
-- `tests/run.mjs`：**241 条**断言式测试，覆盖字面量、算术与优先级、字符串、真值、作用域与遮蔽、`const`、闭包（计数器、共享单元、嵌套、参数捕获、循环独立）、递归（含互递归）、列表/映射操作、索引越界、异常（嵌套、跨函数、跨原生回调、`break` 穿 `try`）、标准库、语法错误消息、运行时错误消息、调用栈内容、REPL 编译模式。
+- `tests/run.mjs`：**249 条**断言式测试，覆盖字面量、算术与优先级、字符串、真值、作用域与遮蔽、`const`、闭包（计数器、共享单元、嵌套、参数捕获、循环独立）、递归（含互递归）、列表/映射操作、索引越界、异常（嵌套、跨函数、跨原生回调、`break` 穿 `try`）、标准库、语法错误消息、运行时错误消息、调用栈内容、REPL 编译模式。
 - `tests/examples.mjs`：**13 个**示例程序的输出与 `tests/expected/*.out` 逐字节比较。
 - `tests/playground.mjs`：在 `node:vm` 沙箱里用假 DOM 加载 bundle 与页面脚本，**6/6** 嵌入式示例运行成功。
 
@@ -105,7 +105,7 @@
 ## 4. 验证结果（最近一次运行）
 
 ```
-Loom test suite: 241 passed, 0 failed
+Loom test suite: 249 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 All tests passed.
 
@@ -236,7 +236,7 @@ node tools/serve.mjs 8080
 
 - 工作目录：`D:\Desktop\dunno`（所有产物都在里面）。
 - 没有一个外部依赖；`package.json` 只有 scripts 与元数据。
-- 测试：**241 + 9 + 13 + 6** 全部通过；基准与图像校验可复现。
+- 测试：**249 + 9 + 13 + 6** 全部通过；基准与图像校验可复现。
 - 文档：`README.md`、`docs/language.md`、`docs/internals.md`、本报告。
 - 磁盘上的成品：`artifacts/raytrace.png`、`artifacts/raytrace.ppm`、`artifacts/primes.svg`。
 
