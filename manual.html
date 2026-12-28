@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v1.96.0 · 开始手册</div>
+  <div class="badge">Loom v1.98.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -79,12 +79,14 @@ node bin/loom.mjs repl</pre>
       <tr><td><code>loom repl</code></td><td>交互式 REPL：自动续行、保留全局变量、<code>.load</code> 载入文件</td></tr>
       <tr><td><code>loom test [dir|files...]</code></td><td>运行 <code>.loom</code> 测试文件（默认 <code>tests/loom</code>），逐文件 <code>ok</code>/<code>FAIL</code> 与汇总，失败退出码 1</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 1.96.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 1.98.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
   <p>程序里可以调用 <code>exit(code?)</code> 结束并设置退出码（默认 0）；它不能被 <code>try/catch</code> 捕获，也不会执行 <code>finally</code>/<code>defer</code>。
-  <code>loom test</code> 把测试文件里的 <code>exit(0)</code> 当作通过、非 0 当作失败（打印 <code>exit(N)</code>）。</p>
+  <code>loom test</code> 把测试文件里的 <code>exit(0)</code> 当作通过、非 0 当作失败（打印 <code>exit(N)</code>）。
+  也可以用 <code>input()</code> 按行读取标准输入（行尾换行被去掉，EOF 返回 <code>nil</code>）：
+  <code>echo "world" | loom run hello.loom</code>。</p>
 
   <h3>REPL 命令</h3>
   <table>
@@ -215,11 +217,12 @@ print(r.w);                               <span class="tok-c">// 5</span></pre>
   （<code>static get</code>/<code>static set</code>）都会沿继承链查找。</p>
   <p>标准库还提供 <code>parseJson(text)</code> 与 <code>toJson(value, indent?)</code>、
   <code>format(template, ...args)</code>（<code>{}</code>/<code>{N}</code> 占位符）、
-  <code>exit(code?)</code>（结束程序并设置退出码，默认 0；不能被 <code>try/catch</code> 捕获），
+  <code>exit(code?)</code>（结束程序并设置退出码，默认 0；不能被 <code>try/catch</code> 捕获）、
+  <code>input()</code>（按行读取标准输入，EOF 返回 <code>nil</code>），
   以及 <code>avg</code>/<code>count</code>/<code>minBy</code>/<code>maxBy</code>/<code>mapValues</code>/<code>mapKeys</code>、
   <code>flatMap</code>/<code>partition</code>/<code>findLast</code>/<code>findLastIndex</code>/<code>sumBy</code>、
   <code>instanceOf(value, Class)</code>（沿继承链判断实例）
-  等（共 95 个内置函数）。自增/自减 <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> 支持变量、属性与下标目标（后缀返回旧值）。</p>
+  等（共 96 个内置函数）。自增/自减 <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> 支持变量、属性与下标目标（后缀返回旧值）。</p>
 
   <h3>异常</h3>
 <pre><span class="tok-k">try</span> {
@@ -266,9 +269,9 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 836 条核心测试
+node tests/run.mjs           # 837 条核心测试
 node tests/modules.mjs       # 30 条模块测试
-node tests/cli.mjs           # 37 条 CLI + REPL 端到端测试
+node tests/cli.mjs           # 41 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 23 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 185 个 assert）
 node tests/playground.mjs    # 11 个内嵌演练场示例
@@ -296,7 +299,7 @@ node tools/serve.mjs 8080    # 本地静态服务器</pre>
   compiler.js    字节码编译器
   optimizer.js   窥孔优化器
   values.js      值类型（LoomClass / LoomInstance / BoundMethod…）
-  builtins.js    95 个内置函数
+  builtins.js    96 个内置函数
   vm.js          栈式虚拟机
   disasm.js      反汇编器
   index.js       对外入口
@@ -337,6 +340,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>calc.loom</code></td><td>四则运算计算器（分词 + 递归下降）</td></tr>
       <tr><td><code>hash.loom</code></td><td>djb2 哈希 + 十六进制 + 哈希桶</td></tr>
       <tr><td><code>bank.loom</code></td><td>类字段 / 静态计数 / 自定义 str() / defer 账本</td></tr>
+      <tr><td><code>base64.loom</code></td><td>Base64 编解码（ord/chr + 位运算）</td></tr>
     </tbody>
   </table>
 
@@ -368,7 +372,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.96.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v1.98.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
