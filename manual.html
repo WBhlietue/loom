@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.48.0 · 开始手册</div>
+  <div class="badge">Loom v2.49.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.48.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.49.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -242,7 +242,7 @@ print(r.w);                               <span class="tok-c">// 5</span></pre>
 <code>at(x, i)</code>（支持负下标）、<code>first</code>/<code>last</code>、
   <code>seedRandom(n)</code>（让 <code>random()</code> 变成可复现的 Park–Miller 序列）、
   <code>instanceOf(value, Class)</code>（沿继承链判断实例）
-  等（共 113 个内置函数）。自增/自减 <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> 支持变量、属性与下标目标（后缀返回旧值）。</p>
+  等（共 114 个内置函数）。自增/自减 <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> 支持变量、属性与下标目标（后缀返回旧值）。</p>
 <p>数学：<code>abs</code>、<code>floor</code>、<code>ceil</code>、<code>round</code>、<code>sqrt</code>、<code>pow</code>、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>atan2</code>、<code>asin</code>、<code>acos</code>、<code>atan</code>、<code>log</code>、<code>exp</code>、<code>log2</code>、<code>log10</code>、<code>hypot(...)</code>、<code>clamp</code>、<code>toFixed</code>、<code>random</code>、<code>seedRandom</code>，以及常量 <code>PI</code>。</p>
 
   <h3>异常</h3>
@@ -301,11 +301,11 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1090 条核心测试
+node tests/run.mjs           # 1096 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 64 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 32 个示例的黄金输出（--update 重新生成）
-node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 211 个 assert）
+node tests/loom.mjs          # 6 个用 Loom 写的自测文件（约 212 个 assert）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
 node tools/coverage.mjs      # 指令覆盖率 → artifacts/coverage.json
@@ -331,7 +331,7 @@ node tools/serve.mjs 8080    # 本地静态服务器</pre>
   compiler.js    字节码编译器
   optimizer.js   窥孔优化器
   values.js      值类型（LoomClass / LoomInstance / BoundMethod…）
-  builtins.js    113 个内置函数
+  builtins.js    114 个内置函数
   vm.js          栈式虚拟机
   disasm.js      反汇编器
   index.js       对外入口
@@ -412,7 +412,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.48.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.49.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
