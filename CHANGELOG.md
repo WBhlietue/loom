@@ -14,6 +14,14 @@ version.
 - 8 new core tests (now 976) and 1 new self-test assertion.
 - Docs: math section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.22.0: stats (112 builtins, 976
+  tests, ~200 assertions), the manual gained a compact math-function
+  paragraph, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (157 files / ~20,290 lines / 170
+  commits).
+
 ## 2.21.0 — 2026-12-29
 
 ### Changed
