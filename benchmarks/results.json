@@ -1,32 +1,32 @@
 [
   {
     "benchmark": "fib.loom",
-    "compileMs": 2.8,
-    "runMs": 326.6,
+    "compileMs": 2.4,
+    "runMs": 310.7,
     "output": "317811"
   },
   {
     "benchmark": "loop.loom",
-    "compileMs": 0.5,
-    "runMs": 323.5,
+    "compileMs": 0.7,
+    "runMs": 303,
     "output": "5999995"
   },
   {
     "benchmark": "methods.loom",
-    "compileMs": 0.9,
-    "runMs": 351.4,
+    "compileMs": 1.1,
+    "runMs": 342.4,
     "output": "1499994"
   },
   {
     "benchmark": "sort.loom",
     "compileMs": 0.7,
-    "runMs": 25.7,
+    "runMs": 23.9,
     "output": "20736 | 2147470080"
   },
   {
     "benchmark": "tailrec.loom",
     "compileMs": 0.2,
-    "runMs": 310.7,
+    "runMs": 288.8,
     "output": "500000500000"
   }
 ]

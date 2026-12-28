@@ -124,7 +124,7 @@ class LoomSyntaxError extends Error {
 const OPERATORS = [
   '...',
   '<<=', '>>=',
-  '==', '!=', '<=', '>=',
+  '==', '!=', '<=', '>=', '??',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
   '<<', '>>',
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
@@ -445,32 +445,33 @@ const INFIX = {
   '^=': { prec: 1, rightAssoc: true, kind: 'assign', op: '^' },
   '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
   '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
-  '==': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '!=': { prec: 5, rightAssoc: false, kind: 'binary' },
-  '<': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '<=': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '>': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '>=': { prec: 6, rightAssoc: false, kind: 'binary' },
-  '|': { prec: 7, rightAssoc: false, kind: 'binary' },
-  '^': { prec: 8, rightAssoc: false, kind: 'binary' },
-  '&': { prec: 9, rightAssoc: false, kind: 'binary' },
-  '<<': { prec: 10, rightAssoc: false, kind: 'binary' },
-  '>>': { prec: 10, rightAssoc: false, kind: 'binary' },
-  '+': { prec: 11, rightAssoc: false, kind: 'binary' },
-  '-': { prec: 11, rightAssoc: false, kind: 'binary' },
-  '*': { prec: 12, rightAssoc: false, kind: 'binary' },
-  '/': { prec: 12, rightAssoc: false, kind: 'binary' },
-  '%': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
+  '==': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '!=': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '<': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '<=': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '>': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '>=': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '|': { prec: 8, rightAssoc: false, kind: 'binary' },
+  '^': { prec: 9, rightAssoc: false, kind: 'binary' },
+  '&': { prec: 10, rightAssoc: false, kind: 'binary' },
+  '<<': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '>>': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '+': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '-': { prec: 12, rightAssoc: false, kind: 'binary' },
+  '*': { prec: 13, rightAssoc: false, kind: 'binary' },
+  '/': { prec: 13, rightAssoc: false, kind: 'binary' },
+  '%': { prec: 13, rightAssoc: false, kind: 'binary' },
 };
 
-// The conditional operator sits between assignment (1) and `or` (3).
+// The conditional operator sits between assignment (1) and `??` (3).
 const CONDITIONAL_PREC = 2;
 
 function infixInfo(tok) {
   if (tok.type === 'op') return INFIX[tok.value] || null;
   if (tok.type === 'keyword') {
-    if (tok.value === 'or') return { prec: 3, rightAssoc: false, kind: 'logical' };
-    if (tok.value === 'and') return { prec: 4, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'or') return { prec: 4, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'and') return { prec: 5, rightAssoc: false, kind: 'logical' };
   }
   return null;
 }
@@ -1035,6 +1036,8 @@ class Parser {
         left = { type: 'Assign', target: left, value: right, op: info.op || null, line: t.line };
       } else if (info.kind === 'logical') {
         left = { type: 'Logical', op: t.value, left, right, line: t.line };
+      } else if (info.kind === 'nullish') {
+        left = { type: 'Nullish', left, right, line: t.line };
       } else {
         left = { type: 'Binary', op: t.value, left, right, line: t.line };
       }
@@ -3341,6 +3344,17 @@ function compileExpr(c, node) {
       compileExpr(c, node.left);
       c.emit(OP.DUP, node.line);
       const jump = c.emit(node.op === 'and' ? OP.JUMP_IF_FALSE : OP.JUMP_IF_TRUE, node.line, 0);
+      c.emit(OP.POP, node.line);
+      compileExpr(c, node.right);
+      c.chunk.code[jump].a = c.chunk.code.length;
+      return;
+    }
+    case 'Nullish': {
+      compileExpr(c, node.left);
+      c.emit(OP.DUP, node.line);
+      c.emit(OP.CONST, node.line, c.chunk.constant(null));
+      c.emit(OP.EQ, node.line);
+      const jump = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
       c.emit(OP.POP, node.line);
       compileExpr(c, node.right);
       c.chunk.code[jump].a = c.chunk.code.length;

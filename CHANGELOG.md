@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.38.0 — 2026-12-28
+
+### Added
+
+- **Nullish coalescing `??`**: `a ?? b` yields `a` unless it is `nil`, in which
+  case it yields `b`. Only `nil` counts as missing, so `0 ?? 5` is `0`,
+  `"" ?? "x"` is `""` and `false ?? true` is `false` (unlike `or`, which treats
+  `false` and `nil` as falsy). Short-circuits, left-associative, and chains as
+  `a ?? b ?? c`.
+  - Precedence sits between `? :` and `or`; the whole table shifted up by one
+    internally so `or`/`and` keep their relative order.
+  - Compiled as `left; DUP; CONST nil; EQ; JUMP_IF_FALSE end; POP; right; end:`
+    (no new opcode).
+- 10 new tests; the suite is now 424 tests.
+
+### Changed
+
+- Lexer emits `??`; parser has a `Nullish` node; docs precedence table,
+  grammar (`nullish = orExpr ('??' orExpr)*`) and an explanation of `??` vs
+  `or` added.
+
 ## 1.37.0 — 2026-12-28
 
 ### Changed (performance)

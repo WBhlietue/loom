@@ -1079,6 +1079,17 @@ function compileExpr(c, node) {
       c.chunk.code[jump].a = c.chunk.code.length;
       return;
     }
+    case 'Nullish': {
+      compileExpr(c, node.left);
+      c.emit(OP.DUP, node.line);
+      c.emit(OP.CONST, node.line, c.chunk.constant(null));
+      c.emit(OP.EQ, node.line);
+      const jump = c.emit(OP.JUMP_IF_FALSE, node.line, 0);
+      c.emit(OP.POP, node.line);
+      compileExpr(c, node.right);
+      c.chunk.code[jump].a = c.chunk.code.length;
+      return;
+    }
     case 'Assign':
       compileAssign(c, node);
       return;

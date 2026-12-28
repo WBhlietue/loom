@@ -782,6 +782,19 @@ check('increment fusion in loop', 'let out = []; for (let i = 0; i < 3; i = i + 
 checkError('fused subtraction type error', 'let s = "a"; s = s - 1;', 'cannot subtract number from string');
 checkError('fused global const assignment', 'const c = 1; c = c + 1;', 'constant');
 
+// ------------------------------------------- nullish coalescing (1.38)
+
+check('nullish coalescing with nil', 'print(nil ?? 5);', '5\n');
+check('nullish coalescing keeps falsy values', 'print(0 ?? 5); print("" ?? "x"); print(false ?? true);', '0\n\nfalse\n');
+check('nullish coalescing with value', 'print(7 ?? 5);', '7\n');
+check('nullish chain', 'print(nil ?? nil ?? 3);', '3\n');
+check('nullish short-circuits', 'let n = 0; fn bump() { n += 1; return 1; } print(2 ?? bump()); print(n);', '2\n0\n');
+check('nullish evaluates right when nil', 'let n = 0; fn bump() { n += 1; return n; } print(nil ?? bump(), n);', '1 1\n');
+check('nullish with or precedence', 'print(nil ?? false or 9);', '9\n');
+check('nullish in map access', 'let m = {a: 1}; print(m.b ?? "missing");', 'missing\n');
+check('nullish with function default', 'fn f(x) { return x ?? "none"; } print(f(nil), f(0));', 'none 0\n');
+check('nullish vs or', 'print(nil or 5); print(false or 5); print(false ?? 5);', '5\n5\nfalse\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
