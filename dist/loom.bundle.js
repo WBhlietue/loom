@@ -715,6 +715,17 @@ class Parser {
 
   parseImport() {
     const kw = this.advance();
+    if (this.at('ident')) {
+      const nameTok = this.advance();
+      const fromTok = this.peek();
+      if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+        this.error("expected 'from' after default import name", fromTok);
+      }
+      this.advance();
+      const pathTok = this.expect('string', undefined, 'module path string');
+      this.expectSemi();
+      return { type: 'ImportDefault', specifier: pathTok.value, name: nameTok.value, line: kw.line };
+    }
     if (this.at('op', '{')) {
       this.advance();
       const names = [];
@@ -753,6 +764,11 @@ class Parser {
 
   parseExport() {
     const kw = this.advance();
+    if (this.match('keyword', 'default')) {
+      const expr = this.parseExpression();
+      this.expectSemi();
+      return { type: 'ExportDefault', expr, line: kw.line };
+    }
     if (this.match('op', '*')) {
       const fromTok = this.peek();
       if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
@@ -2547,6 +2563,9 @@ function compileStmt(c, stmt) {
     case 'Import':
       compileImport(c, stmt);
       return;
+    case 'ImportDefault':
+      compileImportDefault(c, stmt);
+      return;
     case 'ImportNamed':
       compileImportNamed(c, stmt);
       return;
@@ -2561,6 +2580,9 @@ function compileStmt(c, stmt) {
       return;
     case 'ExportAll':
       compileExportAll(c, stmt);
+      return;
+    case 'ExportDefault':
+      compileExportDefault(c, stmt);
       return;
     case 'Block': {
       c.scopeDepth++;
@@ -2913,6 +2935,39 @@ function compileImport(c, stmt) {
     const slot = declareLocal(c, stmt.name, false, stmt.line);
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   }
+}
+
+function compileImportDefault(c, stmt) {
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  const tempSlot = declareLocal(c, `$import${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.GET_LOCAL, stmt.line, tempSlot);
+  c.emit(OP.CONST, stmt.line, c.chunk.constant('default'));
+  c.emit(OP.INDEX_GET, stmt.line);
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    const slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+}
+
+function compileExportDefault(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  if (c.exports.some((e) => e.name === 'default')) {
+    syntaxError("duplicate export 'default'", stmt.line);
+  }
+  compileExpr(c, stmt.expr);
+  const slot = declareLocal(c, `$default${c.tempCounter++}`, false, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  c.exports.push({ name: 'default', slot });
 }
 
 function compileImportNamed(c, stmt) {

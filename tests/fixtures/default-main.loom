@@ -1,0 +1,5 @@
+import Point from "./default-class.loom";
+import answer from "./default-value.loom";
+
+print(Point(2, 3).sum());
+print(answer);

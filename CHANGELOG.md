@@ -4,6 +4,30 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.46.0 — 2026-12-28
+
+### Added
+
+- **Default exports and default imports**:
+  - `export default expr;` stores the value under the `"default"` key of the
+    module's export map (only expressions; `export default fn(x) { ... };` and
+    `export default Point;` both work); a second default export is a
+    compile-time error.
+  - `import Point from "./mod.loom";` binds the module's `"default"` export;
+    works from scripts (global binding) and modules (local binding).
+  - `export { default } from` / `import { default as x }` are not supported
+    yet (use a default import); initialisers are not part of the syntax.
+- 3 new module tests (now 21) with fixtures `default-class.loom`,
+  `default-value.loom`, `default-main.loom`.
+
+### Changed
+
+- Parser: `parseImport` accepts `IDENT from STRING`; `parseExport` accepts
+  `default expr`.
+- Compiler: `compileImportDefault` and `compileExportDefault`.
+- Docs: modules section + grammar; internals paragraph on the hidden
+  `$defaultN` slot.
+
 ## 1.45.0 — 2026-12-28
 
 ### Changed (documentation)

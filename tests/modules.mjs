@@ -227,6 +227,24 @@ checkThrows(
   'export from outside module error',
 );
 
+// ------------------------------------------------------ default exports
+
+check('default export and default import', () => runFixture('default-main.loom'), '5\n42\n');
+
+checkThrows(
+  'duplicate default export is rejected',
+  () => compileModule('export default 1;\nexport default 2;\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("duplicate export 'default'"),
+  'duplicate default export error',
+);
+
+checkThrows(
+  'default export outside a module is rejected',
+  () => compileSource('export default 1;\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes('only allowed at the top level of a module'),
+  'export default outside module error',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

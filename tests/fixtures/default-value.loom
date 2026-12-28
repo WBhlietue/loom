@@ -1,0 +1,2 @@
+// Default export of an expression value.
+export default 42;
