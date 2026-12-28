@@ -1511,6 +1511,271 @@ function installBuiltins(vm) {
   }
 }
 
+// ==================== src/optimizer.js ====================
+// Peephole optimizer for Loom bytecode chunks.
+//
+// Runs after compilation (and recursively over function chunks) and applies:
+//   * constant folding for primitive operands, never folding an expression
+//     that would throw at runtime (e.g. division by zero, type errors);
+//   * deletion of "push constant-like value; pop" pairs;
+//   * jump threading (jump -> jump) and removal of jumps to the next
+//     instruction.
+//
+// Jump targets are absolute instruction indices, so every removal rebuilds an
+// old-index -> new-index mapping and rewrites jump operands. The fold/delete
+// pass repeats to a fixpoint so that nested constant expressions fold fully.
+
+
+
+const FOLDABLE_BINARY = new Set([
+  OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD,
+  OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR,
+  OP.EQ, OP.NEQ, OP.LT, OP.LE, OP.GT, OP.GE,
+]);
+
+const FOLDABLE_UNARY = new Set([OP.NEG, OP.NOT, OP.BIT_NOT]);
+
+function makeConst(chunk, value, line) {
+  return { op: OP.CONST, a: chunk.constant(value), b: 0, line };
+}
+
+function constValueOf(chunk, ins) {
+  switch (ins.op) {
+    case OP.CONST: return { ok: true, value: chunk.constants[ins.a] };
+    case OP.TRUE: return { ok: true, value: true };
+    case OP.FALSE: return { ok: true, value: false };
+    case OP.NIL: return { ok: true, value: null };
+    default: return { ok: false, value: null };
+  }
+}
+
+function isPrimitive(value) {
+  return value === null || typeof value === 'number' ||
+    typeof value === 'string' || typeof value === 'boolean';
+}
+
+function foldBinary(chunk, a, b, op, line) {
+  let value;
+  let ok = false;
+
+  switch (op) {
+    case OP.ADD:
+      if (typeof a === 'number' && typeof b === 'number') {
+        value = a + b;
+        ok = true;
+      } else if (typeof a === 'string' || typeof b === 'string') {
+        value = show(a) + show(b);
+        ok = true;
+      }
+      break;
+    case OP.SUB:
+      if (typeof a === 'number' && typeof b === 'number') {
+        value = a - b;
+        ok = true;
+      }
+      break;
+    case OP.MUL:
+      if (typeof a === 'number' && typeof b === 'number') {
+        value = a * b;
+        ok = true;
+      }
+      break;
+    case OP.DIV:
+      if (typeof a === 'number' && typeof b === 'number' && b !== 0) {
+        value = a / b;
+        ok = true;
+      }
+      break;
+    case OP.MOD:
+      if (typeof a === 'number' && typeof b === 'number' && b !== 0) {
+        value = a % b;
+        ok = true;
+      }
+      break;
+    case OP.BIT_AND:
+    case OP.BIT_OR:
+    case OP.BIT_XOR:
+    case OP.SHL:
+    case OP.SHR:
+      if (typeof a === 'number' && typeof b === 'number' &&
+          Number.isInteger(a) && Number.isInteger(b)) {
+        if (op === OP.BIT_AND) value = a & b;
+        else if (op === OP.BIT_OR) value = a | b;
+        else if (op === OP.BIT_XOR) value = a ^ b;
+        else if (op === OP.SHL) value = a << b;
+        else value = a >> b;
+        ok = true;
+      }
+      break;
+    case OP.EQ:
+    case OP.NEQ:
+      if (isPrimitive(a) && isPrimitive(b)) {
+        const equal = a === b;
+        value = op === OP.EQ ? equal : !equal;
+        ok = true;
+      }
+      break;
+    case OP.LT:
+    case OP.LE:
+    case OP.GT:
+    case OP.GE:
+      if (
+        (typeof a === 'number' && typeof b === 'number') ||
+        (typeof a === 'string' && typeof b === 'string')
+      ) {
+        if (op === OP.LT) value = a < b;
+        else if (op === OP.LE) value = a <= b;
+        else if (op === OP.GT) value = a > b;
+        else value = a >= b;
+        ok = true;
+      }
+      break;
+  }
+
+  return ok ? makeConst(chunk, value, line) : null;
+}
+
+function foldUnary(chunk, value, op, line) {
+  let result;
+  let ok = false;
+  if (op === OP.NEG && typeof value === 'number') {
+    result = -value;
+    ok = true;
+  } else if (op === OP.NOT) {
+    result = value === false || value === null;
+    ok = true;
+  } else if (op === OP.BIT_NOT && typeof value === 'number' && Number.isInteger(value)) {
+    result = ~value;
+    ok = true;
+  }
+  return ok ? makeConst(chunk, result, line) : null;
+}
+
+function isJumpOp(ins) {
+  return ins.op === OP.JUMP || ins.op === OP.JUMP_IF_FALSE || ins.op === OP.JUMP_IF_TRUE;
+}
+
+// Instructions whose `a` operand is an absolute instruction index. TRY and
+// TRY_FINALLY also carry a catch target there and must be remapped whenever
+// the code shrinks, otherwise a catch handler would jump into the middle of
+// the shifted code.
+function hasTarget(ins) {
+  return isJumpOp(ins) || ins.op === OP.TRY || ins.op === OP.TRY_FINALLY;
+}
+
+function optimizeChunk(chunk) {
+  // Optimize nested function chunks first.
+  for (const constant of chunk.constants) {
+    if (constant && typeof constant === 'object' && Array.isArray(constant.code)) {
+      optimizeChunk(constant);
+    }
+  }
+
+  // ------------------------------------------------- fold / delete fixpoint
+
+  for (let pass = 0; pass < 16; pass++) {
+    const old = chunk.code;
+    const map = new Array(old.length).fill(0);
+    const next = [];
+    let changed = false;
+    let i = 0;
+
+    while (i < old.length) {
+      const ins = old[i];
+      const va = constValueOf(chunk, ins);
+
+      // `push constant-like; pop` has no observable effect.
+      if (va.ok && i + 1 < old.length && old[i + 1].op === OP.POP) {
+        map[i] = next.length;
+        map[i + 1] = next.length;
+        i += 2;
+        changed = true;
+        continue;
+      }
+
+      // CONST-like; CONST-like; binary-op
+      if (va.ok && i + 2 < old.length) {
+        const vb = constValueOf(chunk, old[i + 1]);
+        if (vb.ok && FOLDABLE_BINARY.has(old[i + 2].op)) {
+          const folded = foldBinary(chunk, va.value, vb.value, old[i + 2].op, ins.line);
+          if (folded !== null) {
+            map[i] = next.length;
+            map[i + 1] = next.length;
+            map[i + 2] = next.length;
+            next.push(folded);
+            i += 3;
+            changed = true;
+            continue;
+          }
+        }
+      }
+
+      // CONST-like; unary-op
+      if (va.ok && i + 1 < old.length && FOLDABLE_UNARY.has(old[i + 1].op)) {
+        const folded = foldUnary(chunk, va.value, old[i + 1].op, ins.line);
+        if (folded !== null) {
+          map[i] = next.length;
+          map[i + 1] = next.length;
+          next.push(folded);
+          i += 2;
+          changed = true;
+          continue;
+        }
+      }
+
+      map[i] = next.length;
+      next.push(ins);
+      i += 1;
+    }
+
+    for (const ins of next) {
+      if (hasTarget(ins) && map[ins.a] !== undefined) ins.a = map[ins.a];
+    }
+    chunk.code = next;
+    if (!changed) break;
+  }
+
+  // ------------------------------------------ jump threading and cleanup
+
+  for (let pass = 0; pass < 8; pass++) {
+    let changed = false;
+    const code = chunk.code;
+
+    for (const ins of code) {
+      if (!hasTarget(ins)) continue;
+      let target = ins.a;
+      let guard = 0;
+      while (code[target] && code[target].op === OP.JUMP && guard++ < 64) {
+        target = code[target].a;
+      }
+      if (target !== ins.a) {
+        ins.a = target;
+        changed = true;
+      }
+    }
+
+    const mapping = new Array(code.length).fill(0);
+    const rebuilt = [];
+    for (let k = 0; k < code.length; k++) {
+      const ins = code[k];
+      mapping[k] = rebuilt.length;
+      if (ins.op === OP.JUMP && ins.a === k + 1) continue;
+      rebuilt.push(ins);
+    }
+    if (rebuilt.length !== code.length) {
+      for (const ins of rebuilt) {
+        if (hasTarget(ins) && mapping[ins.a] !== undefined) ins.a = mapping[ins.a];
+      }
+      chunk.code = rebuilt;
+      changed = true;
+    }
+
+    if (!changed) break;
+  }
+
+  return chunk;
+}
+
 // ==================== src/compiler.js ====================
 // Loom compiler: AST -> Chunk (bytecode + constants + upvalue descriptors).
 //
@@ -1520,6 +1785,7 @@ function installBuiltins(vm) {
 //     upvalue bookkeeping is required.
 //   * Top-level declarations (scope depth 0 of the main chunk) become globals,
 //     which makes the REPL trivial: every statement can be compiled on its own.
+
 
 
 
@@ -1599,14 +1865,14 @@ function compileToChunk(program, options = {}) {
     if (options.repl && i === body.length - 1 && stmt.type === 'ExprStmt') {
       compileExpr(c, stmt.expr);
       c.emit(OP.RETURN, stmt.line);
-      return c.chunk;
+      return optimizeChunk(c.chunk);
     }
     compileStmt(c, stmt);
   }
 
   c.emit(OP.NIL, lastLine);
   c.emit(OP.RETURN, lastLine);
-  return c.chunk;
+  return optimizeChunk(c.chunk);
 }
 
 // Compiles a module: top-level declarations become function locals (isolated
@@ -1630,7 +1896,7 @@ function compileModuleToChunk(program, options = {}) {
   }
   c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
   c.emit(OP.RETURN, lastLine);
-  return c.chunk;
+  return optimizeChunk(c.chunk);
 }
 
 // ---------------------------------------------------------------- scopes

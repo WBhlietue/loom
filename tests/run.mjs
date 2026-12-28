@@ -5,6 +5,7 @@
 import { runCapture, compileSource, VM } from '../src/index.js';
 import { LoomSyntaxError } from '../src/lexer.js';
 import { LoomRuntimeError } from '../src/vm.js';
+import { OP } from '../src/opcodes.js';
 
 let passed = 0;
 let failed = 0;
@@ -398,6 +399,68 @@ check('inherited instance type', 'class A {} class B extends A {} let b = B(); p
 checkError('superclass must be a class', 'let X = 1; class B extends X {}', 'superclass must be a class');
 checkError('super outside class', 'super();', "undefined variable 'super'");
 checkError('super method missing', 'class A {} class B extends A { m() { return super.nope(); } } B().m();', 'has no method');
+
+// ------------------------------------------------------------ optimizer (1.11)
+
+{
+  const chunk = compileSource('print(1 + 2 * 3); print("a" + "b"); print(-5); print(!true);');
+  const ops = new Set(chunk.code.map((ins) => ins.op));
+  const constants = chunk.constants;
+  const ok = !ops.has(OP.MUL) && !ops.has(OP.ADD) && !ops.has(OP.NEG) && !ops.has(OP.NOT) &&
+    constants.includes(7) && constants.includes('ab') && constants.includes(-5) && constants.includes(false);
+  if (ok) passed++;
+  else {
+    failed++;
+    failures.push(`optimizer constant folding: ops=${[...ops].join(',')} constants=${JSON.stringify(constants)}`);
+  }
+}
+
+{
+  // Division by zero must NOT be folded: the runtime error has to survive.
+  const chunk = compileSource('print(1 / 0);');
+  const ops = chunk.code.map((ins) => ins.op);
+  const r = runCapture('print(1 / 0);');
+  if (ops.includes(OP.DIV) && r.error instanceof LoomRuntimeError && r.error.message === 'division by zero') passed++;
+  else {
+    failed++;
+    failures.push(`optimizer keeps division by zero: ops=${ops.join(',')} error=${r.error && r.error.message}`);
+  }
+}
+
+{
+  // `push constant; pop` pairs are deleted.
+  const chunk = compileSource('1 + 2;');
+  const ops = chunk.code.map((ins) => ins.op);
+  const ok = !ops.includes(OP.CONST) && !ops.includes(OP.ADD) && !ops.includes(OP.POP);
+  if (ok) passed++;
+  else {
+    failed++;
+    failures.push(`optimizer removes constant+pop: ops=${ops.join(',')}`);
+  }
+}
+
+{
+  // Jump threading and jump-to-next removal leave a verified program intact.
+  const source = 'let n = 0; for (i in [1, 2, 3]) { if (i == 2) { n += 10; } else { n += 1; } } print(n);';
+  const chunk = compileSource(source);
+  const r = runCapture(source);
+  if (!r.error && r.output === '12\n' && chunk.code.every((ins) => ins.op !== undefined)) passed++;
+  else {
+    failed++;
+    failures.push(`optimizer control flow: output=${JSON.stringify(r.output)} error=${r.error && r.error.message}`);
+  }
+}
+
+{
+  // Folding shortens code before a TRY; its catch target must be remapped too.
+  const source = 'print(1 + 2 * 3); try { throw "e"; } catch (e) { print("c:" + e); } print(4);';
+  const r = runCapture(source);
+  if (!r.error && r.output === '7\nc:e\n4\n') passed++;
+  else {
+    failed++;
+    failures.push(`optimizer remaps try targets: output=${JSON.stringify(r.output)} error=${r.error && r.error.message}`);
+  }
+}
 
 // -------------------------------------------------------------- summary
 

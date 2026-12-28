@@ -9,6 +9,7 @@
 
 import { OP } from './opcodes.js';
 import { LoomSyntaxError } from './lexer.js';
+import { optimizeChunk } from './optimizer.js';
 
 export class Chunk {
   constructor(name) {
@@ -86,14 +87,14 @@ export function compileToChunk(program, options = {}) {
     if (options.repl && i === body.length - 1 && stmt.type === 'ExprStmt') {
       compileExpr(c, stmt.expr);
       c.emit(OP.RETURN, stmt.line);
-      return c.chunk;
+      return optimizeChunk(c.chunk);
     }
     compileStmt(c, stmt);
   }
 
   c.emit(OP.NIL, lastLine);
   c.emit(OP.RETURN, lastLine);
-  return c.chunk;
+  return optimizeChunk(c.chunk);
 }
 
 // Compiles a module: top-level declarations become function locals (isolated
@@ -117,7 +118,7 @@ export function compileModuleToChunk(program, options = {}) {
   }
   c.emit(OP.MAKE_MAP, lastLine, c.exports.length);
   c.emit(OP.RETURN, lastLine);
-  return c.chunk;
+  return optimizeChunk(c.chunk);
 }
 
 // ---------------------------------------------------------------- scopes

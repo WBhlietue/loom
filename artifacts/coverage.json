@@ -1,15 +1,15 @@
 {
   "overall": {
-    "total": 6338,
-    "executed": 5727,
-    "percent": 90.35973493215525
+    "total": 6319,
+    "executed": 5698,
+    "percent": 90.17249564804558
   },
   "results": [
     {
       "file": "examples\\brainfuck.loom",
       "total": 389,
-      "executed": 367,
-      "percent": 94.34447300771208,
+      "executed": 364,
+      "percent": 93.573264781491,
       "chunks": [
         {
           "name": "<main>",
@@ -19,7 +19,7 @@
         {
           "name": "runBrainfuck",
           "total": 352,
-          "covered": 330
+          "covered": 327
         }
       ]
     },
@@ -145,8 +145,8 @@
     {
       "file": "examples\\json.loom",
       "total": 978,
-      "executed": 729,
-      "percent": 74.5398773006135,
+      "executed": 722,
+      "percent": 73.8241308793456,
       "chunks": [
         {
           "name": "<main>",
@@ -166,7 +166,7 @@
         {
           "name": "skipWhitespace",
           "total": 43,
-          "covered": 43
+          "covered": 41
         },
         {
           "name": "expectChar",
@@ -186,22 +186,22 @@
         {
           "name": "<anonymous>",
           "total": 235,
-          "covered": 123
+          "covered": 122
         },
         {
           "name": "<anonymous>",
           "total": 87,
-          "covered": 84
+          "covered": 82
         },
         {
           "name": "<anonymous>",
           "total": 84,
-          "covered": 76
+          "covered": 75
         },
         {
           "name": "<anonymous>",
           "total": 113,
-          "covered": 98
+          "covered": 97
         },
         {
           "name": "<anonymous>",
@@ -212,9 +212,9 @@
     },
     {
       "file": "examples\\life.loom",
-      "total": 449,
-      "executed": 443,
-      "percent": 98.66369710467706,
+      "total": 447,
+      "executed": 441,
+      "percent": 98.65771812080537,
       "chunks": [
         {
           "name": "<main>",
@@ -233,8 +233,8 @@
         },
         {
           "name": "neighbours",
-          "total": 113,
-          "covered": 111
+          "total": 111,
+          "covered": 109
         },
         {
           "name": "step",
@@ -251,8 +251,8 @@
     {
       "file": "examples\\lisp.loom",
       "total": 1028,
-      "executed": 856,
-      "percent": 83.26848249027238,
+      "executed": 855,
+      "percent": 83.17120622568093,
       "chunks": [
         {
           "name": "<main>",
@@ -287,7 +287,7 @@
         {
           "name": "lookup",
           "total": 39,
-          "covered": 30
+          "covered": 29
         },
         {
           "name": "evalLisp",
@@ -383,22 +383,22 @@
     },
     {
       "file": "examples\\mandelbrot.loom",
-      "total": 167,
-      "executed": 167,
+      "total": 165,
+      "executed": 165,
       "percent": 100,
       "chunks": [
         {
           "name": "<main>",
-          "total": 167,
-          "covered": 167
+          "total": 165,
+          "covered": 165
         }
       ]
     },
     {
       "file": "examples\\markdown.loom",
-      "total": 780,
+      "total": 779,
       "executed": 699,
-      "percent": 89.61538461538461,
+      "percent": 89.73042362002568,
       "chunks": [
         {
           "name": "<main>",
@@ -412,7 +412,7 @@
         },
         {
           "name": "indexOf",
-          "total": 54,
+          "total": 53,
           "covered": 47
         },
         {
@@ -490,19 +490,19 @@
     },
     {
       "file": "examples\\raytrace.loom",
-      "total": 1051,
-      "executed": 1043,
-      "percent": 99.23882017126546,
+      "total": 1039,
+      "executed": 1031,
+      "percent": 99.23002887391723,
       "chunks": [
         {
           "name": "<main>",
-          "total": 265,
-          "covered": 265
+          "total": 254,
+          "covered": 254
         },
         {
           "name": "hitSpheres",
-          "total": 151,
-          "covered": 149
+          "total": 150,
+          "covered": 148
         },
         {
           "name": "shade",
@@ -518,14 +518,14 @@
     },
     {
       "file": "examples\\wordcount.loom",
-      "total": 203,
-      "executed": 194,
-      "percent": 95.56650246305419,
+      "total": 201,
+      "executed": 192,
+      "percent": 95.52238805970148,
       "chunks": [
         {
           "name": "<main>",
-          "total": 121,
-          "covered": 121
+          "total": 119,
+          "covered": 119
         },
         {
           "name": "words",

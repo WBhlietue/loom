@@ -4,6 +4,39 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.11.0 — 2026-12-28
+
+### Added (optimizer)
+
+- `src/optimizer.js`: a fixpoint peephole pass run at the end of compilation
+  (recursively over function chunks):
+  - constant folding for `CONST/CONST/op`, `CONST/unary` and `TRUE|FALSE|NIL`
+    operands — numbers, strings, bitwise ints, primitive equality/comparisons,
+    `!`, `-`, `~`. Expressions that would throw at runtime (e.g. `1 / 0`,
+    type errors) are never folded;
+  - removal of `push constant-like; pop` pairs;
+  - jump threading and removal of jumps to the next instruction.
+  - Absolute jump targets are remapped through an old→new index table after
+    every shrink; folding repeats until a fixpoint, so `1 + 2 * 3` collapses to
+    a single constant.
+- 5 optimizer tests (fold results, division-by-zero preservation, dead
+  push/pop removal, control-flow integrity, TRY target remapping); the suite is
+  now 229 tests.
+- Compilation is slightly slower (~2–3 ms vs ~1–2 ms in the small benchmarks)
+  in exchange for fewer executed instructions.
+
+### Fixed
+
+- Found by the fuzzer: `TRY` / `TRY_FINALLY` also store an absolute catch
+  target in their `a` operand, but the optimizer only remapped jump
+  instructions. After code shrank, a catch handler could jump into the middle
+  of shifted code, producing a `RangeError: Invalid array length` from stack
+  underflow. `hasTarget()` now covers jumps, `TRY` and `TRY_FINALLY`;
+  regression test `optimizer remaps try targets` added.
+- The first fold pattern matched `CONST; NEG` in the wrong order and folded
+  the *following* constant (`-7 % 3` became `7 % -3`). Unary folding now looks
+  for `constant-like; unary-op` and the fixpoint pass handles nested folds.
+
 ## 1.10.0 — 2026-12-28
 
 ### Added

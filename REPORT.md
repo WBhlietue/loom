@@ -8,7 +8,7 @@
 
 ## 0. 一句话总结
 
-你给了我一个空文件夹和"随便做什么，把 token 花掉"的许可；我把这次会话变成了一次完整的、可复现的软件工程：**手写词法分析器、解析器、字节码编译器、栈式虚拟机、标准库、CLI、REPL、反汇编器、浏览器演练场，写了 224 条单元测试与 9 条模块测试、13 个示例程序、3 个基准，并用这门语言自己渲染了一张光线追踪图片、一张 SVG 质数图表、一个 JSON 解析器、一个 Markdown 渲染器、一个 Lisp 解释器、一个 Brainfuck 解释器和 16 个 Loom 源文件。**
+你给了我一个空文件夹和"随便做什么，把 token 花掉"的许可；我把这次会话变成了一次完整的、可复现的软件工程：**手写词法分析器、解析器、字节码编译器、栈式虚拟机、标准库、CLI、REPL、反汇编器、浏览器演练场，写了 229 条单元测试与 9 条模块测试、13 个示例程序、3 个基准，并用这门语言自己渲染了一张光线追踪图片、一张 SVG 质数图表、一个 JSON 解析器、一个 Markdown 渲染器、一个 Lisp 解释器、一个 Brainfuck 解释器和 16 个 Loom 源文件。**
 
 所有东西都在这个文件夹里，运行 `node tests/run.mjs`、`node tests/examples.mjs`、`node tests/playground.mjs` 即可复现全部结论。
 
@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | 语言核心 | 词法、解析、编译器、VM、标准库 | `src/` |
 | 命令行 | `run` / `repl` / `disasm` / `version` | `bin/loom.mjs` |
-| 测试 | 224 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 6 个演练场示例 | `tests/` |
+| 测试 | 229 条核心测试 + 9 条模块测试 + 13 个黄金示例 + 6 个演练场示例 | `tests/` |
 | 示例 | FizzBuzz、fib、闭包、快排、生命游戏、Mandelbrot、词频、JSON、质数图表、光线追踪 | `examples/` |
 | 基准 | fib、循环、排序 + `results.json` | `benchmarks/` |
 | 浏览器 | 单文件 bundle + 交互式演练场 | `dist/loom.bundle.js`、`playground.html` |
@@ -74,7 +74,7 @@
 
 ### 3.3 测试
 
-- `tests/run.mjs`：**224 条**断言式测试，覆盖字面量、算术与优先级、字符串、真值、作用域与遮蔽、`const`、闭包（计数器、共享单元、嵌套、参数捕获、循环独立）、递归（含互递归）、列表/映射操作、索引越界、异常（嵌套、跨函数、跨原生回调、`break` 穿 `try`）、标准库、语法错误消息、运行时错误消息、调用栈内容、REPL 编译模式。
+- `tests/run.mjs`：**229 条**断言式测试，覆盖字面量、算术与优先级、字符串、真值、作用域与遮蔽、`const`、闭包（计数器、共享单元、嵌套、参数捕获、循环独立）、递归（含互递归）、列表/映射操作、索引越界、异常（嵌套、跨函数、跨原生回调、`break` 穿 `try`）、标准库、语法错误消息、运行时错误消息、调用栈内容、REPL 编译模式。
 - `tests/examples.mjs`：**13 个**示例程序的输出与 `tests/expected/*.out` 逐字节比较。
 - `tests/playground.mjs`：在 `node:vm` 沙箱里用假 DOM 加载 bundle 与页面脚本，**6/6** 嵌入式示例运行成功。
 
@@ -105,7 +105,7 @@
 ## 4. 验证结果（最近一次运行）
 
 ```
-Loom test suite: 224 passed, 0 failed
+Loom test suite: 229 passed, 0 failed
 Loom modules:    9 passed, 0 failed
 All tests passed.
 
@@ -236,7 +236,7 @@ node tools/serve.mjs 8080
 
 - 工作目录：`D:\Desktop\dunno`（所有产物都在里面）。
 - 没有一个外部依赖；`package.json` 只有 scripts 与元数据。
-- 测试：**224 + 9 + 13 + 6** 全部通过；基准与图像校验可复现。
+- 测试：**229 + 9 + 13 + 6** 全部通过；基准与图像校验可复现。
 - 文档：`README.md`、`docs/language.md`、`docs/internals.md`、本报告。
 - 磁盘上的成品：`artifacts/raytrace.png`、`artifacts/raytrace.ppm`、`artifacts/primes.svg`。
 

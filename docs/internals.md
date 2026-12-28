@@ -11,6 +11,7 @@ src/
   lexer.js     词法分析器（LoomSyntaxError 也定义在这里）
   parser.js    递归下降 + Pratt 表达式解析器 -> AST
   compiler.js  AST -> Chunk（字节码、常量池、upvalue 描述）
+  optimizer.js 字节码窥孔优化（常量折叠、死指令删除、跳转清理）
   values.js    运行时值：Closure、NativeFn、truthy、相等、字符串化
   builtins.js  标准库（每个内置函数都是 NativeFn）
   vm.js        栈式虚拟机、调用帧、异常展开
@@ -66,6 +67,16 @@ class Chunk {
 ### 2.4 字符串函数原型（闭包生成）
 
 每个函数字面量在编译时生成一个 `Chunk`，放进外层 chunk 的常量池。运行时 `CLOSURE a=k` 从常量池取出原型，再按原型里的 `upvalues` 描述符从当前帧收集单元对象，构造 `Closure`。
+
+### 2.5 窥孔优化
+
+`optimizeChunk()` 在编译完成后运行（并递归处理常量池里的函数 chunk），做三类互相独立的改写：
+
+1. **常量折叠**：识别 `常量; 常量; 二元运算` 与 `常量; 一元运算`，且只折叠不会在运行时抛错的情形——数字算术（除零/模零不折）、字符串拼接、位运算（仅整数）、原始值的相等与比较、`!`、`-`、`~`。例如 `1 + 2 * 3` 最终只剩一个 `CONST 7`。`CONST x; POP` 这类无副作用对会被直接删除。
+2. **跳转串联**：跳转目标若是一条无条件 `JUMP`，直接改指最终目标。
+3. **删除跳转到下一指令的 `JUMP`**。
+
+折叠/删除会缩短代码，而跳转目标用的是绝对指令下标，所以每一遍都要先建立"旧下标 → 新下标"的映射，再重写所有跳转操作数——**`TRY` 与 `TRY_FINALLY` 的 `a` 操作数（catch 目标）也算跳转目标**，否则 catch 会跳到错位的代码里（这是 fuzzer 抓到并修复的问题）。折叠与删除反复执行直到不动点（最多 16 轮），之后再做跳跃清理（最多 8 轮）。优化是语义保持的：会抛错的表达式（如 `1 / 0`）保留原样，`CONST; POP` 只删除已证明无副作用的推栈。代价是编译时间略增（基准里的编译列从 ~1–2 ms 变成 ~2–3 ms）。
 
 ## 3. 运行时值
 
@@ -280,7 +291,7 @@ const upvalues = proto.upvalues.map((u) =>
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
-- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 90.4%，5727/6338）。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 90.2%，5698/6319）。
 - `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
 - `tests/modules.mjs`：模块系统的 9 条测试（fixtures 在 `tests/fixtures/`）。
 

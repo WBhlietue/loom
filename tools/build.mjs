@@ -20,6 +20,7 @@ const MODULES = [
   'parser.js',
   'values.js',
   'builtins.js',
+  'optimizer.js',
   'compiler.js',
   'vm.js',
   'index.js',
