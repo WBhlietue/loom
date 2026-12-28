@@ -29,6 +29,15 @@ version.
   left in place as a harmless simplification (map loops now feed arrays to
   `ITER_GET`).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.6.0: stats (76 opcodes, 885 tests,
+  ~190 assertions, 10 benchmarks, 92% coverage), manual note that map/instance
+  iteration takes a snapshot, benchmark list extended with `mapiter`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (146 files / ~18,980 lines / 138
+  commits).
+
 ## 2.5.0 — 2026-12-29
 
 ### Added
