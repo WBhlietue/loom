@@ -1,20 +1,20 @@
 {
-  "version": "1.95.0",
-  "commits": 115,
-  "files": 131,
-  "lines": 18100,
+  "version": "1.96.0",
+  "commits": 118,
+  "files": 137,
+  "lines": 18268,
   "groups": {
     "src": {
       "files": 11,
-      "lines": 6169
+      "lines": 6194
     },
     "bin": {
       "files": 1,
-      "lines": 338
+      "lines": 358
     },
     "tests": {
-      "files": 66,
-      "lines": 3354
+      "files": 72,
+      "lines": 3450
     },
     "examples": {
       "files": 25,
@@ -30,17 +30,17 @@
     },
     "docs": {
       "files": 2,
-      "lines": 1333
+      "lines": 1335
     },
     "root": {
       "files": 7,
-      "lines": 3125
+      "lines": 3150
     }
   },
   "opcodes": 74,
-  "builtins": 94,
-  "loomFiles": 69,
+  "builtins": 95,
+  "loomFiles": 75,
   "exampleFiles": 23,
-  "fixtureFiles": 32,
+  "fixtureFiles": 38,
   "playgroundExamples": 11
 }

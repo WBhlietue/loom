@@ -20,6 +20,15 @@ version.
 - 7 new core checks (now 836), 8 new CLI checks (now 37), 6 new fixtures.
 - Docs: stdlib table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.96.0: stats (95 builtins, 836 tests,
+  37 CLI checks), a new landing-page snippet for `exit`, manual notes for the
+  exit-code behaviour of `loom run`/`loom test`/REPL, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (137 files / ~18,270 lines / 119
+  commits).
+
 ## 1.95.0 — 2026-12-29
 
 ### Added
