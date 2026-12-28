@@ -18,6 +18,15 @@ version.
   (`cli-files.loom`, `cli-exists-bad.loom`).
 - Docs: stdlib table rows, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.12.0: stats (98 builtins, 46 CLI
+  tests, 45 fixtures), the manual and landing page mention
+  `readFile`/`writeFile`/`appendFile`/`exists`, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (151 files / ~19,560 lines / 150
+  commits).
+
 ## 2.11.0 — 2026-12-29
 
 ### Added
