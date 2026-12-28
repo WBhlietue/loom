@@ -16,6 +16,14 @@ version.
 - 7 new core tests (now 968) and 1 new self-test assertion.
 - Docs: `unique` row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.21.0: stats (968 tests, ~199
+  assertions), the manual and landing page mention `unique` (deep container
+  comparison), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (157 files / ~20,240 lines / 168
+  commits).
+
 ## 2.20.0 — 2026-12-29
 
 ### Added
