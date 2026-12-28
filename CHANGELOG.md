@@ -4,6 +4,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.56.0 — 2026-12-28
+
+### Added
+
+- **Default export of declarations**: `export default fn fact(n) { ... }` and
+  `export default class Box { ... }`. The name stays bound in the module scope
+  (so recursive functions work) and is exported under `"default"`; a duplicate
+  default is still a compile-time error.
+- 2 new module tests (now 23) with fixtures `default-fn.loom`,
+  `default-class-decl.loom`, `default-decl-main.loom`.
+
+### Changed
+
+- Parser: `parseExport` accepts `default` followed by a `fn`/`class`
+  declaration; compiler: `compileExportDefaultDecl`.
+- Docs: default-export section, grammar, internals note.
+
 ## 1.55.0 — 2026-12-28
 
 ### Added

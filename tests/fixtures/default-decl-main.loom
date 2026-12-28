@@ -1,0 +1,5 @@
+import fact from "./default-fn.loom";
+import Box from "./default-class-decl.loom";
+
+print(fact(5));
+print(Box(7).get());

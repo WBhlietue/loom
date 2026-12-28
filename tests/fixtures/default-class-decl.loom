@@ -1,0 +1,10 @@
+// Default export of a named class declaration.
+export default class Box {
+  init(value) {
+    this.value = value;
+  }
+
+  get() {
+    return this.value;
+  }
+}

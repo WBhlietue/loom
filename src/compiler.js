@@ -278,6 +278,9 @@ function compileStmt(c, stmt) {
     case 'ExportDefault':
       compileExportDefault(c, stmt);
       return;
+    case 'ExportDefaultDecl':
+      compileExportDefaultDecl(c, stmt);
+      return;
     case 'Block': {
       c.scopeDepth++;
       for (const s of stmt.body) compileStmt(c, s);
@@ -692,6 +695,25 @@ function compileExportDefault(c, stmt) {
   const slot = declareLocal(c, `$default${c.tempCounter++}`, false, stmt.line);
   c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   c.exports.push({ name: 'default', slot });
+}
+
+function compileExportDefaultDecl(c, stmt) {
+  if (!(c.moduleRoot && c.parent === null && c.scopeDepth === 1)) {
+    syntaxError("'export' is only allowed at the top level of a module", stmt.line);
+  }
+  if (c.exports.some((e) => e.name === 'default')) {
+    syntaxError("duplicate export 'default'", stmt.line);
+  }
+  const decl = stmt.decl;
+  if (decl.name === null || decl.name === undefined) {
+    syntaxError('export default declaration needs a name', stmt.line);
+  }
+  // Compile the declaration normally (so the name is also bound locally, which
+  // makes recursive functions work), then export it under "default".
+  compileStmt(c, decl);
+  const local = resolveLocal(c, decl.name);
+  if (!local) syntaxError(`cannot export '${decl.name}'`, stmt.line);
+  c.exports.push({ name: 'default', slot: local.slot });
 }
 
 function compileImportNamed(c, stmt) {

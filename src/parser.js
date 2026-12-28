@@ -350,6 +350,10 @@ class Parser {
   parseExport() {
     const kw = this.advance();
     if (this.match('keyword', 'default')) {
+      if (this.at('keyword', 'fn') || this.at('keyword', 'class')) {
+        const decl = this.at('keyword', 'fn') ? this.parseFnDecl() : this.parseClass();
+        return { type: 'ExportDefaultDecl', decl, line: kw.line };
+      }
       const expr = this.parseExpression();
       this.expectSemi();
       return { type: 'ExportDefault', expr, line: kw.line };

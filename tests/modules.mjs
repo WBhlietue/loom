@@ -245,6 +245,15 @@ checkThrows(
   'export default outside module error',
 );
 
+check('default export of a function/class declaration', () => runFixture('default-decl-main.loom'), '120\n7\n');
+
+checkThrows(
+  'duplicate default export with a declaration is rejected',
+  () => compileModule('export default fn a() { return 1; }\nexport default 2;\n'),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("duplicate export 'default'"),
+  'duplicate default export declaration error',
+);
+
 console.log(`\nLoom modules: ${passed} passed, ${failed} failed`);
 for (const failure of failures) console.log('  FAIL ' + failure);
 if (failed) process.exitCode = 1;

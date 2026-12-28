@@ -528,7 +528,7 @@ print(MAX);                            // 100
 - 模块在**自己的局部作用域**里执行：模块顶层的 `let`/`fn`/`class` 是模块的局部变量，不会污染导入者，也不会与其他模块冲突。模块可以继续导入其他模块。
 - `export` 只能出现在模块顶层。声明式导出只能导出 `let`/`const`/`fn`/`class` 声明；`export { 名字, ... }` 可以导出之前已经声明的模块顶层局部变量，导出不存在的名字或重复导出会在编译期报错。`import { 名字 } from ...` 中如果模块没有导出这个名字，绑定为 `nil`。
 - 重导出：`export { a, b } from "路径";` 把另一个模块的指定导出重新导出；`export * from "路径";` 重新导出另一个模块的全部导出。同一模块里显式导出（声明导出、列表导出、`export { ... } from`）优先于 `export *` 带来的同名项；多个 `export *` 之间先出现的优先。
-- 默认导出：`export default 表达式;` 把值放在导出映射的 `"default"` 键下；`import 名字 from "路径";` 取出它。默认导出只接受表达式（匿名函数/类都可以：`export default fn(x) { ... };`、`export default Point;`）；每个模块最多一个默认导出（重复会在编译期报错）。`export { default } from "路径"` 与 `import { default as x }` 暂不支持，用默认导入即可。
+- 默认导出：`export default 表达式;` 把值放在导出映射的 `"default"` 键下；`import 名字 from "路径";` 取出它。默认导出可以写任意表达式（`export default fn(x) { ... };`、`export default Point;`），也可以直接写**带名字的声明**：`export default fn fact(n) { ... }` 或 `export default class Box { ... }`——此时名字同时绑定在模块内部（所以递归函数可以调用自己），并以 `"default"` 导出。每个模块最多一个默认导出（重复会在编译期报错）。`export { default } from "路径"` 与 `import { default as x }` 暂不支持，用默认导入即可。
 
 ```loom
 // shapes.loom
@@ -666,7 +666,8 @@ exportStmt = 'export' (letStmt | fnDecl | classDecl)
            | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' ';'
            | 'export' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';'
            | 'export' '*' 'from' STRING ';'
-           | 'export' 'default' expr ';' ;
+           | 'export' 'default' expr ';'
+           | 'export' 'default' (fnDecl | classDecl) ;
 params     = '(' (param (',' param)* ','?)? ')' ;
 param      = '...' IDENT | pattern ('=' expr)? ;
 block      = '{' statement* '}' ;
