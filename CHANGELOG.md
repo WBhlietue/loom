@@ -14,6 +14,15 @@ version.
 - 3 new CLI tests (now 44).
 - Docs: README REPL command list, language reference quick-run note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.3.0: `fractal.svg` added to the
+  showcase (served from `assets/fractal.svg`), `fractal` added to the example
+  chips and manual table, the REPL command table now lists `.time`, stats
+  updated (44 CLI checks, 25 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (143 files / ~18,690 lines / 132
+  commits).
+
 ## 2.2.0 — 2026-12-29
 
 ### Added
