@@ -83,7 +83,9 @@ class Chunk {
 
 `Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。绑定方法 `BoundMethod` 持有 `{ closure, self }`，是 `GET_PROP` 在实例上找不到字段、却找到类方法时返回的值。值类型判断集中在 `values.js`，虚拟机与标准库共用。
 
-类与实例的实现思路：方法被编译成带隐藏第一参数 `this` 的闭包；类声明把方法闭包装进一个 `Map`，再用 `MAKE_CLASS` 构造 `LoomClass`。调用类值时，`instantiate()` 新建 `LoomInstance`，若存在 `init` 就以 `[实例, ...参数]` 调用它（返回值被忽略），否则直接返回实例。实例的字段存在自己的 `Map` 中，`GET_PROP` 先查字段，再查类方法并把方法包成绑定到该实例的 `BoundMethod`；`CALL` 遇到 `BoundMethod` 时把 `self` 插到实参前面。`keys`/`values`/`len`/`has`/`del`/下标访问/`for..in` 都把实例当作"字段映射"处理。目前没有继承。
+类与实例的实现思路：方法被编译成带隐藏第一参数 `this` 的闭包；类声明把方法闭包装进一个 `Map`，再用 `MAKE_CLASS` 构造 `LoomClass`。调用类值时，`instantiate()` 新建 `LoomInstance`，若存在 `init` 就以 `[实例, ...参数]` 调用它（返回值被忽略），否则直接返回实例。实例的字段存在自己的 `Map` 中，`GET_PROP` 先查字段，再沿 `superclass` 链查找方法并把方法包成绑定到该实例的 `BoundMethod`；`CALL` 遇到 `BoundMethod` 时把 `self` 插到实参前面。`keys`/`values`/`len`/`has`/`del`/下标访问/`for..in` 都把实例当作"字段映射"处理。
+
+继承：`class B extends A` 编译时把父类表达式的值存进一个隐藏局部变量 `super`（关键字，用户无法取名冲突），方法闭包把它作为 upvalue 捕获；`MAKE_CLASS` 从栈上取父类值并挂到 `LoomClass.superclass`。`findMethod()` 沿父类链查找方法；`LoomClass` 在构造时算出自己的构造器（没有 `init` 就继承父类的）。`super(...)` 与 `super.m(...)` 在编译时被特殊处理：先取隐藏的 `super` 值，用 `GET_METHOD` 指令在类值上按名字查方法（不经过 `.name` 这类通用属性逻辑），再把 `this` 作为第一个实参调用；父类没有 `init` 时 `GET_METHOD` 返回一个空操作。类的 `.name` 属性仍由 `GET_PROP` 提供，普通类方法访问则返回未绑定闭包。
 
 模块的实现：模块不是"另一个 main chunk"，而是一个普通函数 chunk——`compileModuleToChunk` 把根 `FuncCompiler` 的 `scopeDepth` 设为 1，于是模块顶层的声明全是这个函数的局部变量，自然与导入者隔离；`export` 声明在编译期记录名字与槽号，模块结尾用 `MAKE_MAP` 把这些值组成映射返回。VM 的 `IMPORT` 指令调用 `loadModule(specifier, fromPath)`：它通过宿主提供的 `resolveModule` 解析出 `{ id, source }`，调用宿主提供的 `compileModule` 得到 chunk，再以 `callValue(closure, [])` 执行并缓存结果。`moduleCache` 记录 `loading` 状态以检测循环导入，失败时删除缓存项。编译器的 `moduleBase` 随函数嵌套传递，用于把当前模块的路径传给 `IMPORT` 指令，使相对导入始终相对于声明它的文件。没有宿主加载器时（浏览器演练场），`IMPORT` 会给出明确错误。
 
@@ -107,7 +109,8 @@ class Chunk {
 | `RETURN` | | 弹出返回值，销毁当前帧 |
 | `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
 | `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
-| `MAKE_CLASS a` | 类名常量下标 | 弹出方法表（Map），构造类值；`init` 方法成为构造器 |
+| `MAKE_CLASS a` | 类名常量下标 | 弹出方法表（Map）与父类值，构造类值；`init` 成为构造器（缺省继承父类） |
+| `GET_METHOD a` | 方法名常量下标 | 弹出类值，沿继承链查找方法并压栈（用于 `super` 调用） |
 | `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
@@ -277,7 +280,7 @@ const upvalues = proto.upvalues.map((u) =>
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
-- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 91.9%，3805/4141）。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 90.4%，5727/6338）。
 - `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
 - `tests/modules.mjs`：模块系统的 9 条测试（fixtures 在 `tests/fixtures/`）。
 

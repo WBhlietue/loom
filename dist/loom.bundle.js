@@ -62,6 +62,7 @@ const OP = Object.freeze({
   RETHROW: 52,
   MAKE_CLASS: 53,
   IMPORT: 54,
+  GET_METHOD: 55,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -82,7 +83,7 @@ const TT = Object.freeze({
 });
 
 const KEYWORDS = new Set([
-  'let', 'const', 'fn', 'class', 'this', 'return',
+  'let', 'const', 'fn', 'class', 'extends', 'this', 'super', 'return',
   'import', 'export',
   'if', 'else', 'while', 'do', 'for', 'in',
   'switch', 'case', 'default',
@@ -614,6 +615,10 @@ class Parser {
   parseClass() {
     const kw = this.advance();
     const name = this.expect('ident', undefined, 'class name');
+    let superclass = null;
+    if (this.match('keyword', 'extends')) {
+      superclass = this.parseExpression();
+    }
     this.expect('op', '{', "'{'");
     const methods = [];
     while (!this.at('op', '}')) {
@@ -624,7 +629,7 @@ class Parser {
       methods.push({ name: m.value, params, body, line: m.line });
     }
     this.expect('op', '}', "'}'");
-    return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
+    return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
   }
 
   parseImport() {
@@ -916,6 +921,10 @@ class Parser {
         this.advance();
         return { type: 'Ident', name: 'this', line: t.line };
       }
+      if (t.value === 'super') {
+        this.advance();
+        return { type: 'Ident', name: 'super', line: t.line };
+      }
       if (t.value === 'true' || t.value === 'false') {
         this.advance();
         return { type: 'BoolLit', value: t.value === 'true', line: t.line };
@@ -1033,12 +1042,14 @@ class NativeFn {
   }
 }
 
-// A class value: methods is a Map<string, Closure>, ctor is the `init` method.
+// A class value: methods is a Map<string, Closure>, ctor is the own or
+// inherited `init` method, superclass is null or another LoomClass.
 class LoomClass {
-  constructor(name, methods) {
+  constructor(name, methods, superclass = null) {
     this.name = name;
     this.methods = methods;
-    this.ctor = methods.has('init') ? methods.get('init') : null;
+    this.superclass = superclass;
+    this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
 
@@ -1892,6 +1903,21 @@ function compileClass(c, stmt) {
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   }
 
+  // `extends EXPR`: evaluate the superclass once into a hidden local named
+  // `super` (a keyword, so user code cannot collide with it), which methods
+  // capture as an upvalue.
+  let superScope = false;
+  if (stmt.superclass) {
+    c.scopeDepth++;
+    superScope = true;
+    compileExpr(c, stmt.superclass);
+    const superSlot = declareLocal(c, 'super', false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, superSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, superSlot); // value consumed by MAKE_CLASS
+  } else {
+    c.emit(OP.NIL, stmt.line);
+  }
+
   for (const method of stmt.methods) {
     const fnChunk = compileFunction(
       c,
@@ -1911,6 +1937,8 @@ function compileClass(c, stmt) {
     c.emit(OP.SET_LOCAL, stmt.line, slot);
     c.emit(OP.POP, stmt.line);
   }
+
+  if (superScope) endScope(c);
 }
 
 function compileImport(c, stmt) {
@@ -2274,11 +2302,37 @@ function compileExpr(c, node) {
       c.chunk.code[jumpEnd].a = c.chunk.code.length;
       return;
     }
-    case 'Call':
+    case 'Call': {
+      const callee = node.callee;
+      if (callee.type === 'Ident' && callee.name === 'super') {
+        // super(args): call the superclass constructor (method `init`) with
+        // `this` prepended. A missing `init` is a no-op at runtime.
+        compileIdentRead(c, callee);
+        c.emit(OP.GET_METHOD, node.line, c.chunk.constant('init'));
+        compileIdentRead(c, { name: 'this', line: node.line });
+        for (const arg of node.args) compileExpr(c, arg);
+        c.emit(OP.CALL, node.line, node.args.length + 1);
+        return;
+      }
+      if (
+        callee.type === 'Prop' &&
+        callee.object.type === 'Ident' &&
+        callee.object.name === 'super'
+      ) {
+        // super.method(args): resolve the method on the superclass (walking
+        // its own chain), then call it with `this` as the first argument.
+        compileIdentRead(c, callee.object);
+        c.emit(OP.GET_METHOD, node.line, c.chunk.constant(callee.name));
+        compileIdentRead(c, { name: 'this', line: node.line });
+        for (const arg of node.args) compileExpr(c, arg);
+        c.emit(OP.CALL, node.line, node.args.length + 1);
+        return;
+      }
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
       c.emit(OP.CALL, node.line, node.args.length);
       return;
+    }
     case 'Index':
       compileExpr(c, node.object);
       compileExpr(c, node.index);
@@ -2401,6 +2455,7 @@ class VM {
     this.compileModule = options.compileModule || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
+    this.noopInit = new NativeFn('init', -1, () => null);
     installBuiltins(this);
   }
 
@@ -2459,12 +2514,22 @@ class VM {
     return fn.fn(this, args);
   }
 
-  // Creates an instance and runs `init` with the instance as its first
-  // argument. The constructor's return value is ignored (Python-style).
+  // Creates an instance and runs the own or inherited `init` with the instance
+  // as its first argument. The constructor's return value is ignored.
   instantiate(cls, args) {
     const instance = new LoomInstance(cls);
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
+  }
+
+  // Method lookup walks the superclass chain (own methods shadow inherited).
+  findMethod(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.methods.has(name)) return current.methods.get(name);
+      current = current.superclass;
+    }
+    return null;
   }
 
   // Loads (once), compiles and runs a module. The host supplies the two
@@ -2719,8 +2784,11 @@ class VM {
 
         case OP.MAKE_CLASS: {
           const methods = stack.pop();
-          const name = chunk.constants[ins.a];
-          stack.push(new LoomClass(name, methods));
+          const superclass = stack.pop();
+          if (superclass !== null && !(superclass instanceof LoomClass)) {
+            this.fail(`superclass must be a class, got ${typeName(superclass)}`);
+          }
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, superclass));
           break;
         }
 
@@ -2743,6 +2811,18 @@ class VM {
         case OP.GET_PROP: {
           const object = stack.pop();
           stack.push(this.getProp(object, chunk.constants[ins.a]));
+          break;
+        }
+
+        case OP.GET_METHOD: {
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) {
+            this.fail(`super must be a class, got ${typeName(cls)}`);
+          }
+          const method = this.findMethod(cls, chunk.constants[ins.a]);
+          if (method) stack.push(method);
+          else if (chunk.constants[ins.a] === 'init') stack.push(this.noopInit);
+          else this.fail(`class ${cls.name} has no method '${chunk.constants[ins.a]}'`);
           break;
         }
 
@@ -3076,12 +3156,16 @@ class VM {
   getProp(object, name) {
     if (object instanceof LoomInstance) {
       if (object.fields.has(name)) return object.fields.get(name);
-      const method = object.cls.methods.get(name);
+      const method = this.findMethod(object.cls, name);
       if (method) return new BoundMethod(method, object);
       this.fail(`value of type instance has no property '${name}'`);
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
+      // Classes expose raw (unbound) methods so that `super.method` can be
+      // resolved at compile time; the compiler prepends `this` for such calls.
+      const method = this.findMethod(object, name);
+      if (method) return method;
       this.fail(`class ${object.name} has no property '${name}'`);
     }
     if (object instanceof Map) return object.has(name) ? object.get(name) : null;

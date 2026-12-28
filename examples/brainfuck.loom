@@ -1,0 +1,83 @@
+// A Brainfuck interpreter written in Loom.
+//
+// Commands: > < + - . , [ ]
+// Supports an input string for "," and a step limit to stay honest about
+// non-terminating programs.
+
+fn runBrainfuck(source, inputText) {
+  // Keep only command characters.
+  let code = [];
+  for (ch in source) {
+    if (contains("><+-.,[]", ch)) push(code, ch);
+  }
+
+  // Precompute matching brackets.
+  let jumps = {};
+  let openStack = [];
+  for (i in range(len(code))) {
+    if (code[i] == "[") {
+      push(openStack, i);
+    } else if (code[i] == "]") {
+      if (len(openStack) == 0) throw "unmatched ']' at command " + i;
+      let open = pop(openStack);
+      jumps[open] = i;
+      jumps[i] = open;
+    }
+  }
+  if (len(openStack) > 0) throw "unmatched '['";
+
+  let tape = [];
+  for (i in range(30000)) push(tape, 0);
+
+  let ptr = 0;
+  let ip = 0;
+  let inPos = 0;
+  let out = "";
+  let steps = 0;
+
+  while (ip < len(code)) {
+    let cmd = code[ip];
+    if (cmd == ">") {
+      ptr += 1;
+    } else if (cmd == "<") {
+      ptr -= 1;
+    } else if (cmd == "+") {
+      tape[ptr] = (tape[ptr] + 1) % 256;
+    } else if (cmd == "-") {
+      tape[ptr] = (tape[ptr] + 255) % 256;
+    } else if (cmd == ".") {
+      out = out + chr(tape[ptr]);
+    } else if (cmd == ",") {
+      if (inPos < len(inputText)) {
+        tape[ptr] = ord(inputText[inPos]);
+        inPos += 1;
+      } else {
+        tape[ptr] = 0;
+      }
+    } else if (cmd == "[") {
+      if (tape[ptr] == 0) ip = jumps[ip];
+    } else if (cmd == "]") {
+      if (tape[ptr] != 0) ip = jumps[ip];
+    }
+
+    if (ptr < 0 or ptr >= len(tape)) throw "tape pointer out of range";
+    ip += 1;
+    steps += 1;
+    if (steps > 5000000) throw "step limit exceeded";
+  }
+
+  return out;
+}
+
+// "Hello World!\n" -- the classic Brainfuck program.
+let hello = "++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.";
+print(runBrainfuck(hello, ""));
+
+// Echo two characters: "," reads one character, "." writes it back.
+print(runBrainfuck(",.,.", "Lo"));
+
+// A small multiplication: 3 * 4 = 12 (prints the character with code 12... no,
+// we print the numeric value by converting it with str() outside Brainfuck).
+let program = "++++[>++++<-]>"; // tape[1] = 4 * 4 = 16
+let vmSource = program + ".";
+print("cell value: " + ord(runBrainfuck(vmSource, "")));

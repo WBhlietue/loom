@@ -49,6 +49,7 @@ export class VM {
     this.compileModule = options.compileModule || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
+    this.noopInit = new NativeFn('init', -1, () => null);
     installBuiltins(this);
   }
 
@@ -107,12 +108,22 @@ export class VM {
     return fn.fn(this, args);
   }
 
-  // Creates an instance and runs `init` with the instance as its first
-  // argument. The constructor's return value is ignored (Python-style).
+  // Creates an instance and runs the own or inherited `init` with the instance
+  // as its first argument. The constructor's return value is ignored.
   instantiate(cls, args) {
     const instance = new LoomInstance(cls);
     if (cls.ctor) this.callValue(cls.ctor, [instance, ...args]);
     return instance;
+  }
+
+  // Method lookup walks the superclass chain (own methods shadow inherited).
+  findMethod(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.methods.has(name)) return current.methods.get(name);
+      current = current.superclass;
+    }
+    return null;
   }
 
   // Loads (once), compiles and runs a module. The host supplies the two
@@ -367,8 +378,11 @@ export class VM {
 
         case OP.MAKE_CLASS: {
           const methods = stack.pop();
-          const name = chunk.constants[ins.a];
-          stack.push(new LoomClass(name, methods));
+          const superclass = stack.pop();
+          if (superclass !== null && !(superclass instanceof LoomClass)) {
+            this.fail(`superclass must be a class, got ${typeName(superclass)}`);
+          }
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, superclass));
           break;
         }
 
@@ -391,6 +405,18 @@ export class VM {
         case OP.GET_PROP: {
           const object = stack.pop();
           stack.push(this.getProp(object, chunk.constants[ins.a]));
+          break;
+        }
+
+        case OP.GET_METHOD: {
+          const cls = stack.pop();
+          if (!(cls instanceof LoomClass)) {
+            this.fail(`super must be a class, got ${typeName(cls)}`);
+          }
+          const method = this.findMethod(cls, chunk.constants[ins.a]);
+          if (method) stack.push(method);
+          else if (chunk.constants[ins.a] === 'init') stack.push(this.noopInit);
+          else this.fail(`class ${cls.name} has no method '${chunk.constants[ins.a]}'`);
           break;
         }
 
@@ -724,12 +750,16 @@ export class VM {
   getProp(object, name) {
     if (object instanceof LoomInstance) {
       if (object.fields.has(name)) return object.fields.get(name);
-      const method = object.cls.methods.get(name);
+      const method = this.findMethod(object.cls, name);
       if (method) return new BoundMethod(method, object);
       this.fail(`value of type instance has no property '${name}'`);
     }
     if (object instanceof LoomClass) {
       if (name === 'name') return object.name;
+      // Classes expose raw (unbound) methods so that `super.method` can be
+      // resolved at compile time; the compiler prepends `this` for such calls.
+      const method = this.findMethod(object, name);
+      if (method) return method;
       this.fail(`class ${object.name} has no property '${name}'`);
     }
     if (object instanceof Map) return object.has(name) ? object.get(name) : null;

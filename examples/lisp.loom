@@ -1,0 +1,215 @@
+// A tiny Lisp interpreter written in Loom.
+//
+// Values: numbers, booleans, nil, symbols (strings), lists, functions.
+// Special forms: quote, if, define, lambda, begin.
+// Builtins: + - * / < = list car cdr cons null? length print not.
+
+// ------------------------------------------------------------- reader
+
+fn tokenize(text) {
+  let tokens = [];
+  let i = 0;
+  let n = len(text);
+  while (i < n) {
+    let ch = text[i];
+    if (ch == " " or ch == "\n" or ch == "\t" or ch == "\r") {
+      i += 1;
+    } else if (ch == "(" or ch == ")") {
+      push(tokens, ch);
+      i += 1;
+    } else {
+      let start = i;
+      while (
+        i < n and
+        text[i] != " " and text[i] != "(" and text[i] != ")" and
+        text[i] != "\n" and text[i] != "\t" and text[i] != "\r"
+      ) {
+        i += 1;
+      }
+      push(tokens, slice(text, start, i));
+    }
+  }
+  return tokens;
+}
+
+fn numOrNil(tok) {
+  try {
+    return num(tok);
+  } catch (e) {
+    return nil;
+  }
+}
+
+fn atom(tok) {
+  if (tok == "#t") return true;
+  if (tok == "#f") return false;
+  if (tok == "nil") return nil;
+  let n = numOrNil(tok);
+  if (n != nil) return n;
+  return tok; // symbol
+}
+
+fn parseAll(text) {
+  let tokens = tokenize(text);
+  let state = {pos: 0};
+
+  fn parseOne() {
+    if (state.pos >= len(tokens)) throw "unexpected end of input";
+    let tok = tokens[state.pos];
+    state.pos += 1;
+    if (tok == "(") {
+      let list = [];
+      while (true) {
+        if (state.pos >= len(tokens)) throw "unexpected end of input";
+        if (tokens[state.pos] == ")") break;
+        push(list, parseOne());
+      }
+      state.pos += 1;
+      return list;
+    }
+    if (tok == ")") throw "unexpected ')'";
+    return atom(tok);
+  }
+
+  let forms = [];
+  while (state.pos < len(tokens)) {
+    push(forms, parseOne());
+  }
+  return forms;
+}
+
+// --------------------------------------------------------- environment
+
+fn lookup(env, name) {
+  let e = env;
+  while (e != nil) {
+    if (has(e, name)) return e[name];
+    if (has(e, "__parent__")) {
+      e = e["__parent__"];
+    } else {
+      e = nil;
+    }
+  }
+  throw "unbound symbol: " + name;
+}
+
+// ------------------------------------------------------------- evaluator
+
+fn evalLisp(expr, env) {
+  if (type(expr) == "string") return lookup(env, expr);
+  if (type(expr) != "list") return expr;
+  if (len(expr) == 0) return [];
+
+  let op = expr[0];
+
+  if (op == "quote") return expr[1];
+
+  if (op == "if") {
+    if (evalLisp(expr[1], env)) return evalLisp(expr[2], env);
+    return evalLisp(expr[3], env);
+  }
+
+  if (op == "define") {
+    env[expr[1]] = evalLisp(expr[2], env);
+    return expr[1];
+  }
+
+  if (op == "begin") {
+    let result = nil;
+    for (form in slice(expr, 1)) result = evalLisp(form, env);
+    return result;
+  }
+
+  if (op == "lambda") {
+    let params = expr[1];
+    let body = expr[2];
+    let closureEnv = env;
+    return fn(args) {
+      let child = {"__parent__": closureEnv};
+      for (i in range(len(args))) child[params[i]] = args[i];
+      return evalLisp(body, child);
+    };
+  }
+
+  // Application.
+  let fnVal = evalLisp(op, env);
+  let args = [];
+  for (i in range(1, len(expr))) {
+    push(args, evalLisp(expr[i], env));
+  }
+  if (type(fnVal) != "function") throw "not a function: " + str(op);
+  return fnVal(args);
+}
+
+// -------------------------------------------------------------- builtins
+
+fn makeGlobalEnv() {
+  let env = {};
+
+  env["+"] = fn(args) {
+    let total = 0;
+    for (x in args) total += x;
+    return total;
+  };
+
+  env["-"] = fn(args) {
+    if (len(args) == 1) return -args[0];
+    let total = args[0];
+    for (x in slice(args, 1)) total -= x;
+    return total;
+  };
+
+  env["*"] = fn(args) {
+    let total = 1;
+    for (x in args) total *= x;
+    return total;
+  };
+
+  env["/"] = fn(args) {
+    let total = args[0];
+    for (x in slice(args, 1)) total /= x;
+    return total;
+  };
+
+  env["<"] = fn(args) { return args[0] < args[1]; };
+  env["="] = fn(args) { return args[0] == args[1]; };
+  env["not"] = fn(args) { return not args[0]; };
+  env["list"] = fn(args) { return args; };
+  env["car"] = fn(args) { return args[0][0]; };
+  env["cdr"] = fn(args) { return slice(args[0], 1); };
+  env["cons"] = fn(args) { return [args[0]] + args[1]; };
+  env["null?"] = fn(args) { return len(args[0]) == 0; };
+  env["length"] = fn(args) { return len(args[0]); };
+  env["print"] = fn(args) {
+    print(args[0]);
+    return nil;
+  };
+
+  return env;
+}
+
+// ------------------------------------------------------------------ demo
+
+let global = makeGlobalEnv();
+
+fn run(text) {
+  let forms = parseAll(text);
+  let result = nil;
+  for (form in forms) result = evalLisp(form, global);
+  return result;
+}
+
+let program = join([
+  "(define fact (lambda (n) (if (< n 2) 1 (* n (fact (- n 1))))))",
+  "(print (fact 10))",
+  "(define fib (lambda (n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2))))))",
+  "(print (fib 12))",
+  "(define square (lambda (x) (* x x)))",
+  "(print (square 7))",
+  "(print (cons 1 (list 2 3)))",
+  "(print (car (quote (a b c))))",
+  "(print (cdr (quote (a b c))))",
+  "(print (null? (quote ())))",
+], "\n");
+
+print("result: " + run(program));

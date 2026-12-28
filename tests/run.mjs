@@ -382,6 +382,23 @@ checkError('method not found', 'class A {} let a = A(); a.nope();', 'no property
 checkError('this outside class', 'print(this);', "undefined variable 'this'");
 checkError('class keyword cannot be variable', 'let class = 1;', 'expected variable name');
 
+// -------------------------------------------------------- inheritance (1.10)
+
+check('class inheritance', 'class A { init() { this.x = 1; } getX() { return this.x; } } class B extends A { double() { return this.getX() * 2; } } let b = B(); print(b.x); print(b.getX()); print(b.double());', '1\n1\n2\n');
+check('inherited constructor', 'class A { init(x) { this.x = x; } } class B extends A { } let b = B(5); print(b.x);', '5\n');
+check('super constructor', 'class A { init(x) { this.x = x; } } class B extends A { init(x, y) { super(x); this.y = y; } sum() { return this.x + this.y; } } let b = B(3, 4); print(b.sum());', '7\n');
+check('super method call', 'class A { greet() { return "A"; } } class B extends A { greet() { return super.greet() + "B"; } } print(B().greet());', 'AB\n');
+check('override chain', 'class A { who() { return "A"; } } class B extends A { who() { return "B"; } } class C extends B { } print(C().who());', 'B\n');
+check('super method through defining class chain', 'class A { name() { return "A"; } } class B extends A { name() { return "B"; } } class C extends B { name() { return super.name() + "C"; } } print(C().name());', 'BC\n');
+check('super with base class from a variable', 'class A { init() { this.v = 1; } } let Base = A; class B extends Base { init() { super(); this.v += 10; } } print(B().v);', '11\n');
+check('inheritance keeps own fields', 'class A { init() { this.n = 1; } } class B extends A { init() { super(); this.n += 1; } } print(B().n);', '2\n');
+check('super method in loop', 'class A { pair() { return [1, 2]; } } class B extends A { sum() { let t = 0; for (x in super.pair()) t += x; return t; } } print(B().sum());', '3\n');
+check('methods lookup walks the chain', 'class A { hi() { return "hi"; } } class B extends A {} class C extends B {} print(C().hi());', 'hi\n');
+check('inherited instance type', 'class A {} class B extends A {} let b = B(); print(type(b)); print(type(B));', 'instance\nclass\n');
+checkError('superclass must be a class', 'let X = 1; class B extends X {}', 'superclass must be a class');
+checkError('super outside class', 'super();', "undefined variable 'super'");
+checkError('super method missing', 'class A {} class B extends A { m() { return super.nope(); } } B().m();', 'has no method');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

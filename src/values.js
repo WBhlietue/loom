@@ -15,12 +15,14 @@ export class NativeFn {
   }
 }
 
-// A class value: methods is a Map<string, Closure>, ctor is the `init` method.
+// A class value: methods is a Map<string, Closure>, ctor is the own or
+// inherited `init` method, superclass is null or another LoomClass.
 export class LoomClass {
-  constructor(name, methods) {
+  constructor(name, methods, superclass = null) {
     this.name = name;
     this.methods = methods;
-    this.ctor = methods.has('init') ? methods.get('init') : null;
+    this.superclass = superclass;
+    this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
 

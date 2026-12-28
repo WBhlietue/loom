@@ -13,7 +13,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **完整的语言实现**：`let`/`const`、函数与闭包、递归、`if`/`while`/`for..in`、`break`/`continue`、`try`/`catch`/`throw`、列表、映射、字符串、深相等。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场。
-- **可验证**：210 条语言测试 + 9 条模块测试 + 10 个示例程序的黄金输出 + 6 个演练场嵌入式示例的烟雾测试，全部通过。
+- **可验证**：224 条语言测试 + 9 条模块测试 + 13 个示例程序的黄金输出 + 6 个演练场嵌入式示例的烟雾测试，全部通过。
 - **有作品**：用 Loom 自己写了 JSON 解析器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -90,7 +90,7 @@ print(totals);                       // {"1": 46, "0": 9}
 dunno/
 ├── bin/loom.mjs            命令行入口：run / repl / disasm / version
 ├── src/
-│   ├── opcodes.js          55 条操作码
+│   ├── opcodes.js          56 条操作码
 │   ├── token.js            词法单元类型与关键字
 │   ├── lexer.js            词法分析
 │   ├── parser.js           递归下降 + Pratt 解析器
@@ -101,11 +101,11 @@ dunno/
 │   ├── disasm.js           反汇编器
 │   └── index.js            对外 API
 ├── tests/
-│   ├── run.mjs             210 条核心测试
+│   ├── run.mjs             224 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
 │   ├── playground.mjs      演练场烟雾测试
 │   └── expected/           示例的期望输出
-├── examples/               10 个 Loom 示例程序 + 1 个 JSON 数据文件
+├── examples/               13 个 Loom 示例程序 + JSON / Markdown 数据文件
 ├── benchmarks/             3 个基准 + 运行器 + 结果
 ├── tools/
 │   ├── build.mjs           生成 dist/loom.bundle.js
@@ -137,15 +137,18 @@ dunno/
 | `json.loom` | 完整 JSON 递归下降解析器 | 解析示例 + 错误处理 |
 | `primechart.loom` | 质数统计并生成 SVG | `artifacts/primes.svg` |
 | `raytrace.loom` | 光线追踪（阴影 + 反射） | `artifacts/raytrace.ppm` |
+| `markdown.loom` | Markdown → HTML 渲染器 | `artifacts/sample.html` |
+| `brainfuck.loom` | Brainfuck 解释器 | Hello World + 回显 |
+| `lisp.loom` | 迷你 Lisp 解释器 | 阶乘、斐波那契、列表操作 |
 
 ## 测试与基准
 
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 210 passed, 0 failed
+Loom test suite: 224 passed, 0 failed
 Loom modules:    9 passed, 0 failed
-Loom examples:   10 passed, 0 failed
+Loom examples:   13 passed, 0 failed
 Loom playground: 6/6 embedded examples ran successfully
 ```
 

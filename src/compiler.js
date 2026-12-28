@@ -390,6 +390,21 @@ function compileClass(c, stmt) {
     c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
   }
 
+  // `extends EXPR`: evaluate the superclass once into a hidden local named
+  // `super` (a keyword, so user code cannot collide with it), which methods
+  // capture as an upvalue.
+  let superScope = false;
+  if (stmt.superclass) {
+    c.scopeDepth++;
+    superScope = true;
+    compileExpr(c, stmt.superclass);
+    const superSlot = declareLocal(c, 'super', false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, superSlot);
+    c.emit(OP.GET_LOCAL, stmt.line, superSlot); // value consumed by MAKE_CLASS
+  } else {
+    c.emit(OP.NIL, stmt.line);
+  }
+
   for (const method of stmt.methods) {
     const fnChunk = compileFunction(
       c,
@@ -409,6 +424,8 @@ function compileClass(c, stmt) {
     c.emit(OP.SET_LOCAL, stmt.line, slot);
     c.emit(OP.POP, stmt.line);
   }
+
+  if (superScope) endScope(c);
 }
 
 function compileImport(c, stmt) {
@@ -772,11 +789,37 @@ function compileExpr(c, node) {
       c.chunk.code[jumpEnd].a = c.chunk.code.length;
       return;
     }
-    case 'Call':
+    case 'Call': {
+      const callee = node.callee;
+      if (callee.type === 'Ident' && callee.name === 'super') {
+        // super(args): call the superclass constructor (method `init`) with
+        // `this` prepended. A missing `init` is a no-op at runtime.
+        compileIdentRead(c, callee);
+        c.emit(OP.GET_METHOD, node.line, c.chunk.constant('init'));
+        compileIdentRead(c, { name: 'this', line: node.line });
+        for (const arg of node.args) compileExpr(c, arg);
+        c.emit(OP.CALL, node.line, node.args.length + 1);
+        return;
+      }
+      if (
+        callee.type === 'Prop' &&
+        callee.object.type === 'Ident' &&
+        callee.object.name === 'super'
+      ) {
+        // super.method(args): resolve the method on the superclass (walking
+        // its own chain), then call it with `this` as the first argument.
+        compileIdentRead(c, callee.object);
+        c.emit(OP.GET_METHOD, node.line, c.chunk.constant(callee.name));
+        compileIdentRead(c, { name: 'this', line: node.line });
+        for (const arg of node.args) compileExpr(c, arg);
+        c.emit(OP.CALL, node.line, node.args.length + 1);
+        return;
+      }
       compileExpr(c, node.callee);
       for (const arg of node.args) compileExpr(c, arg);
       c.emit(OP.CALL, node.line, node.args.length);
       return;
+    }
     case 'Index':
       compileExpr(c, node.object);
       compileExpr(c, node.index);

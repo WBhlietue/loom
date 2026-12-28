@@ -4,6 +4,47 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.10.0 — 2026-12-28
+
+### Added
+
+- **Single inheritance**: `class B extends A { ... }`.
+  - Superclass expression is evaluated once at class-definition time and stored
+    in a hidden `super` upvalue (a keyword, so user names cannot collide).
+  - Method lookup walks the superclass chain; own methods shadow inherited ones.
+  - A subclass without `init` inherits the constructor.
+  - `super(...)` calls the superclass constructor with the current `this`;
+    `super.method(args)` calls the superclass method with `this`.
+  - New opcode `GET_METHOD` (56 opcodes total) resolves raw methods on a class
+    value, bypassing the class `.name` property.
+  - `instanceof` etc. are deliberately not included.
+- 14 new tests; the suite is now 224 tests.
+
+### Fixed
+
+- `super(...)` initially compiled to a plain class call, which instantiated a
+  *new* superclass object instead of initializing the current `this`; it now
+  resolves the parent's `init` method and calls it with `this`. (Covered by the
+  `super constructor` / `inheritance keeps own fields` tests.)
+- `super.name()` used to pick up the class-name property instead of a method;
+  method lookup for `super` now goes through `GET_METHOD`.
+
+## 1.9.0 — 2026-12-28
+
+### Added (Loom-written showcase programs)
+
+- `examples/markdown.loom`: a Markdown → HTML renderer supporting ATX headings,
+  paragraphs, `- ` lists, fenced code blocks, inline `code`, **strong** and
+  *emphasis*, with HTML escaping. Reads `examples/sample.md`, prints the HTML
+  and writes a complete page to `artifacts/sample.html`.
+- `examples/brainfuck.loom`: a Brainfuck interpreter with bracket matching,
+  an input string for `,`, tape bounds checks and a step limit.
+- `examples/lisp.loom`: a small Lisp interpreter with `quote`/`if`/`define`/
+  `lambda`/`begin`, lexical environments as parent-linked maps, and builtins
+  `+ - * / < = not list car cdr cons null? length print`. Runs factorial,
+  Fibonacci and list examples.
+- Golden outputs regenerated; 13 example tests now pass.
+
 ## 1.8.0 — 2026-12-28
 
 ### Added

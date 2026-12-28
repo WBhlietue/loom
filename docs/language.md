@@ -274,7 +274,31 @@ print(p.length());      // 5
 - `type(SomeClass)` 是 `"class"`，`type(instance)` 是 `"instance"`。`print` 实例显示为 `<instance Point>`。
 - 类是一等值：可以赋给变量、存进列表、作为参数传递。
 - 类可以在顶层或局部作用域声明；局部类可以被它的方法闭包捕获。
-- 继承与多态目前没有实现（见第 13 节的限制）。
+
+### 继承
+
+```loom
+class Shape {
+  init(name) { this.name = name; }
+  describe() { return this.name + " with area " + this.area(); }
+  area() { return 0; }
+}
+
+class Rect extends Shape {
+  init(w, h) { super("rect"); this.w = w; this.h = h; }
+  area() { return this.w * this.h; }
+}
+
+print(Rect(3, 4).describe());   // rect with area 12
+```
+
+- `class B extends A { ... }` 建立单继承关系。父类表达式在类定义时求值一次，必须是类（或 `nil`——但通常不会显式写）。
+- 方法查找沿继承链进行：实例自己的字段 → 自己的类方法 → 父类方法 → 更上层。子类方法会遮蔽同名父类方法。
+- **结构器**：子类没有 `init` 时，创建实例会调用继承来的 `init`。子类定义了自己的 `init` 时，需要显式调用 `super(...)` 才会执行父类构造器（否则父类字段不会被初始化）。
+- `super(...)` 调用父类的 `init`，自动传入当前 `this`；父类没有 `init` 时这是空操作。
+- `super.method(args)` 在父类链上查找 `method` 并用当前 `this` 调用。它只支持方法调用形式；`super` 不能脱离类方法使用（在类方法之外会报未定义变量）。
+- 类的 `.name` 属性来自类本身；类值上的方法访问（例如 `A.area`）返回未绑定的方法闭包，通常只用于 `super` 调用。
+- 没有多继承、接口、抽象类或 `instanceof` 运算符；`type(instance)` 对子类实例仍然是 `"instance"`。
 ## 10. 模块
 
 ```loom
@@ -383,7 +407,7 @@ statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switch
            | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
 letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
 fnDecl     = 'fn' IDENT params block ;
-classDecl  = 'class' IDENT '{' (IDENT params block)* '}' ;
+classDecl  = 'class' IDENT ('extends' expr)? '{' (IDENT params block)* '}' ;
 importStmt = 'import' STRING 'as' IDENT ';' ;
 exportStmt = 'export' (letStmt | fnDecl | classDecl) ;
 params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
@@ -419,7 +443,7 @@ unary      = ('-' | '!' | '~' | 'not') unary | postfix ;
 postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT )* ;
 assignOp   = '=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|=' | '^=' | '<<=' | '>>=' ;
 args       = (expr (',' expr)* ','?)? ;
-primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | IDENT
+primary    = NUMBER | STRING | TEMPLATE | 'true' | 'false' | 'nil' | 'this' | 'super' | IDENT
            | '(' expr ')' | listLit | mapLit | fnExpr ;
 listLit    = '[' (expr (',' expr)* ','?)? ']' ;
 mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
@@ -433,7 +457,7 @@ fnExpr     = 'fn' params block ;
 
 - 字符串拼接用 `+`，不是 `..`；双引号支持 `${expr}` 插值，单引号是纯字符串。
 - 只有 `false` 与 `nil` 为假。
-- 类只支持单层：没有继承、`super` 或方法重载；构造器返回值被忽略。
+- 类只支持单继承：没有接口、多重继承、抽象类或 `instanceof`；构造器返回值被忽略。
 - 没有 `new` 关键字：类直接用 `Name(...)` 调用创建实例。
 - 脚本的顶层声明都是全局变量；模块通过 `import`/`export` 隔离，但没有包管理器、版本解析或搜索路径配置。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
@@ -453,3 +477,6 @@ fnExpr     = 'fn' params block ;
 | `examples/json.loom` | 完整的 JSON 递归下降解析器 |
 | `examples/primechart.loom` | 计算质数分布并生成 SVG 图表 |
 | `examples/raytrace.loom` | 光线追踪器，输出 PPM 图像 |
+| `examples/markdown.loom` | Markdown → HTML 渲染器（标题、列表、代码块、行内样式、转义） |
+| `examples/brainfuck.loom` | Brainfuck 解释器（支持输入字符与步数上限） |
+| `examples/lisp.loom` | 迷你 Lisp 解释器（quote/if/define/lambda/begin + 内置函数） |

@@ -197,6 +197,10 @@ class Parser {
   parseClass() {
     const kw = this.advance();
     const name = this.expect('ident', undefined, 'class name');
+    let superclass = null;
+    if (this.match('keyword', 'extends')) {
+      superclass = this.parseExpression();
+    }
     this.expect('op', '{', "'{'");
     const methods = [];
     while (!this.at('op', '}')) {
@@ -207,7 +211,7 @@ class Parser {
       methods.push({ name: m.value, params, body, line: m.line });
     }
     this.expect('op', '}', "'}'");
-    return { type: 'ClassDecl', name: name.value, methods, line: kw.line };
+    return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
   }
 
   parseImport() {
@@ -498,6 +502,10 @@ class Parser {
       if (t.value === 'this') {
         this.advance();
         return { type: 'Ident', name: 'this', line: t.line };
+      }
+      if (t.value === 'super') {
+        this.advance();
+        return { type: 'Ident', name: 'super', line: t.line };
       }
       if (t.value === 'true' || t.value === 'false') {
         this.advance();
