@@ -20,6 +20,14 @@ version.
 - 9 new core tests (now 930) and 1 new self-test assertion.
 - Docs: labeled-loop bullet, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.14.0: stats (930 tests, ~196
+  assertions), the manual control-flow example now shows a labeled block
+  (`blk: { ... break blk; }`), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (151 files / ~19,730 lines / 154
+  commits).
+
 ## 2.13.0 — 2026-12-29
 
 ### Added
