@@ -1,0 +1,51 @@
+// N-Queens solved by backtracking. Counts all solutions for n = 6 and n = 8
+// and prints the first solution for n = 8 as a board.
+
+fn solveQueens(n) {
+  let solutions = [];
+  let board = [];
+  let cols = {};
+  let diagDown = {};
+  let diagUp = {};
+
+  fn place(row) {
+    if (row == n) {
+      push(solutions, slice(board, 0));
+      return;
+    }
+    for (let col = 0; col < n; col += 1) {
+      let down = row - col;
+      let up = row + col;
+      if (has(cols, col) or has(diagDown, down) or has(diagUp, up)) continue;
+      cols[col] = true;
+      diagDown[down] = true;
+      diagUp[up] = true;
+      push(board, col);
+      place(row + 1);
+      pop(board);
+      del(cols, col);
+      del(diagDown, down);
+      del(diagUp, up);
+    }
+  }
+
+  place(0);
+  return solutions;
+}
+
+let six = solveQueens(6);
+print("n=6 solutions: " + str(len(six)));
+
+let eight = solveQueens(8);
+print("n=8 solutions: " + str(len(eight)));
+
+let first = eight[0];
+print("first solution for n=8:");
+for (row, col in first) {
+  let line = "";
+  for (let c = 0; c < 8; c += 1) {
+    if (c == col) line += "Q";
+    else line += ".";
+  }
+  print(line);
+}

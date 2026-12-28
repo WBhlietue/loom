@@ -683,3 +683,5 @@ fnExpr     = 'fn' params block ;
 | `examples/regex.loom` | 正则表达式引擎（回溯匹配、字符类、分组、量词、锚点） |
 | `examples/vm.loom` | 迷你栈式虚拟机：汇编器 + `VM` 类，跑阶乘、素数、斐波那契 |
 | `examples/nbody.loom` | N 体模拟（太阳 + 两颗行星，辛欧拉积分），输出 SVG 轨迹到 `artifacts/nbody.svg` |
+| `examples/queens.loom` | N 皇后回溯求解（n=6 与 n=8，打印 8 皇后的第一个解棋盘） |
+| `examples/dijkstra.loom` | 加权图上的 Dijkstra 最短路径（映射 + 列表 + 优先选择） |

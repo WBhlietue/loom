@@ -1,0 +1,46 @@
+// Dijkstra's shortest paths on a small weighted graph (maps + lists).
+// Distances use nil for "unreachable"; nodes are strings.
+
+let graph = {
+  A: [["B", 4], ["C", 2]],
+  B: [["C", 5], ["D", 10]],
+  C: [["E", 3]],
+  D: [["F", 11]],
+  E: [["D", 4]],
+  F: [],
+};
+
+fn dijkstra(graph, start) {
+  let dist = {};
+  let visited = {};
+  for (name in graph) dist[name] = nil;
+  dist[start] = 0;
+  for (;;) {
+    let best = nil;
+    let bestDist = nil;
+    for (name in graph) {
+      if (has(visited, name)) continue;
+      let d = dist[name];
+      if (d == nil) continue;
+      if (bestDist == nil or d < bestDist) {
+        best = name;
+        bestDist = d;
+      }
+    }
+    if (best == nil) break;
+    visited[best] = true;
+    for (edge in graph[best]) {
+      let next = edge[0];
+      let weight = edge[1];
+      if (has(visited, next)) continue;
+      let candidate = bestDist + weight;
+      if (dist[next] == nil or candidate < dist[next]) dist[next] = candidate;
+    }
+  }
+  return dist;
+}
+
+let dist = dijkstra(graph, "A");
+for (name in sort(keys(graph))) {
+  print(name + " = " + str(dist[name] ?? "unreachable"));
+}

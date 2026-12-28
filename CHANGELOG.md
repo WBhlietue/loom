@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.44.0 — 2026-12-28
+
+### Added
+
+- `examples/queens.loom`: N-Queens backtracking solver. Prints the solution
+  counts for n=6 (4) and n=8 (92) and the first n=8 solution as an 8×8 board.
+  Uses nested recursive functions, map keyed by columns and two diagonals, and
+  `push`/`pop`/`slice`/`del` for the search state.
+- `examples/dijkstra.loom`: Dijkstra's algorithm on a 6-node weighted graph
+  stored as a map of edge lists; prints distances A=0, B=4, C=2, D=9, E=5,
+  F=20. Uses `nil` for "unreachable" and `??` when printing.
+- Example count is now 18; golden suite covers all 18.
+
 ## 1.43.0 — 2026-12-28
 
 ### Added (fuzzing)

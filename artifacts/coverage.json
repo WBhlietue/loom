@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 7840,
-    "executed": 7017,
-    "percent": 89.50255102040816
+    "total": 8328,
+    "executed": 7498,
+    "percent": 90.03362151777138
   },
   "results": [
     {
@@ -98,6 +98,24 @@
           "name": "<anonymous>",
           "total": 7,
           "covered": 5
+        }
+      ]
+    },
+    {
+      "file": "examples\\dijkstra.loom",
+      "total": 253,
+      "executed": 248,
+      "percent": 98.02371541501977,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 81,
+          "covered": 79
+        },
+        {
+          "name": "dijkstra",
+          "total": 172,
+          "covered": 169
         }
       ]
     },
@@ -475,6 +493,29 @@
           "name": "isPrime",
           "total": 31,
           "covered": 27
+        }
+      ]
+    },
+    {
+      "file": "examples\\queens.loom",
+      "total": 235,
+      "executed": 233,
+      "percent": 99.14893617021276,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 91,
+          "covered": 91
+        },
+        {
+          "name": "solveQueens",
+          "total": 38,
+          "covered": 36
+        },
+        {
+          "name": "place",
+          "total": 106,
+          "covered": 106
         }
       ]
     },
