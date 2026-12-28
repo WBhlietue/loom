@@ -801,11 +801,13 @@ class Parser {
       const names = [];
       if (!this.at('op', '}')) {
         for (;;) {
-          const n = this.expect('ident', undefined, 'imported name');
+          const n = this.at('keyword', 'default') ? this.advance() : this.expect('ident', undefined, 'imported name');
           let local = n.value;
           if (this.at('ident', 'as')) {
             this.advance();
             local = this.expect('ident', undefined, 'import binding name').value;
+          } else if (n.value === 'default') {
+            this.error("the default import needs an alias: 'default as name'", n);
           }
           names.push({ name: n.value, local });
           if (this.match('op', ',')) {
@@ -867,7 +869,9 @@ class Parser {
           let exported = n.value;
           if (this.at('ident', 'as')) {
             this.advance();
-            exported = this.expect('ident', undefined, 'export name').value;
+            exported = this.at('keyword', 'default')
+              ? this.advance().value
+              : this.expect('ident', undefined, 'export name').value;
           }
           names.push({ name: n.value, exported });
           if (this.match('op', ',')) {
@@ -2003,6 +2007,25 @@ function installBuiltins(vm) {
     return value.slice(n);
   });
 
+  def('insert', 3, (vm, [list, rawIndex, value]) => {
+    toList(vm, list, 'insert');
+    let index = toNumber(vm, rawIndex, 'insert');
+    if (!Number.isInteger(index)) vm.fail('insert index must be an integer');
+    if (index < 0) index = Math.max(0, list.length + index);
+    if (index > list.length) index = list.length;
+    list.splice(index, 0, value);
+    return list;
+  });
+
+  def('removeAt', 2, (vm, [list, rawIndex]) => {
+    toList(vm, list, 'removeAt');
+    let index = toNumber(vm, rawIndex, 'removeAt');
+    if (!Number.isInteger(index)) vm.fail('removeAt index must be an integer');
+    if (index < 0) index += list.length;
+    if (index < 0 || index >= list.length) vm.fail('removeAt index out of range');
+    return list.splice(index, 1)[0];
+  });
+
   def('minBy', 2, (vm, [list, keyFn]) => {
     toList(vm, list, 'minBy');
     if (!isCallable(keyFn)) vm.fail('minBy expects a function');
@@ -2149,6 +2172,26 @@ function installBuiltins(vm) {
     toString(vm, replacement, 'replace');
     if (search === '') vm.fail('replace pattern must not be empty');
     return value.split(search).join(replacement);
+  });
+
+  def('replaceFirst', 3, (vm, [value, search, replacement]) => {
+    toString(vm, value, 'replaceFirst');
+    toString(vm, search, 'replaceFirst');
+    toString(vm, replacement, 'replaceFirst');
+    if (search === '') vm.fail('replaceFirst pattern must not be empty');
+    const at = value.indexOf(search);
+    if (at < 0) return value;
+    return value.slice(0, at) + replacement + value.slice(at + search.length);
+  });
+
+  def('lines', 1, (vm, [value]) => toString(vm, value, 'lines').split(/\r?\n/));
+
+  def('repeat', 2, (vm, [value, rawCount]) => {
+    const text = toString(vm, value, 'repeat');
+    const count = toNumber(vm, rawCount, 'repeat');
+    if (!Number.isInteger(count) || count < 0) vm.fail('repeat count must be a non-negative integer');
+    if (text.length * count > 10000000) vm.fail('repeat result is too large');
+    return text.repeat(count);
   });
 
   def('indexOf', -1, (vm, args) => {
