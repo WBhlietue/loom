@@ -18,6 +18,13 @@ version.
   (they were the only builtins missing from the test corpus).
 - Docs: REPORT tools table row.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.23.0: stats (978 tests, 20 audit
+  checks in the manual's CI section), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (157 files / ~20,360 lines / 172
+  commits).
+
 ## 2.22.0 — 2026-12-29
 
 ### Added
