@@ -1393,6 +1393,13 @@ check('two-variable list loop unchanged', 'for (i, v in ["a", "b"]) print(i, v);
 check('two-variable string loop unchanged', 'for (i, ch in "ab") print(i, ch);', '0 a\n1 b\n');
 check('single-variable map loop yields keys', 'let keysOut = []; for (k in {a: 1, b: 2}) push(keysOut, k); print(keysOut);', '["a", "b"]\n');
 
+// ------------------------------------------- keyword property names (2.7)
+
+check('keyword property names after a dot', 'let o = {default: 1, in: 2, class: 3}; print(o.default, o.in, o.class);', '1 2 3\n');
+check('keyword property with optional chaining', 'let o = {default: 5}; print(o?.default, nil?.default);', '5 nil\n');
+check('keyword property assignment', 'let o = {}; o.default = 7; print(o.default);', '7\n');
+check('keyword property via computed key', 'let o = {}; o["if"] = 1; print(o.if);', '1\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

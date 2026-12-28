@@ -94,6 +94,51 @@ check(
   ].join('\n'),
 );
 
+// ------------------------------------------------------- namespace imports
+
+check(
+  'import * as ns exposes all named exports',
+  () => runProgram(
+    'import * as m from "./math.loom";\nprint(m.add(1, 2), m.mul(3, 4), m.PI);\n',
+    path.join(fixtures, 'inline-ns.loom'),
+  ),
+  'math module loaded\n3 12 3.141592653589793\n',
+);
+
+check(
+  'namespace is a map (keys work)',
+  () => runProgram(
+    'import * as m from "./math.loom";\nlet ks = keys(m);\nprint(sort(ks));\n',
+    path.join(fixtures, 'inline-ns-keys.loom'),
+  ),
+  'math module loaded\n["PI", "add", "bump", "counter", "mul"]\n',
+);
+
+check(
+  'namespace exposes the default export as .default',
+  () => runProgram(
+    'import * as dv from "./default-value.loom";\nprint(dv.default);\n',
+    path.join(fixtures, 'inline-ns-default.loom'),
+  ),
+  '42\n',
+);
+
+check(
+  'namespace is a copy of the exports map',
+  () => runProgram(
+    'import * as m1 from "./math.loom";\nimport * as m2 from "./math.loom";\nm1.add = nil;\nprint(m2.add(1, 2), m1.add);\n',
+    path.join(fixtures, 'inline-ns-copy.loom'),
+  ),
+  'math module loaded\n3 nil\n',
+);
+
+checkThrows(
+  'namespace import needs "as"',
+  () => runProgram('import * from "./math.loom";\n', path.join(fixtures, 'inline-ns-bad.loom')),
+  (e) => e instanceof LoomSyntaxError && e.message.includes("'as'"),
+  'namespace import syntax error',
+);
+
 // ------------------------------------------------------- multi-declarator export
 
 check(

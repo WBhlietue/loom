@@ -375,6 +375,21 @@ class Parser {
 
   parseImport() {
     const kw = this.advance();
+    if (this.at('op', '*')) {
+      // `import * as name from "./mod.loom";` — the namespace object.
+      this.advance();
+      const asTok = this.expect('ident', undefined, "expected 'as' after '*'");
+      if (asTok.value !== 'as') this.error("expected 'as' after '*'", asTok);
+      const name = this.expect('ident', undefined, 'import binding name');
+      const fromTok = this.peek();
+      if (!(fromTok.type === 'ident' && fromTok.value === 'from')) {
+        this.error("expected 'from' after the namespace import", fromTok);
+      }
+      this.advance();
+      const pathTok = this.expect('string', undefined, 'module path string');
+      this.expectSemi();
+      return { type: 'ImportNamespace', specifier: pathTok.value, name: name.value, line: kw.line };
+    }
     if (this.at('ident')) {
       const nameTok = this.advance();
       const fromTok = this.peek();
@@ -823,11 +838,17 @@ class Parser {
     return this.parsePostfix();
   }
 
+  // A property name after `.` / `?.`: identifiers and keywords are both
+  // allowed (so `ns.default` and `obj.class` work, like in JavaScript).
+  parsePropertyName() {
+    if (this.at('ident') || this.at('keyword')) return this.advance();
+    this.error('expected property name', this.peek());
+  }
+
   parsePostfix() {
     let expr = this.parsePrimary();
     for (;;) {
       const t = this.peek();
-
       if (t.type === 'op' && t.value === '(') {
         this.advance();
         const args = [];
@@ -861,7 +882,7 @@ class Parser {
 
       if (t.type === 'op' && t.value === '.') {
         this.advance();
-        const name = this.expect('ident', undefined, 'property name');
+        const name = this.parsePropertyName();
         expr = { type: 'Prop', object: expr, name: name.value, line: t.line };
         continue;
       }
@@ -875,7 +896,7 @@ class Parser {
           expr = { type: 'OptionalIndex', object: expr, index, line: t.line };
           continue;
         }
-        const name = this.expect('ident', undefined, 'property name');
+        const name = this.parsePropertyName();
         expr = { type: 'OptionalProp', object: expr, name: name.value, line: t.line };
         continue;
       }

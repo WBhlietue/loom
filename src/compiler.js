@@ -267,6 +267,9 @@ function compileStmt(c, stmt) {
     case 'ImportNamed':
       compileImportNamed(c, stmt);
       return;
+    case 'ImportNamespace':
+      compileImportNamespace(c, stmt);
+      return;
     case 'Export':
       compileExport(c, stmt);
       return;
@@ -834,12 +837,34 @@ function compileClassValue(c, stmt) {
 }
 
 function compileImport(c, stmt) {
+  // Bind a copy of the module's exports map (same as `import * as ns from`).
+  c.emit(OP.MAKE_MAP, stmt.line, 0);
   c.emit(
     OP.IMPORT,
     stmt.line,
     c.chunk.constant(stmt.specifier),
     c.chunk.constant(c.moduleBase || ''),
   );
+  c.emit(OP.MAP_SPREAD, stmt.line);
+  if (isTopLevel(c)) {
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+  } else {
+    const slot = declareLocal(c, stmt.name, false, stmt.line);
+    c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  }
+}
+
+function compileImportNamespace(c, stmt) {
+  // Namespace imports bind a copy of the module's exports map, so mutating it
+  // cannot affect the module (or other importers).
+  c.emit(OP.MAKE_MAP, stmt.line, 0);
+  c.emit(
+    OP.IMPORT,
+    stmt.line,
+    c.chunk.constant(stmt.specifier),
+    c.chunk.constant(c.moduleBase || ''),
+  );
+  c.emit(OP.MAP_SPREAD, stmt.line);
   if (isTopLevel(c)) {
     c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
   } else {

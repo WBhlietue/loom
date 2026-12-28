@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.7.0 — 2026-12-29
+
+### Added
+
+- **Namespace imports** `import * as ns from "./mod.loom";` (in addition to
+  `import "./mod.loom" as ns;`): the binding is a map of all named exports
+  plus `"default"`. Both forms now bind a **copy** of the module's exports
+  map, so mutating the namespace cannot affect the module or other importers
+  (`m1.add = nil` leaves `m2.add` intact).
+- **Keyword property names**: `.` / `?.` now accept keywords, so
+  `ns.default`, `obj.class` and `obj.in` work (map literals with keyword keys
+  already worked).
+  - Implementation: `parseImport` handles `* as ... from`; `parsePropertyName`
+    accepts identifiers and keywords; `compileImport`/`compileImportNamespace`
+    emit `MAKE_MAP 0; IMPORT; MAP_SPREAD` for the copy.
+- 4 new core tests (now 889), 5 new module tests (now 35), 1 new self-test
+  assertion.
+- Docs: module syntax bullet + grammar, keyword property note, internals note.
+
 ## 2.6.0 — 2026-12-29
 
 ### Changed (performance)
