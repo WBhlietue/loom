@@ -1159,6 +1159,30 @@ checkError('str method errors propagate', 'class Bad { str() { error("nope"); } 
 check('str on maps unchanged', 'print(str({a: 1}));', '{"a": 1}\n');
 check('str on primitives unchanged', 'print(str(12) + "!", str(true), str(nil));', '12! true nil\n');
 
+// ------------------------------------------- logical assignment (1.84)
+
+check('||= assigns when nil', 'let a = nil; a ||= 5; print(a);', '5\n');
+check('||= keeps a truthy value', 'let a = 1; a ||= 5; print(a);', '1\n');
+check('||= treats false as falsy', 'let a = false; a ||= 7; print(a);', '7\n');
+check('||= treats 0 as truthy (Loom truthiness)', 'let a = 0; a ||= 7; print(a);', '0\n');
+check('&&= assigns when truthy', 'let a = 1; a &&= 9; print(a);', '9\n');
+check('&&= keeps nil', 'let a = nil; a &&= 9; print(a);', 'nil\n');
+check('&&= treats 0 as truthy', 'let a = 0; a &&= 9; print(a);', '9\n');
+check('||= on a property', 'let m = {a: nil}; m.a ||= 3; print(m.a);', '3\n');
+check('&&= on a property', 'let m = {a: 1}; m.a &&= 3; print(m.a);', '3\n');
+check('&&= keeps a false property', 'let m = {a: false}; m.a &&= 3; print(m.a);', 'false\n');
+check('||= on a list element', 'let l = [nil]; l[0] ||= 2; print(l[0]);', '2\n');
+check('&&= on a list element', 'let l = [1]; l[0] &&= 5; print(l);', '[5]\n');
+check('||= evaluates the object once', 'let calls = 0; let mm = {a: 1}; fn get() { calls += 1; return mm; } get().a ||= 2; print(calls, mm.a);', '1 1\n');
+check('||= does not evaluate the right side when truthy', 'let n = 0; fn bump() { n += 1; return 9; } let t = 1; t ||= bump(); print(n, t);', '0 1\n');
+check('&&= evaluates the right side when truthy', 'let n = 0; fn bump() { n += 1; return 9; } let t = 5; t &&= bump(); print(n, t);', '1 9\n');
+check('&&= does not evaluate the right side when falsy', 'let n = 0; fn bump() { n += 1; return 9; } let t = nil; t &&= bump(); print(n, t);', '0 nil\n');
+check('assignment expression value of ||=', 'let v = nil; print(v ||= 4);', '4\n');
+check('assignment expression value of &&= keeps old value', 'let v = nil; print(v &&= 4);', 'nil\n');
+check('||= result value when kept', 'let v = 1; print(v ||= 9);', '1\n');
+checkError('||= cannot assign to a top-level constant', 'const k = nil; k ||= 2;', 'cannot assign to constant');
+checkError('&&= cannot assign to a local constant', 'fn f() { const k = 1; k &&= 2; } f();', 'cannot assign to constant');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

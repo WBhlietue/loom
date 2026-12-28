@@ -15,6 +15,8 @@ const INFIX = {
   '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
   '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
   '??=': { prec: 1, rightAssoc: true, kind: 'assign', op: '??' },
+  '||=': { prec: 1, rightAssoc: true, kind: 'assign', op: '||' },
+  '&&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&&' },
   '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
   '==': { prec: 6, rightAssoc: false, kind: 'binary' },
   '!=': { prec: 6, rightAssoc: false, kind: 'binary' },

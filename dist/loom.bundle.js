@@ -129,6 +129,7 @@ class LoomSyntaxError extends Error {
 // Longest operators first so that "==" wins over "=".
 const OPERATORS = [
   '...',
+  '||=', '&&=',
   '<<=', '>>=',
   '==', '!=', '<=', '>=', '??=', '??', '?.',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
@@ -453,6 +454,8 @@ const INFIX = {
   '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
   '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
   '??=': { prec: 1, rightAssoc: true, kind: 'assign', op: '??' },
+  '||=': { prec: 1, rightAssoc: true, kind: 'assign', op: '||' },
+  '&&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&&' },
   '??': { prec: 3, rightAssoc: false, kind: 'nullish' },
   '==': { prec: 6, rightAssoc: false, kind: 'binary' },
   '!=': { prec: 6, rightAssoc: false, kind: 'binary' },
@@ -4344,8 +4347,8 @@ function compileAssign(c, node) {
   const target = node.target;
   const compound = node.op || null;
 
-  if (compound === '??') {
-    compileNullishAssign(c, node);
+  if (compound === '??' || compound === '||' || compound === '&&') {
+    compileAssignIf(c, node, compound);
     return;
   }
 
@@ -4408,17 +4411,30 @@ function compileAssign(c, node) {
 // `x ??= expr`: read x; if it is not nil keep it, otherwise evaluate expr and
 // store it. The object/index of a Prop/Index target and the right-hand side are
 // evaluated at most once; the whole expression yields the resulting value.
-function compileNullishAssign(c, node) {
+// `??=`, `||=` and `&&=`: evaluate the target once and assign the right side
+// only when the condition holds (`??`: current value is nil, `||`: falsy,
+// `&&`: truthy). The expression yields the current or the assigned value.
+function compileAssignIf(c, node, mode) {
   const target = node.target;
   const line = node.line;
+
+  // Called with the duplicated current value on top of the stack: emits the
+  // "should assign" test, or nothing for `&&` (the value itself is the test).
+  const emitTest = () => {
+    if (mode === '??') {
+      c.emit(OP.CONST, line, c.chunk.constant(null));
+      c.emit(OP.EQ, line);
+    } else if (mode === '||') {
+      c.emit(OP.NOT, line);
+    }
+  };
 
   if (target.type === 'Ident') {
     const r = resolve(c, target.name);
     if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, line);
     compileIdentRead(c, target);
     c.emit(OP.DUP, line);
-    c.emit(OP.CONST, line, c.chunk.constant(null));
-    c.emit(OP.EQ, line);
+    emitTest();
     const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
     c.emit(OP.POP, line);
     compileExpr(c, node.value);
@@ -4438,8 +4454,7 @@ function compileNullishAssign(c, node) {
     c.emit(OP.GET_LOCAL, line, idxSlot);
     c.emit(OP.INDEX_GET, line);
     c.emit(OP.DUP, line);
-    c.emit(OP.CONST, line, c.chunk.constant(null));
-    c.emit(OP.EQ, line);
+    emitTest();
     const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
     c.emit(OP.POP, line);
     const valSlot = declareLocal(c, `$target${c.tempCounter++}`, false, line);
@@ -4460,8 +4475,7 @@ function compileNullishAssign(c, node) {
     c.emit(OP.GET_LOCAL, line, objSlot);
     c.emit(OP.GET_PROP, line, c.chunk.constant(target.name));
     c.emit(OP.DUP, line);
-    c.emit(OP.CONST, line, c.chunk.constant(null));
-    c.emit(OP.EQ, line);
+    emitTest();
     const jumpEnd = c.emit(OP.JUMP_IF_FALSE, line, 0);
     c.emit(OP.POP, line);
     c.emit(OP.GET_LOCAL, line, objSlot);

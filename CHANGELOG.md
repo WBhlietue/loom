@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.84.0 — 2026-12-29
+
+### Added
+
+- **Logical assignment operators** `||=` and `&&=` (joining `??=`):
+  - read the target once; evaluate and assign the right side only when the
+    condition holds (`||=`: current value falsy, `&&=`: truthy);
+  - the expression yields the current or the assigned value; the right side is
+    not evaluated when no assignment happens; object/index targets are
+    evaluated once;
+  - follows Loom truthiness (only `nil` and `false` are falsy; `0` and `""`
+    are truthy), so `let n = 0; n ||= 5` keeps `0`;
+  - `const` targets fail at compile time (locals) or runtime (top-level).
+  - Implementation: `compileNullishAssign` generalized into
+    `compileAssignIf(c, node, mode)`; lexer/parser accept `||=` / `&&=`; no new
+    opcode.
+- 21 new core tests (now 734) and 1 new self-test assertion.
+- Docs: operator table, "短路赋值" section with example, grammar/internals notes.
+
 ## 1.83.0 — 2026-12-29
 
 ### Added

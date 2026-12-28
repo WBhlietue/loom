@@ -202,4 +202,8 @@ inc++;
 ++inc;
 assert(inc == 2, "increment operators");
 
+let logical = nil;
+logical ||= 3;
+assert(logical == 3, "logical assignment");
+
 
