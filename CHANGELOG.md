@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.78.0 — 2026-12-29
+
+### Added
+
+- **Static fields**: `static name = expr;` in class bodies. Initializers run
+  once, in source order, when the class is created; the value is shared by
+  all instances. Static fields have no `this` (like static methods) and can
+  reference outer scope, but not the class name itself (the class does not
+  exist yet). Lookup walks the superclass chain; assigning to an inherited
+  static field creates an own field on the child (parent unchanged); a static
+  field shadows a static getter of the same name; `in` sees static fields.
+  - Implementation: `MAKE_CLASS` now pops a static-field initializer map and
+    evaluates it immediately into `LoomClass.staticFields`; `GET_PROP` on a
+    class checks static fields before getters/methods.
+- 10 new core tests replacing the old "static fields are not supported" check
+  (now 660 tests) and 1 new self-test assertion.
+- Docs: "静态字段" section with examples, grammar, internals note.
+
 ## 1.77.0 — 2026-12-29
 
 ### Added

@@ -203,3 +203,8 @@ class Fields {
 }
 assert(Fields().b == 2, "class field initializers");
 
+class StaticFields {
+  static v = 3;
+}
+assert(StaticFields.v == 3, "static field");
+

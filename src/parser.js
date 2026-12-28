@@ -340,9 +340,8 @@ class Parser {
         if (next.type === 'ident') kind = this.advance().value;
       }
       const m = this.expect('ident', undefined, 'method name');
-      // Field initializer: `name = expr;` inside a class body.
+      // Field initializer: `name = expr;` inside a class body (optionally static).
       if (this.at('op', '=')) {
-        if (isStatic) this.error('static fields are not supported', m);
         if (kind !== 'method') this.error('accessors cannot have initializers', m);
         this.advance();
         const init = this.parseExpression();

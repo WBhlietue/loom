@@ -777,9 +777,8 @@ class Parser {
         if (next.type === 'ident') kind = this.advance().value;
       }
       const m = this.expect('ident', undefined, 'method name');
-      // Field initializer: `name = expr;` inside a class body.
+      // Field initializer: `name = expr;` inside a class body (optionally static).
       if (this.at('op', '=')) {
-        if (isStatic) this.error('static fields are not supported', m);
         if (kind !== 'method') this.error('accessors cannot have initializers', m);
         this.advance();
         const init = this.parseExpression();
@@ -1448,7 +1447,7 @@ class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 class LoomClass {
-  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null, fieldInits = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null, staticGetters = null, staticSetters = null, fieldInits = null, staticFields = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
@@ -1458,6 +1457,7 @@ class LoomClass {
     this.staticGetters = staticGetters || new Map();
     this.staticSetters = staticSetters || new Map();
     this.fieldInits = fieldInits || new Map();
+    this.staticFields = staticFields || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
@@ -3361,10 +3361,10 @@ function compileClassValue(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
-  // Field initializers are compiled as zero-argument closures (with `this`
-  // bound) and stored in a name -> closure map; instantiate() runs them
+  // Instance field initializers are compiled as zero-argument closures (with
+  // `this` bound) and stored in a name -> closure map; instantiate() runs them
   // before the constructor.
-  const fieldInits = stmt.methods.filter((m) => m.kind === 'field');
+  const fieldInits = stmt.methods.filter((m) => m.kind === 'field' && !m.isStatic);
   for (const field of fieldInits) {
     const body = {
       type: 'Block',
@@ -3421,6 +3421,26 @@ function compileClassValue(c, stmt) {
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
   c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
+
+  // Static field initializers: zero-argument closures evaluated by MAKE_CLASS
+  // when the class is created (no `this`, like static methods).
+  const staticFields = stmt.methods.filter((m) => m.isStatic && m.kind === 'field');
+  for (const field of staticFields) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.static field ${field.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticFields.length);
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);
@@ -5071,6 +5091,7 @@ class VM {
         }
 
         case OP.MAKE_CLASS: {
+          const staticFieldInits = stack.pop();
           const staticSetters = stack.pop();
           const staticGetters = stack.pop();
           const statics = stack.pop();
@@ -5082,7 +5103,11 @@ class VM {
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters, fields));
+          const staticFields = new Map();
+          for (const [name, init] of staticFieldInits) {
+            staticFields.set(name, this.callValue(init, []));
+          }
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters, staticGetters, staticSetters, fields, staticFields));
           break;
         }
 
@@ -5543,7 +5568,7 @@ class VM {
     }
     if (haystack instanceof LoomClass) {
       if (needle === 'name') return true;
-      return this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
+      return this.findStaticField(haystack, needle) !== null || this.findStaticGetter(haystack, needle) !== null || this.findStatic(haystack, needle) !== null;
     }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
@@ -5605,6 +5630,16 @@ class VM {
     return null;
   }
 
+  // Static field lookup (walking the superclass chain).
+  findStaticField(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.staticFields.has(name)) return { value: current.staticFields.get(name) };
+      current = current.superclass;
+    }
+    return null;
+  }
+
   // Static accessor lookup (walking the superclass chain).
   findStaticGetter(cls, name) {
     let current = cls;
@@ -5643,6 +5678,8 @@ class VM {
       // Static getters run on every read; then static methods (walking the
       // superclass chain), then instance methods are exposed raw for
       // `super`-style resolution.
+      const staticField = this.findStaticField(object, name);
+      if (staticField) return staticField.value;
       const staticGetter = this.findStaticGetter(object, name);
       if (staticGetter) return this.callValue(staticGetter, []);
       const staticMethod = this.findStatic(object, name);
@@ -5690,6 +5727,11 @@ class VM {
       const setter = this.findStaticSetter(object, name);
       if (setter) {
         this.callValue(setter, [value]);
+        return;
+      }
+      if (this.findStaticField(object, name)) {
+        // Assigning an inherited static field creates an own field on this class.
+        object.staticFields.set(name, value);
         return;
       }
       this.fail(`cannot set property '${name}' on class ${object.name}`);

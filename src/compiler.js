@@ -741,10 +741,10 @@ function compileClassValue(c, stmt) {
   }
   c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
-  // Field initializers are compiled as zero-argument closures (with `this`
-  // bound) and stored in a name -> closure map; instantiate() runs them
+  // Instance field initializers are compiled as zero-argument closures (with
+  // `this` bound) and stored in a name -> closure map; instantiate() runs them
   // before the constructor.
-  const fieldInits = stmt.methods.filter((m) => m.kind === 'field');
+  const fieldInits = stmt.methods.filter((m) => m.kind === 'field' && !m.isStatic);
   for (const field of fieldInits) {
     const body = {
       type: 'Block',
@@ -801,6 +801,26 @@ function compileClassValue(c, stmt) {
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
   c.emit(OP.MAKE_MAP, stmt.line, staticSetters.length);
+
+  // Static field initializers: zero-argument closures evaluated by MAKE_CLASS
+  // when the class is created (no `this`, like static methods).
+  const staticFields = stmt.methods.filter((m) => m.isStatic && m.kind === 'field');
+  for (const field of staticFields) {
+    const body = {
+      type: 'Block',
+      body: [{ type: 'Return', value: field.init, line: field.line }],
+      line: field.line,
+    };
+    const fnChunk = compileFunction(
+      c,
+      { params: [], body, line: field.line },
+      `${className}.static field ${field.name}`,
+      {},
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(field.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, staticFields.length);
 
   c.emit(OP.MAKE_CLASS, stmt.line, c.chunk.constant(className));
   if (superScope) endScope(c);

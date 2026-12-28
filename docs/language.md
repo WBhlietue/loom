@@ -533,7 +533,7 @@ print(Vec.zero().x);       // 0
 
 ### 字段初始化
 
-类体里可以写 `名字 = 表达式;` 声明实例字段的初始值：创建实例时，先按**父类到子类**的顺序执行所有字段初始化（同名时子类覆盖父类），再执行 `init`。每个实例都会重新求值，所以 `list = []` 之类的表达式会得到独立的新值。初始化表达式里可以读 `this`（前面已初始化的字段、方法、getter 都可用），也可以引用外层作用域。`static` 字段暂不支持；访问器不能带初始化器。
+类体里可以写 `名字 = 表达式;` 声明实例字段的初始值：创建实例时，先按**父类到子类**的顺序执行所有字段初始化（同名时子类覆盖父类），再执行 `init`。每个实例都会重新求值，所以 `list = []` 之类的表达式会得到独立的新值。初始化表达式里可以读 `this`（前面已初始化的字段、方法、getter 都可用），也可以引用外层作用域。访问器不能带初始化器。静态字段见下一节。
 
 ```loom
 class Point {
@@ -552,6 +552,24 @@ class Counter {
   step = this.n + 1;
 }
 print(Counter().step);          // 1
+```
+
+### 静态字段
+
+`static 名字 = 表达式;` 在类上声明一个共享的静态字段：它在**类创建时**求值一次（按书写顺序），之后通过 `类名.名字` 读取/写入；所有实例共享同一个值（`static items = []` 是同一份列表）。静态字段没有 `this`（与静态方法一致），可以引用外层作用域；不能引用类名自身（类还没创建完）。静态字段沿继承链查找，赋值到子类会创建子类自己的字段（父类的保持不变）；同名的静态 getter 会被静态字段遮蔽。`in` 也能看到静态字段。
+
+```loom
+class Counter {
+  static total = 0;
+  static inc() { Counter.total += 1; return Counter.total; }
+}
+print(Counter.inc(), Counter.inc(), Counter.total);   // 1 2 2
+
+class Base { static tag = "base"; }
+class Child extends Base { }
+print(Child.tag);            // base
+Child.tag = "child";
+print(Base.tag, Child.tag);  // base child
 ```
 
 ### 类表达式
@@ -790,7 +808,7 @@ classDecl  = 'class' IDENT ('extends' expr)? '{' methodDecl* '}' ;
 methodDecl = 'static'? IDENT params block
            | 'static'? 'get' IDENT '(' ')' block
            | 'static'? 'set' IDENT '(' IDENT ')' block
-           | IDENT '=' expr ';' ;
+           | 'static'? IDENT '=' expr ';' ;
 importStmt = 'import' STRING 'as' IDENT ';'
            | 'import' '{' ((IDENT | 'default') ('as' IDENT)? (',' (IDENT | 'default') ('as' IDENT)?)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';' ;

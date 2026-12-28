@@ -1068,7 +1068,16 @@ check('field initializer creates fresh values per instance', 'class G { list = [
 check('field plus getter', 'class H { n = 2; get double() { return this.n * 2; } } print(H().double);', '4\n');
 check('field initializer can call a method', 'class M { v = this.make(); make() { return 5; } } print(M().v);', '5\n');
 check('init without fields still works', 'class N { init() { this.x = 3; } } print(N().x);', '3\n');
-checkError('static fields are not supported', 'class C { static x = 1; }', 'static fields are not supported');
+check('static field', 'class C { static x = 1; } print(C.x);', '1\n');
+check('static field mutated by static method', 'class D { static n = 0; static inc() { D.n += 1; return D.n; } } print(D.inc(), D.inc(), D.n);', '1 2 2\n');
+check('static field initializer sees outer scope', 'let base = 10; class E { static size = base * 2; } print(E.size);', '20\n');
+check('static field holds one shared value', 'class F { static items = []; } push(F.items, 1); print(F.items);', '[1]\n');
+check('static field inherited', 'class A { static v = 1; } class B extends A { } print(B.v);', '1\n');
+check('static field assignment', 'class G { static n = 0; } G.n = 5; print(G.n);', '5\n');
+check('assigning an inherited static field shadows it', 'class A2 { static v = 1; } class B2 extends A2 { } B2.v = 2; print(A2.v, B2.v);', '1 2\n');
+check('static field visible to in', 'class C { static x = 1; } print("x" in C, "y" in C);', 'true false\n');
+check('static field wins over a static getter of the same name', 'class C { static x = 1; static get x() { return 2; } } print(C.x);', '1\n');
+check('static field initializers run in order at class creation', 'let n = 0; fn bump() { n += 1; return n; } class C { static a = bump(); static b = bump(); } print(C.a, C.b, n);', '1 2 2\n');
 checkError('accessors cannot have initializers', 'class C { get x = 1; }', 'accessors cannot have initializers');
 
 // ------------------------------------------- defer (1.77)
