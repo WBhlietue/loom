@@ -18,6 +18,14 @@ version.
 - 11 new core tests (now 805) and 1 new self-test assertion.
 - Docs: for-in section bullet, opcode table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.93.0: stats (74 opcodes, 94 builtins,
+  805 tests, ~183 assertions), a new landing-page snippet for `format` and
+  `iter()`, manual notes for both, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (131 files / ~17,990 lines / 113
+  commits).
+
 ## 1.92.0 — 2026-12-29
 
 ### Added (stdlib)
