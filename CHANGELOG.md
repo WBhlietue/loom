@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.2.0 — 2026-12-28
+
+### Changed (performance)
+
+- `CALL` for Loom closures no longer allocates an argument array: arguments are
+  copied from the operand stack straight into their cells. (Native calls still
+  need an array.)
+- The current `Chunk` is cached in a local variable inside the interpreter loop
+  instead of being re-read from the frame on every constant access.
+- `GET_GLOBAL` uses a single `Map.get` lookup.
+- Truthiness checks in `JUMP_IF_FALSE`, `JUMP_IF_TRUE` and `NOT` are inlined.
+
+### Performance (Node v24.22.2, Windows, repeated runs)
+
+| Benchmark | before v1.2 | after v1.2 |
+| --- | --- | --- |
+| recursive `fib(28)` | ~405 ms | ~330 ms |
+| 2,000,000 loop iterations | ~506 ms | ~440 ms |
+| sort 20,000 numbers | ~32 ms | ~27 ms |
+
+All 129 tests still pass.
+
 ## 1.1.0 — 2026-12-28
 
 ### Added

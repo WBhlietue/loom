@@ -10,7 +10,6 @@ import { OP } from './opcodes.js';
 import {
   Closure,
   NativeFn,
-  truthy,
   typeName,
   show,
   equals,
@@ -121,14 +120,15 @@ export class VM {
 
   execute(stopDepth) {
     let frame = this.frames[this.frames.length - 1];
+    let chunk = frame.closure.chunk;
     const stack = this.stack;
 
     for (;;) {
-      const ins = frame.closure.chunk.code[frame.ip++];
+      const ins = chunk.code[frame.ip++];
 
       switch (ins.op) {
         case OP.CONST:
-          stack.push(frame.closure.chunk.constants[ins.a]);
+          stack.push(chunk.constants[ins.a]);
           break;
 
         case OP.NIL:
@@ -179,14 +179,15 @@ export class VM {
           break;
 
         case OP.GET_GLOBAL: {
-          const name = frame.closure.chunk.constants[ins.a];
-          if (!this.globals.has(name)) this.fail(`undefined variable '${name}'`);
-          stack.push(this.globals.get(name));
+          const name = chunk.constants[ins.a];
+          const value = this.globals.get(name);
+          if (value === undefined) this.fail(`undefined variable '${name}'`);
+          stack.push(value);
           break;
         }
 
         case OP.DEFINE_GLOBAL: {
-          const name = frame.closure.chunk.constants[ins.a];
+          const name = chunk.constants[ins.a];
           this.globals.set(name, stack.pop());
           if (ins.b) this.constGlobals.add(name);
           else this.constGlobals.delete(name);
@@ -194,7 +195,7 @@ export class VM {
         }
 
         case OP.SET_GLOBAL: {
-          const name = frame.closure.chunk.constants[ins.a];
+          const name = chunk.constants[ins.a];
           if (this.constGlobals.has(name)) this.fail(`cannot assign to constant '${name}'`);
           if (!this.globals.has(name)) this.fail(`undefined variable '${name}'`);
           this.globals.set(name, stack[stack.length - 1]);
@@ -202,7 +203,7 @@ export class VM {
         }
 
         case OP.CLOSURE: {
-          const proto = frame.closure.chunk.constants[ins.a];
+          const proto = chunk.constants[ins.a];
           const upvalues = proto.upvalues.map((u) =>
             u.isLocal ? frame.locals[u.index] : frame.closure.upvalues[u.index],
           );
@@ -212,29 +213,34 @@ export class VM {
 
         case OP.CALL: {
           const argc = ins.a;
-          const callee = stack[stack.length - argc - 1];
+          const base = stack.length - argc; // first argument slot
+          const callee = stack[base - 1];
           if (callee instanceof NativeFn) {
-            const args = stack.slice(stack.length - argc);
-            stack.length -= argc + 1;
+            const args = stack.slice(base);
+            stack.length = base - 1;
             stack.push(this.callNative(callee, args));
           } else if (callee instanceof Closure) {
-            if (argc < callee.chunk.arity) {
-              this.fail(`'${callee.chunk.name}' expects ${callee.chunk.arity} argument(s) but got ${argc}`);
+            const calleeChunk = callee.chunk;
+            if (argc < calleeChunk.arity) {
+              this.fail(`'${calleeChunk.name}' expects ${calleeChunk.arity} argument(s) but got ${argc}`);
             }
-            const fullArgs = stack.slice(stack.length - argc);
-            const args = fullArgs.slice(0, callee.chunk.arity);
-            stack.length -= argc + 1;
+            if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
+            // Arguments are copied straight into cells: no temporary array.
+            // Extra arguments are ignored, missing ones were rejected above.
             const next = {
               closure: callee,
               ip: 0,
-              locals: new Array(callee.chunk.maxLocals),
-              stackBase: stack.length,
+              locals: new Array(calleeChunk.maxLocals),
+              stackBase: base - 1,
               handlers: [],
             };
-            for (let i = 0; i < argc; i++) next.locals[i] = { value: args[i] };
-            if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
+            for (let i = 0; i < calleeChunk.arity; i++) {
+              next.locals[i] = { value: stack[base + i] };
+            }
+            stack.length = base - 1;
             this.frames.push(next);
             frame = next;
+            chunk = calleeChunk;
           } else {
             this.fail(`cannot call value of type ${typeName(callee)}`);
           }
@@ -249,6 +255,7 @@ export class VM {
           if (this.frames.length === stopDepth) return value;
           stack.push(value);
           frame = this.frames[this.frames.length - 1];
+          chunk = frame.closure.chunk;
           break;
         }
 
@@ -258,13 +265,13 @@ export class VM {
 
         case OP.JUMP_IF_FALSE: {
           const v = stack.pop();
-          if (!truthy(v)) frame.ip = ins.a;
+          if (v === false || v === null) frame.ip = ins.a;
           break;
         }
 
         case OP.JUMP_IF_TRUE: {
           const v = stack.pop();
-          if (truthy(v)) frame.ip = ins.a;
+          if (v !== false && v !== null) frame.ip = ins.a;
           break;
         }
 
@@ -304,14 +311,14 @@ export class VM {
 
         case OP.GET_PROP: {
           const object = stack.pop();
-          stack.push(this.getProp(object, frame.closure.chunk.constants[ins.a]));
+          stack.push(this.getProp(object, chunk.constants[ins.a]));
           break;
         }
 
         case OP.SET_PROP: {
           const value = stack.pop();
           const object = stack.pop();
-          this.setProp(object, frame.closure.chunk.constants[ins.a], value);
+          this.setProp(object, chunk.constants[ins.a], value);
           stack.push(value);
           break;
         }
@@ -371,7 +378,7 @@ export class VM {
 
         case OP.NOT: {
           const v = stack.pop();
-          stack.push(!truthy(v));
+          stack.push(v === false || v === null);
           break;
         }
 
