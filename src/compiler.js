@@ -249,6 +249,9 @@ function compileStmt(c, stmt) {
     case 'Let':
       compileLet(c, stmt);
       return;
+    case 'DeclList':
+      for (const decl of stmt.decls) compileLet(c, decl);
+      return;
     case 'FnDecl':
       compileFnDecl(c, stmt);
       return;
@@ -976,6 +979,13 @@ function compileExport(c, stmt) {
   }
 
   const decl = stmt.decl;
+  if (decl.type === 'DeclList') {
+    // `export let a = 1, b = 2;` exports each declared name.
+    for (const item of decl.decls) {
+      compileExport(c, { type: 'Export', decl: item, line: stmt.line });
+    }
+    return;
+  }
   let name;
   if (decl.type === 'Let') name = decl.name;
   else if (decl.type === 'FnDecl') name = decl.name;

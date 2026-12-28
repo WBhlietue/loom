@@ -206,4 +206,7 @@ let logical = nil;
 logical ||= 3;
 assert(logical == 3, "logical assignment");
 
+let m1 = 1, m2 = 2;
+assert(m1 + m2 == 3, "multiple declarators");
+
 

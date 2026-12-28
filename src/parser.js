@@ -200,19 +200,19 @@ class Parser {
 
   parseLet() {
     const kw = this.advance();
-    const pattern = this.parsePattern();
-    const name = pattern.kind === 'ident' ? pattern.name : null;
-    this.expect('op', '=', "'='");
-    const init = this.parseExpression();
+    const isConst = kw.value === 'const';
+    const decls = [];
+    for (;;) {
+      const pattern = this.parsePattern();
+      const name = pattern.kind === 'ident' ? pattern.name : null;
+      this.expect('op', '=', "'='");
+      const init = this.parseExpression();
+      decls.push({ type: 'Let', name, pattern, init, isConst, line: kw.line });
+      if (!this.match('op', ',')) break;
+    }
     this.expectSemi();
-    return {
-      type: 'Let',
-      name,
-      pattern,
-      init,
-      isConst: kw.value === 'const',
-      line: kw.line,
-    };
+    if (decls.length === 1) return decls[0];
+    return { type: 'DeclList', decls, line: kw.line };
   }
 
   // A binding pattern: IDENT, [pattern, ...], or { key: pattern | IDENT }.

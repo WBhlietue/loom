@@ -1183,6 +1183,20 @@ check('||= result value when kept', 'let v = 1; print(v ||= 9);', '1\n');
 checkError('||= cannot assign to a top-level constant', 'const k = nil; k ||= 2;', 'cannot assign to constant');
 checkError('&&= cannot assign to a local constant', 'fn f() { const k = 1; k &&= 2; } f();', 'cannot assign to constant');
 
+// ------------------------------------------- multiple declarators (1.86)
+
+check('let with several declarators', 'let a = 1, b = 2; print(a, b);', '1 2\n');
+check('const with several declarators', 'const x = 1, y = 2; print(x + y);', '3\n');
+check('later declarators see earlier ones', 'let a = 1, b = a + 1; print(b);', '2\n');
+check('destructuring among declarators', 'let [a, b] = [3, 4], c = 5; print(a, b, c);', '3 4 5\n');
+check('defaults in a destructuring declarator', 'let [a, b = 9] = [1], c = 2; print(a, b, c);', '1 9 2\n');
+check('multi-declarator inside a function', 'fn f() { let i = 1, j = 2; return i + j; } print(f());', '3\n');
+check('closure in a later declarator', 'let a = 1, b = fn() { return a + 1; }; print(b());', '2\n');
+check('multi-declarator for loop init', 'for (let i = 0, lim = 3; i < lim; i += 1) print(i);', '0\n1\n2\n');
+check('map pattern among declarators', 'let {x, y} = {x: 1, y: 2}, z = 3; print(x, y, z);', '1 2 3\n');
+check('mixed let and const declarators', 'let a = 1, b = 2; const c = a + b; print(c);', '3\n');
+checkError('const declarator cannot be reassigned', 'let a = 1; const b = 2, c = 3; b = 9;', 'cannot assign to constant');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

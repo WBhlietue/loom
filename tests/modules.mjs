@@ -94,6 +94,17 @@ check(
   ].join('\n'),
 );
 
+// ------------------------------------------------------- multi-declarator export
+
+check(
+  'export let a = 1, b = 2 exports both names',
+  () => runProgram(
+    'import {a, b, c} from "./multi-export.loom";\nprint(a, b, c);\n',
+    path.join(fixtures, 'inline-multi-export.loom'),
+  ),
+  '1 2 3\n',
+);
+
 // --------------------------------------------------------------- caching
 
 check(

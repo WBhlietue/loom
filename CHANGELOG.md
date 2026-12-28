@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.86.0 — 2026-12-29
+
+### Added
+
+- **Multiple declarators**: `let a = 1, b = 2;` (and `const`), initialized in
+  order so later declarators see earlier ones; destructuring patterns and
+  defaults can be mixed in (`let [a, b] = pair, c = 3;`); works in `for`
+  initializers (`for (let i = 0, n = 3; i < n; i += 1)`); `export let a = 1,
+  b = 2;` exports every name.
+  - Implementation: `parseLet` returns a `DeclList` of `Let` nodes when there
+    is more than one declarator; `compileStmt` compiles each in the current
+    scope (top-level stays global); `compileExport` handles `DeclList`.
+- 11 new core tests (now 745) and 1 new module test (now 30); 1 new self-test
+  assertion.
+- Docs: variable section, grammar (`letDecl`), internals note.
+
 ## 1.85.0 — 2026-12-29
 
 ### Added

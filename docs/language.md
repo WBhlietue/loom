@@ -105,6 +105,7 @@ let {name, age} = {name: "Loom", age: 1};   // 映射解构
 ```
 
 - `let` / `const` 必须带初值。块级作用域，内层块可遮蔽外层同名变量，同一作用域内重复声明会报错。
+- 一条声明可以写多个声明符：`let a = 1, b = 2;`（`const` 同理），按书写顺序依次初始化，后面的声明符能看到前面的变量；解构模式也可以混在其中（`let [a, b] = pair, c = 3;`）。`export let a = 1, b = 2;` 会导出每个名字。`for (let i = 0, n = 3; i < n; i += 1)` 的初始化也支持多个声明符。
 - 顶层声明（脚本最外层）是**全局变量**。为了让 REPL 好用，顶层允许重复定义同名变量（覆盖旧值）。
 - 局部变量存放在运行时"单元"（cell）里，闭包捕获的是单元本身，所以闭包之间的共享与每次循环的独立捕获都很自然。
 - `const` 的赋值检查：局部与闭包变量在编译期报错；全局变量在运行时检查。
@@ -839,7 +840,7 @@ statement  = letStmt | fnDecl | classDecl | ifStmt | whileStmt | doStmt | switch
            | forStmt | returnStmt | breakStmt | continueStmt | tryStmt | 'defer' expr ';'
            | IDENT ':' (whileStmt | doStmt | forStmt) ;
            | throwStmt | importStmt | exportStmt | block | exprStmt | ';' ;
-letStmt    = ('let' | 'const') pattern '=' expr ';' ;
+letStmt    = ('let' | 'const') pattern '=' expr (',' pattern '=' expr)* ';' ;
 pattern    = IDENT | listPattern | mapPattern ;
 patternBinding = pattern ('=' expr)? ;
 listPattern = '[' (patternBinding (',' patternBinding)* (',' '...' IDENT)? ','?)? ']' ;

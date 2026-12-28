@@ -1,0 +1,3 @@
+// Multi-declarator exports.
+export let a = 1, b = 2;
+export const c = 3;
