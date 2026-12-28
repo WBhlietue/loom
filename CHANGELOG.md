@@ -16,6 +16,14 @@ version.
 - 6 new core tests (now 1096) and 1 new self-test assertion.
 - Docs: stdlib table row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.49.0: stats (114 builtins, 1096
+  tests, ~212 assertions), `stackTrace()` added to the manual builtin list,
+  and the playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,420 lines / 226
+  commits).
+
 ## 2.48.0 — 2026-12-29
 
 ### Added
