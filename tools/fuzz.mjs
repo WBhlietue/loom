@@ -117,21 +117,34 @@ function genProgram(r) {
   const stmtCount = 3 + int(r, 8);
 
   for (let i = 0; i < stmtCount; i++) {
-    const kind = int(r, 10);
+    const kind = int(r, 15);
 
     if (kind < 3 || (vars.length === 0 && fns.length === 0)) {
       const name = newName();
       lines.push(`let ${name} = ${genExpr(r, vars, 3)};`);
       vars.push(name);
-    } else if (kind < 5) {
+    } else if (kind === 3) {
+      // destructuring declaration
+      const a = newName();
+      const b = newName();
+      lines.push(`let [${a}, ${b}] = [${genExpr(r, vars, 1)}, ${genExpr(r, vars, 1)}];`);
+      vars.push(a, b);
+    } else if (kind === 4) {
+      // destructuring assignment into existing variables
+      if (vars.length >= 2) {
+        lines.push(`[${vars[0]}, ${pick(r, vars)}] = [${genExpr(r, vars, 1)}, ${genExpr(r, vars, 1)}];`);
+      } else {
+        lines.push(`print(${genExpr(r, vars, 2)});`);
+      }
+    } else if (kind === 5) {
       lines.push(`${pick(r, vars.length > 0 ? vars : fns)} = ${genExpr(r, vars, 2)};`);
-    } else if (kind < 6) {
-      lines.push(`${pick(r, vars.length > 0 ? vars : fns)} ${pick(r, ['+=', '-=', '*='])} ${genExpr(r, vars, 1)};`);
-    } else if (kind < 7) {
+    } else if (kind === 6) {
+      lines.push(`${pick(r, vars.length > 0 ? vars : fns)} ${pick(r, ['+=', '-=', '*=', '??='])} ${genExpr(r, vars, 1)};`);
+    } else if (kind === 7) {
       lines.push(`print(${genExpr(r, vars, 2)});`);
-    } else if (kind < 8) {
+    } else if (kind === 8) {
       lines.push(`if (${genExpr(r, vars, 2)}) { print(${genExpr(r, vars, 1)}); } else { print(${genExpr(r, vars, 1)}); }`);
-    } else if (kind < 9) {
+    } else if (kind === 9) {
       const loopVar = `i${i}`;
       const items = [];
       const n = 1 + int(r, 3);
@@ -140,6 +153,22 @@ function genProgram(r) {
         ? `print(${pick(r, vars)});`
         : `print(${loopVar});`;
       lines.push(`for (${loopVar} in [${items.join(', ')}]) { ${body} }`);
+    } else if (kind === 10) {
+      // labeled loops with break/continue label
+      const loopVar = `k${i}`;
+      const innerVar = `j${i}`;
+      lines.push(
+        `outer${i}: for (let ${loopVar} = 0; ${loopVar} < 3; ${loopVar} += 1) { ` +
+        `for (${innerVar} in [${genExpr(r, vars, 0)}, ${genExpr(r, vars, 0)}]) { ` +
+        `if (${innerVar} == ${genExpr(r, vars, 0)}) ${pick(r, ['break', 'continue'])} outer${i}; print(${innerVar}); } }`,
+      );
+    } else if (kind === 11) {
+      // function with default parameter, rest parameter and spread call
+      const fname = `g${i}`;
+      lines.push(`fn ${fname}(a, b = ${genExpr(r, vars, 1)}, ...rest) { return a; }`);
+      fns.push(fname);
+      lines.push(`print(${fname}(...[${genExpr(r, vars, 1)}, ${genExpr(r, vars, 1)}]));`);
+      lines.push(`print(${fname}(${genExpr(r, vars, 1)}));`);
     } else if (fns.length === 0 && r() < 0.5) {
       const fname = `f${i}`;
       const body = genExpr(r, ['a', 'b'], 2);

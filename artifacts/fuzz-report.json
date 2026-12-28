@@ -2,9 +2,9 @@
   "seed": 12345,
   "iterations": 400,
   "programs": {
-    "ok": 41,
+    "ok": 71,
     "syntax": 0,
-    "runtime": 359,
+    "runtime": 329,
     "internal": 0
   },
   "source": {

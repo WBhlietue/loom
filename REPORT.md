@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**1.49.0** ｜ 473 条核心测试 + 21 条模块测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**1.50.0** ｜ 473 条核心测试 + 21 条模块测试 + 19 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 
 ---
 
@@ -76,6 +76,7 @@
 | 1.47.0 | 带标签的循环：`name: for (...)` + `break name`/`continue name`（跨 finally/处理器展开） | +9 → 458 |
 | 1.48.0 | 空值赋值 `x ??= expr`（短路；属性/下标目标只求值一次；右结合） | +15 → 473 |
 | 1.49.0 | 示例 `sudoku.loom`（9×9 回溯求解）；演练场 modern 示例加入 `??`/`?.`/`??=`/`in`/标签循环；自测扩展 | 示例 18 → 19 |
+| 1.50.0 | 模糊测试程序生成器扩展：解构声明/赋值、`??=`、标签循环、默认/剩余参数与展开调用；6,000 轮零失败 | 测试数不变 |
 
 ---
 
@@ -107,7 +108,7 @@
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
-| `tools/fuzz.mjs` | 五路：随机程序执行、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
+| `tools/fuzz.mjs` | 五路：随机程序执行（含解构/标签循环/`??=`/默认与剩余参数/展开调用）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tests/run.mjs` | 473 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 19 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |

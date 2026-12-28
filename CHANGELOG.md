@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.50.0 — 2026-12-28
+
+### Added (fuzzing)
+
+- The random program generator now also emits the newer syntax:
+  destructuring declarations (`let [a, b] = [...]`) and destructuring
+  assignments, `??=` compound assignments, labeled loops with
+  `break label` / `continue label`, and functions with default parameters,
+  rest parameters and spread calls (`g(...[e1, e2])`).
+- Verified with 2,000 iterations (seed 12345) and 6,000 iterations (seed 777):
+  all five passes clean, 0 syntax errors, 0 internal errors, 0 mismatches,
+  0 saved failures.
+
+### Notes
+
+- Tried writing an indentation formatter (`tools/fmt.mjs`): the token-level
+  scanner worked, but a brace-depth-only reindenter would have stripped
+  intentional indentation from multi-line expressions inside parentheses and
+  continuation lines (e.g. `examples/wordcount.loom` line 19). Since a safe
+  formatter would need a full parser, the draft was removed and this round
+  went into the fuzzer instead.
+
 ## 1.49.0 — 2026-12-28
 
 ### Added
