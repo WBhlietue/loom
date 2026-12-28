@@ -16,6 +16,14 @@ version.
 - 2 new CLI tests (now 66) and 1 new fixture (`cli-asserts.loom`).
 - Docs: internals note, README/REPORT counts.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.52.0: CLI tests 66 in the manual, the
+  `loom test` row mentions the per-file assert counts, the self-test line says
+  211 asserts, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (175 files / ~22,620 lines / 233
+  commits).
+
 ## 2.51.0 — 2026-12-29
 
 ### Added
