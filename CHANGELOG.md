@@ -14,6 +14,13 @@ version.
   check. `abracadabra` becomes 23 bits (3 bytes) with codes a=0, b=110, c=100,
   d=101, r=111. Example count is now 32; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.44.0: `huffman` added to the example
+  chips and manual table (32 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,120 lines / 216
+  commits).
+
 ## 2.43.0 — 2026-12-29
 
 ### Added
