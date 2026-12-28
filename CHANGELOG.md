@@ -15,6 +15,15 @@ version.
   djb2 implementation in JavaScript. Example count is now 22; golden output
   added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v1.85.0: stats (734 tests, ~177
+  assertions, 22 examples), a new landing-page snippet for `||=`/`&&=` and
+  djb2, `hash` added to the example list and manual, operator table updated
+  with the logical assignments, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (128 files / ~17,460 lines / 101
+  commits).
+
 ## 1.84.0 — 2026-12-29
 
 ### Added
