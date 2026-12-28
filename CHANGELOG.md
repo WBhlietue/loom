@@ -13,6 +13,13 @@ version.
   (158 bytes, indented), reads it back with `parseJson` and prints the
   round-tripped JSON. Example count is now 28; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.28.0: `todo` added to the example
+  chips and manual table, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (160 files / ~20,660 lines / 182
+  commits).
+
 ## 2.27.0 — 2026-12-29
 
 ### Changed (testing)
