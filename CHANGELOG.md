@@ -15,6 +15,13 @@ version.
   - *调试*: `error()` + `try/catch` + `stackTrace()` showing the frame count
     and that the innermost frame is `<main>`, plus an `assert` check.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.50.0: the manual's docs line says
+  `cookbook.md（18 个食谱）`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (172 files / ~22,470 lines / 228
+  commits).
+
 ## 2.49.0 — 2026-12-29
 
 ### Added
