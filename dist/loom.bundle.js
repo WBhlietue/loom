@@ -639,19 +639,19 @@ class Parser {
 
   parseLet() {
     const kw = this.advance();
-    const pattern = this.parsePattern();
-    const name = pattern.kind === 'ident' ? pattern.name : null;
-    this.expect('op', '=', "'='");
-    const init = this.parseExpression();
+    const isConst = kw.value === 'const';
+    const decls = [];
+    for (;;) {
+      const pattern = this.parsePattern();
+      const name = pattern.kind === 'ident' ? pattern.name : null;
+      this.expect('op', '=', "'='");
+      const init = this.parseExpression();
+      decls.push({ type: 'Let', name, pattern, init, isConst, line: kw.line });
+      if (!this.match('op', ',')) break;
+    }
     this.expectSemi();
-    return {
-      type: 'Let',
-      name,
-      pattern,
-      init,
-      isConst: kw.value === 'const',
-      line: kw.line,
-    };
+    if (decls.length === 1) return decls[0];
+    return { type: 'DeclList', decls, line: kw.line };
   }
 
   // A binding pattern: IDENT, [pattern, ...], or { key: pattern | IDENT }.
@@ -1667,6 +1667,16 @@ function installBuiltins(vm) {
   });
 
   def('type', 1, (vm, [value]) => typeName(value));
+
+  def('instanceOf', 2, (vm, [value, cls]) => {
+    if (!(cls instanceof LoomClass)) vm.fail('instanceOf expects a class as its second argument');
+    let current = value instanceof LoomInstance ? value.cls : null;
+    while (current) {
+      if (current === cls) return true;
+      current = current.superclass;
+    }
+    return false;
+  });
 
   def('assert', -1, (vm, args) => {
     if (args.length < 1) vm.fail('assert expects at least one argument');
@@ -2940,6 +2950,9 @@ function compileStmt(c, stmt) {
     case 'Let':
       compileLet(c, stmt);
       return;
+    case 'DeclList':
+      for (const decl of stmt.decls) compileLet(c, decl);
+      return;
     case 'FnDecl':
       compileFnDecl(c, stmt);
       return;
@@ -3667,6 +3680,13 @@ function compileExport(c, stmt) {
   }
 
   const decl = stmt.decl;
+  if (decl.type === 'DeclList') {
+    // `export let a = 1, b = 2;` exports each declared name.
+    for (const item of decl.decls) {
+      compileExport(c, { type: 'Export', decl: item, line: stmt.line });
+    }
+    return;
+  }
   let name;
   if (decl.type === 'Let') name = decl.name;
   else if (decl.type === 'FnDecl') name = decl.name;

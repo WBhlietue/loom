@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v1.85.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v1.87.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -66,8 +66,8 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 <div class="wrap">
   <div class="stats">
     <div class="stat"><b>73</b><span>字节码指令</span></div>
-    <div class="stat"><b>92</b><span>内置函数</span></div>
-    <div class="stat"><b>734</b><span>核心测试</span></div>
+    <div class="stat"><b>93</b><span>内置函数</span></div>
+    <div class="stat"><b>757</b><span>核心测试</span></div>
     <div class="stat"><b>20</b><span>示例程序</span></div>
     <div class="stat"><b>10</b><span>CI 步骤</span></div>
     <div class="stat"><b>91%</b><span>指令覆盖率</span></div>
@@ -114,7 +114,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       </div>
       <div class="card">
         <span class="tag">stdlib</span>
-        <h3>92 个内置函数</h3>
+        <h3>93 个内置函数</h3>
         <p>集合与高阶函数（<code>map/filter/reduce/sortBy/groupBy/chunk/zip/minBy/maxBy</code>…）、字符串、数学、<code>parseJson/toJson</code>、宿主 I/O；每个内置都有文档与测试。</p>
       </div>
       <div class="card">
@@ -297,6 +297,21 @@ print(djb2(<span class="tok-s">"hello"</span>));              <span class="tok-c
       </div>
 
       <div class="code-card">
+        <div class="code-head">多声明符 · instanceOf</div>
+<pre><span class="tok-k">let</span> a = <span class="tok-n">1</span>, b = a + <span class="tok-n">1</span>;       <span class="tok-c">// 1 2</span>
+<span class="tok-k">const</span> x = <span class="tok-n">10</span>, y = <span class="tok-n">20</span>;       <span class="tok-c">// 30</span>
+print(a + b, x + y);
+
+<span class="tok-k">class</span> <span class="tok-t">Shape</span> { <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-n">0</span>; } }
+<span class="tok-k">class</span> <span class="tok-t">Square</span> <span class="tok-k">extends</span> Shape {
+  <span class="tok-f">init</span>(side) { <span class="tok-k">this</span>.side = side; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-k">this</span>.side * <span class="tok-k">this</span>.side; }
+}
+<span class="tok-k">let</span> s = Square(<span class="tok-n">4</span>);
+print(instanceOf(s, Shape), s.area());   <span class="tok-c">// true 16</span></pre>
+      </div>
+
+      <div class="code-card">
         <div class="code-head">JSON · 标准库</div>
 <pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
 print(cfg.name, len(cfg.tags));
@@ -396,7 +411,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v1.85.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v1.87.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
