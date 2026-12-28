@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.46.0 — 2026-12-29
+
+### Added
+
+- **`**` exponentiation operator**: right-associative and tighter than `*`
+  `/` `%` — `2 ** 10` = 1024, `2 ** 3 ** 2` = 512, `1 + 2 ** 3 * 2` = 17, and
+  unary minus applies after it (`-2 ** 2` = -4, `(-2) ** 2` = 4). Works with
+  negative and fractional exponents and matches `pow(a, b)`; non-numbers fail
+  with `cannot raise string to the power of number`. Constant expressions are
+  folded by the optimizer.
+  - New opcode `POW` (79) → **80 opcodes**.
+- 11 new core tests (now 1073) and 2 new self-test assertions.
+- Docs: operator table (new priority row), internals opcode row and note.
+
 ## 2.45.0 — 2026-12-29
 
 ### Added

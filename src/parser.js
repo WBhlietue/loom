@@ -29,6 +29,7 @@ const INFIX = {
   '&': { prec: 10, rightAssoc: false, kind: 'binary' },
   '<<': { prec: 11, rightAssoc: false, kind: 'binary' },
   '>>': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '**': { prec: 14, rightAssoc: true, kind: 'binary' },
   '+': { prec: 12, rightAssoc: false, kind: 'binary' },
   '-': { prec: 12, rightAssoc: false, kind: 'binary' },
   '*': { prec: 13, rightAssoc: false, kind: 'binary' },
@@ -925,7 +926,10 @@ class Parser {
     }
     if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
-      return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
+      // `-2 ** 2` binds as `-(2 ** 2)`: the operand of unary minus only picks
+      // up operators at the exponentiation level (14) and above.
+      const operand = t.value === '-' ? this.parseExpression(14) : this.parseUnary();
+      return { type: 'Unary', op: t.value, operand, line: t.line };
     }
     if (t.type === 'keyword' && t.value === 'not') {
       this.advance();

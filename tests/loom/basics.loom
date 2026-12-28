@@ -263,3 +263,6 @@ let chainCalls = 0;
 fn chainBump() { chainCalls += 1; return 2; }
 assert(1 < chainBump() < 5 and chainCalls == 1, "chained comparison");
 assert(0 <= 3 <= 10 and not (1 < 2 < 1), "chained comparisons");
+
+assert(2 ** 10 == 1024 and 2 ** 3 ** 2 == 512, "power operator");
+assert(-2 ** 2 == -4 and (-2) ** 2 == 4, "power and unary minus");

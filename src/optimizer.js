@@ -17,7 +17,7 @@ import { OP } from './opcodes.js';
 import { show } from './values.js';
 
 const FOLDABLE_BINARY = new Set([
-  OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD,
+  OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD, OP.POW,
   OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR,
   OP.EQ, OP.NEQ, OP.LT, OP.LE, OP.GT, OP.GE,
 ]);
@@ -78,6 +78,12 @@ function foldBinary(chunk, a, b, op, line) {
     case OP.MOD:
       if (typeof a === 'number' && typeof b === 'number' && b !== 0) {
         value = a % b;
+        ok = true;
+      }
+      break;
+    case OP.POW:
+      if (typeof a === 'number' && typeof b === 'number') {
+        value = Math.pow(a, b);
         ok = true;
       }
       break;

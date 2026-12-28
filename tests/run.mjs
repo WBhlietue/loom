@@ -1636,6 +1636,20 @@ check('chained string comparisons', 'print("a" < "b" < "c", "b" < "a" < "c");', 
 check('chained comparisons inside a function', 'fn between(n) { return 0 <= n <= 10; } print(between(5), between(11), between(-1));', 'true false false\n');
 check('chained comparisons in a condition', 'let out = []; for (i in [0, 1, 2, 3]) if (0 < i < 3) push(out, i); print(out);', '[1, 2]\n');
 
+// ------------------------------------------- exponentiation operator (2.46)
+
+check('power operator', 'print(2 ** 10, 3 ** 3);', '1024 27\n');
+check('power is right associative', 'print(2 ** 3 ** 2);', '512\n');
+check('power binds tighter than multiplication', 'print(1 + 2 ** 3 * 2);', '17\n');
+check('unary minus applies after power', 'print(-2 ** 2, (-2) ** 2);', '-4 4\n');
+check('power with variables', 'let b = 2; print(b ** 10);', '1024\n');
+check('power with negative and fractional exponents', 'print(2 ** -1, 2 ** 0.5);', '0.5 1.4142135623730951\n');
+check('power with zero', 'print(2 ** 0, 0 ** 0);', '1 1\n');
+check('power folds constants', 'print(2 ** 10); let x = 2 ** 5; print(x);', '1024\n32\n');
+check('power matches pow()', 'print(2 ** 10 == pow(2, 10), 2.5 ** 2);', 'true 6.25\n');
+checkError('power needs numbers', 'print("a" ** 2);', 'cannot raise string to the power of number');
+checkError('power rejects a string exponent', 'print(2 ** "a");', 'cannot raise number to the power of string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

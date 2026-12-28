@@ -921,6 +921,16 @@ export class VM {
           break;
         }
 
+        case OP.POW: {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (typeof a !== 'number' || typeof b !== 'number') {
+            this.fail(`cannot raise ${typeName(a)} to the power of ${typeName(b)}`);
+          }
+          stack.push(Math.pow(a, b));
+          break;
+        }
+
         case OP.MUL: {
           const b = stack.pop();
           const a = stack.pop();

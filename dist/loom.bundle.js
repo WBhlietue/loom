@@ -86,6 +86,7 @@ const OP = Object.freeze({
   INDEX_CONST: 76,
   SUPER_PROP: 77,
   SUPER_SET: 78,
+  POW: 79,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -139,7 +140,7 @@ const OPERATORS = [
   '<<=', '>>=',
   '==', '!=', '<=', '>=', '??=', '??', '?.',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
-  '<<', '>>',
+  '<<', '>>', '**',
   '++', '--',
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
   '(', ')', '{', '}', '[', ']', ',', ';', ':', '.', '?',
@@ -525,6 +526,7 @@ const INFIX = {
   '&': { prec: 10, rightAssoc: false, kind: 'binary' },
   '<<': { prec: 11, rightAssoc: false, kind: 'binary' },
   '>>': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '**': { prec: 14, rightAssoc: true, kind: 'binary' },
   '+': { prec: 12, rightAssoc: false, kind: 'binary' },
   '-': { prec: 12, rightAssoc: false, kind: 'binary' },
   '*': { prec: 13, rightAssoc: false, kind: 'binary' },
@@ -1421,7 +1423,10 @@ class Parser {
     }
     if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '~')) {
       this.advance();
-      return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
+      // `-2 ** 2` binds as `-(2 ** 2)`: the operand of unary minus only picks
+      // up operators at the exponentiation level (14) and above.
+      const operand = t.value === '-' ? this.parseExpression(14) : this.parseUnary();
+      return { type: 'Unary', op: t.value, operand, line: t.line };
     }
     if (t.type === 'keyword' && t.value === 'not') {
       this.advance();
@@ -2902,7 +2907,7 @@ function installBuiltins(vm) {
 
 
 const FOLDABLE_BINARY = new Set([
-  OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD,
+  OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD, OP.POW,
   OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR,
   OP.EQ, OP.NEQ, OP.LT, OP.LE, OP.GT, OP.GE,
 ]);
@@ -2963,6 +2968,12 @@ function foldBinary(chunk, a, b, op, line) {
     case OP.MOD:
       if (typeof a === 'number' && typeof b === 'number' && b !== 0) {
         value = a % b;
+        ok = true;
+      }
+      break;
+    case OP.POW:
+      if (typeof a === 'number' && typeof b === 'number') {
+        value = Math.pow(a, b);
         ok = true;
       }
       break;
@@ -3299,6 +3310,7 @@ const BINARY_OPS = {
   '<=': OP.LE,
   '>': OP.GT,
   '>=': OP.GE,
+  '**': OP.POW,
   '&': OP.BIT_AND,
   '|': OP.BIT_OR,
   '^': OP.BIT_XOR,
@@ -6357,6 +6369,16 @@ class VM {
             this.fail(`cannot subtract ${typeName(ins.b)} from ${typeName(cell.value)}`);
           }
           cell.value -= ins.b;
+          break;
+        }
+
+        case OP.POW: {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (typeof a !== 'number' || typeof b !== 'number') {
+            this.fail(`cannot raise ${typeName(a)} to the power of ${typeName(b)}`);
+          }
+          stack.push(Math.pow(a, b));
           break;
         }
 

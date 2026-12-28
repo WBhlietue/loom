@@ -74,6 +74,7 @@ const BINARY_OPS = {
   '<=': OP.LE,
   '>': OP.GT,
   '>=': OP.GE,
+  '**': OP.POW,
   '&': OP.BIT_AND,
   '|': OP.BIT_OR,
   '^': OP.BIT_XOR,
