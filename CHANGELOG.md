@@ -18,6 +18,14 @@ version.
 - 6 new CLI tests (now 57).
 - Docs: CLI tree line, language quick-run section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.25.0: stats (57 CLI tests), the
+  manual CLI table documents `loom check <files...>`, the landing page CLI
+  list includes `check`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (158 files / ~20,500 lines / 176
+  commits).
+
 ## 2.24.0 — 2026-12-29
 
 ### Added
