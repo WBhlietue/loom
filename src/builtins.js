@@ -205,6 +205,12 @@ export function installBuiltins(vm) {
     vm.fail(vm.stringify(value));
   });
 
+  def('stackTrace', 0, (vm) => {
+    // The current call stack, innermost frame first, formatted exactly like
+    // the `at name (line N)` lines printed under a runtime error.
+    return vm.captureTrace().map((entry) => `at ${entry.name} (line ${entry.line})`);
+  });
+
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
   def('argv', 0, (vm) => (Array.isArray(vm.argv) ? vm.argv.slice() : []));
 

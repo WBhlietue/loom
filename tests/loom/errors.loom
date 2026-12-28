@@ -126,3 +126,7 @@ try {
   errorMessage = e;
 }
 assert(errorMessage == "explicit failure", "error() throws");
+
+fn traceInner() { return stackTrace(); }
+let traceFrames = traceInner();
+assert(len(traceFrames) == 2 and starts(traceFrames[0], "at traceInner (line "), "stackTrace frames");

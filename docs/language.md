@@ -750,6 +750,7 @@ print(square(5));              // 25
 | `instanceOf(value, Class)` | 值是否为该类（或子类）的实例（沿继承链查找）；第二个参数不是类时报错 |
 | `assert(cond, msg?)` | 条件为真时返回 `nil`，否则报错 |
 | `error(msg)` | 抛出运行时错误 |
+| `stackTrace()` | 当前调用栈（最内层在前）的字符串列表，每项形如 `at name (line N)`，与运行时错误下面打印的帧一致；每次调用返回新列表 |
 | `exit(code?)` | 立即结束程序（默认退出码 0）；CLI 用它作为进程退出码。它不能被 `try/catch` 捕获，也不会执行 `finally`/`defer`；在没有进程的宿主（如浏览器演练场）里表现为 `exit(N)` 错误 |
 | `clock()` | 自 VM 创建起的秒数（浮点） |
 | `argv()` | 命令行传给程序的额外参数：`loom run file.loom a b` → `["a", "b"]`（`loom file.loom a b` 同）；每次返回**副本**，没有参数或其他宿主返回 `[]` |

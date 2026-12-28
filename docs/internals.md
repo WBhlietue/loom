@@ -260,6 +260,7 @@ class Chunk {
 - 链式比较：解析器在 Pratt 循环里识别「同一优先级的比较运算符连续出现」，生成 `CompareChain { operands, ops }`（`==`/`!=` 是 6 级，`<`/`<=`/`>`/`>=` 是 7 级，所以 `a < b == c` 不会被合并）。编译器为每个操作数分配一个临时局部槽（只求值一次），逐对比较并在第一个假值处短路，最后压入 `true`/`false`。
 - `**` 幂运算：词法器把它列为运算符，`INFIX['**']` 的优先级是 14（高于 `*` `/` `%` 的 13）、右结合；一元负号的操作数用 `parseExpression(14)` 解析，所以 `-2 ** 2` 是 `-(2 ** 2)`。编译器映射到 `POW` 指令（79），优化器的常量折叠表也加入了它。
 - `&&` / `||`：词法器把它们作为二元运算符，`INFIX` 里与 `and` / `or` 同级（5 / 4）；解析器在构造 `Logical` 节点时把 `&&` 归一成 `and`、`||` 归一成 `or`，所以编译器与短路代码生成完全复用。
+- `stackTrace()`：直接调用 `vm.captureTrace()`（与运行时错误同一条路径，读取每个帧 `ip - 1` 处的指令行号），再格式化成 `at name (line N)`；每次调用新建列表，所以修改它不影响后续调用。方法帧的名字是 `类名.方法名`。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。

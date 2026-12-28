@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.49.0 — 2026-12-29
+
+### Added
+
+- **`stackTrace()` builtin**: returns the current call stack as a list of
+  `at name (line N)` strings, innermost frame first — the same shape as the
+  frames printed under a runtime error. Method frames are named
+  `Class.method`; tail calls replace the caller frame, so a tail call chain
+  shows fewer frames; every call returns a fresh list.
+- 6 new core tests (now 1096) and 1 new self-test assertion.
+- Docs: stdlib table row, internals note.
+
 ## 2.48.0 — 2026-12-29
 
 ### Added

@@ -1673,6 +1673,15 @@ check('&& and || precedence', 'print(true && false || true);', 'true\n');
 check('&& with comparisons', 'print(1 < 2 && 2 < 3, 1 > 2 || 3 > 2);', 'true true\n');
 check('! works with &&', 'print(!(true && false));', 'true\n');
 
+// ------------------------------------------- stackTrace builtin (2.49)
+
+check('stackTrace reports frames innermost first', 'fn inner() { return stackTrace(); } fn outer() { let t = inner(); return t; } let t = outer(); print(len(t), t[0], t[1], t[2]);', '3 at inner (line 1) at outer (line 1) at <main> (line 1)\n');
+check('stackTrace at top level', 'print(len(stackTrace()), stackTrace()[0]);', '1 at <main> (line 1)\n');
+check('stackTrace inside a method', 'class A { m() { return stackTrace(); } } let t = A().m(); print(t[0]);', 'at A.m (line 1)\n');
+check('stackTrace with tail calls', 'fn inner() { return stackTrace(); } fn outer() { return inner(); } print(len(outer()));', '2\n');
+check('stackTrace returns a fresh list', 'let a = stackTrace(); push(a, "x"); print(len(stackTrace()));', '1\n');
+check('stackTrace after a throw still works', 'fn boom() { throw "x"; } try { boom(); } catch (e) { print(len(stackTrace()), stackTrace()[0]); }', '1 at <main> (line 1)\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
