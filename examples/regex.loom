@@ -1,0 +1,286 @@
+// A small regular-expression engine written in Loom.
+//
+// Supports: literals, `.`, character classes `[abc]`, `[a-z]`, `[^...]`,
+// escapes `\d \w \s`, grouping `(...)`, alternation `|`, quantifiers
+// `* + ?`, and the anchors `^` and `$`.
+//
+// The engine is a recursive-descent parser plus a backtracking matcher written
+// in continuation-passing style (the continuation is a Loom closure).
+// There are no capture groups; `reFind` returns [start, end] and `reTest` /
+// `reFull` return booleans.
+
+let regexSteps = 0;
+let regexStepLimit = 2000000;
+
+fn parseRegex(pattern) {
+  let pos = {i: 0};
+  let n = len(pattern);
+
+  fn peek() {
+    if (pos.i >= n) return "";
+    return pattern[pos.i];
+  }
+
+  // Forward declarations: the parser functions are mutually recursive, and
+  // local functions must be declared before another local function refers to
+  // them.
+  let parseAlt = nil;
+  let parseSeq = nil;
+  let parseQuantified = nil;
+  let parseAtom = nil;
+  let parseClass = nil;
+
+  parseClass = fn() {
+    pos.i += 1; // '['
+    let neg = false;
+    if (peek() == "^") {
+      neg = true;
+      pos.i += 1;
+    }
+    let ranges = [];
+    let first = true;
+    while (true) {
+      if (pos.i >= n) throw "regex: missing ']'";
+      let c = peek();
+      if (c == "]" and not first) break;
+      let loCode = 0;
+      if (c == "\\") {
+        pos.i += 1;
+        if (pos.i >= n) throw "regex: bad escape";
+        loCode = ord(pattern[pos.i]);
+        pos.i += 1;
+      } else {
+        loCode = ord(c);
+        pos.i += 1;
+      }
+      if (peek() == "-" and pos.i + 1 < n and pattern[pos.i + 1] != "]") {
+        pos.i += 1;
+        let hiChar = peek();
+        pos.i += 1;
+        push(ranges, [loCode, ord(hiChar)]);
+      } else {
+        push(ranges, [loCode, loCode]);
+      }
+      first = false;
+    }
+    pos.i += 1; // ']'
+    return {t: "class", neg: neg, ranges: ranges};
+  };
+
+  parseAtom = fn() {
+    let c = peek();
+    if (c == "") throw "regex: unexpected end of pattern";
+    if (c == "(") {
+      pos.i += 1;
+      let inner = parseAlt();
+      if (peek() != ")") throw "regex: missing ')'";
+      pos.i += 1;
+      return inner;
+    }
+    if (c == "[") return parseClass();
+    if (c == ".") {
+      pos.i += 1;
+      return {t: "any"};
+    }
+    if (c == "^") {
+      pos.i += 1;
+      return {t: "start"};
+    }
+    if (c == "$") {
+      pos.i += 1;
+      return {t: "end"};
+    }
+    if (c == "\\") {
+      pos.i += 1;
+      if (pos.i >= n) throw "regex: bad escape";
+      let e = peek();
+      pos.i += 1;
+      if (e == "d") return {t: "class", neg: false, ranges: [[48, 57]]};
+      if (e == "w") return {t: "class", neg: false, ranges: [[48, 57], [65, 90], [95, 95], [97, 122]]};
+      if (e == "s") return {t: "class", neg: false, ranges: [[9, 13], [32, 32]]};
+      return {t: "lit", ch: e};
+    }
+    pos.i += 1;
+    return {t: "lit", ch: c};
+  };
+
+  parseQuantified = fn() {
+    let atom = parseAtom();
+    while (pos.i < n) {
+      let c = peek();
+      if (c == "*") {
+        pos.i += 1;
+        atom = {t: "star", body: atom};
+      } else if (c == "+") {
+        pos.i += 1;
+        atom = {t: "plus", body: atom};
+      } else if (c == "?") {
+        pos.i += 1;
+        atom = {t: "opt", body: atom};
+      } else {
+        break;
+      }
+    }
+    return atom;
+  };
+
+  parseSeq = fn() {
+    let items = [];
+    while (pos.i < n and peek() != ")" and peek() != "|") {
+      push(items, parseQuantified());
+    }
+    if (len(items) == 1) return items[0];
+    return {t: "seq", items: items};
+  };
+
+  parseAlt = fn() {
+    let options = [parseSeq()];
+    while (peek() == "|") {
+      pos.i += 1;
+      push(options, parseSeq());
+    }
+    if (len(options) == 1) return options[0];
+    return {t: "alt", options: options};
+  };
+
+  let ast = parseAlt();
+  if (pos.i < n) throw "regex: unexpected '" + peek() + "'";
+  return ast;
+}
+
+// --------------------------------------------------------------- matcher
+
+fn inClass(node, ch) {
+  let code = ord(ch);
+  let found = false;
+  for (r in node.ranges) {
+    if (code >= r[0] and code <= r[1]) {
+      found = true;
+      break;
+    }
+  }
+  if (node.neg) return not found;
+  return found;
+}
+
+fn matchNode(node, text, pos, cont) {
+  regexSteps += 1;
+  if (regexSteps > regexStepLimit) throw "regex: step limit exceeded";
+
+  let t = node.t;
+
+  if (t == "lit") {
+    if (pos < len(text) and text[pos] == node.ch) return cont(pos + 1);
+    return false;
+  }
+  if (t == "any") {
+    if (pos < len(text)) return cont(pos + 1);
+    return false;
+  }
+  if (t == "class") {
+    if (pos < len(text) and inClass(node, text[pos])) return cont(pos + 1);
+    return false;
+  }
+  if (t == "start") return pos == 0 ? cont(pos) : false;
+  if (t == "end") return pos == len(text) ? cont(pos) : false;
+
+  if (t == "seq") return matchSeq(node.items, 0, text, pos, cont);
+
+  if (t == "alt") {
+    for (option in node.options) {
+      if (matchNode(option, text, pos, cont)) return true;
+    }
+    return false;
+  }
+
+  if (t == "star") return matchStar(node.body, text, pos, cont);
+
+  if (t == "plus") {
+    let rest = fn(p) { return matchStar(node.body, text, p, cont); };
+    return matchNode(node.body, text, pos, rest);
+  }
+
+  if (t == "opt") {
+    if (matchNode(node.body, text, pos, cont)) return true;
+    return cont(pos);
+  }
+
+  throw "regex: unknown node " + t;
+}
+
+fn matchSeq(items, index, text, pos, cont) {
+  if (index >= len(items)) return cont(pos);
+  let rest = fn(p) { return matchSeq(items, index + 1, text, p, cont); };
+  return matchNode(items[index], text, pos, rest);
+}
+
+// Greedy star. If the body consumed nothing, stop recursing so that patterns
+// like (a*)* terminate; if the greedy attempt fails, fall back to skipping.
+fn matchStar(body, text, pos, cont) {
+  let more = fn(p) {
+    if (p == pos) return false;
+    return matchStar(body, text, p, cont);
+  };
+  if (matchNode(body, text, pos, more)) return true;
+  return cont(pos);
+}
+
+// ------------------------------------------------------------- public API
+
+fn reFull(pattern, text) {
+  regexSteps = 0;
+  let ast = parseRegex(pattern);
+  return matchNode(ast, text, 0, fn(p) { return p == len(text); });
+}
+
+fn reTest(pattern, text) {
+  regexSteps = 0;
+  let ast = parseRegex(pattern);
+  for (start in range(len(text) + 1)) {
+    if (matchNode(ast, text, start, fn(p) { return true; })) return true;
+  }
+  return false;
+}
+
+fn reFind(pattern, text) {
+  regexSteps = 0;
+  let ast = parseRegex(pattern);
+  for (start in range(len(text) + 1)) {
+    let endPos = -1;
+    let cont = fn(p) {
+      endPos = p;
+      return true;
+    };
+    if (matchNode(ast, text, start, cont)) return [start, endPos];
+  }
+  return nil;
+}
+
+// ------------------------------------------------------------------ demo
+
+print(reFull("^a+b$", "aaab"));          // true
+print(reFull("^a+b$", "xaaab"));         // false
+print(reTest("a+b", "xxaaab"));          // true
+print(reFind("[0-9]+", "abc123def"));    // [3, 6]
+print(reFind("cat|dog", "a dog"));       // [2, 5]
+print(reFull("(ab)+", "ababab"));        // true
+print(reFull("(ab)+", "aba"));           // false
+print(reTest("(ab)+", "aba"));           // true
+print(reFull("^[a-z]+$", "hello"));      // true
+print(reFull("^[^0-9]+$", "hello"));     // true
+print(reFull("^[^0-9]+$", "he1lo"));     // false
+print(reFull("^colou?r$", "color"));     // true
+print(reFull("^colou?r$", "colour"));    // true
+print(reFull("a.c", "abc"));             // true
+print(reFull("^\\d+$", "123"));          // true
+print(reFull("^\\d+$", "12a"));          // false
+print(reFull("^\\w+$", "abc_123"));      // true
+print(reFind("a+", "baaa"));             // [1, 4]
+print(reFull("(a|b)+", "abba"));         // true
+print(reFull("(a*)*", ""));              // true (empty match terminates)
+
+try {
+  parseRegex("(abc");
+} catch (e) {
+  print("caught: " + e);
+}

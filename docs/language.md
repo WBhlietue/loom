@@ -512,3 +512,4 @@ fnExpr     = 'fn' params block ;
 | `examples/markdown.loom` | Markdown → HTML 渲染器（标题、列表、代码块、行内样式、转义） |
 | `examples/brainfuck.loom` | Brainfuck 解释器（支持输入字符与步数上限） |
 | `examples/lisp.loom` | 迷你 Lisp 解释器（quote/if/define/lambda/begin + 内置函数） |
+| `examples/regex.loom` | 正则表达式引擎（回溯匹配、字符类、分组、量词、锚点） |

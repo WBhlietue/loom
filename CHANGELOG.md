@@ -4,6 +4,24 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.16.0 — 2026-12-28
+
+### Added
+
+- `examples/regex.loom`: a small regular-expression engine written in Loom,
+  with a recursive-descent parser and a continuation-passing backtracking
+  matcher:
+  - literals, `.`, character classes `[abc]`, `[a-z]`, `[^...]`,
+    escapes `\d \w \s`, groups `(...)`, alternation `|`, quantifiers `* + ?`,
+    anchors `^` and `$`;
+  - API: `reFull(pattern, text)`, `reTest(pattern, text)` (search),
+    `reFind(pattern, text)` → `[start, end]` or `nil`;
+  - empty-match loop protection in `*` (stops when the body consumes nothing)
+    and a step limit (2,000,000 matcher steps) against catastrophic
+    backtracking;
+  - 20 demo matches plus a parse-error catch, captured as a golden output.
+- Example count is now 14; golden test suite covers all of them.
+
 ## 1.15.0 — 2026-12-28
 
 ### Added
