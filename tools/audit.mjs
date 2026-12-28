@@ -156,6 +156,47 @@ expect(
   `REPORT header version (${header ? header[1] : 'none'}) matches package.json (${pkg.version})`,
 );
 
+// ---------------------------------------------------------------- examples / tests
+
+const exampleNames = readdirSync(path.join(root, 'examples'))
+  .filter((entry) => entry.endsWith('.loom'))
+  .map((entry) => entry.replace(/\.loom$/, ''));
+const goldenNames = readdirSync(path.join(root, 'tests', 'expected'))
+  .filter((entry) => entry.endsWith('.out'))
+  .map((entry) => entry.replace(/\.out$/, ''));
+const missingGoldens = exampleNames.filter((name) => !goldenNames.includes(name));
+expect(
+  missingGoldens.length === 0,
+  `every example has a golden output${missingGoldens.length ? ` (missing: ${missingGoldens.join(', ')})` : ''}`,
+);
+const orphanGoldens = goldenNames.filter((name) => !exampleNames.includes(name));
+expect(
+  orphanGoldens.length === 0,
+  `every golden output belongs to an example${orphanGoldens.length ? ` (orphans: ${orphanGoldens.join(', ')})` : ''}`,
+);
+
+const unlistedExamples = exampleNames.filter((name) => !readme.includes('`' + name + '.loom`'));
+expect(
+  unlistedExamples.length === 0,
+  `every example is listed in README.md${unlistedExamples.length ? ` (missing: ${unlistedExamples.join(', ')})` : ''}`,
+);
+
+// Every builtin must be exercised somewhere: tests, Loom self-tests, fixtures,
+// examples, benchmarks or tools.
+const corpus = [
+  ...readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.mjs')).map((f) => read('tests/' + f)),
+  ...readdirSync(path.join(root, 'tests', 'loom')).map((f) => read('tests/loom/' + f)),
+  ...readdirSync(path.join(root, 'tests', 'fixtures')).map((f) => read('tests/fixtures/' + f)),
+  ...readdirSync(path.join(root, 'examples')).map((f) => read('examples/' + f)),
+  ...readdirSync(path.join(root, 'benchmarks')).filter((f) => f.endsWith('.loom')).map((f) => read('benchmarks/' + f)),
+  ...readdirSync(path.join(root, 'tools')).map((f) => read('tools/' + f)),
+].join('\n');
+const untestedBuiltins = builtinNames.filter((name) => !new RegExp(`\\b${name}\\b`).test(corpus));
+expect(
+  untestedBuiltins.length === 0,
+  `every builtin is exercised in tests/examples/tools${untestedBuiltins.length ? ` (missing: ${untestedBuiltins.join(', ')})` : ''}`,
+);
+
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);

@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.23.0 — 2026-12-29
+
+### Changed (tooling)
+
+- **`tools/audit.mjs` grew from 16 to 20 checks**: every example must have a
+  golden output, every golden must belong to an example, every example must be
+  listed in README's example table, and every builtin must be exercised
+  somewhere in `tests/`, `examples/`, `benchmarks/` or `tools/`. Verified the
+  new checks by temporarily adding an example without a golden (they fail as
+  intended).
+- 2 new core tests (now 978) so that `tan`, `atan2` and `clock` are exercised
+  (they were the only builtins missing from the test corpus).
+- Docs: REPORT tools table row.
+
 ## 2.22.0 — 2026-12-29
 
 ### Added

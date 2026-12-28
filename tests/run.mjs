@@ -1517,6 +1517,11 @@ checkError('log expects a number', 'log("x");', 'log expects a number, got strin
 checkError('hypot needs an argument', 'hypot();', 'hypot expects at least one argument');
 checkError('asin expects a number', 'asin();', "expects 1 argument(s) but got 0");
 
+// ------------------------------------------- audit coverage helpers (2.23)
+
+check('tan and atan2', 'print(toFixed(tan(0), 4), toFixed(atan2(1, 1), 4));', '0.0000 0.7854\n');
+check('clock returns elapsed seconds', 'let a = clock(); let b = clock(); print(b >= a and a >= 0);', 'true\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
