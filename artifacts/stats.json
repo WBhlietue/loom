@@ -1,8 +1,8 @@
 {
-  "version": "2.50.0",
-  "commits": 227,
-  "files": 172,
-  "lines": 22472,
+  "version": "2.51.0",
+  "commits": 229,
+  "files": 174,
+  "lines": 22575,
   "groups": {
     "src": {
       "files": 11,
@@ -13,12 +13,12 @@
       "lines": 486
     },
     "tests": {
-      "files": 94,
-      "lines": 4374
+      "files": 95,
+      "lines": 4381
     },
     "examples": {
-      "files": 34,
-      "lines": 2895
+      "files": 35,
+      "lines": 2971
     },
     "benchmarks": {
       "files": 13,
@@ -30,17 +30,17 @@
     },
     "docs": {
       "files": 3,
-      "lines": 1683
+      "lines": 1684
     },
     "root": {
       "files": 7,
-      "lines": 4369
+      "lines": 4388
     }
   },
   "opcodes": 80,
   "builtins": 114,
-  "loomFiles": 100,
-  "exampleFiles": 32,
+  "loomFiles": 101,
+  "exampleFiles": 33,
   "fixtureFiles": 51,
   "playgroundExamples": 11
 }

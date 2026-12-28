@@ -14,6 +14,13 @@ version.
   score of 256 and an average of 85.3. Example count is now 33; golden output
   added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.51.0: `csv` added to the example
+  chips and manual table (33 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (174 files / ~22,570 lines / 230
+  commits).
+
 ## 2.50.0 — 2026-12-29
 
 ### Added
