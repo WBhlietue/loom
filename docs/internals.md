@@ -277,6 +277,9 @@ const upvalues = proto.upvalues.map((u) =>
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前 91.9%，3805/4141）。
+- `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
+- `tests/modules.mjs`：模块系统的 9 条测试（fixtures 在 `tests/fixtures/`）。
 
 ## 12. 已知限制与可行的扩展
 

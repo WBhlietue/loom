@@ -48,6 +48,7 @@ export class VM {
     this.resolveModule = options.resolveModule || null;
     this.compileModule = options.compileModule || null;
     this.moduleCache = new Map();
+    this.coverage = options.coverage ? new Map() : null;
     installBuiltins(this);
   }
 
@@ -175,9 +176,19 @@ export class VM {
     let frame = this.frames[this.frames.length - 1];
     let chunk = frame.closure.chunk;
     const stack = this.stack;
+    const coverage = this.coverage;
 
     for (;;) {
       const ins = chunk.code[frame.ip++];
+
+      if (coverage !== null) {
+        let hits = coverage.get(chunk);
+        if (hits === undefined) {
+          hits = new Uint8Array(chunk.code.length);
+          coverage.set(chunk, hits);
+        }
+        hits[frame.ip - 1] = 1;
+      }
 
       switch (ins.op) {
         case OP.CONST:

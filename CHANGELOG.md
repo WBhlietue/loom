@@ -4,6 +4,37 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.8.0 — 2026-12-28
+
+### Added
+
+- **Instruction coverage**: `new VM({ coverage: true })` records, per chunk, a
+  bitmap of executed instruction indices (one `Uint8Array` per chunk in
+  `vm.coverage`). The check in the interpreter loop is a single null guard when
+  coverage is off.
+- `tools/coverage.mjs`: runs every example and benchmark in a fresh VM with
+  coverage enabled, aggregates per-file and overall numbers, and writes
+  `artifacts/coverage.json`. Current result: **3805/4141 instructions covered
+  (91.9%)** with the ray tracer included (`--no-slow` skips it).
+- `tools/fuzz.mjs`: a seedable fuzzer with three passes:
+  1. random well-formed programs with statements, expressions, functions,
+     loops, conditionals, try/catch and template strings, executed as-is;
+  2. random token soup, compiled to check parser robustness;
+  3. arithmetic expressions checked against a JavaScript oracle.
+  Internal errors and mismatches are saved to `artifacts/fuzz-failures/`;
+  statistics go to `artifacts/fuzz-report.json`.
+  Latest run (seed 12345, 1500 iterations): 186 programs ran cleanly, 1314
+  raised Loom runtime errors, 0 syntax errors, 0 internal errors; 750 arithmetic
+  comparisons matched; 0 failures saved.
+- New npm scripts: `npm run coverage`, `npm run fuzz`.
+
+### Fixed (in the fuzzer itself)
+
+- The program generator could emit a template string whose interpolated
+  expression contained a double-quoted string, producing source that failed to
+  parse. Template atoms are now restricted to quote-free values; the generator
+  is syntax-clean.
+
 ## 1.7.0 — 2026-12-28
 
 ### Added

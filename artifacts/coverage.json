@@ -1,0 +1,398 @@
+{
+  "overall": {
+    "total": 4141,
+    "executed": 3805,
+    "percent": 91.8860178700797
+  },
+  "results": [
+    {
+      "file": "examples\\closures.loom",
+      "total": 222,
+      "executed": 196,
+      "percent": 88.28828828828829,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 105,
+          "covered": 105
+        },
+        {
+          "name": "makeCounter",
+          "total": 13,
+          "covered": 11
+        },
+        {
+          "name": "<anonymous>",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "<anonymous>",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "compose",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "<anonymous>",
+          "total": 8,
+          "covered": 6
+        },
+        {
+          "name": "double",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "inc",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "<anonymous>",
+          "total": 4,
+          "covered": 2
+        },
+        {
+          "name": "<anonymous>",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        },
+        {
+          "name": "memoize",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "<anonymous>",
+          "total": 32,
+          "covered": 30
+        },
+        {
+          "name": "<anonymous>",
+          "total": 11,
+          "covered": 9
+        }
+      ]
+    },
+    {
+      "file": "examples\\fib.loom",
+      "total": 144,
+      "executed": 138,
+      "percent": 95.83333333333334,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 51,
+          "covered": 51
+        },
+        {
+          "name": "fibonacci",
+          "total": 18,
+          "covered": 16
+        },
+        {
+          "name": "fib",
+          "total": 33,
+          "covered": 31
+        },
+        {
+          "name": "fibIter",
+          "total": 42,
+          "covered": 40
+        }
+      ]
+    },
+    {
+      "file": "examples\\fizzbuzz.loom",
+      "total": 64,
+      "executed": 64,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 64,
+          "covered": 64
+        }
+      ]
+    },
+    {
+      "file": "examples\\json.loom",
+      "total": 978,
+      "executed": 729,
+      "percent": 74.5398773006135,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 111,
+          "covered": 105
+        },
+        {
+          "name": "parseJson",
+          "total": 95,
+          "covered": 89
+        },
+        {
+          "name": "fail",
+          "total": 10,
+          "covered": 8
+        },
+        {
+          "name": "skipWhitespace",
+          "total": 43,
+          "covered": 43
+        },
+        {
+          "name": "expectChar",
+          "total": 42,
+          "covered": 20
+        },
+        {
+          "name": "expectWord",
+          "total": 29,
+          "covered": 21
+        },
+        {
+          "name": "hexValue",
+          "total": 55,
+          "covered": 0
+        },
+        {
+          "name": "<anonymous>",
+          "total": 235,
+          "covered": 123
+        },
+        {
+          "name": "<anonymous>",
+          "total": 87,
+          "covered": 84
+        },
+        {
+          "name": "<anonymous>",
+          "total": 84,
+          "covered": 76
+        },
+        {
+          "name": "<anonymous>",
+          "total": 113,
+          "covered": 98
+        },
+        {
+          "name": "<anonymous>",
+          "total": 74,
+          "covered": 62
+        }
+      ]
+    },
+    {
+      "file": "examples\\life.loom",
+      "total": 449,
+      "executed": 443,
+      "percent": 98.66369710467706,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 85,
+          "covered": 85
+        },
+        {
+          "name": "blank",
+          "total": 66,
+          "covered": 64
+        },
+        {
+          "name": "setCell",
+          "total": 31,
+          "covered": 31
+        },
+        {
+          "name": "neighbours",
+          "total": 113,
+          "covered": 111
+        },
+        {
+          "name": "step",
+          "total": 84,
+          "covered": 82
+        },
+        {
+          "name": "render",
+          "total": 70,
+          "covered": 70
+        }
+      ]
+    },
+    {
+      "file": "examples\\mandelbrot.loom",
+      "total": 167,
+      "executed": 167,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 167,
+          "covered": 167
+        }
+      ]
+    },
+    {
+      "file": "examples\\primechart.loom",
+      "total": 485,
+      "executed": 481,
+      "percent": 99.17525773195877,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 450,
+          "covered": 450
+        },
+        {
+          "name": "isPrime",
+          "total": 35,
+          "covered": 31
+        }
+      ]
+    },
+    {
+      "file": "examples\\quicksort.loom",
+      "total": 269,
+      "executed": 243,
+      "percent": 90.33457249070632,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 92,
+          "covered": 89
+        },
+        {
+          "name": "quicksort",
+          "total": 52,
+          "covered": 50
+        },
+        {
+          "name": "<anonymous>",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "<anonymous>",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "merge",
+          "total": 105,
+          "covered": 90
+        },
+        {
+          "name": "<anonymous>",
+          "total": 8,
+          "covered": 6
+        }
+      ]
+    },
+    {
+      "file": "examples\\raytrace.loom",
+      "total": 1051,
+      "executed": 1043,
+      "percent": 99.23882017126546,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 265,
+          "covered": 265
+        },
+        {
+          "name": "hitSpheres",
+          "total": 151,
+          "covered": 149
+        },
+        {
+          "name": "shade",
+          "total": 619,
+          "covered": 617
+        },
+        {
+          "name": "clamp",
+          "total": 16,
+          "covered": 12
+        }
+      ]
+    },
+    {
+      "file": "examples\\wordcount.loom",
+      "total": 203,
+      "executed": 194,
+      "percent": 95.56650246305419,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 121,
+          "covered": 121
+        },
+        {
+          "name": "words",
+          "total": 72,
+          "covered": 65
+        },
+        {
+          "name": "<anonymous>",
+          "total": 10,
+          "covered": 8
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\fib.loom",
+      "total": 30,
+      "executed": 28,
+      "percent": 93.33333333333333,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 10,
+          "covered": 10
+        },
+        {
+          "name": "fib",
+          "total": 20,
+          "covered": 18
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\loop.loom",
+      "total": 27,
+      "executed": 27,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 27,
+          "covered": 27
+        }
+      ]
+    },
+    {
+      "file": "benchmarks\\sort.loom",
+      "total": 52,
+      "executed": 52,
+      "percent": 100,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 52,
+          "covered": 52
+        }
+      ]
+    }
+  ]
+}

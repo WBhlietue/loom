@@ -41,6 +41,10 @@ node tests/playground.mjs
 # 基准测试
 node benchmarks/run.mjs
 
+# 覆盖率与模糊测试
+node tools/coverage.mjs
+node tools/fuzz.mjs --iterations 2000 --seed 12345
+
 # 重新生成光线追踪图片（约 3 秒）
 node bin/loom.mjs run examples/raytrace.loom
 node tools/ppm2png.mjs artifacts/raytrace.ppm artifacts/raytrace.png
@@ -107,7 +111,9 @@ dunno/
 │   ├── build.mjs           生成 dist/loom.bundle.js
 │   ├── serve.mjs           可选的静态服务器
 │   ├── ppm2png.mjs         手写 PNG 编码器 / PPM 解析器
-│   └── verify-image.mjs    PNG 结构校验、像素比对、ASCII 预览
+│   ├── verify-image.mjs    PNG 结构校验、像素比对、ASCII 预览
+│   ├── coverage.mjs        指令覆盖率统计（artifacts/coverage.json）
+│   └── fuzz.mjs            随机程序 / 源码 / 算术差分模糊测试
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg
 ├── playground.html         浏览器演练场

@@ -1,6 +1,6 @@
 {
   "name": "loom-lang",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Loom: a small programming language implemented from scratch (lexer, parser, bytecode compiler, VM, stdlib, CLI, playground).",
   "type": "module",
   "bin": {
@@ -10,6 +10,8 @@
     "test": "node tests/run.mjs && node tests/examples.mjs && node tests/modules.mjs && node tests/playground.mjs",
     "build": "node tools/build.mjs",
     "bench": "node benchmarks/run.mjs",
+    "coverage": "node tools/coverage.mjs",
+    "fuzz": "node tools/fuzz.mjs",
     "repl": "node bin/loom.mjs repl",
     "playground": "node tools/serve.mjs",
     "render": "node bin/loom.mjs run examples/raytrace.loom && node tools/ppm2png.mjs artifacts/raytrace.ppm artifacts/raytrace.png"

@@ -1,0 +1,21 @@
+{
+  "seed": 12345,
+  "iterations": 2000,
+  "programs": {
+    "ok": 254,
+    "syntax": 0,
+    "runtime": 1746,
+    "internal": 0
+  },
+  "source": {
+    "ok": 3,
+    "syntax": 1997,
+    "internal": 0
+  },
+  "arithmetic": {
+    "ok": 1000,
+    "mismatch": 0,
+    "internal": 0
+  },
+  "savedFailures": 0
+}
