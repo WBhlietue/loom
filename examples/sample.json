@@ -1,0 +1,14 @@
+{
+  "name": "Loom",
+  "version": 1.0,
+  "released": true,
+  "tags": ["language", "vm", "from-scratch"],
+  "author": { "name": "Anonymous", "contact": null },
+  "features": {
+    "closures": true,
+    "numbers": [1, 2.5, -3, 4e2],
+    "escapes": "line\nbreak\ttab \"quoted\" slash \\"
+  },
+  "empty": {},
+  "emptyList": []
+}

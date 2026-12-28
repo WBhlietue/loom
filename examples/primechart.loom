@@ -1,0 +1,69 @@
+// Counts primes in blocks of 100 up to 10,000 and writes an SVG bar chart.
+// Everything -- computation, layout and markup -- happens inside Loom.
+fn isPrime(n) {
+  if (n < 2) return false;
+  let d = 2;
+  while (d * d <= n) {
+    if (n % d == 0) return false;
+    d = d + 1;
+  }
+  return true;
+}
+
+let maxN = 10000;
+let block = 100;
+let bucketCount = maxN / block;
+let buckets = [];
+for (i in range(bucketCount)) push(buckets, 0);
+
+for (n in range(2, maxN)) {
+  if (isPrime(n)) {
+    let b = floor(n / block);
+    buckets[b] = buckets[b] + 1;
+  }
+}
+
+let W = 960;
+let H = 420;
+let padLeft = 50;
+let padRight = 20;
+let padTop = 50;
+let padBottom = 40;
+let plotW = W - padLeft - padRight;
+let plotH = H - padTop - padBottom;
+let maxCount = max(buckets);
+let barW = plotW / bucketCount;
+
+let parts = [];
+push(parts, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W + "\" height=\"" + H + "\" viewBox=\"0 0 " + W + " " + H + "\">");
+push(parts, "<rect width=\"" + W + "\" height=\"" + H + "\" fill=\"#0f1115\"/>");
+push(parts, "<text x=\"" + padLeft + "\" y=\"28\" fill=\"#d7dce5\" font-family=\"ui-monospace,Consolas,monospace\" font-size=\"15\">Prime counts per block of 100 up to 10000 (rendered by Loom)</text>");
+
+// Horizontal grid lines.
+let gridLines = 4;
+for (g in range(gridLines + 1)) {
+  let y = padTop + plotH * g / gridLines;
+  let label = maxCount - maxCount * g / gridLines;
+  push(parts, "<line x1=\"" + padLeft + "\" y1=\"" + y + "\" x2=\"" + (W - padRight) + "\" y2=\"" + y + "\" stroke=\"#2a2f3a\" stroke-width=\"1\"/>");
+  push(parts, "<text x=\"" + (padLeft - 8) + "\" y=\"" + (y + 4) + "\" fill=\"#7d8595\" font-family=\"ui-monospace,Consolas,monospace\" font-size=\"11\" text-anchor=\"end\">" + floor(label) + "</text>");
+}
+
+// Bars.
+for (i in range(bucketCount)) {
+  let h = plotH * buckets[i] / maxCount;
+  let x = padLeft + i * barW;
+  let y = padTop + plotH - h;
+  push(parts, "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + (barW - 1.5) + "\" height=\"" + h + "\" fill=\"#6ea8fe\" opacity=\"0.9\"><title>" + (i * block) + "-" + (i * block + block - 1) + ": " + buckets[i] + "</title></rect>");
+}
+
+// X axis labels every 1000.
+for (i in range(0, bucketCount, 10)) {
+  let x = padLeft + i * barW;
+  push(parts, "<text x=\"" + x + "\" y=\"" + (H - 16) + "\" fill=\"#7d8595\" font-family=\"ui-monospace,Consolas,monospace\" font-size=\"11\">" + (i * block) + "</text>");
+}
+
+push(parts, "<line x1=\"" + padLeft + "\" y1=\"" + (padTop + plotH) + "\" x2=\"" + (W - padRight) + "\" y2=\"" + (padTop + plotH) + "\" stroke=\"#7d8595\" stroke-width=\"1\"/>");
+push(parts, "</svg>");
+
+writeFile("artifacts/primes.svg", join(parts, "\n") + "\n");
+print("wrote artifacts/primes.svg, max primes in a block: " + maxCount);

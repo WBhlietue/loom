@@ -1,0 +1,106 @@
+// Runtime value model and helpers shared by the VM and the standard library.
+
+export class Closure {
+  constructor(chunk, upvalues) {
+    this.chunk = chunk;
+    this.upvalues = upvalues; // array of cells: { value }
+  }
+}
+
+export class NativeFn {
+  constructor(name, arity, fn) {
+    this.name = name;
+    this.arity = arity; // -1 = variadic / checked by hand
+    this.fn = fn;
+  }
+}
+
+export function truthy(value) {
+  return value !== false && value !== null;
+}
+
+export function typeName(value) {
+  if (value === null) return 'nil';
+  if (typeof value === 'number') return 'number';
+  if (typeof value === 'string') return 'string';
+  if (typeof value === 'boolean') return 'bool';
+  if (Array.isArray(value)) return 'list';
+  if (value instanceof Map) return 'map';
+  if (value instanceof Closure || value instanceof NativeFn) return 'function';
+  return 'unknown';
+}
+
+export function formatNumber(n) {
+  if (Object.is(n, -0)) return '0';
+  if (Number.isNaN(n)) return 'nan';
+  if (n === Infinity) return 'inf';
+  if (n === -Infinity) return '-inf';
+  if (Number.isInteger(n) && Math.abs(n) < 1e21) return String(n);
+  return String(n);
+}
+
+export function show(value) {
+  if (value === null) return 'nil';
+  if (typeof value === 'number') return formatNumber(value);
+  if (typeof value === 'string') return value;
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (Array.isArray(value)) return `[${value.map(repr).join(', ')}]`;
+  if (value instanceof Map) {
+    const parts = [];
+    for (const [k, v] of value) parts.push(`${repr(k)}: ${repr(v)}`);
+    return `{${parts.join(', ')}}`;
+  }
+  if (value instanceof Closure) return `<fn ${value.chunk.name}>`;
+  if (value instanceof NativeFn) return `<native ${value.name}>`;
+  return String(value);
+}
+
+export function repr(value) {
+  if (typeof value === 'string') return JSON.stringify(value);
+  return show(value);
+}
+
+// Structural equality with a cycle guard.
+export function equals(a, b, seen = null) {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    if (seen === null) seen = new Map();
+    const pairs = seen.get(a);
+    if (pairs && pairs.has(b)) return true;
+    if (pairs) pairs.add(b);
+    else seen.set(a, new Set([b]));
+    for (let i = 0; i < a.length; i++) {
+      if (!equals(a[i], b[i], seen)) return false;
+    }
+    return true;
+  }
+
+  if (a instanceof Map && b instanceof Map) {
+    if (a.size !== b.size) return false;
+    if (seen === null) seen = new Map();
+    const pairs = seen.get(a);
+    if (pairs && pairs.has(b)) return true;
+    if (pairs) pairs.add(b);
+    else seen.set(a, new Set([b]));
+    for (const [k, v] of a) {
+      if (!b.has(k)) return false;
+      if (!equals(v, b.get(k), seen)) return false;
+    }
+    return true;
+  }
+
+  return false;
+}
+
+export function isCallable(value) {
+  return value instanceof Closure || value instanceof NativeFn;
+}
+
+export function callableName(value) {
+  if (value instanceof Closure) return value.chunk.name;
+  if (value instanceof NativeFn) return value.name;
+  return '?';
+}

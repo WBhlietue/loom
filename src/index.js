@@ -1,0 +1,37 @@
+// Public API of the Loom language implementation.
+
+import { lex, LoomSyntaxError } from './lexer.js';
+import { parse } from './parser.js';
+import { compileToChunk } from './compiler.js';
+import { VM, LoomRuntimeError } from './vm.js';
+
+export { VM, LoomSyntaxError, LoomRuntimeError };
+
+export function compileSource(source, options = {}) {
+  return compileToChunk(parse(lex(source)), options);
+}
+
+// Runs a whole program. Pass options.vm to reuse globals (REPL style).
+export function run(source, options = {}) {
+  const chunk = compileSource(source, options);
+  const vm = options.vm || new VM(options);
+  const value = vm.interpret(chunk);
+  return { value, vm };
+}
+
+// Convenience wrapper for tests: never throws, collects stdout.
+export function runCapture(source, options = {}) {
+  const chunks = [];
+  const vm = new VM({
+    stdout: (s) => chunks.push(s),
+    readFile: options.readFile,
+    writeFile: options.writeFile,
+    maxFrames: options.maxFrames,
+  });
+  try {
+    const value = vm.interpret(compileSource(source));
+    return { value, output: chunks.join(''), error: null };
+  } catch (error) {
+    return { value: undefined, output: chunks.join(''), error };
+  }
+}

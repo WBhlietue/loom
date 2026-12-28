@@ -1,0 +1,166 @@
+# Loom
+
+**Loom** 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、闭包与异常、标准库、CLI、REPL、反汇编器和浏览器演练场。零第三方依赖，只需要 Node.js。
+
+> 它也是这个文件夹里唯一的主项目——从第一行词法分析到最终的光线追踪图片，全部由本次会话从零写出。
+
+```
+llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM → 值
+```
+
+## 亮点
+
+- **完整的语言实现**：`let`/`const`、函数与闭包、递归、`if`/`while`/`for..in`、`break`/`continue`、`try`/`catch`/`throw`、列表、映射、字符串、深相等。
+- **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
+- **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场。
+- **可验证**：109 条语言测试 + 10 个示例程序的黄金输出 + 6 个演练场嵌入式示例的烟雾测试，全部通过。
+- **有作品**：用 Loom 自己写了 JSON 解析器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
+
+![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
+
+## 快速开始
+
+需要 Node.js 18+（开发时使用 v24）。
+
+```bash
+# 运行一个程序
+node bin/loom.mjs run examples/fizzbuzz.loom
+
+# 交互式 REPL
+node bin/loom.mjs repl
+
+# 查看字节码
+node bin/loom.mjs disasm examples/fizzbuzz.loom
+
+# 运行全部测试
+node tests/run.mjs
+node tests/examples.mjs
+node tests/playground.mjs
+
+# 基准测试
+node benchmarks/run.mjs
+
+# 重新生成光线追踪图片（约 3 秒）
+node bin/loom.mjs run examples/raytrace.loom
+node tools/ppm2png.mjs artifacts/raytrace.ppm artifacts/raytrace.png
+node tools/verify-image.mjs artifacts/raytrace.ppm artifacts/raytrace.png --preview
+```
+
+也可以直接双击打开 **`playground.html`**：它加载 `dist/loom.bundle.js`，在浏览器里运行语言，带 6 个内置示例。如果浏览器对 `file://` 有限制：
+
+```bash
+node tools/serve.mjs 8080   # 然后访问 http://127.0.0.1:8080/playground.html
+```
+
+## 语言一瞥
+
+```loom
+// 闭包、映射与高阶函数
+fn counter() {
+  let n = 0;
+  return fn() { n = n + 1; return n; };
+}
+
+let c = counter();
+print(c(), c());                     // 1 2
+
+let squares = map(range(1, 6), fn(x) { return x * x; });
+print(squares);                      // [1, 4, 9, 16, 25]
+
+let totals = {};
+for (x in squares) {
+  let key = str(x % 3);
+  let old = 0;
+  if (has(totals, key)) old = totals[key];
+  totals[key] = old + x;
+}
+print(totals);                       // {"1": 46, "0": 9}
+```
+
+完整语言参考见 [docs/language.md](docs/language.md)，实现细节见 [docs/internals.md](docs/internals.md)。
+
+## 项目结构
+
+```
+dunno/
+├── bin/loom.mjs            命令行入口：run / repl / disasm / version
+├── src/
+│   ├── opcodes.js          44 条操作码
+│   ├── token.js            词法单元类型与关键字
+│   ├── lexer.js            词法分析
+│   ├── parser.js           递归下降 + Pratt 解析器
+│   ├── compiler.js         AST → Chunk（字节码、常量池、upvalue 描述）
+│   ├── values.js           运行时值与语义辅助
+│   ├── builtins.js         标准库
+│   ├── vm.js               栈式虚拟机、帧、异常展开
+│   ├── disasm.js           反汇编器
+│   └── index.js            对外 API
+├── tests/
+│   ├── run.mjs             109 条核心测试
+│   ├── examples.mjs        示例程序黄金输出测试
+│   ├── playground.mjs      演练场烟雾测试
+│   └── expected/           示例的期望输出
+├── examples/               10 个 Loom 示例程序 + 1 个 JSON 数据文件
+├── benchmarks/             3 个基准 + 运行器 + 结果
+├── tools/
+│   ├── build.mjs           生成 dist/loom.bundle.js
+│   ├── serve.mjs           可选的静态服务器
+│   ├── ppm2png.mjs         手写 PNG 编码器 / PPM 解析器
+│   └── verify-image.mjs    PNG 结构校验、像素比对、ASCII 预览
+├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
+├── artifacts/              raytrace.png / raytrace.ppm / primes.svg
+├── playground.html         浏览器演练场
+├── docs/                   language.md / internals.md
+├── package.json
+├── REPORT.md               本次会话的完整报告
+└── README.md
+```
+
+## 示例程序
+
+| 文件 | 内容 | 输出 |
+| --- | --- | --- |
+| `fizzbuzz.loom` | 循环与字符串拼接 | 1..30 的 FizzBuzz |
+| `fib.loom` | 递归、闭包记忆化、循环版 | fib 数列与 fib(78) |
+| `closures.loom` | 计数器、组合、记忆化、对象模拟 | 多组输出 |
+| `quicksort.loom` | 函数式快排、归并、排序校验 | 排序结果 |
+| `life.loom` | 康威生命游戏 | 8 代 ASCII 演化 |
+| `mandelbrot.loom` | Mandelbrot 分形 | 76×30 ASCII 图 |
+| `wordcount.loom` | 字符扫描、映射计数、自定义排序 | 词频排行 |
+| `json.loom` | 完整 JSON 递归下降解析器 | 解析示例 + 错误处理 |
+| `primechart.loom` | 质数统计并生成 SVG | `artifacts/primes.svg` |
+| `raytrace.loom` | 光线追踪（阴影 + 反射） | `artifacts/raytrace.ppm` |
+
+## 测试与基准
+
+最近一次运行（本机）的结果：
+
+```
+Loom test suite: 109 passed, 0 failed
+Loom examples:   10 passed, 0 failed
+Loom playground: 6/6 embedded examples ran successfully
+```
+
+| 基准 | 内容 | 运行时间 |
+| --- | --- | --- |
+| `benchmarks/fib.loom` | 递归 `fib(28)` | ~0.40 s |
+| `benchmarks/loop.loom` | 200 万次循环 | ~0.51 s |
+| `benchmarks/sort.loom` | 2 万个数字排序 | ~0.03 s |
+
+光线追踪：440×330、4 个球体 + 棋盘地面、阴影与一次反射，约 3 秒。
+
+## 设计取舍
+
+- 语言很小：只有 `false`/`nil` 为假；没有类、模块、`finally`、复合赋值、三元运算符。
+- 局部变量是堆上的单元对象，闭包捕获单元本身——实现简单且语义直观，代价是每次声明多一次分配。
+- 每条指令是带行号的小对象，解释执行；优先可读性与可调试性，而不是极限性能。
+
+更多细节、字节码表、异常展开算法与扩展设想见 [docs/internals.md](docs/internals.md)。
+
+## 报告
+
+本次会话从头做了哪些事、为什么这样安排、验证结果与如何继续，见 [REPORT.md](REPORT.md)。
+
+## 许可
+
+MIT

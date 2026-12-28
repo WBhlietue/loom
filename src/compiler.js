@@ -1,0 +1,490 @@
+// Loom compiler: AST -> Chunk (bytecode + constants + upvalue descriptors).
+//
+// Scoping model
+//   * Every local variable lives in a "cell" ({ value }) at runtime.
+//   * Closure captures are simply the cell objects themselves, so no open/closed
+//     upvalue bookkeeping is required.
+//   * Top-level declarations (scope depth 0 of the main chunk) become globals,
+//     which makes the REPL trivial: every statement can be compiled on its own.
+
+import { OP } from './opcodes.js';
+import { LoomSyntaxError } from './lexer.js';
+
+export class Chunk {
+  constructor(name) {
+    this.name = name;
+    this.code = [];
+    this.constants = [];
+    this.upvalues = []; // { name, isLocal, index, isConst }
+    this.arity = 0;
+    this.maxLocals = 0;
+  }
+
+  constant(value) {
+    if (typeof value === 'number' || typeof value === 'string') {
+      const idx = this.constants.indexOf(value);
+      if (idx !== -1) return idx;
+    }
+    this.constants.push(value);
+    return this.constants.length - 1;
+  }
+}
+
+class FuncCompiler {
+  constructor(parent, name) {
+    this.parent = parent;
+    this.chunk = new Chunk(name);
+    this.locals = []; // { name, depth, slot, isConst }
+    this.scopeDepth = parent ? 1 : 0;
+    this.loops = [];
+    this.handlerDepth = 0;
+  }
+
+  emit(op, line, a = 0, b = 0) {
+    this.chunk.code.push({ op, a, b, line });
+    return this.chunk.code.length - 1;
+  }
+}
+
+function syntaxError(message, line) {
+  throw new LoomSyntaxError(message, line, 0);
+}
+
+const BINARY_OPS = {
+  '+': OP.ADD,
+  '-': OP.SUB,
+  '*': OP.MUL,
+  '/': OP.DIV,
+  '%': OP.MOD,
+  '==': OP.EQ,
+  '!=': OP.NEQ,
+  '<': OP.LT,
+  '<=': OP.LE,
+  '>': OP.GT,
+  '>=': OP.GE,
+};
+
+export function compileToChunk(program, options = {}) {
+  const c = new FuncCompiler(null, '<main>');
+  const body = program.body;
+  let lastLine = 1;
+
+  for (let i = 0; i < body.length; i++) {
+    const stmt = body[i];
+    if (typeof stmt.line === 'number') lastLine = stmt.line;
+
+    if (options.repl && i === body.length - 1 && stmt.type === 'ExprStmt') {
+      compileExpr(c, stmt.expr);
+      c.emit(OP.RETURN, stmt.line);
+      return c.chunk;
+    }
+    compileStmt(c, stmt);
+  }
+
+  c.emit(OP.NIL, lastLine);
+  c.emit(OP.RETURN, lastLine);
+  return c.chunk;
+}
+
+// ---------------------------------------------------------------- scopes
+
+function endScope(c) {
+  c.scopeDepth--;
+  while (c.locals.length > 0 && c.locals[c.locals.length - 1].depth > c.scopeDepth) {
+    c.locals.pop();
+  }
+}
+
+function declareLocal(c, name, isConst, line) {
+  for (let i = c.locals.length - 1; i >= 0 && c.locals[i].depth === c.scopeDepth; i--) {
+    if (c.locals[i].name === name) {
+      syntaxError(`'${name}' is already declared in this scope`, line);
+    }
+  }
+  const slot = c.locals.length;
+  c.locals.push({ name, depth: c.scopeDepth, slot, isConst });
+  if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
+  return slot;
+}
+
+function resolveLocal(c, name) {
+  for (let i = c.locals.length - 1; i >= 0; i--) {
+    if (c.locals[i].name === name) return c.locals[i];
+  }
+  return null;
+}
+
+function resolveUpvalue(c, name) {
+  if (!c.parent) return null;
+
+  const local = resolveLocal(c.parent, name);
+  if (local) {
+    const existing = c.chunk.upvalues.find((u) => u.name === name);
+    if (existing) return c.chunk.upvalues.indexOf(existing);
+    c.chunk.upvalues.push({ name, isLocal: true, index: local.slot, isConst: local.isConst });
+    return c.chunk.upvalues.length - 1;
+  }
+
+  const up = resolveUpvalue(c.parent, name);
+  if (up !== null) {
+    const existing = c.chunk.upvalues.find((u) => u.name === name);
+    if (existing) return c.chunk.upvalues.indexOf(existing);
+    const desc = c.parent.chunk.upvalues[up];
+    c.chunk.upvalues.push({ name, isLocal: false, index: up, isConst: desc.isConst });
+    return c.chunk.upvalues.length - 1;
+  }
+  return null;
+}
+
+function resolve(c, name) {
+  const local = resolveLocal(c, name);
+  if (local) return { kind: 'local', slot: local.slot, isConst: local.isConst };
+  const up = resolveUpvalue(c, name);
+  if (up !== null) return { kind: 'upvalue', index: up, isConst: c.chunk.upvalues[up].isConst };
+  return { kind: 'global', isConst: false };
+}
+
+function isTopLevel(c) {
+  return c.parent === null && c.scopeDepth === 0;
+}
+
+function popHandlers(c, targetDepth, line) {
+  for (let d = c.handlerDepth; d > targetDepth; d--) c.emit(OP.POP_HANDLER, line);
+}
+
+// -------------------------------------------------------------- statements
+
+function compileStmt(c, stmt) {
+  switch (stmt.type) {
+    case 'Empty':
+      return;
+    case 'Let':
+      compileLet(c, stmt);
+      return;
+    case 'FnDecl':
+      compileFnDecl(c, stmt);
+      return;
+    case 'Block': {
+      c.scopeDepth++;
+      for (const s of stmt.body) compileStmt(c, s);
+      endScope(c);
+      return;
+    }
+    case 'ExprStmt':
+      compileExpr(c, stmt.expr);
+      c.emit(OP.POP, stmt.line);
+      return;
+    case 'If':
+      compileIf(c, stmt);
+      return;
+    case 'While':
+      compileWhile(c, stmt);
+      return;
+    case 'ForIn':
+      compileForIn(c, stmt);
+      return;
+    case 'Break': {
+      const loop = c.loops[c.loops.length - 1];
+      if (!loop) syntaxError("'break' outside of a loop", stmt.line);
+      popHandlers(c, loop.handlerDepth, stmt.line);
+      const j = c.emit(OP.JUMP, stmt.line, 0);
+      loop.breaks.push(j);
+      return;
+    }
+    case 'Continue': {
+      const loop = c.loops[c.loops.length - 1];
+      if (!loop) syntaxError("'continue' outside of a loop", stmt.line);
+      popHandlers(c, loop.handlerDepth, stmt.line);
+      const j = c.emit(OP.JUMP, stmt.line, 0);
+      if (loop.continueTarget === null) loop.continues.push(j);
+      else c.chunk.code[j].a = loop.continueTarget;
+      return;
+    }
+    case 'Return': {
+      if (stmt.value) compileExpr(c, stmt.value);
+      else c.emit(OP.NIL, stmt.line);
+      c.emit(OP.RETURN, stmt.line);
+      return;
+    }
+    case 'Try':
+      compileTry(c, stmt);
+      return;
+    case 'Throw':
+      compileExpr(c, stmt.value);
+      c.emit(OP.THROW, stmt.line);
+      return;
+    default:
+      throw new Error(`unknown statement type: ${stmt.type}`);
+  }
+}
+
+function compileLet(c, stmt) {
+  if (isTopLevel(c)) {
+    compileExpr(c, stmt.init);
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), stmt.isConst ? 1 : 0);
+    return;
+  }
+
+  // The cell is created before the initializer runs so that a lambda stored in
+  // the variable can refer to itself recursively ("let rec" style).
+  const slot = declareLocal(c, stmt.name, stmt.isConst, stmt.line);
+  c.emit(OP.NIL, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  compileExpr(c, stmt.init);
+  c.emit(OP.SET_LOCAL, stmt.line, slot);
+  c.emit(OP.POP, stmt.line);
+}
+
+function compileFnDecl(c, stmt) {
+  if (isTopLevel(c)) {
+    const fnChunk = compileFunction(c, stmt, stmt.name);
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+    c.emit(OP.DEFINE_GLOBAL, stmt.line, c.chunk.constant(stmt.name), 0);
+    return;
+  }
+
+  // Declare the local before compiling the body so recursion resolves to a cell.
+  const slot = declareLocal(c, stmt.name, false, stmt.line);
+  c.emit(OP.NIL, stmt.line);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, slot);
+  const fnChunk = compileFunction(c, stmt, stmt.name);
+  c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  c.emit(OP.SET_LOCAL, stmt.line, slot);
+  c.emit(OP.POP, stmt.line);
+}
+
+function compileFunction(c, node, name) {
+  const f = new FuncCompiler(c, name);
+  f.chunk.arity = node.params.length;
+
+  for (const p of node.params) {
+    for (let i = f.locals.length - 1; i >= 0 && f.locals[i].depth === f.scopeDepth; i--) {
+      if (f.locals[i].name === p) syntaxError(`duplicate parameter '${p}'`, node.line);
+    }
+    f.locals.push({ name: p, depth: f.scopeDepth, slot: f.locals.length, isConst: false });
+    if (f.locals.length > f.chunk.maxLocals) f.chunk.maxLocals = f.locals.length;
+  }
+
+  for (const s of node.body.body) compileStmt(f, s);
+
+  f.emit(OP.NIL, node.line);
+  f.emit(OP.RETURN, node.line);
+  return f.chunk;
+}
+
+function compileIf(c, stmt) {
+  compileExpr(c, stmt.cond);
+  const jumpFalse = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+  compileStmt(c, stmt.then);
+
+  if (stmt.else) {
+    const jumpEnd = c.emit(OP.JUMP, stmt.line, 0);
+    c.chunk.code[jumpFalse].a = c.chunk.code.length;
+    compileStmt(c, stmt.else);
+    c.chunk.code[jumpEnd].a = c.chunk.code.length;
+  } else {
+    c.chunk.code[jumpFalse].a = c.chunk.code.length;
+  }
+}
+
+function compileWhile(c, stmt) {
+  const start = c.chunk.code.length;
+  compileExpr(c, stmt.cond);
+  const jumpFalse = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+
+  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: start };
+  c.loops.push(ctx);
+  compileStmt(c, stmt.body);
+  c.loops.pop();
+
+  c.emit(OP.JUMP, stmt.line, start);
+  const end = c.chunk.code.length;
+  c.chunk.code[jumpFalse].a = end;
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
+}
+
+function compileForIn(c, stmt) {
+  c.scopeDepth++;
+  const iterSlot = c.locals.length;
+  c.locals.push({ name: '$iter', depth: c.scopeDepth, slot: iterSlot, isConst: false });
+  const indexSlot = c.locals.length;
+  c.locals.push({ name: '$index', depth: c.scopeDepth, slot: indexSlot, isConst: false });
+  if (c.locals.length > c.chunk.maxLocals) c.chunk.maxLocals = c.locals.length;
+
+  compileExpr(c, stmt.iterable);
+  c.emit(OP.DECLARE_LOCAL, stmt.line, iterSlot);
+  c.emit(OP.CONST, stmt.line, c.chunk.constant(0));
+  c.emit(OP.DECLARE_LOCAL, stmt.line, indexSlot);
+
+  const loopStart = c.chunk.code.length;
+  // if (index < len(iterable)) continue else break
+  c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+  c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+  c.emit(OP.LEN, stmt.line);
+  c.emit(OP.LT, stmt.line);
+  const jumpEnd = c.emit(OP.JUMP_IF_FALSE, stmt.line, 0);
+
+  const varSlot = declareLocal(c, stmt.name, false, stmt.line);
+  c.emit(OP.GET_LOCAL, stmt.line, iterSlot);
+  c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+  c.emit(OP.ITER_GET, stmt.line);
+  // A fresh cell per iteration gives each iteration its own loop variable.
+  c.emit(OP.DECLARE_LOCAL, stmt.line, varSlot);
+
+  const ctx = { breaks: [], continues: [], handlerDepth: c.handlerDepth, continueTarget: null };
+  c.loops.push(ctx);
+  compileStmt(c, stmt.body);
+  c.loops.pop();
+
+  ctx.continueTarget = c.chunk.code.length;
+  for (const j of ctx.continues) c.chunk.code[j].a = ctx.continueTarget;
+
+  c.emit(OP.GET_LOCAL, stmt.line, indexSlot);
+  c.emit(OP.CONST, stmt.line, c.chunk.constant(1));
+  c.emit(OP.ADD, stmt.line);
+  c.emit(OP.SET_LOCAL, stmt.line, indexSlot);
+  c.emit(OP.POP, stmt.line);
+  c.emit(OP.JUMP, stmt.line, loopStart);
+
+  const end = c.chunk.code.length;
+  c.chunk.code[jumpEnd].a = end;
+  for (const j of ctx.breaks) c.chunk.code[j].a = end;
+
+  endScope(c); // drops $iter, $index and the loop variable
+}
+
+function compileTry(c, stmt) {
+  c.scopeDepth++;
+
+  const tryIns = c.emit(OP.TRY, stmt.line, 0, 0);
+  c.handlerDepth++;
+  compileStmt(c, stmt.tryBlock);
+  c.handlerDepth--;
+  c.emit(OP.POP_HANDLER, stmt.line);
+  const jumpEnd = c.emit(OP.JUMP, stmt.line, 0);
+
+  const catchTarget = c.chunk.code.length;
+  c.chunk.code[tryIns].a = catchTarget;
+
+  const slot = declareLocal(c, stmt.catchName, false, stmt.line);
+  c.chunk.code[tryIns].b = slot;
+
+  compileStmt(c, stmt.catchBlock);
+  c.chunk.code[jumpEnd].a = c.chunk.code.length;
+
+  endScope(c);
+}
+
+// ------------------------------------------------------------- expressions
+
+function compileExpr(c, node) {
+  switch (node.type) {
+    case 'NumberLit':
+      c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
+      return;
+    case 'StringLit':
+      c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
+      return;
+    case 'BoolLit':
+      c.emit(node.value ? OP.TRUE : OP.FALSE, node.line);
+      return;
+    case 'NilLit':
+      c.emit(OP.NIL, node.line);
+      return;
+    case 'Ident': {
+      const r = resolve(c, node.name);
+      if (r.kind === 'local') c.emit(OP.GET_LOCAL, node.line, r.slot);
+      else if (r.kind === 'upvalue') c.emit(OP.GET_UPVALUE, node.line, r.index);
+      else c.emit(OP.GET_GLOBAL, node.line, c.chunk.constant(node.name));
+      return;
+    }
+    case 'ListLit':
+      for (const el of node.elements) compileExpr(c, el);
+      c.emit(OP.MAKE_LIST, node.line, node.elements.length);
+      return;
+    case 'MapLit':
+      for (const pair of node.pairs) {
+        compileExpr(c, pair.key);
+        compileExpr(c, pair.value);
+      }
+      c.emit(OP.MAKE_MAP, node.line, node.pairs.length);
+      return;
+    case 'Unary':
+      compileExpr(c, node.operand);
+      c.emit(node.op === '-' ? OP.NEG : OP.NOT, node.line);
+      return;
+    case 'Binary': {
+      const op = BINARY_OPS[node.op];
+      if (op === undefined) throw new Error(`unknown binary operator: ${node.op}`);
+      compileExpr(c, node.left);
+      compileExpr(c, node.right);
+      c.emit(op, node.line);
+      return;
+    }
+    case 'Logical': {
+      compileExpr(c, node.left);
+      c.emit(OP.DUP, node.line);
+      const jump = c.emit(node.op === 'and' ? OP.JUMP_IF_FALSE : OP.JUMP_IF_TRUE, node.line, 0);
+      c.emit(OP.POP, node.line);
+      compileExpr(c, node.right);
+      c.chunk.code[jump].a = c.chunk.code.length;
+      return;
+    }
+    case 'Assign':
+      compileAssign(c, node);
+      return;
+    case 'Call':
+      compileExpr(c, node.callee);
+      for (const arg of node.args) compileExpr(c, arg);
+      c.emit(OP.CALL, node.line, node.args.length);
+      return;
+    case 'Index':
+      compileExpr(c, node.object);
+      compileExpr(c, node.index);
+      c.emit(OP.INDEX_GET, node.line);
+      return;
+    case 'Prop':
+      compileExpr(c, node.object);
+      c.emit(OP.GET_PROP, node.line, c.chunk.constant(node.name));
+      return;
+    case 'FnExpr': {
+      const fnChunk = compileFunction(c, node, '<anonymous>');
+      c.emit(OP.CLOSURE, node.line, c.chunk.constant(fnChunk));
+      return;
+    }
+    default:
+      throw new Error(`unknown expression type: ${node.type}`);
+  }
+}
+
+function compileAssign(c, node) {
+  const target = node.target;
+
+  if (target.type === 'Ident') {
+    const r = resolve(c, target.name);
+    if (r.isConst) syntaxError(`cannot assign to constant '${target.name}'`, node.line);
+
+    compileExpr(c, node.value);
+    if (r.kind === 'local') c.emit(OP.SET_LOCAL, node.line, r.slot);
+    else if (r.kind === 'upvalue') c.emit(OP.SET_UPVALUE, node.line, r.index);
+    else c.emit(OP.SET_GLOBAL, node.line, c.chunk.constant(target.name));
+    return;
+  }
+
+  if (target.type === 'Index') {
+    compileExpr(c, target.object);
+    compileExpr(c, target.index);
+    compileExpr(c, node.value);
+    c.emit(OP.INDEX_SET, node.line);
+    return;
+  }
+
+  if (target.type === 'Prop') {
+    compileExpr(c, target.object);
+    compileExpr(c, node.value);
+    c.emit(OP.SET_PROP, node.line, c.chunk.constant(target.name));
+    return;
+  }
+
+  syntaxError('invalid assignment target', node.line);
+}

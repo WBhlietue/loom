@@ -1,0 +1,8 @@
+// Tight numeric loop: arithmetic throughput.
+let total = 0;
+let i = 0;
+while (i < 2000000) {
+  total = total + i % 7;
+  i = i + 1;
+}
+print(total);

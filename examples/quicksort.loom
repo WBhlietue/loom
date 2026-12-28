@@ -1,0 +1,49 @@
+// Quicksort written with higher-order list functions. Each call builds two
+// filtered sublists around a pivot and concatenates the results.
+fn quicksort(xs) {
+  if (len(xs) <= 1) return xs;
+  let pivot = xs[0];
+  let rest = slice(xs, 1);
+  let less = filter(rest, fn(x) { return x < pivot; });
+  let more = filter(rest, fn(x) { return x >= pivot; });
+  return quicksort(less) + [pivot] + quicksort(more);
+}
+
+let data = [5, 3, 8, 1, 9, 2, 7, 4, 6, 0];
+print(quicksort(data));
+
+// Merge two sorted lists.
+fn merge(a, b) {
+  let out = [];
+  let i = 0;
+  let j = 0;
+  while (i < len(a) and j < len(b)) {
+    if (a[i] <= b[j]) {
+      push(out, a[i]);
+      i = i + 1;
+    } else {
+      push(out, b[j]);
+      j = j + 1;
+    }
+  }
+  while (i < len(a)) {
+    push(out, a[i]);
+    i = i + 1;
+  }
+  while (j < len(b)) {
+    push(out, b[j]);
+    j = j + 1;
+  }
+  return out;
+}
+
+print(merge([1, 4, 7], [2, 3, 8, 9]));
+
+// A deterministic shuffle-free sort check on a larger list.
+let big = map(range(1000), fn(i) { return (i * 7919) % 1009; });
+let sorted = sort(big);
+let ok = true;
+for (i in range(1, len(sorted))) {
+  if (sorted[i - 1] > sorted[i]) ok = false;
+}
+print(ok);

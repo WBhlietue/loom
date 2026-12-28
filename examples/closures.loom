@@ -1,0 +1,56 @@
+// Closures: counters, function composition and a tiny memoize helper.
+
+fn makeCounter(start) {
+  let n = start;
+  return {
+    incr: fn() { n = n + 1; return n; },
+    get: fn() { return n; }
+  };
+}
+
+let c1 = makeCounter(0);
+let c2 = makeCounter(100);
+print(c1.incr());
+print(c1.incr());
+print(c2.incr());
+print(c1.get());
+print(c2.get());
+
+fn compose(f, g) {
+  return fn(x) { return f(g(x)); };
+}
+
+fn double(x) { return x * 2; }
+fn inc(x) { return x + 1; }
+let four = compose(inc, double); // inc(double(x))
+print(four(2));
+
+// Each closure keeps its own captured cell: the counter in the list below
+// starts at a different value every time.
+let counters = map(range(5), fn(i) {
+  return fn() { return i * 10; };
+});
+print(map(counters, fn(f) { return f(); }));
+
+// Memoisation of an arbitrary one-argument function.
+fn memoize(f) {
+  let seen = {};
+  return fn(x) {
+    let key = str(x);
+    if (has(seen, key)) return seen[key];
+    let value = f(x);
+    seen[key] = value;
+    return value;
+  };
+}
+
+let calls = 0;
+let slowSquare = fn(x) {
+  calls = calls + 1;
+  return x * x;
+};
+let fastSquare = memoize(slowSquare);
+print(fastSquare(5));
+print(fastSquare(5));
+print(fastSquare(6));
+print(calls);

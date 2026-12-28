@@ -1,0 +1,591 @@
+// Loom virtual machine: a stack machine with lexical closures and exceptions.
+//
+// Frames are heap objects in an explicit `frames` stack, so a single JS loop
+// executes programs. Exceptions are handled by an explicit handler stack
+// (`TRY` / `POP_HANDLER`) which unwinds frames without using the JS stack.
+// Native higher-order functions (map, filter, sort, ...) re-enter the VM via
+// callValue(), which runs a nested loop limited to the callback's frame.
+
+import { OP } from './opcodes.js';
+import {
+  Closure,
+  NativeFn,
+  truthy,
+  typeName,
+  show,
+  equals,
+} from './values.js';
+import { installBuiltins } from './builtins.js';
+
+export class LoomRuntimeError extends Error {
+  constructor(message, trace) {
+    super(message);
+    this.name = 'LoomRuntimeError';
+    this.trace = trace || [];
+  }
+}
+
+export class LoomThrown {
+  constructor(value, trace) {
+    this.value = value;
+    this.trace = trace || [];
+  }
+}
+
+export class VM {
+  constructor(options = {}) {
+    this.globals = new Map();
+    this.constGlobals = new Set();
+    this.frames = [];
+    this.stack = [];
+    this.stdout = options.stdout || ((s) => process.stdout.write(s));
+    this.readFile = options.readFile || null;
+    this.writeFile = options.writeFile || null;
+    this.maxFrames = options.maxFrames || 4000;
+    this.startTime = Date.now();
+    installBuiltins(this);
+  }
+
+  // ---------------------------------------------------------------- entry
+
+  interpret(chunk) {
+    if (this.frames.length !== 0) throw new Error('VM is already running');
+    const closure = new Closure(chunk, []);
+    this.frames.push({
+      closure,
+      ip: 0,
+      locals: new Array(chunk.maxLocals),
+      stackBase: this.stack.length,
+      handlers: [],
+    });
+    try {
+      return this.runLoop(0);
+    } catch (e) {
+      if (e instanceof LoomThrown) {
+        throw new LoomRuntimeError(`uncaught exception: ${show(e.value)}`, e.trace);
+      }
+      throw e;
+    }
+  }
+
+  // Calls any callable synchronously. Used by natives (map, sort, ...) and by
+  // the CLI, which calls top-level functions by name.
+  callValue(fn, args) {
+    if (fn instanceof NativeFn) return this.callNative(fn, args);
+    if (fn instanceof Closure) {
+      if (args.length < fn.chunk.arity) {
+        this.fail(`'${fn.chunk.name}' expects ${fn.chunk.arity} argument(s) but got ${args.length}`);
+      }
+      if (args.length > fn.chunk.arity) args = args.slice(0, fn.chunk.arity);
+      if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
+      const frame = {
+        closure: fn,
+        ip: 0,
+        locals: new Array(fn.chunk.maxLocals),
+        stackBase: this.stack.length,
+        handlers: [],
+      };
+      for (let i = 0; i < args.length; i++) frame.locals[i] = { value: args[i] };
+      this.frames.push(frame);
+      return this.runLoop(this.frames.length - 1);
+    }
+    this.fail(`cannot call value of type ${typeName(fn)}`);
+  }
+
+  callNative(fn, args) {
+    if (fn.arity >= 0 && args.length !== fn.arity) {
+      this.fail(`'${fn.name}' expects ${fn.arity} argument(s) but got ${args.length}`);
+    }
+    return fn.fn(this, args);
+  }
+
+  // ---------------------------------------------------------- main loop
+
+  runLoop(stopDepth) {
+    for (;;) {
+      try {
+        return this.execute(stopDepth);
+      } catch (e) {
+        // Both error kinds are thrown as values; only the top-level entry
+        // point (interpret) converts an uncaught thrown value into a
+        // user-facing error. Nested loops must let values propagate so that
+        // a try/catch in an outer frame can still see the original value.
+        if (e instanceof LoomThrown || e instanceof LoomRuntimeError) {
+          if (this.unwind(e, stopDepth)) continue;
+          throw e;
+        }
+        throw e; // internal JS error (a bug in the VM or in a native)
+      }
+    }
+  }
+
+  execute(stopDepth) {
+    let frame = this.frames[this.frames.length - 1];
+    const stack = this.stack;
+
+    for (;;) {
+      const ins = frame.closure.chunk.code[frame.ip++];
+
+      switch (ins.op) {
+        case OP.CONST:
+          stack.push(frame.closure.chunk.constants[ins.a]);
+          break;
+
+        case OP.NIL:
+          stack.push(null);
+          break;
+
+        case OP.TRUE:
+          stack.push(true);
+          break;
+
+        case OP.FALSE:
+          stack.push(false);
+          break;
+
+        case OP.POP:
+          stack.pop();
+          break;
+
+        case OP.DUP:
+          stack.push(stack[stack.length - 1]);
+          break;
+
+        case OP.DECLARE_LOCAL:
+          frame.locals[ins.a] = { value: stack.pop() };
+          break;
+
+        case OP.GET_LOCAL: {
+          const cell = frame.locals[ins.a];
+          if (!cell) this.fail('uninitialized local');
+          stack.push(cell.value);
+          break;
+        }
+
+        case OP.SET_LOCAL:
+          frame.locals[ins.a].value = stack[stack.length - 1];
+          break;
+
+        case OP.GET_UPVALUE:
+          stack.push(frame.closure.upvalues[ins.a].value);
+          break;
+
+        case OP.SET_UPVALUE:
+          frame.closure.upvalues[ins.a].value = stack[stack.length - 1];
+          break;
+
+        case OP.GET_GLOBAL: {
+          const name = frame.closure.chunk.constants[ins.a];
+          if (!this.globals.has(name)) this.fail(`undefined variable '${name}'`);
+          stack.push(this.globals.get(name));
+          break;
+        }
+
+        case OP.DEFINE_GLOBAL: {
+          const name = frame.closure.chunk.constants[ins.a];
+          this.globals.set(name, stack.pop());
+          if (ins.b) this.constGlobals.add(name);
+          else this.constGlobals.delete(name);
+          break;
+        }
+
+        case OP.SET_GLOBAL: {
+          const name = frame.closure.chunk.constants[ins.a];
+          if (this.constGlobals.has(name)) this.fail(`cannot assign to constant '${name}'`);
+          if (!this.globals.has(name)) this.fail(`undefined variable '${name}'`);
+          this.globals.set(name, stack[stack.length - 1]);
+          break;
+        }
+
+        case OP.CLOSURE: {
+          const proto = frame.closure.chunk.constants[ins.a];
+          const upvalues = proto.upvalues.map((u) =>
+            u.isLocal ? frame.locals[u.index] : frame.closure.upvalues[u.index],
+          );
+          stack.push(new Closure(proto, upvalues));
+          break;
+        }
+
+        case OP.CALL: {
+          const argc = ins.a;
+          const callee = stack[stack.length - argc - 1];
+          if (callee instanceof NativeFn) {
+            const args = stack.slice(stack.length - argc);
+            stack.length -= argc + 1;
+            stack.push(this.callNative(callee, args));
+          } else if (callee instanceof Closure) {
+            if (argc < callee.chunk.arity) {
+              this.fail(`'${callee.chunk.name}' expects ${callee.chunk.arity} argument(s) but got ${argc}`);
+            }
+            const fullArgs = stack.slice(stack.length - argc);
+            const args = fullArgs.slice(0, callee.chunk.arity);
+            stack.length -= argc + 1;
+            const next = {
+              closure: callee,
+              ip: 0,
+              locals: new Array(callee.chunk.maxLocals),
+              stackBase: stack.length,
+              handlers: [],
+            };
+            for (let i = 0; i < argc; i++) next.locals[i] = { value: args[i] };
+            if (this.frames.length >= this.maxFrames) this.fail('stack overflow');
+            this.frames.push(next);
+            frame = next;
+          } else {
+            this.fail(`cannot call value of type ${typeName(callee)}`);
+          }
+          break;
+        }
+
+        case OP.RETURN: {
+          const value = stack.pop();
+          const finished = frame;
+          this.frames.pop();
+          stack.length = finished.stackBase;
+          if (this.frames.length === stopDepth) return value;
+          stack.push(value);
+          frame = this.frames[this.frames.length - 1];
+          break;
+        }
+
+        case OP.JUMP:
+          frame.ip = ins.a;
+          break;
+
+        case OP.JUMP_IF_FALSE: {
+          const v = stack.pop();
+          if (!truthy(v)) frame.ip = ins.a;
+          break;
+        }
+
+        case OP.JUMP_IF_TRUE: {
+          const v = stack.pop();
+          if (truthy(v)) frame.ip = ins.a;
+          break;
+        }
+
+        case OP.MAKE_LIST: {
+          const n = ins.a;
+          const items = stack.slice(stack.length - n);
+          stack.length -= n;
+          stack.push(items);
+          break;
+        }
+
+        case OP.MAKE_MAP: {
+          const n = ins.a;
+          const start = stack.length - n * 2;
+          const map = new Map();
+          for (let i = start; i < stack.length; i += 2) map.set(stack[i], stack[i + 1]);
+          stack.length = start;
+          stack.push(map);
+          break;
+        }
+
+        case OP.INDEX_GET: {
+          const index = stack.pop();
+          const object = stack.pop();
+          stack.push(this.indexGet(object, index));
+          break;
+        }
+
+        case OP.INDEX_SET: {
+          const value = stack.pop();
+          const index = stack.pop();
+          const object = stack.pop();
+          this.indexSet(object, index, value);
+          stack.push(value);
+          break;
+        }
+
+        case OP.GET_PROP: {
+          const object = stack.pop();
+          stack.push(this.getProp(object, frame.closure.chunk.constants[ins.a]));
+          break;
+        }
+
+        case OP.SET_PROP: {
+          const value = stack.pop();
+          const object = stack.pop();
+          this.setProp(object, frame.closure.chunk.constants[ins.a], value);
+          stack.push(value);
+          break;
+        }
+
+        case OP.ADD: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(this.add(a, b));
+          break;
+        }
+
+        case OP.SUB: {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (typeof a !== 'number' || typeof b !== 'number') {
+            this.fail(`cannot subtract ${typeName(b)} from ${typeName(a)}`);
+          }
+          stack.push(a - b);
+          break;
+        }
+
+        case OP.MUL: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(this.multiply(a, b));
+          break;
+        }
+
+        case OP.DIV: {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (typeof a !== 'number' || typeof b !== 'number') {
+            this.fail(`cannot divide ${typeName(a)} by ${typeName(b)}`);
+          }
+          if (b === 0) this.fail('division by zero');
+          stack.push(a / b);
+          break;
+        }
+
+        case OP.MOD: {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (typeof a !== 'number' || typeof b !== 'number') {
+            this.fail(`cannot compute ${typeName(a)} mod ${typeName(b)}`);
+          }
+          if (b === 0) this.fail('modulo by zero');
+          stack.push(a % b);
+          break;
+        }
+
+        case OP.NEG: {
+          const v = stack.pop();
+          if (typeof v !== 'number') this.fail(`cannot negate ${typeName(v)}`);
+          stack.push(-v);
+          break;
+        }
+
+        case OP.NOT: {
+          const v = stack.pop();
+          stack.push(!truthy(v));
+          break;
+        }
+
+        case OP.EQ: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(equals(a, b));
+          break;
+        }
+
+        case OP.NEQ: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(!equals(a, b));
+          break;
+        }
+
+        case OP.LT:
+        case OP.LE:
+        case OP.GT:
+        case OP.GE: {
+          const b = stack.pop();
+          const a = stack.pop();
+          stack.push(this.compare(a, b, ins.op));
+          break;
+        }
+
+        case OP.LEN: {
+          const v = stack.pop();
+          stack.push(this.lengthOf(v));
+          break;
+        }
+
+        case OP.ITER_GET: {
+          const index = stack.pop();
+          const object = stack.pop();
+          stack.push(this.iterGet(object, index));
+          break;
+        }
+
+        case OP.THROW: {
+          const v = stack.pop();
+          throw new LoomThrown(v, this.captureTrace());
+        }
+
+        case OP.TRY:
+          frame.handlers.push({ catchPc: ins.a, stackHeight: stack.length, slot: ins.b });
+          break;
+
+        case OP.POP_HANDLER:
+          frame.handlers.pop();
+          break;
+
+        default:
+          this.fail(`unknown opcode ${ins.op}`);
+      }
+    }
+  }
+
+  // ----------------------------------------------------------- unwinding
+
+  unwind(err, stopDepth) {
+    while (this.frames.length > stopDepth) {
+      const frame = this.frames[this.frames.length - 1];
+      if (frame.handlers.length > 0) {
+        const handler = frame.handlers.pop();
+        this.stack.length = handler.stackHeight;
+        let value;
+        if (err instanceof LoomThrown) value = err.value;
+        else if (err instanceof LoomRuntimeError) value = err.message;
+        else value = String(err);
+        frame.locals[handler.slot] = { value };
+        frame.ip = handler.catchPc;
+        return true;
+      }
+      this.frames.pop();
+      this.stack.length = frame.stackBase;
+    }
+    return false;
+  }
+
+  captureTrace() {
+    const trace = [];
+    for (let i = this.frames.length - 1; i >= 0; i--) {
+      const frame = this.frames[i];
+      const code = frame.closure.chunk.code;
+      const ins = code[Math.max(0, Math.min(frame.ip - 1, code.length - 1))];
+      trace.push({
+        name: frame.closure.chunk.name,
+        line: ins ? ins.line : 0,
+      });
+    }
+    return trace;
+  }
+
+  fail(message) {
+    throw new LoomRuntimeError(message, this.captureTrace());
+  }
+
+  // -------------------------------------------------------- value semantics
+
+  add(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return a + b;
+    if (typeof a === 'string' || typeof b === 'string') return show(a) + show(b);
+    if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+    this.fail(`cannot add ${typeName(a)} and ${typeName(b)}`);
+  }
+
+  multiply(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return a * b;
+    if (typeof a === 'string' && typeof b === 'number') return this.repeatString(a, b);
+    if (typeof a === 'number' && typeof b === 'string') return this.repeatString(b, a);
+    this.fail(`cannot multiply ${typeName(a)} and ${typeName(b)}`);
+  }
+
+  repeatString(s, n) {
+    if (!Number.isInteger(n) || n < 0) this.fail('string repetition count must be a non-negative integer');
+    if (s.length * n > 50_000_000) this.fail('string repetition result is too large');
+    return s.repeat(n);
+  }
+
+  compare(a, b, op) {
+    const ok =
+      (typeof a === 'number' && typeof b === 'number') ||
+      (typeof a === 'string' && typeof b === 'string');
+    if (!ok) this.fail(`cannot compare ${typeName(a)} with ${typeName(b)}`);
+    switch (op) {
+      case OP.LT: return a < b;
+      case OP.LE: return a <= b;
+      case OP.GT: return a > b;
+      case OP.GE: return a >= b;
+    }
+    return false;
+  }
+
+  lengthOf(value) {
+    if (Array.isArray(value) || typeof value === 'string') return value.length;
+    if (value instanceof Map) return value.size;
+    this.fail(`value of type ${typeName(value)} has no length`);
+  }
+
+  // Used by `for ... in`: lists/strings iterate elements, maps iterate keys.
+  iterGet(object, index) {
+    if (Array.isArray(object)) return object[index];
+    if (typeof object === 'string') return object[index];
+    if (object instanceof Map) {
+      let i = 0;
+      for (const key of object.keys()) {
+        if (i === index) return key;
+        i++;
+      }
+      return null;
+    }
+    this.fail(`cannot iterate over value of type ${typeName(object)}`);
+  }
+
+  indexGet(object, index) {
+    if (Array.isArray(object)) {
+      const i = this.normalizeIndex(index, object.length, 'list');
+      return object[i];
+    }
+    if (typeof object === 'string') {
+      const i = this.normalizeIndex(index, object.length, 'string');
+      return object[i];
+    }
+    if (object instanceof Map) {
+      return object.has(index) ? object.get(index) : null;
+    }
+    this.fail(`cannot index value of type ${typeName(object)}`);
+  }
+
+  indexSet(object, index, value) {
+    if (Array.isArray(object)) {
+      const i = this.normalizeIndex(index, object.length, 'list');
+      object[i] = value;
+      return;
+    }
+    if (object instanceof Map) {
+      object.set(index, value);
+      return;
+    }
+    this.fail(`cannot assign to an index of ${typeName(object)}`);
+  }
+
+  normalizeIndex(index, length, what) {
+    if (typeof index !== 'number' || !Number.isInteger(index)) {
+      this.fail(`${what} index must be an integer, got ${typeName(index)}`);
+    }
+    let i = index;
+    if (i < 0) i += length;
+    if (i < 0 || i >= length) this.fail(`${what} index ${index} out of range`);
+    return i;
+  }
+
+  getProp(object, name) {
+    if (object instanceof Map) return object.has(name) ? object.get(name) : null;
+    if (Array.isArray(object) || typeof object === 'string') {
+      if (name === 'length') return object.length;
+      this.fail(`value of type ${typeName(object)} has no property '${name}'`);
+    }
+    if (object instanceof Closure) {
+      if (name === 'name') return object.chunk.name;
+      if (name === 'arity') return object.chunk.arity;
+      this.fail(`function has no property '${name}'`);
+    }
+    if (object instanceof NativeFn) {
+      if (name === 'name') return object.name;
+      if (name === 'arity') return object.arity;
+      this.fail(`function has no property '${name}'`);
+    }
+    this.fail(`value of type ${typeName(object)} has no property '${name}'`);
+  }
+
+  setProp(object, name, value) {
+    if (object instanceof Map) {
+      object.set(name, value);
+      return;
+    }
+    this.fail(`cannot set property '${name}' on ${typeName(object)}`);
+  }
+}

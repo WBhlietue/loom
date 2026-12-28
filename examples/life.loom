@@ -1,0 +1,70 @@
+// Conway's Game of Life on a small ASCII grid. The initial pattern is a
+// glider; after a few generations it walks diagonally across the board.
+
+let W = 24;
+let H = 14;
+
+fn blank() {
+  let grid = [];
+  for (y in range(H)) {
+    let row = [];
+    for (x in range(W)) push(row, false);
+    push(grid, row);
+  }
+  return grid;
+}
+
+let grid = blank();
+
+fn setCell(g, x, y) {
+  if (y >= 0 and y < H and x >= 0 and x < W) g[y][x] = true;
+}
+
+setCell(grid, 1, 0);
+setCell(grid, 2, 1);
+setCell(grid, 0, 2);
+setCell(grid, 1, 2);
+setCell(grid, 2, 2);
+
+fn neighbours(g, x, y) {
+  let n = 0;
+  for (dy in [-1, 0, 1]) {
+    for (dx in [-1, 0, 1]) {
+      if (dx == 0 and dy == 0) continue;
+      let nx = x + dx;
+      let ny = y + dy;
+      if (ny >= 0 and ny < H and nx >= 0 and nx < W) {
+        if (g[ny][nx]) n = n + 1;
+      }
+    }
+  }
+  return n;
+}
+
+fn step(g) {
+  let next = blank();
+  for (y in range(H)) {
+    for (x in range(W)) {
+      let n = neighbours(g, x, y);
+      next[y][x] = n == 3 or (g[y][x] and n == 2);
+    }
+  }
+  return next;
+}
+
+fn render(g) {
+  for (y in range(H)) {
+    let line = "";
+    for (x in range(W)) {
+      if (g[y][x]) line = line + "#";
+      else line = line + ".";
+    }
+    print(line);
+  }
+}
+
+for (gen in range(8)) {
+  print("generation " + gen);
+  render(grid);
+  grid = step(grid);
+}

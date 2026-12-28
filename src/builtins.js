@@ -1,0 +1,344 @@
+// Loom standard library. Every builtin is an ordinary native function value.
+
+import {
+  NativeFn,
+  truthy,
+  typeName,
+  show,
+  isCallable,
+} from './values.js';
+
+function toList(vm, value, what) {
+  if (!Array.isArray(value)) vm.fail(`${what} expects a list, got ${typeName(value)}`);
+  return value;
+}
+
+function toString(vm, value, what) {
+  if (typeof value !== 'string') vm.fail(`${what} expects a string, got ${typeName(value)}`);
+  return value;
+}
+
+function toNumber(vm, value, what) {
+  if (typeof value !== 'number') vm.fail(`${what} expects a number, got ${typeName(value)}`);
+  return value;
+}
+
+function normalizeSliceIndex(i, len) {
+  if (i < 0) i += len;
+  return Math.max(0, Math.min(len, i));
+}
+
+function defaultCompare(vm, a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (typeof a === 'string' && typeof b === 'string') return a < b ? -1 : a > b ? 1 : 0;
+  vm.fail(`cannot compare ${typeName(a)} with ${typeName(b)}`);
+}
+
+function flattenMinMax(vm, args) {
+  let values = args;
+  if (args.length === 1 && Array.isArray(args[0])) values = args[0];
+  if (values.length === 0) vm.fail('min/max expects at least one value');
+  for (const v of values) {
+    if (typeof v !== 'number') vm.fail(`min/max expects numbers, got ${typeName(v)}`);
+  }
+  return values;
+}
+
+export function installBuiltins(vm) {
+  const def = (name, arity, fn) => {
+    vm.globals.set(name, new NativeFn(name, arity, fn));
+  };
+
+  // ------------------------------------------------------------- core
+
+  def('print', -1, (vm, args) => {
+    vm.stdout(args.map(show).join(' ') + '\n');
+    return null;
+  });
+
+  def('len', 1, (vm, [value]) => {
+    if (Array.isArray(value) || typeof value === 'string') return value.length;
+    if (value instanceof Map) return value.size;
+    vm.fail(`len expects a list, string or map, got ${typeName(value)}`);
+  });
+
+  def('str', 1, (vm, [value]) => show(value));
+
+  def('num', 1, (vm, [value]) => {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'boolean') return value ? 1 : 0;
+    if (typeof value === 'string') {
+      const n = Number(value.trim());
+      if (Number.isNaN(n)) vm.fail(`cannot convert '${value}' to a number`);
+      return n;
+    }
+    vm.fail(`cannot convert ${typeName(value)} to a number`);
+  });
+
+  def('type', 1, (vm, [value]) => typeName(value));
+
+  def('assert', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('assert expects at least one argument');
+    if (!truthy(args[0])) vm.fail(args.length > 1 ? show(args[1]) : 'assertion failed');
+    return null;
+  });
+
+  def('error', 1, (vm, [value]) => {
+    vm.fail(show(value));
+  });
+
+  def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
+
+  // ---------------------------------------------------------- collections
+
+  def('push', -1, (vm, args) => {
+    if (args.length < 1) vm.fail('push expects a list');
+    const list = toList(vm, args[0], 'push');
+    for (let i = 1; i < args.length; i++) list.push(args[i]);
+    return list;
+  });
+
+  def('pop', 1, (vm, [value]) => {
+    const list = toList(vm, value, 'pop');
+    if (list.length === 0) vm.fail('pop from empty list');
+    return list.pop();
+  });
+
+  def('keys', 1, (vm, [value]) => {
+    if (!(value instanceof Map)) vm.fail(`keys expects a map, got ${typeName(value)}`);
+    return [...value.keys()];
+  });
+
+  def('values', 1, (vm, [value]) => {
+    if (!(value instanceof Map)) vm.fail(`values expects a map, got ${typeName(value)}`);
+    return [...value.values()];
+  });
+
+  def('has', 2, (vm, [container, key]) => {
+    if (container instanceof Map) return container.has(key);
+    if (Array.isArray(container)) return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
+    if (typeof container === 'string') return typeof key === 'number' && Number.isInteger(key) && key >= -container.length && key < container.length;
+    vm.fail(`has expects a map, list or string, got ${typeName(container)}`);
+  });
+
+  def('del', 2, (vm, [map, key]) => {
+    if (!(map instanceof Map)) vm.fail(`del expects a map, got ${typeName(map)}`);
+    return map.delete(key);
+  });
+
+  def('range', -1, (vm, args) => {
+    let start = 0;
+    let end;
+    let step = 1;
+    if (args.length === 1) {
+      end = toNumber(vm, args[0], 'range');
+    } else if (args.length === 2) {
+      start = toNumber(vm, args[0], 'range');
+      end = toNumber(vm, args[1], 'range');
+    } else if (args.length === 3) {
+      start = toNumber(vm, args[0], 'range');
+      end = toNumber(vm, args[1], 'range');
+      step = toNumber(vm, args[2], 'range');
+    } else {
+      vm.fail('range expects 1 to 3 arguments');
+    }
+    if (step === 0) vm.fail('range step must not be zero');
+    const out = [];
+    if (step > 0) {
+      for (let i = start; i < end; i += step) out.push(i);
+    } else {
+      for (let i = start; i > end; i += step) out.push(i);
+    }
+    if (out.length > 10_000_000) vm.fail('range result is too large');
+    return out;
+  });
+
+  def('slice', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('slice expects 2 or 3 arguments');
+    const [value, rawStart, rawEnd] = args;
+    const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;
+    if (len < 0) vm.fail(`slice expects a list or string, got ${typeName(value)}`);
+    const start = normalizeSliceIndex(toNumber(vm, rawStart, 'slice'), len);
+    const end = rawEnd === undefined || rawEnd === null
+      ? len
+      : normalizeSliceIndex(toNumber(vm, rawEnd, 'slice'), len);
+    return value.slice(start, Math.max(start, end));
+  });
+
+  def('sort', -1, (vm, args) => {
+    if (args.length < 1 || args.length > 2) vm.fail('sort expects 1 or 2 arguments');
+    const copy = toList(vm, args[0], 'sort').slice();
+    const cmp = args[1];
+    if (cmp === undefined || cmp === null) {
+      copy.sort((a, b) => defaultCompare(vm, a, b));
+    } else {
+      if (!isCallable(cmp)) vm.fail('sort comparator must be a function');
+      copy.sort((a, b) => {
+        const r = vm.callValue(cmp, [a, b]);
+        if (typeof r !== 'number') vm.fail('sort comparator must return a number');
+        return r;
+      });
+    }
+    return copy;
+  });
+
+  // ---------------------------------------------------- higher-order helpers
+
+  def('map', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'map');
+    if (!isCallable(fn)) vm.fail('map expects a function');
+    const out = new Array(list.length);
+    for (let i = 0; i < list.length; i++) out[i] = vm.callValue(fn, [list[i], i]);
+    return out;
+  });
+
+  def('filter', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'filter');
+    if (!isCallable(fn)) vm.fail('filter expects a function');
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) out.push(list[i]);
+    }
+    return out;
+  });
+
+  def('reduce', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('reduce expects 2 or 3 arguments');
+    const list = toList(vm, args[0], 'reduce');
+    const fn = args[1];
+    if (!isCallable(fn)) vm.fail('reduce expects a function');
+    let acc;
+    let start;
+    if (args.length === 3) {
+      acc = args[2];
+      start = 0;
+    } else {
+      if (list.length === 0) vm.fail('reduce of empty list without initial value');
+      acc = list[0];
+      start = 1;
+    }
+    for (let i = start; i < list.length; i++) acc = vm.callValue(fn, [acc, list[i], i]);
+    return acc;
+  });
+
+  def('find', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'find');
+    if (!isCallable(fn)) vm.fail('find expects a function');
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return list[i];
+    }
+    return null;
+  });
+
+  def('any', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'any');
+    if (!isCallable(fn)) vm.fail('any expects a function');
+    for (let i = 0; i < list.length; i++) {
+      if (truthy(vm.callValue(fn, [list[i], i]))) return true;
+    }
+    return false;
+  });
+
+  def('all', 2, (vm, [list, fn]) => {
+    toList(vm, list, 'all');
+    if (!isCallable(fn)) vm.fail('all expects a function');
+    for (let i = 0; i < list.length; i++) {
+      if (!truthy(vm.callValue(fn, [list[i], i]))) return false;
+    }
+    return true;
+  });
+
+  // -------------------------------------------------------------- strings
+
+  def('join', -1, (vm, args) => {
+    if (args.length < 1 || args.length > 2) vm.fail('join expects 1 or 2 arguments');
+    const list = toList(vm, args[0], 'join');
+    const sep = args.length === 2 ? toString(vm, args[1], 'join') : '';
+    return list.map((v) => show(v)).join(sep);
+  });
+
+  def('split', 2, (vm, [value, sep]) => {
+    toString(vm, value, 'split');
+    toString(vm, sep, 'split');
+    if (sep === '') return Array.from(value);
+    return value.split(sep);
+  });
+
+  def('upper', 1, (vm, [value]) => toString(vm, value, 'upper').toUpperCase());
+  def('lower', 1, (vm, [value]) => toString(vm, value, 'lower').toLowerCase());
+  def('trim', 1, (vm, [value]) => toString(vm, value, 'trim').trim());
+
+  def('chars', 1, (vm, [value]) => Array.from(toString(vm, value, 'chars')));
+
+  def('ord', 1, (vm, [value]) => {
+    toString(vm, value, 'ord');
+    if (value.length === 0) vm.fail('ord expects a non-empty string');
+    return value.codePointAt(0);
+  });
+
+  def('chr', 1, (vm, [value]) => {
+    const n = toNumber(vm, value, 'chr');
+    if (!Number.isInteger(n) || n < 0 || n > 0x10ffff) vm.fail('chr expects a valid code point');
+    return String.fromCodePoint(n);
+  });
+
+  def('starts', 2, (vm, [value, prefix]) => {
+    toString(vm, value, 'starts');
+    toString(vm, prefix, 'starts');
+    return value.startsWith(prefix);
+  });
+
+  def('ends', 2, (vm, [value, suffix]) => {
+    toString(vm, value, 'ends');
+    toString(vm, suffix, 'ends');
+    return value.endsWith(suffix);
+  });
+
+  def('contains', 2, (vm, [value, needle]) => {
+    toString(vm, value, 'contains');
+    toString(vm, needle, 'contains');
+    return value.includes(needle);
+  });
+
+  // ---------------------------------------------------------------- math
+
+  def('abs', 1, (vm, [x]) => Math.abs(toNumber(vm, x, 'abs')));
+  def('floor', 1, (vm, [x]) => Math.floor(toNumber(vm, x, 'floor')));
+  def('ceil', 1, (vm, [x]) => Math.ceil(toNumber(vm, x, 'ceil')));
+  def('round', 1, (vm, [x]) => Math.round(toNumber(vm, x, 'round')));
+  def('sqrt', 1, (vm, [x]) => Math.sqrt(toNumber(vm, x, 'sqrt')));
+  def('pow', 2, (vm, [x, y]) => Math.pow(toNumber(vm, x, 'pow'), toNumber(vm, y, 'pow')));
+  def('sin', 1, (vm, [x]) => Math.sin(toNumber(vm, x, 'sin')));
+  def('cos', 1, (vm, [x]) => Math.cos(toNumber(vm, x, 'cos')));
+  def('tan', 1, (vm, [x]) => Math.tan(toNumber(vm, x, 'tan')));
+  def('atan2', 2, (vm, [y, x]) => Math.atan2(toNumber(vm, y, 'atan2'), toNumber(vm, x, 'atan2')));
+  def('random', 0, () => Math.random());
+
+  def('min', -1, (vm, args) => {
+    const values = flattenMinMax(vm, args);
+    let best = values[0];
+    for (let i = 1; i < values.length; i++) if (values[i] < best) best = values[i];
+    return best;
+  });
+
+  def('max', -1, (vm, args) => {
+    const values = flattenMinMax(vm, args);
+    let best = values[0];
+    for (let i = 1; i < values.length; i++) if (values[i] > best) best = values[i];
+    return best;
+  });
+
+  // ------------------------------------------------------------ host I/O
+
+  vm.globals.set('PI', Math.PI);
+
+  if (vm.readFile) {
+    def('readFile', 1, (vm, [path]) => vm.readFile(toString(vm, path, 'readFile')));
+  }
+  if (vm.writeFile) {
+    def('writeFile', 2, (vm, [path, text]) => {
+      vm.writeFile(toString(vm, path, 'writeFile'), toString(vm, text, 'writeFile'));
+      return null;
+    });
+  }
+}

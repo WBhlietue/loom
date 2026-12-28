@@ -1,0 +1,429 @@
+// Loom parser: recursive-descent + Pratt expression parser producing a plain AST.
+
+import { lex, LoomSyntaxError } from './lexer.js';
+
+const INFIX = {
+  '=': { prec: 1, rightAssoc: true, kind: 'assign' },
+  '==': { prec: 4, rightAssoc: false, kind: 'binary' },
+  '!=': { prec: 4, rightAssoc: false, kind: 'binary' },
+  '<': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '<=': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '>': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '>=': { prec: 5, rightAssoc: false, kind: 'binary' },
+  '+': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '-': { prec: 6, rightAssoc: false, kind: 'binary' },
+  '*': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '/': { prec: 7, rightAssoc: false, kind: 'binary' },
+  '%': { prec: 7, rightAssoc: false, kind: 'binary' },
+};
+
+function infixInfo(tok) {
+  if (tok.type === 'op') return INFIX[tok.value] || null;
+  if (tok.type === 'keyword') {
+    if (tok.value === 'or') return { prec: 2, rightAssoc: false, kind: 'logical' };
+    if (tok.value === 'and') return { prec: 3, rightAssoc: false, kind: 'logical' };
+  }
+  return null;
+}
+
+function describe(tok) {
+  if (tok.type === 'eof') return 'end of input';
+  if (tok.type === 'number') return `number ${tok.value}`;
+  if (tok.type === 'string') return `string ${JSON.stringify(tok.value)}`;
+  return `'${tok.value}'`;
+}
+
+export function parse(tokens) {
+  return new Parser(tokens).parseProgram();
+}
+
+export function parseSource(source) {
+  return parse(lex(source));
+}
+
+class Parser {
+  constructor(tokens) {
+    this.tokens = tokens;
+    this.pos = 0;
+  }
+
+  peek(offset = 0) {
+    const i = this.pos + offset;
+    return this.tokens[i < this.tokens.length ? i : this.tokens.length - 1];
+  }
+
+  advance() {
+    return this.tokens[this.pos++];
+  }
+
+  at(type, value) {
+    const t = this.peek();
+    return t.type === type && (value === undefined || t.value === value);
+  }
+
+  match(type, value) {
+    if (this.at(type, value)) return this.advance();
+    return null;
+  }
+
+  expect(type, value, what) {
+    const t = this.peek();
+    if (t.type === type && (value === undefined || t.value === value)) {
+      return this.advance();
+    }
+    this.error(`expected ${what || value || type} but found ${describe(t)}`, t);
+  }
+
+  error(message, tok = this.peek()) {
+    throw new LoomSyntaxError(message, tok.line, tok.col, tok.type === 'eof');
+  }
+
+  // A semicolon is required between statements, but may be omitted at the very
+  // end of the input (which is what makes one-line REPL input ergonomic).
+  expectSemi() {
+    if (this.match('op', ';')) return;
+    if (this.at('eof')) return;
+    this.error(`expected ';' but found ${describe(this.peek())}`);
+  }
+
+  // ---------------------------------------------------------------- program
+
+  parseProgram() {
+    const body = [];
+    while (!this.at('eof')) body.push(this.parseStatement());
+    return { type: 'Program', body, line: 1 };
+  }
+
+  parseStatement() {
+    const t = this.peek();
+
+    if (t.type === 'keyword') {
+      switch (t.value) {
+        case 'let':
+        case 'const':
+          return this.parseLet();
+        case 'fn':
+          return this.parseFnDecl();
+        case 'if':
+          return this.parseIf();
+        case 'while':
+          return this.parseWhile();
+        case 'for':
+          return this.parseFor();
+        case 'return':
+          return this.parseReturn();
+        case 'break':
+        case 'continue': {
+          this.advance();
+          this.expectSemi();
+          return { type: t.value === 'break' ? 'Break' : 'Continue', line: t.line };
+        }
+        case 'try':
+          return this.parseTry();
+        case 'throw': {
+          this.advance();
+          const value = this.parseExpression();
+          this.expectSemi();
+          return { type: 'Throw', value, line: t.line };
+        }
+      }
+    }
+
+    if (t.type === 'op' && t.value === ';') {
+      this.advance();
+      return { type: 'Empty', line: t.line };
+    }
+
+    if (t.type === 'op' && t.value === '{') {
+      return this.parseBlock();
+    }
+
+    const expr = this.parseExpression();
+    this.expectSemi();
+    return { type: 'ExprStmt', expr, line: t.line };
+  }
+
+  parseLet() {
+    const kw = this.advance();
+    const name = this.expect('ident', undefined, 'variable name');
+    this.expect('op', '=', "'='");
+    const init = this.parseExpression();
+    this.expectSemi();
+    return {
+      type: 'Let',
+      name: name.value,
+      init,
+      isConst: kw.value === 'const',
+      line: kw.line,
+    };
+  }
+
+  parseFnDecl() {
+    const kw = this.advance();
+    const name = this.expect('ident', undefined, 'function name');
+    const params = this.parseParams();
+    const body = this.parseBlock();
+    return { type: 'FnDecl', name: name.value, params, body, line: kw.line };
+  }
+
+  parseParams() {
+    this.expect('op', '(', "'('");
+    const params = [];
+    if (!this.at('op', ')')) {
+      for (;;) {
+        const p = this.expect('ident', undefined, 'parameter name');
+        params.push(p.value);
+        if (this.match('op', ',')) {
+          if (this.at('op', ')')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', ')', "')'");
+    return params;
+  }
+
+  parseBlock() {
+    const open = this.expect('op', '{', "'{'");
+    const body = [];
+    while (!this.at('op', '}')) {
+      if (this.at('eof')) this.error("expected '}' but found end of input");
+      body.push(this.parseStatement());
+    }
+    this.expect('op', '}', "'}'");
+    return { type: 'Block', body, line: open.line };
+  }
+
+  // A single statement body is wrapped in an implicit block so that local
+  // scoping rules are uniform everywhere.
+  parseBody() {
+    if (this.at('op', '{')) return this.parseBlock();
+    const stmt = this.parseStatement();
+    return { type: 'Block', body: [stmt], line: stmt.line, implicit: true };
+  }
+
+  parseIf() {
+    const kw = this.advance();
+    this.expect('op', '(', "'('");
+    const cond = this.parseExpression();
+    this.expect('op', ')', "')'");
+    const then = this.parseBody();
+    let elseBranch = null;
+    if (this.match('keyword', 'else')) elseBranch = this.parseBody();
+    return { type: 'If', cond, then, else: elseBranch, line: kw.line };
+  }
+
+  parseWhile() {
+    const kw = this.advance();
+    this.expect('op', '(', "'('");
+    const cond = this.parseExpression();
+    this.expect('op', ')', "')'");
+    const body = this.parseBody();
+    return { type: 'While', cond, body, line: kw.line };
+  }
+
+  parseFor() {
+    const kw = this.advance();
+    this.expect('op', '(', "'('");
+    const name = this.expect('ident', undefined, 'loop variable');
+    this.expect('keyword', 'in', "'in'");
+    const iterable = this.parseExpression();
+    this.expect('op', ')', "')'");
+    const body = this.parseBody();
+    return { type: 'ForIn', name: name.value, iterable, body, line: kw.line };
+  }
+
+  parseReturn() {
+    const kw = this.advance();
+    let value = null;
+    if (!this.at('op', ';') && !this.at('eof')) value = this.parseExpression();
+    this.expectSemi();
+    return { type: 'Return', value, line: kw.line };
+  }
+
+  parseTry() {
+    const kw = this.advance();
+    const tryBlock = this.parseBlock();
+    this.expect('keyword', 'catch', "'catch'");
+    this.expect('op', '(', "'('");
+    const name = this.expect('ident', undefined, 'catch variable name');
+    this.expect('op', ')', "')'");
+    const catchBlock = this.parseBlock();
+    return { type: 'Try', tryBlock, catchName: name.value, catchBlock, line: kw.line };
+  }
+
+  // ------------------------------------------------------------- expressions
+
+  parseExpression(minPrec = 1) {
+    let left = this.parseUnary();
+    for (;;) {
+      const t = this.peek();
+      const info = infixInfo(t);
+      if (!info || info.prec < minPrec) break;
+      this.advance();
+      const right = this.parseExpression(info.rightAssoc ? info.prec : info.prec + 1);
+      if (info.kind === 'assign') {
+        left = { type: 'Assign', target: left, value: right, line: t.line };
+      } else if (info.kind === 'logical') {
+        left = { type: 'Logical', op: t.value, left, right, line: t.line };
+      } else {
+        left = { type: 'Binary', op: t.value, left, right, line: t.line };
+      }
+    }
+    return left;
+  }
+
+  parseUnary() {
+    const t = this.peek();
+    if (t.type === 'op' && (t.value === '-' || t.value === '!')) {
+      this.advance();
+      return { type: 'Unary', op: t.value, operand: this.parseUnary(), line: t.line };
+    }
+    if (t.type === 'keyword' && t.value === 'not') {
+      this.advance();
+      return { type: 'Unary', op: '!', operand: this.parseUnary(), line: t.line };
+    }
+    return this.parsePostfix();
+  }
+
+  parsePostfix() {
+    let expr = this.parsePrimary();
+    for (;;) {
+      const t = this.peek();
+
+      if (t.type === 'op' && t.value === '(') {
+        this.advance();
+        const args = [];
+        if (!this.at('op', ')')) {
+          for (;;) {
+            args.push(this.parseExpression());
+            if (this.match('op', ',')) {
+              if (this.at('op', ')')) break;
+              continue;
+            }
+            break;
+          }
+        }
+        this.expect('op', ')', "')'");
+        expr = { type: 'Call', callee: expr, args, line: t.line };
+        continue;
+      }
+
+      if (t.type === 'op' && t.value === '[') {
+        this.advance();
+        const index = this.parseExpression();
+        this.expect('op', ']', "']'");
+        expr = { type: 'Index', object: expr, index, line: t.line };
+        continue;
+      }
+
+      if (t.type === 'op' && t.value === '.') {
+        this.advance();
+        const name = this.expect('ident', undefined, 'property name');
+        expr = { type: 'Prop', object: expr, name: name.value, line: t.line };
+        continue;
+      }
+
+      break;
+    }
+    return expr;
+  }
+
+  parsePrimary() {
+    const t = this.peek();
+
+    if (t.type === 'number') {
+      this.advance();
+      return { type: 'NumberLit', value: t.value, line: t.line };
+    }
+    if (t.type === 'string') {
+      this.advance();
+      return { type: 'StringLit', value: t.value, line: t.line };
+    }
+    if (t.type === 'ident') {
+      this.advance();
+      return { type: 'Ident', name: t.value, line: t.line };
+    }
+    if (t.type === 'keyword') {
+      if (t.value === 'true' || t.value === 'false') {
+        this.advance();
+        return { type: 'BoolLit', value: t.value === 'true', line: t.line };
+      }
+      if (t.value === 'nil') {
+        this.advance();
+        return { type: 'NilLit', line: t.line };
+      }
+      if (t.value === 'fn') {
+        this.advance();
+        const params = this.parseParams();
+        const body = this.parseBlock();
+        return { type: 'FnExpr', params, body, line: t.line };
+      }
+    }
+    if (t.type === 'op' && t.value === '(') {
+      this.advance();
+      const expr = this.parseExpression();
+      this.expect('op', ')', "')'");
+      return expr;
+    }
+    if (t.type === 'op' && t.value === '[') {
+      return this.parseListLit();
+    }
+    if (t.type === 'op' && t.value === '{') {
+      return this.parseMapLit();
+    }
+
+    this.error(`unexpected ${describe(t)}`, t);
+  }
+
+  parseListLit() {
+    const open = this.advance();
+    const elements = [];
+    if (!this.at('op', ']')) {
+      for (;;) {
+        elements.push(this.parseExpression());
+        if (this.match('op', ',')) {
+          if (this.at('op', ']')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', ']', "']'");
+    return { type: 'ListLit', elements, line: open.line };
+  }
+
+  parseMapLit() {
+    const open = this.advance();
+    const pairs = [];
+    if (!this.at('op', '}')) {
+      for (;;) {
+        const keyTok = this.peek();
+        let key;
+        if (keyTok.type === 'string') {
+          this.advance();
+          key = { type: 'StringLit', value: keyTok.value, line: keyTok.line };
+        } else if (keyTok.type === 'number') {
+          this.advance();
+          key = { type: 'NumberLit', value: keyTok.value, line: keyTok.line };
+        } else if (keyTok.type === 'ident' || keyTok.type === 'keyword') {
+          this.advance();
+          key = { type: 'StringLit', value: keyTok.value, line: keyTok.line };
+        } else {
+          this.error('expected map key', keyTok);
+        }
+        this.expect('op', ':', "':'");
+        const value = this.parseExpression();
+        pairs.push({ key, value });
+        if (this.match('op', ',')) {
+          if (this.at('op', '}')) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expect('op', '}', "'}'");
+    return { type: 'MapLit', pairs, line: open.line };
+  }
+}

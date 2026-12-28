@@ -1,0 +1,32 @@
+// Two ways to compute Fibonacci numbers: recursion with naive memoisation and
+// a straight loop. The memo table shows off closures over a map.
+fn fibonacci() {
+  let cache = {0: 0, 1: 1};
+  fn fib(n) {
+    if (has(cache, n)) return cache[n];
+    let result = fib(n - 1) + fib(n - 2);
+    cache[n] = result;
+    return result;
+  }
+  return fib;
+}
+
+let fib = fibonacci();
+for (i in range(0, 15)) {
+  print("fib(" + i + ") = " + fib(i));
+}
+
+// fib(78) is the largest Fibonacci number that fits exactly in a double.
+fn fibIter(n) {
+  let a = 0;
+  let b = 1;
+  let i = 0;
+  while (i < n) {
+    let next = a + b;
+    a = b;
+    b = next;
+    i = i + 1;
+  }
+  return a;
+}
+print("fib(78) = " + fibIter(78));

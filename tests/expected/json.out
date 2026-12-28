@@ -1,0 +1,12 @@
+name:    Loom
+version: 1
+tags:    ["language", "vm", "from-scratch"]
+author:  Anonymous / nil
+numbers: [1, 2.5, -3, 400]
+escapes: line
+break	tab "quoted" slash \
+empty:   {} []
+full:    {"name": "Loom", "version": 1, "released": true, "tags": ["language", "vm", "from-scratch"], "author": {"name": "Anonymous", "contact": nil}, "features": {"closures": true, "numbers": [1, 2.5, -3, 400], "escapes": "line\nbreak\ttab \"quoted\" slash \\"}, "empty": {}, "emptyList": []}
+[1, 2, {"three": [3, true, nil]}]
+caught: JSON parse error at offset 11: expected a value
+caught: JSON parse error at offset 5: unterminated array

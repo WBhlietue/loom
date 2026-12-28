@@ -1,0 +1,248 @@
+// Loom test suite. Run with: node tests/run.mjs
+// Tests are grouped by language area; each case is a small Loom program whose
+// printed output (or expected error substring) is compared exactly.
+
+import { runCapture, compileSource, VM } from '../src/index.js';
+import { LoomSyntaxError } from '../src/lexer.js';
+import { LoomRuntimeError } from '../src/vm.js';
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function check(name, source, expected) {
+  const { output, error } = runCapture(source);
+  if (error) {
+    failed++;
+    failures.push(`${name}: unexpected ${error.name}: ${error.message}`);
+    return;
+  }
+  if (output !== expected) {
+    failed++;
+    failures.push(`${name}:\n    expected: ${JSON.stringify(expected)}\n    actual:   ${JSON.stringify(output)}`);
+    return;
+  }
+  passed++;
+}
+
+function checkValue(name, source, expected) {
+  check(name, `print(${source});`, `${expected}\n`);
+}
+
+function checkError(name, source, substring) {
+  const { error } = runCapture(source);
+  if (!error) {
+    failed++;
+    failures.push(`${name}: expected an error but program succeeded`);
+    return;
+  }
+  if (!(error instanceof LoomSyntaxError || error instanceof LoomRuntimeError)) {
+    failed++;
+    failures.push(`${name}: expected a Loom error, got internal ${error.name}: ${error.message}`);
+    return;
+  }
+  if (!String(error.message).includes(substring)) {
+    failed++;
+    failures.push(`${name}: expected error containing ${JSON.stringify(substring)}, got ${JSON.stringify(error.message)}`);
+    return;
+  }
+  passed++;
+}
+
+function checkReplValue(name, source, expected) {
+  let vm;
+  let value;
+  try {
+    vm = new VM({ stdout: () => {} });
+    value = vm.interpret(compileSource(source, { repl: true }));
+  } catch (error) {
+    failed++;
+    failures.push(`${name}: unexpected error: ${error.message}`);
+    return;
+  }
+  if (value !== expected) {
+    failed++;
+    failures.push(`${name}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(value)}`);
+    return;
+  }
+  passed++;
+}
+
+// ------------------------------------------------------------ literals
+
+check('numbers', 'print(1); print(1.5); print(.5); print(1e3); print(2.5e-1);', '1\n1.5\n0.5\n1000\n0.25\n');
+check('strings', 'print("hello"); print(\'world\'); print("a\\tb\\n");', 'hello\nworld\na\tb\n\n');
+check('booleans and nil', 'print(true); print(false); print(nil);', 'true\nfalse\nnil\n');
+check('negative zero', 'print(-0); print(0.1 + 0.2);', '0\n0.30000000000000004\n');
+
+// ------------------------------------------------------------- arithmetic
+
+check('precedence', 'print(1 + 2 * 3); print((1 + 2) * 3); print(10 - 4 - 3); print(2 * 3 % 4);', '7\n9\n3\n2\n');
+check('unary', 'print(-2 * 3); print(-(2 + 3)); print(!false); print(!0); print(not nil);', '-6\n-5\ntrue\nfalse\ntrue\n');
+check('division', 'print(7 / 2); print(7 % 3); print(-7 % 3);', '3.5\n1\n-1\n');
+check('comparisons', 'print(1 < 2); print(2 <= 2); print(3 > 4); print(4 >= 4); print("a" < "b"); print(1 == 1); print(1 != 2);', 'true\ntrue\nfalse\ntrue\ntrue\ntrue\ntrue\n');
+checkValue('string concat', '"ab" + "cd"', 'abcd');
+checkValue('string number concat', '"x=" + 3', 'x=3');
+checkValue('number string concat', '3 + "x"', '3x');
+checkValue('string repeat', '"ab" * 3', 'ababab');
+checkValue('list concat', '[1, 2] + [3]', '[1, 2, 3]');
+check('logic short circuit', 'let called = 0; fn side() { called = called + 1; return true; } print(false and side()); print(true or side()); print(called);', 'false\ntrue\n0\n');
+check('logic values', 'print(0 or 5); print(nil or 5); print(false and 5); print(true and 5);', '0\n5\nfalse\n5\n');
+
+// ------------------------------------------------------------- variables
+
+check('let and assignment', 'let x = 1; x = x + 1; print(x);', '2\n');
+check('const', 'const c = 10; print(c * 2);', '20\n');
+checkError('assign to const', 'const c = 1; c = 2;', 'constant');
+checkError('assign to local const', 'fn f() { const c = 1; c = 2; } f();', 'constant');
+check('top level redefinition', 'let x = 1; let x = 2; print(x);', '2\n');
+checkError('duplicate local', 'fn f() { let a = 1; let a = 2; } f();', 'already declared');
+check('block shadowing allowed', 'fn f() { let a = 1; { let a = 2; print(a); } print(a); } f();', '2\n1\n');
+check('shadowing in nested block', 'fn f() { let a = 1; { let b = 2; print(a + b); } print(a); } f();', '3\n1\n');
+check('speculative assignment', 'let a = 1; let b = 2; a = b = 7; print(a); print(b);', '7\n7\n');
+check('assignment is expression', 'let a = 1; print(a = 5); print(a);', '5\n5\n');
+
+// --------------------------------------------------------- control flow
+
+check('if else', 'let x = 2; if (x == 1) { print("one"); } else if (x == 2) { print("two"); } else { print("other"); }', 'two\n');
+check('if single statement', 'let x = 1; if (x) print("yes"); else print("no");', 'yes\n');
+check('truthiness', 'if (0) print("zero is truthy"); if ("") print("empty string is truthy"); if (nil) print("bad"); if (false) print("bad");', 'zero is truthy\nempty string is truthy\n');
+check('while loop', 'let i = 0; while (i < 3) { print(i); i = i + 1; }', '0\n1\n2\n');
+check('while break continue', 'let i = 0; while (i < 10) { i = i + 1; if (i % 2 == 0) continue; if (i > 7) break; print(i); }', '1\n3\n5\n7\n');
+check('for in list', 'for (x in [10, 20, 30]) print(x);', '10\n20\n30\n');
+check('for in string', 'for (ch in "abc") print(ch);', 'a\nb\nc\n');
+check('for in map', 'let m = {a: 1, b: 2}; let total = 0; for (k in m) total = total + m[k]; print(total);', '3\n');
+check('for break continue', 'for (x in [1, 2, 3, 4, 5, 6]) { if (x == 2) continue; if (x == 5) break; print(x); }', '1\n3\n4\n');
+check('nested loops', 'for (i in [1, 2]) for (j in [10, 20]) print(i * j);', '10\n20\n20\n40\n');
+check('loop closures', 'let fs = []; for (i in [1, 2, 3]) { push(fs, fn() { return i; }); } print(fs[0]()); print(fs[1]()); print(fs[2]());', '1\n2\n3\n');
+
+// ------------------------------------------------------------ functions
+
+check('function basics', 'fn add(a, b) { return a + b; } print(add(2, 3));', '5\n');
+check('implicit nil return', 'fn f() {} print(f());', 'nil\n');
+check('recursion', 'fn fact(n) { if (n <= 1) return 1; return n * fact(n - 1); } print(fact(10));', '3628800\n');
+check('mutual recursion', 'fn isEven(n) { if (n == 0) return true; return isOdd(n - 1); } fn isOdd(n) { if (n == 0) return false; return isEven(n - 1); } print(isEven(10)); print(isOdd(7));', 'true\ntrue\n');
+check('closure counter', 'fn makeCounter() { let n = 0; return fn() { n = n + 1; return n; }; } let c = makeCounter(); print(c()); print(c()); print(c());', '1\n2\n3\n');
+check('closures share cells', 'fn makePair() { let n = 0; return [fn() { n = n + 1; }, fn() { return n; }]; } let p = makePair(); p[0](); p[0](); print(p[1]());', '2\n');
+check('nested closures', 'fn outer() { let x = 10; fn mid() { fn inner() { return x; } return inner(); } return mid(); } print(outer());', '10\n');
+check('closure captures parameter', 'fn makeAdder(a) { return fn(b) { return a + b; }; } print(makeAdder(3)(4));', '7\n');
+check('local recursive lambda', 'fn test() { let fact = fn(n) { if (n < 2) return 1; return n * fact(n - 1); }; return fact(6); } print(test());', '720\n');
+check('function value', 'fn twice(f, x) { return f(f(x)); } fn inc(x) { return x + 1; } print(twice(inc, 5));', '7\n');
+check('functions are first class', 'let fs = [fn(x) { return x * 2; }, fn(x) { return x + 1; }]; print(fs[0](5)); print(fs[1](5));', '10\n6\n');
+check('mutual recursion top level', 'fn a(n) { if (n == 0) return 1; return b(n - 1); } fn b(n) { if (n == 0) return 0; return a(n - 1); } print(a(5)); print(a(4));', '0\n1\n');
+checkError('wrong arity', 'fn f(a) { return a; } f();', 'expects 1');
+checkError('call non function', 'let x = 1; x();', 'cannot call');
+
+// ---------------------------------------------------------- collections
+
+check('list literal and indexing', 'let l = [1, "two", true, nil]; print(l[0]); print(l[1]); print(l[2]); print(l[3]); print(l[-1]); print(l.length);', '1\ntwo\ntrue\nnil\nnil\n4\n');
+check('list mutation', 'let l = [1, 2, 3]; l[1] = 20; l[-1] = 30; print(l); print(push(l, 4)); print(pop(l)); print(l);', '[1, 20, 30]\n[1, 20, 30, 4]\n4\n[1, 20, 30]\n');
+check('list equality', 'print([1, [2, 3]] == [1, [2, 3]]); print([1, 2] == [1, 3]); print({a: 1} == {a: 1});', 'true\nfalse\ntrue\n');
+check('map literal and access', 'let m = {a: 1, "b c": 2, 3: "three"}; print(m.a); print(m["b c"]); print(m[3]); print(m.missing); print(len(m));', '1\n2\nthree\nnil\n3\n');
+check('map mutation', 'let m = {a: 1}; m.b = 2; m["c"] = 3; print(m.a + m.b + m.c); print(has(m, "a")); print(del(m, "a")); print(has(m, "a")); print(len(m));', '6\ntrue\ntrue\nfalse\n2\n');
+check('keys and values', 'let m = {a: 1, b: 2}; print(keys(m)); print(values(m));', '["a", "b"]\n[1, 2]\n');
+check('list of maps', 'let rows = [{n: 1}, {n: 2}]; print(rows[1].n); rows[1].n = 5; print(rows[1].n);', '2\n5\n');
+check('string indexing', 'let s = "abc"; print(s[0]); print(s[-1]); print(s.length);', 'a\nc\n3\n');
+checkError('index out of range', 'let l = [1]; print(l[5]);', 'out of range');
+checkError('non integer index', 'let l = [1]; print(l[0.5]);', 'integer');
+checkError('index non list', 'let x = 5; print(x[0]);', 'cannot index');
+
+// ---------------------------------------------------------- exceptions
+
+check('throw and catch', 'try { throw "boom"; } catch (e) { print("caught " + e); }', 'caught boom\n');
+check('runtime error caught', 'try { let x = 1 / 0; } catch (e) { print("caught: " + e); }', 'caught: division by zero\n');
+check('catch resumes', 'try { error("x"); } catch (e) { print(e); } print("after");', 'x\nafter\n');
+check('throw non string', 'try { throw [1, 2]; } catch (e) { print(e); }', '[1, 2]\n');
+checkError('uncaught message', 'throw "boom";', 'uncaught exception: boom');
+check('try without error', 'try { print("ok"); } catch (e) { print("bad"); } print("done");', 'ok\ndone\n');
+check('throw inside function', 'fn f() { throw "deep"; } try { f(); } catch (e) { print(e); }', 'deep\n');
+check('nested try', 'try { try { throw "inner"; } catch (e) { print("inner:" + e); throw "outer"; } } catch (e) { print("outer:" + e); }', 'inner:inner\nouter:outer\n');
+check('error in catch handler', 'try { try { throw "a"; } catch (e) { throw "b"; } } catch (e) { print(e); }', 'b\n');
+check('break inside try inside loop', 'for (x in [1, 2, 3]) { try { if (x == 2) break; } catch (e) { print("bad"); } print(x); } print("end");', '1\nend\n');
+check('continue inside try', 'let out = []; for (x in [1, 2, 3]) { try { if (x == 2) continue; push(out, x); } catch (e) {} } print(out);', '[1, 3]\n');
+check('return inside try', 'fn f() { try { return 1; } catch (e) { return 2; } } print(f());', '1\n');
+check('throw through native callback', 'try { map([1], fn(x) { throw "e"; }); } catch (e) { print(e); }', 'e\n');
+check('try inside callback', 'print(map([1, 2], fn(x) { try { if (x == 2) throw "e"; } catch (e) { return "caught"; } return x; }));', '[1, "caught"]\n');
+check('sort comparator error caught', 'try { sort([2, 1], fn(a, b) { throw "cmp"; }); } catch (e) { print(e); }', 'cmp\n');
+
+// Runtime errors carry a stack trace with function names and line numbers.
+{
+  const vm = new VM({ stdout: () => {} });
+  let error = null;
+  try {
+    vm.interpret(compileSource('fn inner() {\n  error("boom");\n}\nfn outer() {\n  inner();\n}\nouter();'));
+  } catch (e) {
+    error = e;
+  }
+  const trace = error ? error.trace.map((f) => `${f.name}:${f.line}`).join(' < ') : '';
+  const expected = 'inner:2 < outer:5 < <main>:7';
+  if (error && error.message === 'boom' && trace === expected) passed++;
+  else {
+    failed++;
+    failures.push(`stack trace: expected ${JSON.stringify(expected)} (boom), got ${JSON.stringify(trace)} (${error && error.message})`);
+  }
+}
+
+// ------------------------------------------------------------- stdlib
+
+check('map builtin', 'print(map([1, 2, 3], fn(x) { return x * x; }));', '[1, 4, 9]\n');
+check('map with index', 'print(map(["a", "b"], fn(x, i) { return x + i; }));', '["a0", "b1"]\n');
+check('filter builtin', 'print(filter([1, 2, 3, 4, 5, 6], fn(x) { return x % 2 == 0; }));', '[2, 4, 6]\n');
+check('reduce builtin', 'print(reduce([1, 2, 3, 4], fn(a, b) { return a + b; })); print(reduce([1, 2, 3], fn(a, b) { return a + b; }, 10));', '10\n16\n');
+check('find any all', 'print(find([1, 2, 3, 4], fn(x) { return x > 2; })); print(any([1, 2], fn(x) { return x > 1; })); print(all([1, 2], fn(x) { return x > 1; }));', '3\ntrue\nfalse\n');
+check('sort numbers', 'print(sort([3, 1, 2]));', '[1, 2, 3]\n');
+check('sort strings', 'print(sort(["b", "a", "c"]));', '["a", "b", "c"]\n');
+check('sort comparator', 'print(sort([1, 3, 2], fn(a, b) { return b - a; }));', '[3, 2, 1]\n');
+check('sort does not mutate', 'let l = [3, 1, 2]; sort(l); print(l);', '[3, 1, 2]\n');
+check('range variants', 'print(range(4)); print(range(2, 5)); print(range(5, 0, -2));', '[0, 1, 2, 3]\n[2, 3, 4]\n[5, 3, 1]\n');
+check('slice list', 'print(slice([1, 2, 3, 4], 1, 3)); print(slice([1, 2, 3, 4], -2)); print(slice("hello", 1, 4));', '[2, 3]\n[3, 4]\nell\n');
+check('join split', 'print(join([1, 2, 3], "-")); print(split("a,b,c", ",")); print(split("abc", ""));', '1-2-3\n["a", "b", "c"]\n["a", "b", "c"]\n');
+check('string helpers', 'print(upper("ab")); print(lower("AB")); print(trim("  x  ")); print(chars("hi")); print(ord("A")); print(chr(66));', 'AB\nab\nx\n["h", "i"]\n65\nB\n');
+check('string search helpers', 'print(starts("hello", "he")); print(ends("hello", "lo")); print(contains("hello", "ell"));', 'true\ntrue\ntrue\n');
+check('math helpers', 'print(abs(-3)); print(floor(2.7)); print(ceil(2.1)); print(round(2.5)); print(sqrt(16)); print(pow(2, 10)); print(min(3, 1, 2)); print(max([3, 9, 2]));', '3\n2\n3\n3\n4\n1024\n1\n9\n');
+check('type builtin', 'print(type(1)); print(type("s")); print(type([])); print(type({})); print(type(nil)); print(type(true)); print(type(fn() {}));', 'number\nstring\nlist\nmap\nnil\nbool\nfunction\n');
+check('str builtin', 'print(str(42)); print(str([1, "a"])); print(str(nil));', '42\n[1, "a"]\nnil\n');
+check('num builtin', 'print(num("42")); print(num("3.5") + 1); print(num(true));', '42\n4.5\n1\n');
+checkError('num invalid', 'print(num("abc"));', 'convert');
+
+// ------------------------------------------------------------- syntax
+
+checkError('missing semicolon', 'print(1) print(2)', "';'");
+checkError('unterminated string', 'print("abc);', 'unterminated string');
+checkError('unterminated block', 'fn f() { print(1);', 'end of input');
+checkError('unexpected token', 'let = 1;', 'expected variable name');
+checkError('bad assignment target', '(1 + 2) = 3;', 'invalid assignment target');
+checkError('break outside loop', 'break;', 'outside of a loop');
+checkError('continue outside loop', 'continue;', 'outside of a loop');
+check('comments', '// hello\nprint(1); /* block\ncomment */ print(2);', '1\n2\n');
+check('empty statements', ';;; print(1);;;', '1\n');
+
+// --------------------------------------------------------------- REPL
+
+checkReplValue('repl expression value', '1 + 2', 3);
+checkReplValue('repl last statement value', 'let a = 5; a * 2', 10);
+checkReplValue('repl assignment value', 'let a = 1; a = 9', 9);
+
+// A VM can be reused across compilations; globals persist like in the REPL.
+{
+  const vm = new VM({ stdout: () => {} });
+  vm.interpret(compileSource('let counter = 10;', { repl: true }));
+  vm.interpret(compileSource('counter = counter + 1;', { repl: true }));
+  const value = vm.interpret(compileSource('counter * 2', { repl: true }));
+  if (value === 22) passed++;
+  else {
+    failed++;
+    failures.push(`repl globals persist: expected 22, got ${JSON.stringify(value)}`);
+  }
+}
+
+// -------------------------------------------------------------- summary
+
+console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
+if (failures.length) {
+  console.log('');
+  for (const f of failures) console.log('  FAIL ' + f);
+  process.exitCode = 1;
+} else {
+  console.log('All tests passed.');
+}

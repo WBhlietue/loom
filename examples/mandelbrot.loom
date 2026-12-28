@@ -1,0 +1,26 @@
+// ASCII Mandelbrot set. Each character is one pixel; the palette encodes how
+// many iterations a point survived before escaping.
+let W = 76;
+let H = 30;
+let palette = chars(" .:-=+*#%@");
+let maxIter = 100;
+
+for (py in range(H)) {
+  let line = "";
+  for (px in range(W)) {
+    let x0 = -2.5 + px * 3.5 / W;
+    let y0 = -1.2 + py * 2.4 / H;
+    let x = 0;
+    let y = 0;
+    let i = 0;
+    while (i < maxIter and x * x + y * y < 4) {
+      let t = x * x - y * y + x0;
+      y = 2 * x * y + y0;
+      x = t;
+      i = i + 1;
+    }
+    let index = floor(i * 9 / maxIter);
+    line = line + palette[index];
+  }
+  print(line);
+}

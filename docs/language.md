@@ -1,0 +1,322 @@
+# Loom 语言
+
+Loom 是一个从零实现的小型编程语言：手写词法分析器、递归下降 + Pratt 解析器、字节码编译器、栈式虚拟机、闭包与异常处理、标准库、CLI 与 REPL。整个实现不依赖任何第三方库，只需 Node.js。
+
+```loom
+// 斐波那契
+fn fib(n) {
+  if (n < 2) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+print(fib(10));           // 55
+
+// 闭包
+fn counter() {
+  let n = 0;
+  return fn() { n = n + 1; return n; };
+}
+let c = counter();
+print(c(), c());          // 1 2
+```
+
+本文档是语言参考。实现细节见 [internals.md](internals.md)。
+
+## 设计目标
+
+- **小**：规则少，语法接近 C/JavaScript，一小时可以读完实现。
+- **完整**：闭包、递归、异常、列表、映射、高阶函数都不是事后补丁，而是字节码层面的原生支持。
+- **可解释**：每条指令有行号，运行时错误带调用栈；附带反汇编器与浏览器演练场。
+- **可验证**：核心、示例、演练场都有自动化测试。
+
+## 快速运行
+
+```bash
+node bin/loom.mjs run examples/fizzbuzz.loom   # 运行程序
+node bin/loom.mjs repl                         # 交互式 REPL
+node bin/loom.mjs disasm examples/fizzbuzz.loom # 查看字节码
+node tests/run.mjs                             # 运行测试
+```
+
+---
+
+## 1. 词法
+
+| 类别 | 形式 | 示例 |
+| --- | --- | --- |
+| 数字 | 整数、小数、指数 | `42`、`3.14`、`.5`、`1e9`、`2.5e-3` |
+| 字符串 | 单引号或双引号 | `"hi"`、`'hi'` |
+| 注释 | 行注释与块注释 | `// ...`、`/* ... */` |
+| 标识符 | 字母、下划线开头 | `x`、`make_counter`、`_tmp` |
+| 运算符 | 见下文 | `+ - * / % == != < <= > >= = !` |
+| 标点 | | `( ) { } [ ] , ; : .` |
+
+字符串转义：`\n`、`\t`、`\r`、`\\`、`\"`、`\'`、`\0`。字符串不能跨行；块注释可以嵌套在一行内以外的任意位置（不支持嵌套块注释）。
+
+新行在词法上只是空白。语句由分号分隔，**但输入末尾的最后一条语句可以省略分号**（这让 REPL 更顺手）：
+
+```loom
+let a = 1; let b = 2; print(a + b);   // 正常写法
+print(a + b)                           // 位于文件/输入末尾时合法
+```
+
+分号省略只发生在输入的最末，不能用来分隔两条语句。
+
+## 2. 类型
+
+| 类型 | `type()` 返回值 | 说明 |
+| --- | --- | --- |
+| 数字 | `number` | 双精度浮点，整数也用它表示 |
+| 字符串 | `string` | 不可变，按字符索引 |
+| 布尔 | `bool` | `true`、`false` |
+| 空 | `nil` | 唯一的空值 |
+| 列表 | `list` | 可变有序数组，索引从 0 开始，支持负索引 |
+| 映射 | `map` | 哈希表，键可以是任意值；点号访问等价于字符串键 |
+| 函数 | `function` | 用户闭包与原生函数 |
+
+**真值规则**：只有 `false` 和 `nil` 为假；`0`、`""`、`[]`、`{}` 都为真（和 Lua 相同，与 JavaScript 不同）。
+
+**相等**：`==` 对列表和映射做**结构比较**（逐元素、逐键值），带循环引用保护；对映射的键使用 SameValueZero（对象键按引用比较）。`nil == nil` 为真。不要求两边类型相同也能比较（类型不同直接为 `false`）。
+
+## 3. 变量与作用域
+
+```loom
+let x = 1;        // 可变
+const y = 2;      // 不可变：赋值会在编译期被拒绝
+x = x + 1;
+```
+
+- `let` / `const` 必须带初值。块级作用域，内层块可遮蔽外层同名变量，同一作用域内重复声明会报错。
+- 顶层声明（脚本最外层）是**全局变量**。为了让 REPL 好用，顶层允许重复定义同名变量（覆盖旧值）。
+- 局部变量存放在运行时"单元"（cell）里，闭包捕获的是单元本身，所以闭包之间的共享与每次循环的独立捕获都很自然。
+- `const` 的赋值检查：局部与闭包变量在编译期报错；全局变量在运行时检查。
+
+## 4. 运算符
+
+优先级从低到高：
+
+| 优先级 | 运算符 | 结合性 | 说明 |
+| --- | --- | --- | --- |
+| 1 | `=` | 右结合 | 赋值表达式，返回被赋的值 |
+| 2 | `or` | 左结合 | 逻辑或，短路，返回操作数本身 |
+| 3 | `and` | 左结合 | 逻辑与，短路，返回操作数本身 |
+| 4 | `==` `!=` | 左结合 | 相等／不等 |
+| 5 | `<` `<=` `>` `>=` | 左结合 | 比较，仅支持数字与数字、字符串与字符串 |
+| 6 | `+` `-` | 左结合 | 加法／字符串拼接／列表拼接；减法仅数字 |
+| 7 | `*` `/` `%` | 左结合 | 乘法／字符串重复／除法／取模 |
+| 8 | 一元 `-` `!` `not` | 右结合 | 取负／逻辑非 |
+| 9 | `f(...)` `a[i]` `a.b` | 左结合 | 调用、索引、取属性 |
+
+`+` 的多态规则：两个数字相加；只要有一边是字符串就把两边都转成字符串拼接；两个列表相加得到新列表。`*` 允许字符串乘以非负整数（`"ab" * 3`）。`/` 和 `%` 对数字工作，除数为 0 是运行时错误。
+
+赋值的目标只能是变量、索引或属性：
+
+```loom
+x = 1;
+a[i] = 2;
+m.key = 3;
+```
+
+不支持链式比较（`1 < 2 < 3` 会被解析为 `(1 < 2) < 3`，然后报类型错误）。
+
+## 5. 控制流
+
+```loom
+if (cond) { ... } else if (cond2) { ... } else { ... }
+while (cond) { ... }
+for (x in iterable) { ... }
+break;
+continue;
+return value;
+```
+
+- `if`、`while`、`for` 的主体可以是花括号块，也可以是单条语句；单条语句会被当作隐式块处理，拥有自己的作用域。
+- `for ... in` 对列表和字符串迭代元素，对映射迭代键（顺序为插入顺序）。
+- 循环变量每次迭代都是**新的单元**，因此 `for` 循环里创建的闭包各自捕获自己的那一份。
+- `break`/`continue` 作用于最近的一层循环；在循环内的 `try` 中跳出时会正确弹出异常处理器。
+- `return` 不带值相当于 `return nil;`。顶层 `return` 会结束整个程序。
+
+## 6. 函数与闭包
+
+```loom
+fn add(a, b) { return a + b; }          // 声明
+let inc = fn(x) { return x + 1; };      // 匿名函数
+let compose = fn(f, g) { return fn(x) { return f(g(x)); }; };
+```
+
+- 函数是一等值，可以存进变量、列表、映射，可以作为参数与返回值。
+- 函数体作用域中的 `let`/`const` 与参数同级。
+- **实参多于形参时多余的实参被忽略**（这让高阶函数可以把 `(元素, 下标)` 一起传给只声明了一个参数的函数）；实参少于形参是运行时错误。
+- 递归：顶层 `fn` 与局部 `fn` 都支持自递归，也支持同一作用域内已声明函数的相互递归。
+- 匿名递归可以写成 `let f = fn(n) { ... f(n - 1) ... };`，因为局部变量单元在初始化表达式求值前就已创建。
+- 闭包指向函数的 `name` 和 `arity` 属性可读，例如 `f.arity`。
+
+闭包语义要点：变量存放在堆上的单元里，捕获的是单元而不是值的拷贝。所以两个闭包可以共享并修改同一个计数变量；而 `for` 循环变量因为每轮新建单元，循环中生成的闭包互相独立。
+
+## 7. 列表与映射
+
+```loom
+let l = [1, "two", true, nil];   // 列表字面量，允许尾逗号
+let m = {a: 1, "b c": 2, 3: "x"}; // 映射字面量：标识符键会变成字符串键
+```
+
+- 列表索引：整数，支持负数（`-1` 是最后一个）。越界或非整数报运行时错误。`l.length` 读取长度。
+- 映射没有固定结构：`m.key` 读取，`m.key = v` 写入；不存在的键读到 `nil`。`m["key"]` 等价。
+- 键可以是数字、字符串、布尔、`nil`、列表、映射（后两者按引用比较）。
+- `has(m, k)` 检查键；`del(m, k)` 删除并返回是否存在；`keys(m)` / `values(m)` 返回列表。
+- 字符串支持 `s[i]`（返回单字符字符串）、负索引与 `s.length`。
+- 列表与映射是引用语义：赋值给另一个变量不会复制，`sort(list)` 返回新列表而不修改原列表。
+
+## 8. 异常
+
+```loom
+try {
+  risky();
+} catch (e) {
+  print("failed: " + e);
+}
+throw "something went wrong";   // 可以抛出任意值
+```
+
+- `throw expr;` 抛出任意值。未捕获时错误消息为 `uncaught exception: <值的字符串形式>`。
+- `catch` 变量绑定：显式 `throw` 得到抛出的**值**；运行时错误（除零、未定义变量、越界等）得到错误的**消息字符串**。
+- 处理器可以嵌套，可以跨函数调用。`finally` 还没有实现。
+- `break` / `continue` 穿过 `try` 时会弹出对应的处理器；`return` 直接销毁栈帧。
+
+## 9. 标准库
+
+所有内置函数都是全局变量。除特别说明外，参数类型不对会抛出运行时错误。
+
+### 核心
+
+| 名称 | 说明 |
+| --- | --- |
+| `print(...)` | 把参数转成字符串，用空格分隔后输出并换行，返回 `nil` |
+| `len(x)` | 列表／字符串长度或映射大小 |
+| `str(x)` | 转成字符串（列表、映射会得到带引号的元素表示） |
+| `num(x)` | 数字直接返回；布尔转 0/1；字符串按 JS 数字语法解析，失败报错 |
+| `type(x)` | 类型名字符串 |
+| `assert(cond, msg?)` | 条件为真时返回 `nil`，否则报错 |
+| `error(msg)` | 抛出运行时错误 |
+| `clock()` | 自 VM 创建起的秒数（浮点） |
+
+### 集合与高阶函数
+
+| 名称 | 说明 |
+| --- | --- |
+| `push(list, ...values)` | 原地追加，返回该列表 |
+| `pop(list)` | 删除并返回最后一个元素 |
+| `keys(map)` / `values(map)` | 键／值列表 |
+| `has(container, key)` | 映射、列表、字符串成员测试 |
+| `del(map, key)` | 删除键，返回布尔 |
+| `range(n)` / `range(a, b)` / `range(a, b, step)` | 数字列表，结束值不含；`step` 不能为 0 |
+| `slice(x, start, end?)` | 列表或字符串切片，支持负索引 |
+| `sort(list, cmp?)` | 返回新列表。默认比较数字或字符串；`cmp(a, b)` 返回负数/0/正数 |
+| `map(list, fn)` | 对每个元素调用 `fn(元素, 下标)`，返回新列表 |
+| `filter(list, fn)` | 保留 `fn(元素, 下标)` 为真的元素 |
+| `reduce(list, fn, init?)` | `fn(累加值, 元素, 下标)`，缺少 `init` 时使用第一个元素 |
+| `find(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项／任一／全部 |
+| `join(list, sep?)` | 用 `str()` 转换每个元素并拼接 |
+| `split(str, sep)` | 按分隔符拆分；空分隔符按字符拆分 |
+| `upper` `lower` `trim` `chars` | 字符串处理；`chars` 返回字符列表 |
+| `ord(s)` / `chr(n)` | 码点与字符互转 |
+| `starts` `ends` `contains` | 前缀／后缀／子串测试 |
+
+### 数学
+
+`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random`，以及变参的 `min` / `max`（也接受单个列表参数）。全局常量 `PI`。
+
+### 宿主 I/O
+
+仅当宿主（CLI）提供时存在：
+
+| 名称 | 说明 |
+| --- | --- |
+| `readFile(path)` | 读取 UTF-8 文本文件 |
+| `writeFile(path, text)` | 写入文本文件 |
+
+CLI 中相对路径相对于**当前工作目录**。浏览器演练场不提供这两个函数。
+
+## 10. 错误
+
+两类语言错误：
+
+```
+Syntax error at line 3: expected ';' but found 'print'
+Runtime error: division by zero
+  at inner (line 2)
+  at outer (line 5)
+  at <main> (line 7)
+```
+
+- 语法错误带行列（REPL 中只显示行）。
+- 运行时错误带调用栈，最内层在最前面。
+- `throw` 的未捕获值会变成 `Runtime error: uncaught exception: ...`，并带上抛出位置的调用栈。
+
+## 11. 语法汇总
+
+```ebnf
+program    = statement* EOF ;
+statement  = letStmt | fnDecl | ifStmt | whileStmt | forStmt | returnStmt
+           | breakStmt | continueStmt | tryStmt | throwStmt | block
+           | exprStmt | ';' ;
+letStmt    = ('let' | 'const') IDENT '=' expr ';' ;
+fnDecl     = 'fn' IDENT params block ;
+params     = '(' (IDENT (',' IDENT)* ','?)? ')' ;
+block      = '{' statement* '}' ;
+ifStmt     = 'if' '(' expr ')' body ('else' body)? ;
+body       = block | statement ;
+whileStmt  = 'while' '(' expr ')' body ;
+forStmt    = 'for' '(' IDENT 'in' expr ')' body ;
+returnStmt = 'return' expr? ';' ;
+breakStmt  = 'break' ';' ;
+continueStmt = 'continue' ';' ;
+tryStmt    = 'try' block 'catch' '(' IDENT ')' block ;
+throwStmt  = 'throw' expr ';' ;
+exprStmt   = expr ';' ;
+
+expr       = assign ;
+assign     = orExpr ('=' assign)? ;
+orExpr     = andExpr ('or' andExpr)* ;
+andExpr    = equality ('and' equality)* ;
+equality   = comparison (('==' | '!=') comparison)* ;
+comparison = term (('<' | '<=' | '>' | '>=') term)* ;
+term       = factor (('+' | '-') factor)* ;
+factor     = unary (('*' | '/' | '%') unary)* ;
+unary      = ('-' | '!' | 'not') unary | postfix ;
+postfix    = primary ( '(' args ')' | '[' expr ']' | '.' IDENT )* ;
+args       = (expr (',' expr)* ','?)? ;
+primary    = NUMBER | STRING | 'true' | 'false' | 'nil' | IDENT
+           | '(' expr ')' | listLit | mapLit | fnExpr ;
+listLit    = '[' (expr (',' expr)* ','?)? ']' ;
+mapLit     = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
+mapEntry   = (IDENT | KEYWORD | STRING | NUMBER) ':' expr ;
+fnExpr     = 'fn' params block ;
+```
+
+（语法中的语句分号在输入末尾可省略；这里省略了这条便利规则。）
+
+## 12. 与常见语言的差异
+
+- 字符串拼接用 `+`，不是 `..`；没有字面量插值（用 `str()` 与 `+`）。
+- 只有 `false` 与 `nil` 为假。
+- 没有类与继承（用映射 + 闭包模拟对象，见 `examples/closures.loom`）。
+- 没有模块系统；所有顶层声明都是全局。
+- 没有 `finally`；`try/catch` 是唯一的异常结构。
+- 没有 `switch`、三元运算符、`+=` 之类的复合赋值（用 `x = x + 1`）。
+- 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
+- 列表和字符串的索引越界是错误而不是返回 `nil`。
+
+## 13. 示例程序
+
+| 文件 | 内容 |
+| --- | --- |
+| `examples/fizzbuzz.loom` | 循环、条件、字符串拼接 |
+| `examples/fib.loom` | 递归、闭包记忆化、大整数浮点精度 |
+| `examples/closures.loom` | 闭包、组合、记忆化、对象模拟 |
+| `examples/quicksort.loom` | 函数式快排、归并、大列表排序校验 |
+| `examples/life.loom` | 康威生命游戏（ASCII） |
+| `examples/mandelbrot.loom` | Mandelbrot 分形（ASCII） |
+| `examples/wordcount.loom` | 字符处理、映射计数、自定义排序 |
+| `examples/json.loom` | 完整的 JSON 递归下降解析器 |
+| `examples/primechart.loom` | 计算质数分布并生成 SVG 图表 |
+| `examples/raytrace.loom` | 光线追踪器，输出 PPM 图像 |

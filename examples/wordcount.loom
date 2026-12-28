@@ -1,0 +1,37 @@
+// Word frequency counting: tokenise text with a character loop, count words
+// in a map, then sort the words by decreasing frequency.
+fn words(text) {
+  let out = [];
+  let current = "";
+  for (ch in lower(text)) {
+    if (ch >= "a" and ch <= "z") {
+      current = current + ch;
+    } else if (current != "") {
+      push(out, current);
+      current = "";
+    }
+  }
+  if (current != "") push(out, current);
+  return out;
+}
+
+let text = "It was the best of times, it was the worst of times, it was the age of wisdom, " +
+           "it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.";
+
+let counts = {};
+for (word in words(text)) {
+  let c = 0;
+  if (has(counts, word)) c = counts[word];
+  counts[word] = c + 1;
+}
+
+let ordered = sort(keys(counts), fn(a, b) {
+  return counts[b] - counts[a];
+});
+
+print("distinct words: " + len(counts));
+print("total words: " + len(words(text)));
+for (i in range(min(8, len(ordered)))) {
+  let w = ordered[i];
+  print(w + ": " + counts[w]);
+}

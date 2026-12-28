@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// Loom command line interface: run | repl | disasm | version | help
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { VM, LoomRuntimeError } from '../src/vm.js';
+import { compileSource } from '../src/index.js';
+import { LoomSyntaxError } from '../src/lexer.js';
+import { disassemble } from '../src/disasm.js';
+import { show } from '../src/values.js';
+
+const VERSION = '1.0.0';
+
+// Piping output into another program (e.g. `loom run x.loom | head`) closes
+// stdout early; exit quietly instead of crashing with EPIPE.
+process.stdout.on('error', (error) => {
+  if (error && error.code === 'EPIPE') process.exit(0);
+  throw error;
+});
+
+function usage() {
+  return `Loom ${VERSION} - a small language implemented from scratch
+
+Usage:
+  loom <file.loom>            run a program
+  loom run <file.loom>        run a program
+  loom repl                   interactive prompt
+  loom disasm <file.loom>     print bytecode
+  loom version                print version
+  loom help                   show this message
+`;
+}
+
+function formatError(error) {
+  if (error instanceof LoomSyntaxError) {
+    return `Syntax error at line ${error.line}: ${error.message}`;
+  }
+  if (error instanceof LoomRuntimeError) {
+    const lines = [`Runtime error: ${error.message}`];
+    for (const frame of error.trace) {
+      lines.push(`  at ${frame.name} (line ${frame.line})`);
+    }
+    return lines.join('\n');
+  }
+  return `Internal error: ${error && error.stack ? error.stack : error}`;
+}
+
+function readProgram(file) {
+  const path = resolve(process.cwd(), file);
+  return readFileSync(path, 'utf8');
+}
+
+function runFile(file, { disasm = false } = {}) {
+  const source = readProgram(file);
+  let chunk;
+  try {
+    chunk = compileSource(source);
+  } catch (error) {
+    console.error(formatError(error));
+    process.exitCode = 1;
+    return;
+  }
+
+  if (disasm) {
+    console.log(disassemble(chunk));
+    return;
+  }
+
+  const vm = new VM({
+    stdout: (s) => process.stdout.write(s),
+    readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
+    writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+  });
+
+  try {
+    vm.interpret(chunk);
+  } catch (error) {
+    console.error(formatError(error));
+    process.exitCode = 1;
+  }
+}
+
+async function repl() {
+  console.log(`Loom ${VERSION} REPL. Type .exit to quit, .help for help.`);
+  const vm = new VM({
+    stdout: (s) => process.stdout.write(s),
+    readFile: (p) => readFileSync(resolve(process.cwd(), p), 'utf8'),
+    writeFile: (p, text) => writeFileSync(resolve(process.cwd(), p), text, 'utf8'),
+  });
+
+  const rl = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    prompt: 'loom> ',
+    historySize: 200,
+  });
+
+  let buffer = '';
+  rl.prompt();
+
+  rl.on('line', (line) => {
+    const trimmed = line.trim();
+
+    if (buffer === '' && trimmed.startsWith('.')) {
+      if (trimmed === '.exit' || trimmed === '.quit') {
+        rl.close();
+        return;
+      }
+      if (trimmed === '.help') {
+        console.log('  .exit      quit\n  .globals   list global names\n  .clear     clear the input buffer');
+        rl.prompt();
+        return;
+      }
+      if (trimmed === '.globals') {
+        console.log([...vm.globals.keys()].filter((k) => !k.startsWith('$')).join(', '));
+        rl.prompt();
+        return;
+      }
+      if (trimmed === '.clear') {
+        buffer = '';
+        rl.prompt();
+        return;
+      }
+      console.log(`unknown command ${trimmed}`);
+      rl.prompt();
+      return;
+    }
+
+    buffer += (buffer ? '\n' : '') + line;
+
+    if (trimmed === '' && buffer.trim() === '') {
+      rl.prompt();
+      return;
+    }
+
+    let chunk;
+    try {
+      chunk = compileSource(buffer, { repl: true });
+    } catch (error) {
+      if (error instanceof LoomSyntaxError && error.eof) {
+        rl.setPrompt('... ');
+        rl.prompt();
+        return;
+      }
+      console.error(formatError(error));
+      buffer = '';
+      rl.setPrompt('loom> ');
+      rl.prompt();
+      return;
+    }
+
+    rl.setPrompt('loom> ');
+    buffer = '';
+
+    try {
+      const value = vm.interpret(chunk);
+      if (value !== null && value !== undefined) console.log(show(value));
+    } catch (error) {
+      console.error(formatError(error));
+    }
+    rl.prompt();
+  });
+
+  rl.on('close', () => {
+    console.log('');
+  });
+
+  await new Promise((resolvePromise) => rl.on('close', resolvePromise));
+}
+
+const args = process.argv.slice(2);
+const command = args[0];
+
+if (!command || command === 'help' || command === '--help' || command === '-h') {
+  process.stdout.write(usage());
+} else if (command === 'version' || command === '--version' || command === '-v') {
+  console.log(`loom ${VERSION}`);
+} else if (command === 'repl') {
+  await repl();
+} else if (command === 'run') {
+  if (!args[1]) {
+    console.error('loom run: missing file');
+    process.exitCode = 1;
+  } else {
+    runFile(args[1]);
+  }
+} else if (command === 'disasm') {
+  if (!args[1]) {
+    console.error('loom disasm: missing file');
+    process.exitCode = 1;
+  } else {
+    runFile(args[1], { disasm: true });
+  }
+} else {
+  // Treat the first argument as a file name.
+  const file = resolve(process.cwd(), command);
+  try {
+    readFileSync(file);
+  } catch {
+    console.error(`loom: no such file '${command}'`);
+    console.error(usage());
+    process.exitCode = 1;
+    process.exit();
+  }
+  runFile(command);
+}

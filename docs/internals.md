@@ -1,0 +1,263 @@
+# Loom 实现笔记
+
+本文档描述 Loom 的内部结构：源码如何一步步变成字节码，字节码如何在虚拟机上执行，以及闭包与异常这两处最容易出错的地方是怎么设计的。
+
+## 1. 文件地图
+
+```
+src/
+  opcodes.js   操作码常量与名字表
+  token.js     词法单元类型与关键字表
+  lexer.js     词法分析器（LoomSyntaxError 也定义在这里）
+  parser.js    递归下降 + Pratt 表达式解析器 -> AST
+  compiler.js  AST -> Chunk（字节码、常量池、upvalue 描述）
+  values.js    运行时值：Closure、NativeFn、truthy、相等、字符串化
+  builtins.js  标准库（每个内置函数都是 NativeFn）
+  vm.js        栈式虚拟机、调用帧、异常展开
+  disasm.js    反汇编器（用于调试与文档）
+  index.js     对外 API：compileSource / run / runCapture
+```
+
+依赖方向是单向的：`values ← builtins ← vm`，`opcodes/lexer ← compiler ← index`。没有循环导入。
+
+## 2. 编译流水线
+
+```
+源码 ──lex──▶ Token 流 ──parse──▶ AST ──compileToChunk──▶ Chunk ──VM.interpret──▶ 值
+```
+
+### 2.1 词法分析
+
+`lex()` 把源码规范化为 `\n` 换行，逐字符扫描：空白跳过，`//` 与 `/* */` 注释丢弃，数字用一个正则匹配（`(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?`），字符串支持 7 种转义，标识符按 `[A-Za-z_][A-Za-z0-9_]*` 读取并查关键字表，运算符表按"最长优先"排列（`==` 先于 `=`）。
+
+每个 token 带 `line` 与 `col`，语法错误使用它们。数字直接转成 JS `number`。
+
+### 2.2 解析器
+
+语句是直接的递归下降；表达式使用 Pratt 解析器。优先级表：
+
+```
+= (1, 右结合) < or (2) < and (3) < 相等 (4) < 比较 (5) < 加减 (6) < 乘除模 (7) < 一元 (8) < 后缀 (9)
+```
+
+AST 节点是普通对象，`{ type, line, ... }`，没有类层次结构。单语句循环体/条件体会被包装成带 `implicit` 标记的 `Block`，这样作用域处理只有一种路径。
+
+分号在输入末尾可以省略：`expectSemi()` 在 `EOF` 时放行。这既保留了语句分隔的确定性，又让 REPL 输入 `"1 + 2"` 这样的表达式成为可能。
+
+### 2.3 Chunk
+
+```js
+class Chunk {
+  name;        // "<main>"、"add"、"<anonymous>"
+  code;        // [{ op, a, b, line }, ...]
+  constants;   // 数字、字符串或嵌套的 Chunk（函数原型）
+  upvalues;    // [{ name, isLocal, index, isConst }, ...]
+  arity;       // 形参个数
+  maxLocals;   // 帧需要预分配的局部槽数量
+}
+```
+
+一条指令是 `{ op, a, b, line }`。操作数含义由操作码决定；跳转目标用的是**指令下标**（绝对地址），不是相对偏移，所以 patch 时直接写 `code[j].a = code.length`，没有字节偏移的心算。
+
+常量池只对数字与字符串去重（`indexOf` + 严格相等），函数原型永远是新对象。
+
+### 2.4 字符串函数原型（闭包生成）
+
+每个函数字面量在编译时生成一个 `Chunk`，放进外层 chunk 的常量池。运行时 `CLOSURE a=k` 从常量池取出原型，再按原型里的 `upvalues` 描述符从当前帧收集单元对象，构造 `Closure`。
+
+## 3. 运行时值
+
+| Loom | JavaScript |
+| --- | --- |
+| number | `number` |
+| string | `string` |
+| bool | `boolean` |
+| nil | `null` |
+| list | `Array` |
+| map | `Map` |
+| function | `Closure` 或 `NativeFn` |
+
+`Closure` 持有 `{ chunk, upvalues }`；`NativeFn` 持有 `{ name, arity, fn }`，其中 `arity = -1` 表示由实现自行检查参数个数。值类型判断集中在 `values.js`，虚拟机与标准库共用。
+
+`show()` 是 `print`/`str`/字符串拼接使用的字符串化函数：字符串原样输出，列表与映射里的字符串用 `JSON.stringify` 加引号，函数显示为 `<fn name>`。`repr()` 用于嵌套元素。
+
+## 4. 指令集
+
+| 指令 | 操作数 | 语义 |
+| --- | --- | --- |
+| `CONST a` | 常量下标 | 压入常量 |
+| `NIL` `TRUE` `FALSE` | | 压入对应值 |
+| `POP` / `DUP` | | 弹出 / 复制栈顶 |
+| `DECLARE_LOCAL a` | 槽号 | 弹出值，新建单元 `{value}` 放进槽 |
+| `GET_LOCAL a` / `SET_LOCAL a` | 槽号 | 读取／写入单元（写入不弹栈） |
+| `GET_UPVALUE a` / `SET_UPVALUE a` | upvalue 下标 | 通过闭包持有的单元读写 |
+| `GET_GLOBAL a` / `DEFINE_GLOBAL a b` / `SET_GLOBAL a` | 名字常量下标；`b`=是否 const | 全局表读写；读取不存在报错，`SET` 检查 const |
+| `CLOSURE a` | 函数原型常量下标 | 收集 upvalue 单元，压入新闭包 |
+| `CALL a` | 实参个数 | 弹出被调者与实参，调用并压入返回值 |
+| `RETURN` | | 弹出返回值，销毁当前帧 |
+| `JUMP a` / `JUMP_IF_FALSE a` / `JUMP_IF_TRUE a` | 目标下标 | 无条件跳转／弹出并条件跳转 |
+| `MAKE_LIST a` / `MAKE_MAP a` | 元素个数／键值对个数 | 从栈上的值构造列表／映射 |
+| `INDEX_GET` / `INDEX_SET` | | 列表（含负索引）、字符串、映射的读写 |
+| `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
+| `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复 |
+| `NOT` | | 逻辑非（真值规则见语言文档） |
+| `EQ` `NEQ` `LT` `LE` `GT` `GE` | | 深比较与有序比较 |
+| `LEN` | | 弹出值，压入长度 |
+| `ITER_GET` | | `for..in` 专用：列表/字符串取元素，映射取第 i 个键 |
+| `THROW` | | 弹出值并抛出 |
+| `TRY a b` | 捕获目标下标、捕获变量槽号 | 压入异常处理器，记录当前栈高度 |
+| `POP_HANDLER` | | 弹出最近的处理器 |
+
+反汇编示例（`fn add(a, b) { return a + b; } let x = add(2, 3); print(x);`）：
+
+```
+== <main> (arity=0, locals=0, upvalues=0) ==
+   0    1  CLOSURE        a=0 <chunk add>
+   1    1  DEFINE_GLOBAL  a=1 b=0 "add"
+   2    4  GET_GLOBAL     a=1 "add"
+   3    4  CONST          a=2 2
+   4    4  CONST          a=3 3
+   5    4  CALL           a=2
+   6    4  DEFINE_GLOBAL  a=4 b=0 "x"
+   7    5  GET_GLOBAL     a=5 "print"
+   8    5  GET_GLOBAL     a=4 "x"
+   9    5  CALL           a=1
+  10    5  POP
+  11    5  NIL
+  12    5  RETURN
+
+  == add (arity=2, locals=2, upvalues=0) ==
+     0    2  GET_LOCAL      a=0
+     1    2  GET_LOCAL      a=1
+     2    2  ADD
+     3    2  RETURN
+     4    1  NIL
+     5    1  RETURN
+```
+
+最后两行是函数结尾补的隐式 `return nil`。
+
+## 5. 栈、帧与局部变量
+
+虚拟机只有一个操作数栈 `stack` 和一个显式的调用帧数组 `frames`。调用 `CALL` 时：
+
+1. 从栈上取出 `argc` 个实参与被调者；
+2. 为闭包分配 `locals = new Array(maxLocals)`，并给形参槽放入 `{value: arg}` 单元；
+3. 记录 `stackBase = stack.length`，把新帧压入 `frames`，主循环切换到新帧。
+
+`RETURN` 时弹出返回值、弹出帧、把栈截断到 `stackBase`、把返回值压回调用者栈。
+
+**局部变量是堆上的单元对象**。这一点是整个实现里最重要的简化：
+
+- 编译器用"槽号"寻址局部变量，作用域结束时只把编译期的局部列表弹出，槽号可以复用；运行时数组里旧的单元对象仍可能被闭包引用，但不会被错误覆盖，因为新声明会创建**新的**单元并重新赋值 `locals[slot]`。
+- 闭包捕获的只是单元引用，所以不需要 Crafting Interpreters 里那套 open/closed upvalue 链表。
+- `for ... in` 每次迭代都执行一次 `DECLARE_LOCAL`，于是每轮得到新单元；循环中创建的闭包互不干扰。
+- 代价是每个局部变量一次对象分配，换来的是实现清晰与语义正确。这是有意为之的取舍。
+
+顶层声明不走局部槽：`isTopLevel()` 为真时编译为全局变量。主 chunk 的 `maxLocals` 只包含顶层块内部声明的变量。全局表是 `Map`，`constGlobals` 集合记录不可赋值的名字。
+
+### 5.1 为什么局部变量要在初始化器之前创建单元
+
+```loom
+fn f() {
+  let fact = fn(n) { if (n < 2) return 1; return n * fact(n - 1); };
+  return fact(6);
+}
+```
+
+如果先编译初始化器再声明 `fact`，函数体里的 `fact` 会被解析成全局变量，运行时就会落到未定义。现在编译器先 `declareLocal`、发射 `NIL` + `DECLARE_LOCAL`，再编译初始化器，`fact` 在编译函数体时已经是可见的局部，于是解析为 upvalue。全局版本不需要这一步，因为全局查找发生在运行时。
+
+## 6. 闭包与 upvalue
+
+编译器为每个函数维护 `chunk.upvalues`。解析一个标识符时：
+
+1. 当前函数的局部变量里从后往前找（最后声明的最内层）；
+2. 否则递归询问外层：若外层局部有，记一条 `{isLocal: true, index: 槽号}`；否则外层再向外找，记 `{isLocal: false, index: 外层 upvalue 下标}`；
+3. 都找不到就当作全局变量。
+
+`CLOSURE` 执行时按描述符从当前帧取单元：
+
+```js
+const upvalues = proto.upvalues.map((u) =>
+  u.isLocal ? frame.locals[u.index] : frame.closure.upvalues[u.index]);
+```
+
+`isConst` 也随 upvalue 描述符传播，所以对闭包变量的 `const` 赋值可以在编译期拒绝。
+
+同一函数里多次引用同一个外层变量只会生成一条 upvalue 记录（按名字去重）。
+
+## 7. 异常
+
+异常不借助 JavaScript 的 `try/catch` 做控制流，而是显式的处理器栈，每条 `TRY` 指令把 `{ catchPc, stackHeight, slot }` 压进当前帧的 `handlers`：
+
+- 正常离开 `try` 块执行 `POP_HANDLER`；
+- 发生错误（`THROW` 或运行时错误）时进入 `runLoop` 的 catch 分支，调用 `unwind(err, stopDepth)`：
+  1. 从最内层帧开始看有没有处理器；
+  2. 有：弹出处理器、把操作数栈截断到 `stackHeight`、把错误值/消息写入 `locals[slot]` 的新单元、把 `ip` 设为 `catchPc`，返回成功；
+  3. 没有：弹出该帧并恢复栈，继续向外；
+  4. 越过 `stopDepth` 仍没找到就返回失败，让错误继续向调用者传播。
+- 绑定规则：`LoomThrown`（显式 `throw`）取其中的值；`LoomRuntimeError` 取其 `message` 字符串。
+- 未捕获的 `LoomThrown` 只在 `interpret()` 的最外层转成 `LoomRuntimeError("uncaught exception: ...")`，保留抛出时的调用栈。**嵌套的 `runLoop` 不会提前转换**，否则外层的 `catch` 只能看到转换后的消息。这个细节由测试 `throw through native callback` 覆盖。
+
+控制流跳出 `try` 的细节：`break`/`continue` 编译时知道当前函数内活跃的处理器数量，会先发射相应数量的 `POP_HANDLER` 再跳转；编译器为每层循环记录进入循环时的处理器深度。`return` 直接销毁帧，不会漏处理器。
+
+`try` 的 catch 变量槽号在编译完 `try` 块后才确定，然后回填 `TRY` 指令的 `b` 操作数。槽号可以复用，因为 catch 变量位于 `try` 语句自己的作用域里。
+
+## 8. 调用与嵌套运行循环
+
+`callValue(fn, args)` 是虚拟机对外的同步调用入口，被两种地方使用：
+
+- 标准库里需要回调的函数：`map`、`filter`、`reduce`、`sort` 的比较器等；
+- 宿主或测试代码直接调用某个闭包。
+
+它压入一个帧并用 `runLoop(stopDepth)` 执行，`stopDepth` 等于压栈前 `frames.length`。`RETURN` 时若 `frames.length === stopDepth`，直接把值返回给 `callValue`，不再压回调用者栈。
+
+两个 `runLoop` 可以嵌套在 JS 调用栈上（外层 `execute` 的 `CALL` 分支调用原生函数，原生函数再调用 `callValue`）。错误展开的边界就是 `stopDepth`：内层只展开自己的回调帧，没有处理器就原样抛出给外层循环，外层再从原生函数调用所在的指令继续展开。`throw through native callback` 与 `try inside callback` 两个测试覆盖了这两种路径。
+
+`interpret()` 要求 `frames` 为空，因此同一个 VM 可以反复 `interpret` 不同的 chunk——REPL 正是这样复用全局变量与内置函数的。
+
+## 9. 性能
+
+在本机（Node v24，Windows）上，`node benchmarks/run.mjs` 的结果（具体数字会随机器变化）：
+
+| 基准 | 内容 | 耗时 |
+| --- | --- | --- |
+| `fib.loom` | 递归 `fib(28)`，约 100 万次调用 | ~360 ms |
+| `loop.loom` | 200 万次循环，累加 `i % 7` | ~470 ms |
+| `sort.loom` | 生成并排序 2 万个数字 | ~34 ms |
+
+`examples/raytrace.loom` 渲染 440×330、4 个球体 + 地面、阴影 + 一次反射，约 3 秒（包含把 14 万个像素拼成 PPM 文本与写文件的时间）。
+
+已知的性能取舍：
+
+- 每条指令是对象，解释循环按操作码 `switch`；没有内联缓存、没有 JIT。
+- 局部变量访问多一次单元解引用（`cell.value`）。
+- `ADD`/`EQ` 等操作在运行时做类型分派。
+- `for..in` 对映射每次迭代线性地走键。
+
+这些牺牲换来了清晰性与实现规模；若要提速，最先该做的是把指令编码为整数数组并给 `GET_LOCAL`/`SET_LOCAL` 做特化，其次是把 `call` 协议内联进主循环（目前已经是内联的，但原生函数的调用仍走函数调用）。
+
+## 10. 打包与演练场
+
+`tools/build.mjs` 是一个只认识本仓库写法的极简打包器：按依赖顺序读取 9 个模块，删除 `import` 语句与 `export` 关键字，拼进一个 IIFE，并在结尾挂上 `globalThis.Loom = { run, runCapture, compileSource, VM, LoomSyntaxError, LoomRuntimeError }`。结果 `dist/loom.bundle.js` 是普通脚本，因此 `playground.html` 可以直接从 `file://` 打开，不需要服务器。
+
+`tools/serve.mjs` 提供可选的本地静态服务器。`tests/playground.mjs` 用 `node:vm` + 假 DOM 加载 bundle 与内联脚本，逐个执行页面里嵌入的示例并检查状态栏为"运行成功"。
+
+## 11. 测试策略
+
+- `tests/run.mjs`：模块级与集成级测试（100+ 条），涵盖字面量、运算、作用域、闭包、循环、异常、标准库、语法错误、运行时错误消息、调用栈、REPL 编译模式。
+- `tests/examples.mjs`：运行每个 `examples/*.loom`，输出与 `tests/expected/*.out` 精确比较；`--update` 重新生成基准输出。
+- `tests/playground.mjs`：浏览器页面的烟雾测试。
+- `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
+- `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
+
+## 12. 已知限制与可行的扩展
+
+- 没有类、模块与 `finally`；`try/catch` 之外没有异常机制。
+- 数字只有双精度浮点；没有整数类型与大整数。
+- 字符串拼接与 `+` 共用一个运算符，混合类型会被隐式字符串化，这一点在大型程序里可能掩盖错误（一种替代方案是要求显式 `str()`）。
+- 列表/字符串越界报错而不是返回 `nil`，与部分脚本语言不同。
+- 没有垃圾回收的显式控制（交给 JS 运行时）；闭包形成环时由 JS GC 处理。
+- 没有尾调用优化，深递归受 `maxFrames`（默认 4000）限制。
+- 打包器只支持本仓库的模块写法，不是通用 ESM 打包器。
+- 标准库中的 `readFile`/`writeFile` 由宿主注入，默认 VM 没有文件访问能力（演练场因此是安全的）。

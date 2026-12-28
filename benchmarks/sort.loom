@@ -1,0 +1,12 @@
+// Sorting 20k pseudo-random numbers with the built-in sort.
+let data = [];
+let seed = 12345;
+let i = 0;
+while (i < 20000) {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  push(data, seed);
+  i = i + 1;
+}
+let sorted = sort(data);
+print(sorted[0]);
+print(sorted[len(sorted) - 1]);

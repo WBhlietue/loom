@@ -1,0 +1,172 @@
+// A small ray tracer written in Loom.
+//
+// Scene: four spheres on a checkerboard ground plane, one point light with
+// hard shadows, one reflection bounce, and a sky gradient. The result is a
+// plain-text PPM (P3) image; tools/ppm2png.mjs converts it to PNG.
+//
+// The hot loops avoid helper calls and allocations by unpacking vector
+// components into local numbers -- this is what keeps the whole render under
+// a second in the Loom VM.
+
+let W = 440;
+let H = 330;
+
+let spheres = [
+  [0, 0.25, -2.6, 1.0, 225, 70, 60],
+  [-1.55, -0.35, -3.9, 0.78, 70, 175, 95],
+  [1.55, -0.25, -3.2, 0.9, 70, 95, 220],
+  [0.15, -0.82, -1.75, 0.3, 235, 205, 70],
+];
+
+let light = [-3, 4, 2];
+let groundY = -1.15;
+
+fn hitSpheres(ox, oy, oz, dx, dy, dz, tmax) {
+  let best = tmax;
+  let bestIndex = -1;
+  for (i in range(len(spheres))) {
+    let s = spheres[i];
+    let ocx = ox - s[0];
+    let ocy = oy - s[1];
+    let ocz = oz - s[2];
+    let b = ocx * dx + ocy * dy + ocz * dz;
+    let cc = ocx * ocx + ocy * ocy + ocz * ocz - s[3] * s[3];
+    let disc = b * b - cc;
+    if (disc > 0) {
+      let t = -b - sqrt(disc);
+      if (t > 0.001 and t < best) {
+        best = t;
+        bestIndex = i;
+      }
+    }
+  }
+  return [best, bestIndex];
+}
+
+fn shade(ox, oy, oz, dx, dy, dz, depth) {
+  let hit = hitSpheres(ox, oy, oz, dx, dy, dz, 1e9);
+  let t = hit[0];
+  let index = hit[1];
+
+  // The ground plane y = groundY.
+  let usePlane = false;
+  if (dy != 0) {
+    let pt = (groundY - oy) / dy;
+    if (pt > 0.001 and pt < t) {
+      usePlane = true;
+      t = pt;
+    }
+  }
+
+  if (index < 0 and not usePlane) {
+    // Sky gradient.
+    let s = 0.5 * (dy + 1);
+    return [255 * (0.35 + 0.45 * s), 255 * (0.45 + 0.4 * s), 255 * (0.65 + 0.35 * s)];
+  }
+
+  let px = ox + dx * t;
+  let py = oy + dy * t;
+  let pz = oz + dz * t;
+
+  let nx = 0;
+  let ny = 1;
+  let nz = 0;
+  let base = [0, 0, 0];
+
+  if (usePlane) {
+    let checker = (floor(px * 1.5) + floor(pz * 1.5)) % 2;
+    if (checker == 0) {
+      base = [205, 205, 200];
+    } else {
+      base = [70, 75, 85];
+    }
+  } else {
+    let s = spheres[index];
+    nx = px - s[0];
+    ny = py - s[1];
+    nz = pz - s[2];
+    let nl = sqrt(nx * nx + ny * ny + nz * nz);
+    nx = nx / nl;
+    ny = ny / nl;
+    nz = nz / nl;
+    base = [s[4], s[5], s[6]];
+  }
+
+  // Light direction.
+  let lx = light[0] - px;
+  let ly = light[1] - py;
+  let lz = light[2] - pz;
+  let llen = sqrt(lx * lx + ly * ly + lz * lz);
+  lx = lx / llen;
+  ly = ly / llen;
+  lz = lz / llen;
+
+  // Shadow ray.
+  let lit = 0;
+  if (hitSpheres(px, py, pz, lx, ly, lz, llen - 0.01)[1] < 0) lit = 1;
+
+  let ndl = nx * lx + ny * ly + nz * lz;
+  if (ndl < 0) ndl = 0;
+
+  let diffuse = 0.15 + 0.85 * ndl * lit;
+
+  let r = base[0] * diffuse;
+  let g = base[1] * diffuse;
+  let b = base[2] * diffuse;
+
+  // Blinn-Phong specular highlight.
+  let hx = lx - dx;
+  let hy = ly - dy;
+  let hz = lz - dz;
+  let hl = sqrt(hx * hx + hy * hy + hz * hz);
+  hx = hx / hl;
+  hy = hy / hl;
+  hz = hz / hl;
+  let ndh = nx * hx + ny * hy + nz * hz;
+  if (ndh < 0) ndh = 0;
+  let spec = pow(ndh, 48) * 0.8 * lit;
+  r = r + 255 * spec;
+  g = g + 255 * spec;
+  b = b + 255 * spec;
+
+  // One reflection bounce.
+  if (depth > 0) {
+    let dn = dx * nx + dy * ny + dz * nz;
+    let rx = dx - 2 * dn * nx;
+    let ry = dy - 2 * dn * ny;
+    let rz = dz - 2 * dn * nz;
+    let refl = shade(px, py, pz, rx, ry, rz, depth - 1);
+    r = r * 0.72 + refl[0] * 0.28;
+    g = g * 0.72 + refl[1] * 0.28;
+    b = b * 0.72 + refl[2] * 0.28;
+  }
+
+  return [r, g, b];
+}
+
+fn clamp(v) {
+  if (v < 0) return 0;
+  if (v > 255) return 255;
+  return v;
+}
+
+let out = ["P3", str(W) + " " + str(H), "255"];
+let eyeY = 0.5;
+let eyeZ = 4.4;
+let aspect = W / H;
+
+for (y in range(H)) {
+  for (x in range(W)) {
+    let u = (x + 0.5) / W * 2 - 1;
+    let v = 1 - (y + 0.5) / H * 2;
+    let dx = u * aspect;
+    let dy = v;
+    let dz = -1.6;
+    let len = sqrt(dx * dx + dy * dy + dz * dz);
+    let c = shade(0, eyeY, eyeZ, dx / len, dy / len, dz / len, 1);
+    push(out, str(floor(clamp(c[0]))) + " " + str(floor(clamp(c[1]))) + " " + str(floor(clamp(c[2]))));
+  }
+}
+
+writeFile("artifacts/raytrace.ppm", join(out, "\n") + "\n");
+print("wrote artifacts/raytrace.ppm (" + W + "x" + H + ")");
