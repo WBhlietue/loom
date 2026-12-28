@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 12159,
-    "executed": 11225,
-    "percent": 92.31844724072702
+    "total": 12352,
+    "executed": 11416,
+    "percent": 92.42227979274611
   },
   "results": [
     {
@@ -949,6 +949,39 @@
           "name": "<anonymous>",
           "total": 5,
           "covered": 3
+        }
+      ]
+    },
+    {
+      "file": "examples\\todo.loom",
+      "total": 193,
+      "executed": 191,
+      "percent": 98.96373056994818,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 104,
+          "covered": 104
+        },
+        {
+          "name": "add",
+          "total": 11,
+          "covered": 11
+        },
+        {
+          "name": "complete",
+          "total": 8,
+          "covered": 8
+        },
+        {
+          "name": "pending",
+          "total": 31,
+          "covered": 29
+        },
+        {
+          "name": "show",
+          "total": 39,
+          "covered": 39
         }
       ]
     },

@@ -979,3 +979,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/fractal.loom` | 递归二叉树 SVG：`cos`/`sin`、`round`、`format` 与 `writeFile`（127 条树枝） |
 | `examples/maze.loom` | 迷宫生成（递归回溯 + 确定性 LCG）与 BFS 最短路径，打印 ASCII 迷宫 |
 | `examples/astar.loom` | A*（曼哈顿启发式）与 Dijkstra 在同一网格上的对比，打印路径与访问节点数 |
+| `examples/todo.loom` | 用 JSON 文件持久化的待办清单：`toJson`/`parseJson`、`writeFile`/`readFile` 往返 |

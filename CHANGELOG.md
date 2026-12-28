@@ -4,6 +4,15 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.28.0 — 2026-12-29
+
+### Added
+
+- `examples/todo.loom`: a JSON-backed todo list that adds three items, marks
+  one done, prints the list with `format`, saves `artifacts/todo.json`
+  (158 bytes, indented), reads it back with `parseJson` and prints the
+  round-tripped JSON. Example count is now 28; golden output added.
+
 ## 2.27.0 — 2026-12-29
 
 ### Changed (testing)

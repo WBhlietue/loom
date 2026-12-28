@@ -1,0 +1,7 @@
+items: 3, pending: 2
+1. [x] write docs
+2. [ ] ship v3
+3. [ ] answer mail
+saved 158 bytes
+reloaded: 3, first done: true
+json: [{"text":"write docs","done":true},{"text":"ship v3","done":false},{"text":"answer mail","done":false}]

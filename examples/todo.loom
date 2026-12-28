@@ -1,0 +1,41 @@
+// A tiny todo list backed by a JSON file (add / done / save / reload).
+// In a real CLI you would drive the commands from argv(); here they are
+// scripted so the example's output is deterministic.
+
+let path = "artifacts/todo.json";
+let items = [];
+
+fn add(text) {
+  push(items, {text: text, done: false});
+}
+
+fn complete(index) {
+  items[index].done = true;
+}
+
+fn pending() {
+  let count = 0;
+  for (item in items) if (!item.done) count += 1;
+  return count;
+}
+
+fn show() {
+  for (let i = 0; i < len(items); i += 1) {
+    let item = items[i];
+    print(format("{}. [{}] {}", i + 1, item.done ? "x" : " ", item.text));
+  }
+}
+
+add("write docs");
+add("ship v3");
+add("answer mail");
+complete(0);
+print("items: " + str(len(items)) + ", pending: " + str(pending()));
+show();
+
+writeFile(path, toJson(items, 2));
+print("saved " + str(len(readFile(path))) + " bytes");
+
+let reloaded = parseJson(readFile(path));
+print("reloaded: " + str(len(reloaded)) + ", first done: " + str(reloaded[0].done));
+print("json: " + toJson(reloaded));
