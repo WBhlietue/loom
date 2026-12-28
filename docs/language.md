@@ -654,6 +654,8 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | 名称 | 说明 |
 | --- | --- |
 | `push(list, ...values)` | 原地追加，返回该列表 |
+| `insert(list, index, value)` | 原地插入（负索引从末尾算，越界夹到末尾），返回该列表 |
+| `removeAt(list, index)` | 删除并返回指定下标的元素（负索引从末尾算；越界报错） |
 | `pop(list)` | 删除并返回最后一个元素 |
 | `keys(map)` / `values(map)` | 键／值列表 |
 | `has(container, key)` | 映射、列表、字符串成员测试 |
@@ -688,6 +690,9 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `ord(s)` / `chr(n)` | 码点与字符互转 |
 | `starts` `ends` `contains` | 前缀／后缀／子串测试 |
 | `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |
+| `replaceFirst(str, old, new)` | 只替换第一次出现的匹配（没有匹配时原样返回） |
+| `lines(str)` | 按换行拆分（`\r\n` 与 `\n`），返回行列表；末尾换行会产生一个空行 |
+| `repeat(str, n)` | 重复 `n` 次（`n` 是非负整数，结果过大时报错） |
 | `indexOf(str, sub, start?)` / `lastIndexOf(str, sub)` | 子串位置，找不到返回 `-1` |
 
 ### 数学

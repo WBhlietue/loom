@@ -1034,6 +1034,26 @@ check('destructuring with renamed keys still works', 'let a1 = 0; let b1 = 0; ({
 check('map literal without computed keys unchanged', 'print({a: 1, b: 2});', '{"a": 1, "b": 2}\n');
 checkError('computed key in destructuring assignment', 'let x = 0; let k = "a"; ({[k]: x} = {a: 1});', 'computed keys are not supported in destructuring assignment');
 
+// ------------------------------------------- string/list extras (1.72)
+
+check('replaceFirst', 'print(replaceFirst("a-b-c", "-", "+"));', 'a+b-c\n');
+check('replaceFirst missing', 'print(replaceFirst("abc", "z", "!"));', 'abc\n');
+check('replace replaces all (regression)', 'print(replace("a-b-c", "-", "+"));', 'a+b+c\n');
+check('lines', 'print(lines("a\\nb\\r\\nc"));', '["a", "b", "c"]\n');
+check('lines single', 'print(lines("only"));', '["only"]\n');
+check('lines trailing newline', 'print(len(lines("a\\n")));', '2\n');
+check('repeat', 'print(repeat("ab", 3));', 'ababab\n');
+check('repeat zero', 'print("[" + repeat("x", 0) + "]");', '[]\n');
+check('insert', 'let xs = [1, 3]; insert(xs, 1, 2); print(xs);', '[1, 2, 3]\n');
+check('insert at end', 'let xs = [1]; insert(xs, 99, 2); print(xs);', '[1, 2]\n');
+check('insert negative index', 'let xs = [1, 2]; insert(xs, -1, 9); print(xs);', '[1, 9, 2]\n');
+check('removeAt', 'let xs = [1, 2, 3]; let v = removeAt(xs, 1); print(xs, v);', '[1, 3] 2\n');
+check('removeAt negative', 'let xs = [1, 2, 3]; print(removeAt(xs, -1), xs);', '3 [1, 2]\n');
+checkError('removeAt out of range', 'let xs = [1]; removeAt(xs, 5);', 'removeAt index out of range');
+checkError('repeat negative count', 'repeat("a", -1);', 'repeat count must be a non-negative integer');
+checkError('repeat too large', 'repeat("a", 20000000);', 'repeat result is too large');
+checkError('insert non-integer index', 'let xs = [1]; insert(xs, 1.5, 2);', 'insert index must be an integer');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -4,6 +4,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.72.0 — 2026-12-29
+
+### Added (stdlib)
+
+- 5 new builtins (82 → 87 total):
+  - `replaceFirst(str, old, new)` — replace only the first occurrence;
+  - `lines(str)` — split on `\r\n` / `\n` into a list of lines;
+  - `repeat(str, n)` — repeat a string (non-negative integer count, guards
+    against oversized results);
+  - `insert(list, index, value)` — in-place insert (negative indices count
+    from the end, out-of-range clamps to the end), returns the list;
+  - `removeAt(list, index)` — remove and return the element at an index
+    (negative indices allowed, out-of-range fails).
+- 17 new core tests (now 626).
+- Docs: string/list tables in the standard library chapter.
+
 ## 1.71.0 — 2026-12-29
 
 ### Added
