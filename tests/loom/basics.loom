@@ -209,4 +209,11 @@ assert(logical == 3, "logical assignment");
 let m1 = 1, m2 = 2;
 assert(m1 + m2 == 3, "multiple declarators");
 
+let sw = 0;
+switch (2) {
+  case 1, 2: sw = 1; break;
+  default: sw = 2;
+}
+assert(sw == 1, "multi-value case labels");
+
 

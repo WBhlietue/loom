@@ -588,13 +588,15 @@ class Parser {
       if (this.at('eof')) this.error("expected '}' but found end of input");
 
       if (this.match('keyword', 'case')) {
-        const test = this.parseExpression();
+        // `case a, b, c:` is sugar for several case labels sharing one body.
+        const tests = [this.parseExpression()];
+        while (this.match('op', ',')) tests.push(this.parseExpression());
         this.expect('op', ':', "':'");
         if (current === null || current.body.length > 0 || current.isDefault) {
           current = { tests: [], body: [], isDefault: false };
           cases.push(current);
         }
-        current.tests.push(test);
+        for (const test of tests) current.tests.push(test);
         continue;
       }
 

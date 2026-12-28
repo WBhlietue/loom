@@ -1212,6 +1212,18 @@ check('instanceOf false for an unrelated class', 'class A { } class B { } print(
 checkError('instanceOf expects a class', 'class A { } instanceOf(A(), 1);', 'instanceOf expects a class as its second argument');
 checkError('instanceOf expects a class argument', 'instanceOf(1, 2);', 'instanceOf expects a class as its second argument');
 
+// ------------------------------------------- multi-value case labels (1.88)
+
+check('case with several values', 'let x = 2; switch (x) { case 1, 2: print("small"); break; default: print("other"); }', 'small\n');
+check('case with several values falls back to default', 'let x = 3; switch (x) { case 1, 2: print("small"); break; default: print("other"); }', 'other\n');
+check('case with string values', 'let s = "b"; switch (s) { case "a", "b", "c": print("letter"); break; }', 'letter\n');
+check('case values are expressions', 'let n = 4; switch (n) { case 2 * 2, 5: print("hit"); break; default: print("miss"); }', 'hit\n');
+check('case list falls through to the next case', 'let f = 1; switch (f) { case 1, 2: print("a"); case 3: print("b"); break; default: print("d"); }', 'a\nb\n');
+check('case values are evaluated until the first match', 'let calls = 0; fn bump(v) { calls += 1; return v; } switch (2) { case bump(1), bump(2), bump(3): print("hit"); break; } print(calls);', 'hit\n2\n');
+check('case list with three values', 'let x = 2; switch (x) { case 1, 2, 3: print("in range"); break; case 4: print("four"); break; }', 'in range\n');
+check('case list does not match other values', 'let x = 9; switch (x) { case 1, 2, 3: print("low"); break; default: print("high"); }', 'high\n');
+checkError('case list with a trailing comma', 'switch (1) { case 1,: print("x"); }', "unexpected ':'");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

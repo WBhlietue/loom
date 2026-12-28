@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.88.0 — 2026-12-29
+
+### Added
+
+- **Multi-value case labels**: `case 1, 2, 3:` is sugar for `case 1: case 2:
+  case 3:` sharing one body. Label expressions are evaluated in order until
+  the first match; fallthrough and `default` behave as before; a trailing
+  comma is a syntax error.
+  - Implementation: `parseSwitch` pushes every comma-separated test into the
+    case's existing `tests` array; no compiler/VM changes.
+- 9 new core tests (now 766) and 1 new self-test assertion.
+- Docs: switch section, grammar (`switchItem`), internals note.
+
 ## 1.87.0 — 2026-12-29
 
 ### Added (stdlib)

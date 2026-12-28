@@ -319,7 +319,7 @@ print(out);                        // [[0, 0], [1, 0], [2, 0]]
 
 - 判别式只求值一次，与每个 `case` 标签按 `==`（结构相等）依次比较。
 - 允许贯穿（fallthrough）：匹配到某个 `case` 后会顺序执行后续 `case` 的语句，直到遇到 `break` 或 `switch` 结束。
-- 多个相邻的 `case` 标签可以共享同一段语句（`case 1: case 2: ...`）；`default` 可以放在任意位置，没有匹配时从它开始执行。
+- 多个相邻的 `case` 标签可以共享同一段语句（`case 1: case 2: ...`），也可以写成逗号分隔的列表 `case 1, 2: ...`（等价于多个标签；标签表达式按书写顺序求值，遇到第一个匹配就停止）。`default` 可以放在任意位置，没有匹配时从它开始执行。
 - `break` 只跳出 `switch`（或循环）；`continue` 总是针对外层的循环，在 `switch` 里直接写 `continue` 而外层没有循环是编译错误。
 - 每个 `case` 的语句有自己的块级作用域。
 - `switch` 的判别式、`case` 标签可以是任意表达式（不要求是常量）。
@@ -870,7 +870,7 @@ body       = block | statement ;
 whileStmt  = 'while' '(' expr ')' body ;
 doStmt     = 'do' body 'while' '(' expr ')' ';' ;
 switchStmt = 'switch' '(' expr ')' '{' switchItem* '}' ;
-switchItem = 'case' expr ':' statement* | 'default' ':' statement* ;
+switchItem = 'case' expr (',' expr)* ':' statement* | 'default' ':' statement* ;
 forStmt    = 'for' '(' IDENT (',' IDENT)? 'in' expr ')' body
            | 'for' '(' pattern 'in' expr ')' body
            | 'for' '(' (letStmt | exprStmt | ';') expr? ';' expr? ')' body ;
