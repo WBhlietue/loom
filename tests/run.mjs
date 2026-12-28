@@ -897,6 +897,24 @@ checkError('parseJson rejects invalid input', 'parseJson("{bad}");', 'invalid JS
 checkError('parseJson rejects trailing comma', 'parseJson("[1,]");', 'invalid JSON');
 checkError('parseJson requires a string', 'parseJson(42);', 'parseJson');
 
+// ------------------------------------------- getters and setters (1.57)
+
+check('getter basic', 'class P { init(x) { this._x = x; } get x() { return this._x * 2; } } let p = P(5); print(p.x);', '10\n');
+check('getter computes every access', 'class C { init() { this.n = 0; } get next() { this.n += 1; return this.n; } } let c = C(); print(c.next, c.next, c.n);', '1 2 2\n');
+check('getter in expressions', 'class P { init(n) { this._n = n; } get n() { return this._n; } } print(P(3).n + 1);', '4\n');
+check('setter and getter pair', 'class P { init(x) { this._x = x; } get x() { return this._x; } set x(v) { this._x = v + 1; } } let p = P(1); p.x = 10; print(p.x);', '11\n');
+check('setter assignment expression value', 'class P { set x(v) { this._x = v * 2; } get x() { return this._x; } } let p = P(); let r = (p.x = 5); print(r, p.x);', '5 10\n');
+check('getter inherited', 'class A { init(v) { this._v = v; } get v() { return this._v; } } class B extends A { } print(B(4).v);', '4\n');
+check('setter inherited', 'class A { set v(x) { this._v = x * 10; } get v() { return this._v; } } class B extends A { } let b = B(); b.v = 2; print(b.v);', '20\n');
+check('getter uses methods and fields', 'class P { init(name) { this.name = name; } upper() { return this.name + "!"; } get loud() { return this.upper(); } } print(P("loom").loud);', 'loom!\n');
+check('getter visible to in', 'class P { get x() { return 1; } } let p = P(); print("x" in p, "y" in p);', 'true false\n');
+check('getters coexist with methods and statics', 'class P { init(v) { this._v = v; } get v() { return this._v; } double() { return this.v * 2; } static make(n) { return P(n); } } print(P.make(3).double());', '6\n');
+check('getter this inside closure', 'class P { init(v) { this._v = v; } get getter() { return fn() { return this._v; }; } } let f = P(9).getter; print(f());', '9\n');
+checkError('getter-only property cannot be set', 'class P { get x() { return 1; } } let p = P(); p.x = 2;', 'getter but no setter');
+checkError('getter with parameters is rejected', 'class P { get x(a) { return 1; } }', 'getter must have no parameters');
+checkError('setter with two parameters is rejected', 'class P { set x(a, b) { } }', 'setter must have exactly one parameter');
+checkError('static accessors are rejected', 'class P { static get x() { return 1; } }', 'static accessors are not supported');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

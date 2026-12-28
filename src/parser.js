@@ -289,10 +289,25 @@ class Parser {
     while (!this.at('op', '}')) {
       if (this.at('eof')) this.error("expected '}' but found end of input");
       const isStatic = this.match('keyword', 'static') !== null;
+      let kind = 'method';
+      if (isStatic && (this.at('ident', 'get') || this.at('ident', 'set'))) {
+        const next = this.peek(1);
+        if (next.type === 'ident') this.error('static accessors are not supported', this.peek());
+      }
+      if (this.at('ident', 'get') || this.at('ident', 'set')) {
+        const next = this.peek(1);
+        if (next.type === 'ident') kind = this.advance().value;
+      }
       const m = this.expect('ident', undefined, 'method name');
       const params = this.parseParams();
+      if (kind === 'get' && params.length !== 0) {
+        this.error('a getter must have no parameters', m);
+      }
+      if (kind === 'set' && params.length !== 1) {
+        this.error('a setter must have exactly one parameter', m);
+      }
       const body = this.parseBlock();
-      methods.push({ name: m.value, params, body, line: m.line, isStatic });
+      methods.push({ name: m.value, params, body, line: m.line, isStatic, kind });
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };

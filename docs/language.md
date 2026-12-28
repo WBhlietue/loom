@@ -490,6 +490,28 @@ print(Vec.zero().x);       // 0
 - 实例上不能访问静态方法（`A().s()` 会报没有这个属性）。静态方法和实例方法可以同名，互不影响。
 - 构造器 `init` 始终是实例方法；静态方法里可以调用 `A(...)` 创建实例。
 
+### 访问器（getter / setter）
+
+- 类体里可以写 `get 名字() { ... }` 和 `set 名字(值) { ... }`。读取 `obj.名字` 时调用 getter（`this` 绑定到该实例），写入 `obj.名字 = v` 时调用 setter。
+- getter 必须没有参数，setter 必须恰好一个参数；`static get`/`static set` 暂不支持（编译期报错）。
+- 每次读取都会重新计算，不缓存；getter/setter 会沿继承链查找，子类同名访问器遮蔽父类的。
+- 只有 getter 没有 setter 时写入会报错（`... has a getter but no setter`）；有 setter 时赋值表达式的值仍然是右侧的值（setter 的返回值被忽略）。
+- `in` 也能看到访问器（`"x" in obj` 为真），但 `keys(obj)`/`len(obj)` 仍然只统计字段。
+- getter/setter 的方法体里可以使用方法、`this` 和闭包捕获的 `this`。
+
+```loom
+class Temperature {
+  init(c) { this._c = c; }
+  get celsius() { return this._c; }
+  set celsius(v) { this._c = v; }
+  get fahrenheit() { return this._c * 9 / 5 + 32; }
+}
+let t = Temperature(100);
+print(t.fahrenheit);      // 212
+t.celsius = 0;
+print(t.fahrenheit);      // 32
+```
+
 ## 10. 模块
 
 ```loom
@@ -658,7 +680,10 @@ listPattern = '[' (patternBinding (',' patternBinding)* ','?)? ']' ;
 mapPattern  = '{' (mapEntry (',' mapEntry)* ','?)? '}' ;
 mapEntry   = IDENT (':' patternBinding | ('=' expr)?) ;
 fnDecl     = 'fn' IDENT params block ;
-classDecl  = 'class' IDENT ('extends' expr)? '{' ('static'? IDENT params block)* '}' ;
+classDecl  = 'class' IDENT ('extends' expr)? '{' methodDecl* '}' ;
+methodDecl = 'static'? IDENT params block
+           | 'get' IDENT '(' ')' block
+           | 'set' IDENT '(' IDENT ')' block ;
 importStmt = 'import' STRING 'as' IDENT ';'
            | 'import' '{' (IDENT (',' IDENT)* ','?)? '}' 'from' STRING ';'
            | 'import' IDENT 'from' STRING ';' ;

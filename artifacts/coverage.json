@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 8731,
-    "executed": 7888,
-    "percent": 90.34474859695338
+    "total": 8735,
+    "executed": 7892,
+    "percent": 90.3491700057241
   },
   "results": [
     {
@@ -705,14 +705,14 @@
     },
     {
       "file": "examples\\vm.loom",
-      "total": 857,
-      "executed": 753,
-      "percent": 87.86464410735122,
+      "total": 859,
+      "executed": 755,
+      "percent": 87.89289871944122,
       "chunks": [
         {
           "name": "<main>",
-          "total": 192,
-          "covered": 189
+          "total": 194,
+          "covered": 191
         },
         {
           "name": "assemble",
@@ -815,14 +815,14 @@
     },
     {
       "file": "benchmarks\\methods.loom",
-      "total": 60,
-      "executed": 56,
-      "percent": 93.33333333333333,
+      "total": 62,
+      "executed": 58,
+      "percent": 93.54838709677419,
       "chunks": [
         {
           "name": "<main>",
-          "total": 37,
-          "covered": 37
+          "total": 39,
+          "covered": 39
         },
         {
           "name": "Acc.init",

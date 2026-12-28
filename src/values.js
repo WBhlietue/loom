@@ -19,11 +19,13 @@ export class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 export class LoomClass {
-  constructor(name, methods, statics = null, superclass = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
     this.superclass = superclass;
+    this.getters = getters || new Map();
+    this.setters = setters || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }

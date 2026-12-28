@@ -585,12 +585,14 @@ export class VM {
 
         case OP.MAKE_CLASS: {
           const statics = stack.pop();
+          const setters = stack.pop();
+          const getters = stack.pop();
           const methods = stack.pop();
           const superclass = stack.pop();
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters));
           break;
         }
 
@@ -1046,7 +1048,9 @@ export class VM {
   // equality), or string substring.
   hasMember(needle, haystack) {
     if (haystack instanceof Map) return haystack.has(needle);
-    if (haystack instanceof LoomInstance) return haystack.fields.has(needle);
+    if (haystack instanceof LoomInstance) {
+      return haystack.fields.has(needle) || this.findGetter(haystack.cls, needle) !== null || this.findSetter(haystack.cls, needle) !== null;
+    }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
       return false;
@@ -1088,8 +1092,29 @@ export class VM {
     return i;
   }
 
+  // Accessor lookup walks the superclass chain (own accessors shadow inherited).
+  findGetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.getters.has(name)) return current.getters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
+  findSetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.setters.has(name)) return current.setters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   getProp(object, name) {
     if (object instanceof LoomInstance) {
+      const getter = this.findGetter(object.cls, name);
+      if (getter) return this.callValue(getter, [object]);
       if (object.fields.has(name)) return object.fields.get(name);
       let bound = object.methodCache.get(name);
       if (bound === undefined) {
@@ -1134,6 +1159,13 @@ export class VM {
       return;
     }
     if (object instanceof LoomInstance) {
+      const setter = this.findSetter(object.cls, name);
+      if (setter) {
+        this.callValue(setter, [object, value]);
+        return;
+      }
+      const getter = this.findGetter(object.cls, name);
+      if (getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       object.fields.set(name, value);
       object.methodCache.delete(name);
       return;

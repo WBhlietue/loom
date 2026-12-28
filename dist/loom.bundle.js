@@ -721,10 +721,25 @@ class Parser {
     while (!this.at('op', '}')) {
       if (this.at('eof')) this.error("expected '}' but found end of input");
       const isStatic = this.match('keyword', 'static') !== null;
+      let kind = 'method';
+      if (isStatic && (this.at('ident', 'get') || this.at('ident', 'set'))) {
+        const next = this.peek(1);
+        if (next.type === 'ident') this.error('static accessors are not supported', this.peek());
+      }
+      if (this.at('ident', 'get') || this.at('ident', 'set')) {
+        const next = this.peek(1);
+        if (next.type === 'ident') kind = this.advance().value;
+      }
       const m = this.expect('ident', undefined, 'method name');
       const params = this.parseParams();
+      if (kind === 'get' && params.length !== 0) {
+        this.error('a getter must have no parameters', m);
+      }
+      if (kind === 'set' && params.length !== 1) {
+        this.error('a setter must have exactly one parameter', m);
+      }
       const body = this.parseBlock();
-      methods.push({ name: m.value, params, body, line: m.line, isStatic });
+      methods.push({ name: m.value, params, body, line: m.line, isStatic, kind });
     }
     this.expect('op', '}', "'}'");
     return { type: 'ClassDecl', name: name.value, superclass, methods, line: kw.line };
@@ -1331,11 +1346,13 @@ class NativeFn {
 // methods, ctor is the own or inherited `init` method, superclass is null or
 // another LoomClass.
 class LoomClass {
-  constructor(name, methods, statics = null, superclass = null) {
+  constructor(name, methods, statics = null, superclass = null, getters = null, setters = null) {
     this.name = name;
     this.methods = methods;
     this.staticMethods = statics || new Map();
     this.superclass = superclass;
+    this.getters = getters || new Map();
+    this.setters = setters || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
   }
 }
@@ -3003,8 +3020,11 @@ function compileClass(c, stmt) {
     c.emit(OP.NIL, stmt.line);
   }
 
-  for (const method of stmt.methods) {
-    if (method.isStatic) continue;
+  const instanceMethods = stmt.methods.filter((m) => !m.isStatic && m.kind === 'method');
+  const instanceGetters = stmt.methods.filter((m) => !m.isStatic && m.kind === 'get');
+  const instanceSetters = stmt.methods.filter((m) => !m.isStatic && m.kind === 'set');
+
+  for (const method of instanceMethods) {
     const fnChunk = compileFunction(
       c,
       { params: method.params, body: method.body, line: method.line },
@@ -3014,8 +3034,31 @@ function compileClass(c, stmt) {
     c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
     c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
   }
-  const instanceCount = stmt.methods.filter((m) => !m.isStatic).length;
-  c.emit(OP.MAKE_MAP, stmt.line, instanceCount);
+  c.emit(OP.MAKE_MAP, stmt.line, instanceMethods.length);
+
+  for (const method of instanceGetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.get ${method.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, instanceGetters.length);
+
+  for (const method of instanceSetters) {
+    const fnChunk = compileFunction(
+      c,
+      { params: method.params, body: method.body, line: method.line },
+      `${stmt.name}.set ${method.name}`,
+      { thisName: 'this' },
+    );
+    c.emit(OP.CONST, stmt.line, c.chunk.constant(method.name));
+    c.emit(OP.CLOSURE, stmt.line, c.chunk.constant(fnChunk));
+  }
+  c.emit(OP.MAKE_MAP, stmt.line, instanceSetters.length);
 
   for (const method of stmt.methods) {
     if (!method.isStatic) continue;
@@ -4516,12 +4559,14 @@ class VM {
 
         case OP.MAKE_CLASS: {
           const statics = stack.pop();
+          const setters = stack.pop();
+          const getters = stack.pop();
           const methods = stack.pop();
           const superclass = stack.pop();
           if (superclass !== null && !(superclass instanceof LoomClass)) {
             this.fail(`superclass must be a class, got ${typeName(superclass)}`);
           }
-          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass));
+          stack.push(new LoomClass(chunk.constants[ins.a], methods, statics, superclass, getters, setters));
           break;
         }
 
@@ -4977,7 +5022,9 @@ class VM {
   // equality), or string substring.
   hasMember(needle, haystack) {
     if (haystack instanceof Map) return haystack.has(needle);
-    if (haystack instanceof LoomInstance) return haystack.fields.has(needle);
+    if (haystack instanceof LoomInstance) {
+      return haystack.fields.has(needle) || this.findGetter(haystack.cls, needle) !== null || this.findSetter(haystack.cls, needle) !== null;
+    }
     if (Array.isArray(haystack)) {
       for (const item of haystack) if (equals(item, needle)) return true;
       return false;
@@ -5019,8 +5066,29 @@ class VM {
     return i;
   }
 
+  // Accessor lookup walks the superclass chain (own accessors shadow inherited).
+  findGetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.getters.has(name)) return current.getters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
+  findSetter(cls, name) {
+    let current = cls;
+    while (current) {
+      if (current.setters.has(name)) return current.setters.get(name);
+      current = current.superclass;
+    }
+    return null;
+  }
+
   getProp(object, name) {
     if (object instanceof LoomInstance) {
+      const getter = this.findGetter(object.cls, name);
+      if (getter) return this.callValue(getter, [object]);
       if (object.fields.has(name)) return object.fields.get(name);
       let bound = object.methodCache.get(name);
       if (bound === undefined) {
@@ -5065,6 +5133,13 @@ class VM {
       return;
     }
     if (object instanceof LoomInstance) {
+      const setter = this.findSetter(object.cls, name);
+      if (setter) {
+        this.callValue(setter, [object, value]);
+        return;
+      }
+      const getter = this.findGetter(object.cls, name);
+      if (getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       object.fields.set(name, value);
       object.methodCache.delete(name);
       return;

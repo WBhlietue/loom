@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.57.0 — 2026-12-28
+
+### Added
+
+- **Getters and setters in classes**:
+  - `get name() { ... }` runs on every read of `obj.name`; `set name(v) { ... }`
+    runs on `obj.name = v` and the assignment still yields the right-hand value.
+  - Accessors are looked up along the superclass chain; getters must take no
+    parameters and setters exactly one (checked at parse time); static
+    accessors are rejected with a clear message.
+  - A getter without a setter makes writes fail with
+    `... has a getter but no setter`; `in` sees accessors, while `keys`/`len`
+    still count fields only.
+  - `LoomClass` gained `getters`/`setters`; `MAKE_CLASS` now pops static
+    methods, setters, getters, instance methods and superclass; `GET_PROP` /
+    `SET_PROP` dispatch to accessors with `this` bound.
+- 15 new core tests (now 513) and 4 new Loom self-test assertions.
+- Docs: new "访问器" section with an example, grammar, internals note.
+
 ## 1.56.0 — 2026-12-28
 
 ### Added

@@ -156,3 +156,23 @@ class MathUtil {
 assert(MathUtil.double(4) == 8, "static method");
 assert(MathUtil.quad(3) == 12, "static method calling static");
 
+class Box {
+  init(v) {
+    this._v = v;
+  }
+
+  get value() {
+    return this._v;
+  }
+
+  set value(v) {
+    this._v = v + 1;
+  }
+}
+
+let box = Box(2);
+assert(box.value == 2, "getter");
+box.value = 10;
+assert(box.value == 11, "setter");
+assert("value" in box, "getter visible to in");
+
