@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 1.12.0 — 2026-12-28
+
+### Added (standard library)
+
+- Strings: `replace(s, old, new)` (all occurrences, empty pattern rejected),
+  `indexOf(s, sub, start?)`, `lastIndexOf(s, sub)`, `reverse(s)`.
+- Collections: `sum(list)`, `flatten(list, depth = 1)`, `reverse(list)`,
+  `entries(map|instance)`, `fromEntries(pairs)`.
+- Math: `sign`, `trunc`, `clamp(x, low, high)`, `toFixed(x, digits)`.
+- 12 new tests; the suite is now 241 tests. The standard library has 61
+  builtins (including the two host-provided I/O functions).
+
 ## 1.11.0 — 2026-12-28
 
 ### Added (optimizer)

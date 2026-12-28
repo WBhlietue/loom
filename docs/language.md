@@ -361,15 +361,23 @@ print(math.helper);                    // nil（未导出）
 | `filter(list, fn)` | 保留 `fn(元素, 下标)` 为真的元素 |
 | `reduce(list, fn, init?)` | `fn(累加值, 元素, 下标)`，缺少 `init` 时使用第一个元素 |
 | `find(list, fn)` / `any(list, fn)` / `all(list, fn)` | 查找第一个匹配项／任一／全部 |
+| `sum(list)` | 数字列表求和（空列表为 0） |
+| `flatten(list, depth?)` | 展平嵌套列表，默认展开一层 |
+| `entries(map)` / `fromEntries(pairs)` | 映射 ↔ `[键, 值]` 列表 |
+| `reverse(list\|string)` | 返回反转后的新列表／字符串 |
 | `join(list, sep?)` | 用 `str()` 转换每个元素并拼接 |
 | `split(str, sep)` | 按分隔符拆分；空分隔符按字符拆分 |
 | `upper` `lower` `trim` `chars` | 字符串处理；`chars` 返回字符列表 |
 | `ord(s)` / `chr(n)` | 码点与字符互转 |
 | `starts` `ends` `contains` | 前缀／后缀／子串测试 |
+| `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |
+| `indexOf(str, sub, start?)` / `lastIndexOf(str, sub)` | 子串位置，找不到返回 `-1` |
 
 ### 数学
 
-`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random`，以及变参的 `min` / `max`（也接受单个列表参数）。全局常量 `PI`。
+`abs` `floor` `ceil` `round` `sqrt` `pow` `sin` `cos` `tan` `atan2` `random` `sign` `trunc`，
+`clamp(x, low, high)`（`low <= high`），`toFixed(x, digits)`（返回定点小数字符串），
+以及变参的 `min` / `max`（也接受单个列表参数）。全局常量 `PI`。
 
 ### 宿主 I/O
 

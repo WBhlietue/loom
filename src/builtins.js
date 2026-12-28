@@ -227,8 +227,7 @@ export function installBuiltins(vm) {
     return acc;
   });
 
-  def('find', 2, (vm, [list, fn]) => {
-    toList(vm, list, 'find');
+  def('find', 2, (vm, [list, fn]) => {    toList(vm, list, 'find');
     if (!isCallable(fn)) vm.fail('find expects a function');
     for (let i = 0; i < list.length; i++) {
       if (truthy(vm.callValue(fn, [list[i], i]))) return list[i];
@@ -252,6 +251,48 @@ export function installBuiltins(vm) {
       if (!truthy(vm.callValue(fn, [list[i], i]))) return false;
     }
     return true;
+  });
+
+  def('sum', 1, (vm, [list]) => {
+    toList(vm, list, 'sum');
+    let total = 0;
+    for (const value of list) {
+      if (typeof value !== 'number') vm.fail(`sum expects numbers, got ${typeName(value)}`);
+      total += value;
+    }
+    return total;
+  });
+
+  def('flatten', -1, (vm, args) => {
+    if (args.length < 1 || args.length > 2) vm.fail('flatten expects 1 or 2 arguments');
+    const list = toList(vm, args[0], 'flatten');
+    const depth = args.length === 2 ? toNumber(vm, args[1], 'flatten') : 1;
+    if (!Number.isInteger(depth) || depth < 0) vm.fail('flatten depth must be a non-negative integer');
+    const out = [];
+    const walk = (items, d) => {
+      for (const item of items) {
+        if (Array.isArray(item) && d > 0) walk(item, d - 1);
+        else out.push(item);
+      }
+    };
+    walk(list, depth);
+    return out;
+  });
+
+  def('entries', 1, (vm, [value]) => {
+    if (value instanceof Map) return [...value.entries()].map(([k, v]) => [k, v]);
+    if (value instanceof LoomInstance) return [...value.fields.entries()].map(([k, v]) => [k, v]);
+    vm.fail(`entries expects a map or instance, got ${typeName(value)}`);
+  });
+
+  def('fromEntries', 1, (vm, [pairs]) => {
+    toList(vm, pairs, 'fromEntries');
+    const map = new Map();
+    for (const pair of pairs) {
+      if (!Array.isArray(pair) || pair.length < 2) vm.fail('fromEntries expects a list of [key, value] pairs');
+      map.set(pair[0], pair[1]);
+    }
+    return map;
   });
 
   // -------------------------------------------------------------- strings
@@ -306,6 +347,34 @@ export function installBuiltins(vm) {
     return value.includes(needle);
   });
 
+  def('replace', 3, (vm, [value, search, replacement]) => {
+    toString(vm, value, 'replace');
+    toString(vm, search, 'replace');
+    toString(vm, replacement, 'replace');
+    if (search === '') vm.fail('replace pattern must not be empty');
+    return value.split(search).join(replacement);
+  });
+
+  def('indexOf', -1, (vm, args) => {
+    if (args.length < 2 || args.length > 3) vm.fail('indexOf expects 2 or 3 arguments');
+    const value = toString(vm, args[0], 'indexOf');
+    const needle = toString(vm, args[1], 'indexOf');
+    const start = args.length === 3 ? toNumber(vm, args[2], 'indexOf') : 0;
+    return value.indexOf(needle, start);
+  });
+
+  def('lastIndexOf', 2, (vm, [value, needle]) => {
+    toString(vm, value, 'lastIndexOf');
+    toString(vm, needle, 'lastIndexOf');
+    return value.lastIndexOf(needle);
+  });
+
+  def('reverse', 1, (vm, [value]) => {
+    if (Array.isArray(value)) return value.slice().reverse();
+    if (typeof value === 'string') return Array.from(value).reverse().join('');
+    vm.fail(`reverse expects a list or string, got ${typeName(value)}`);
+  });
+
   // ---------------------------------------------------------------- math
 
   def('abs', 1, (vm, [x]) => Math.abs(toNumber(vm, x, 'abs')));
@@ -319,6 +388,25 @@ export function installBuiltins(vm) {
   def('tan', 1, (vm, [x]) => Math.tan(toNumber(vm, x, 'tan')));
   def('atan2', 2, (vm, [y, x]) => Math.atan2(toNumber(vm, y, 'atan2'), toNumber(vm, x, 'atan2')));
   def('random', 0, () => Math.random());
+
+  def('sign', 1, (vm, [x]) => Math.sign(toNumber(vm, x, 'sign')));
+  def('trunc', 1, (vm, [x]) => Math.trunc(toNumber(vm, x, 'trunc')));
+  def('clamp', 3, (vm, [x, lo, hi]) => {
+    const value = toNumber(vm, x, 'clamp');
+    const low = toNumber(vm, lo, 'clamp');
+    const high = toNumber(vm, hi, 'clamp');
+    if (low > high) vm.fail('clamp expects low <= high');
+    return value < low ? low : value > high ? high : value;
+  });
+
+  def('toFixed', 2, (vm, [x, digits]) => {
+    const value = toNumber(vm, x, 'toFixed');
+    const places = toNumber(vm, digits, 'toFixed');
+    if (!Number.isInteger(places) || places < 0 || places > 100) {
+      vm.fail('toFixed expects an integer digit count between 0 and 100');
+    }
+    return value.toFixed(places);
+  });
 
   def('min', -1, (vm, args) => {
     const values = flattenMinMax(vm, args);

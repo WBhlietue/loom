@@ -462,6 +462,21 @@ checkError('super method missing', 'class A {} class B extends A { m() { return 
   }
 }
 
+// -------------------------------------------------------- stdlib extras (1.12)
+
+check('replace builtin', 'print(replace("a-b-c", "-", "+")); print(replace("aaa", "a", "aa"));', 'a+b+c\naaaaaa\n');
+check('indexOf builtin', 'print(indexOf("hello", "l")); print(indexOf("hello", "l", 3)); print(indexOf("hello", "z")); print(lastIndexOf("banana", "an"));', '2\n3\n-1\n3\n');
+check('reverse builtin', 'print(reverse([1, 2, 3])); print(reverse("abc")); let l = [1, 2]; reverse(l); print(l);', '[3, 2, 1]\ncba\n[1, 2]\n');
+check('sum builtin', 'print(sum([1, 2, 3])); print(sum([])); print(sum([0.5, 0.25]));', '6\n0\n0.75\n');
+check('flatten builtin', 'print(flatten([1, [2, [3]], 4])); print(flatten([1, [2, [3]], 4], 2)); print(flatten([1, 2]));', '[1, 2, [3], 4]\n[1, 2, 3, 4]\n[1, 2]\n');
+check('entries and fromEntries', 'let m = {a: 1, b: 2}; print(entries(m)); let n = fromEntries([["x", 10], ["y", 20]]); print(n); print(n.y);', '[["a", 1], ["b", 2]]\n{"x": 10, "y": 20}\n20\n');
+check('toFixed builtin', 'print(toFixed(3.14159, 2)); print(toFixed(1, 3)); print(toFixed(2.5, 0));', '3.14\n1.000\n3\n');
+check('sign trunc clamp', 'print(sign(-3)); print(sign(0)); print(sign(5)); print(trunc(2.9)); print(trunc(-2.9)); print(clamp(15, 0, 10)); print(clamp(-5, 0, 10)); print(clamp(5, 0, 10));', '-1\n0\n1\n2\n-2\n10\n0\n5\n');
+checkError('replace empty pattern', 'print(replace("abc", "", "x"));', 'must not be empty');
+checkError('flatten depth type', 'print(flatten([1], -1));', 'non-negative');
+checkError('clamp order', 'print(clamp(1, 5, 2));', 'low <= high');
+checkError('reverse type', 'print(reverse(5));', 'expects a list or string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
