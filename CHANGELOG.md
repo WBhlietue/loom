@@ -17,6 +17,13 @@ version.
   A short, non-hex, empty or out-of-range escape (`"\x4"`, `"\u12"`, `"\u{}"`,
   `"\u{110000}"`) is a syntax error with a clear message.
 - 7 new core tests (now 1218); string-escape docs in both languages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.111.0 (version and test-count strings,
+  rebuilt bundle); REPORT statistics refreshed (225 files / ~33,900 lines / 347
+  commits).
+
 ## 2.110.0 — 2026-12-29
 
 ### Added
