@@ -28,6 +28,13 @@ version.
 - The English REPORT still said "seven-path fuzzer" and "5 self-test files" in
   its closing paragraph; both now match the current eight fuzz passes and six
   self-test files.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.107.0 (version, test and self-test
+  count strings, rebuilt bundle); REPORT statistics refreshed (225 files /
+  ~33,590 lines / 339 commits).
+
 ## 2.106.0 — 2026-12-29
 
 ### Added
