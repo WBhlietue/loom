@@ -21,6 +21,13 @@ version.
   `--iterations 300 --seeds 2` ran with 0 mismatches and 0 internal errors.
 - Docs: fuzz header comment, README / internals / REPORT descriptions (seven →
   eight passes).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.100.0 (version and fuzz-pass strings,
+  rebuilt bundle); REPORT statistics refreshed (220 files / ~33,010 lines / 325
+  commits).
+
 ## 2.99.0 — 2026-12-29
 
 ### Added
