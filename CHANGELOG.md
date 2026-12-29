@@ -40,6 +40,9 @@ version.
   1172 tests, 5 self-test files / 211 assertions and a 23-check audit; they now
   read 1218 tests, 121 builtins, 6 self-test files / 247 assertions and 50
   checks.
+- Both index pages now show the session cost under the stat strip (a `.cost`
+  panel: DSH (DeepSeek Harness), DeepSeek 1214 model, 18 hours, 26M / 3.5M /
+  1.35B tokens with 98.10% cache hit rate, ¥73.84).
 
 ## 2.114.0 — 2026-12-29
 
