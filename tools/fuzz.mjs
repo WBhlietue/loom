@@ -1,7 +1,7 @@
 // Loom fuzzer / property tester.
 //   node tools/fuzz.mjs [--iterations N] [--seed S] [--seeds N]
 //
-// Six independent passes:
+// Seven independent passes:
 //   1. random well-formed programs (statements + expressions) are executed;
 //   2. random token soup is fed to the compiler (parse-level robustness);
 //   3. random arithmetic expressions are compared against a JavaScript oracle;
@@ -9,7 +9,9 @@
 //      zip/sortBy/sum/len) are compared against a JavaScript oracle;
 //   5. random string pipelines (upper/lower/trim/reverse/repeat/pad/replace/
 //      slice/split-join) compared against a JavaScript oracle;
-//   6. random boolean/nullish/conditional expressions (`??`, `and`, `or`,
+//   6. random map builtin pipelines (keys/values/entries/has/del/merge/
+//      mapValues/mapKeys/fromEntries) compared against a JavaScript Map oracle;
+//   7. random boolean/nullish/conditional expressions (`??`, `and`, `or`,
 //      `?:`, comparisons) are compared against a JavaScript oracle. This one
 //      exercises the short-circuit code generation and the optimizer's jump
 //      target handling.
@@ -47,6 +49,7 @@ if (seedCount > 1) {
     arithmetic: { ok: 0, mismatch: 0, internal: 0 },
     collections: { ok: 0, mismatch: 0, internal: 0 },
     strings: { ok: 0, mismatch: 0, internal: 0 },
+    maps: { ok: 0, mismatch: 0, internal: 0 },
     logic: { ok: 0, mismatch: 0, internal: 0 },
     savedFailures: 0,
   };
@@ -71,24 +74,25 @@ if (seedCount > 1) {
     }
     let internal = 0;
     let mismatches = 0;
-    for (const key of ['programs', 'source', 'arithmetic', 'collections', 'strings', 'logic']) {
+    for (const key of ['programs', 'source', 'arithmetic', 'collections', 'strings', 'maps', 'logic']) {
       for (const field of Object.keys(totals[key])) totals[key][field] += report[key][field] || 0;
     }
     totals.savedFailures += report.savedFailures || 0;
     internal = report.programs.internal + report.source.internal +
-      report.arithmetic.internal + report.collections.internal + report.strings.internal + report.logic.internal;
-    mismatches = report.arithmetic.mismatch + report.collections.mismatch + report.strings.mismatch + report.logic.mismatch;
+      report.arithmetic.internal + report.collections.internal + report.strings.internal + report.maps.internal + report.logic.internal;
+    mismatches = report.arithmetic.mismatch + report.collections.mismatch + report.strings.mismatch + report.maps.mismatch + report.logic.mismatch;
     console.log(`seed ${seed}: ${report.programs.ok} programs ok, ${internal} internal, ${mismatches} mismatches`);
   }
   const internalTotal = totals.programs.internal + totals.source.internal +
-    totals.arithmetic.internal + totals.collections.internal + totals.strings.internal + totals.logic.internal;
-  const mismatchTotal = totals.arithmetic.mismatch + totals.collections.mismatch + totals.strings.mismatch + totals.logic.mismatch;
+    totals.arithmetic.internal + totals.collections.internal + totals.strings.internal + totals.maps.internal + totals.logic.internal;
+  const mismatchTotal = totals.arithmetic.mismatch + totals.collections.mismatch + totals.strings.mismatch + totals.maps.mismatch + totals.logic.mismatch;
   console.log(`\nFuzz campaign (seeds ${seedBase}..${seedBase + seedCount - 1}, ${iterations} iterations each)`);
   console.log(`  random programs : ok ${totals.programs.ok}, runtime errors ${totals.programs.runtime}, syntax errors ${totals.programs.syntax}, internal ${totals.programs.internal}`);
   console.log(`  source soup     : ok ${totals.source.ok}, syntax errors ${totals.source.syntax}, internal ${totals.source.internal}`);
   console.log(`  arithmetic      : ok ${totals.arithmetic.ok}, mismatches ${totals.arithmetic.mismatch}, internal ${totals.arithmetic.internal}`);
   console.log(`  collections     : ok ${totals.collections.ok}, mismatches ${totals.collections.mismatch}, internal ${totals.collections.internal}`);
   console.log(`  strings         : ok ${totals.strings.ok}, mismatches ${totals.strings.mismatch}, internal ${totals.strings.internal}`);
+  console.log(`  maps            : ok ${totals.maps.ok}, mismatches ${totals.maps.mismatch}, internal ${totals.maps.internal}`);
   console.log(`  logic           : ok ${totals.logic.ok}, mismatches ${totals.logic.mismatch}, internal ${totals.logic.internal}`);
   console.log(`  saved failures  : ${totals.savedFailures} (artifacts/fuzz-failures/)`);
   console.log(`  internal problems: ${internalTotal + mismatchTotal + totals.programs.syntax} in ${badSeeds} bad seed(s)`);
@@ -565,6 +569,7 @@ const stats = {
   arithmetic: { ok: 0, mismatch: 0, internal: 0 },
   collections: { ok: 0, mismatch: 0, internal: 0 },
   strings: { ok: 0, mismatch: 0, internal: 0 },
+  maps: { ok: 0, mismatch: 0, internal: 0 },
   logic: { ok: 0, mismatch: 0, internal: 0 },
   savedFailures: 0,
 };
@@ -736,6 +741,92 @@ for (let i = 0; i < stringIterations; i++) {
 }
 
 stats.savedFailures = failureCount;
+// Pass 7: map builtins (keys/values/entries/has/del/merge/mapValues/mapKeys/
+// fromEntries) compared against a JavaScript Map oracle.
+// Loom's show() for lists: [a, b] with strings quoted.
+function mapRepr(value) {
+  if (Array.isArray(value)) return `[${value.map(mapRepr).join(', ')}]`;
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'number') return formatNumber(value);
+  return String(value);
+}
+
+function genMapCase(r) {
+  const keys = ['a', 'b', 'c', 'd', 'e'];
+  const pairs = [];
+  const count = 1 + Math.floor(r() * 5);
+  for (let i = 0; i < count; i++) {
+    pairs.push([keys[Math.floor(r() * keys.length)], Math.floor(r() * 10)]);
+  }
+  const literal = '{' + pairs.map(([k, v]) => `${k}: ${v}`).join(', ') + '}';
+  const oracle = new Map(pairs);
+  const op = Math.floor(r() * 10);
+  if (op === 0) {
+    return { source: `let m = ${literal}; print(keys(m));`, expected: mapRepr([...oracle.keys()]) + '\n' };
+  }
+  if (op === 1) {
+    return { source: `let m = ${literal}; print(values(m));`, expected: mapRepr([...oracle.values()]) + '\n' };
+  }
+  if (op === 2) {
+    return { source: `let m = ${literal}; print(entries(m));`, expected: mapRepr([...oracle.entries()]) + '\n' };
+  }
+  if (op === 3) {
+    const probe = keys[Math.floor(r() * keys.length)];
+    return { source: `let m = ${literal}; print(has(m, ${JSON.stringify(probe)}));`, expected: `${oracle.has(probe)}` + '\n' };
+  }
+  if (op === 4) {
+    return { source: `let m = ${literal}; print(len(m));`, expected: `${oracle.size}` + '\n' };
+  }
+  if (op === 5) {
+    const victim = keys[Math.floor(r() * keys.length)];
+    oracle.delete(victim);
+    return {
+      source: `let m = ${literal}; del(m, ${JSON.stringify(victim)}); print(keys(m));`,
+      expected: mapRepr([...oracle.keys()]) + '\n',
+    };
+  }
+  if (op === 6) {
+    const merged = new Map(oracle);
+    merged.set('z', 99);
+    return {
+      source: `let m = ${literal}; print(keys(merge(m, {z: 99})));`,
+      expected: mapRepr([...merged.keys()]) + '\n',
+    };
+  }
+  if (op === 7) {
+    return {
+      source: `let m = ${literal}; print(values(mapValues(m, fn(v) { return v * 2; })));`,
+      expected: mapRepr([...oracle.values()].map((v) => v * 2)) + '\n',
+    };
+  }
+  if (op === 8) {
+    return {
+      source: `let m = ${literal}; print(keys(fromEntries(entries(m))));`,
+      expected: mapRepr([...oracle.keys()]) + '\n',
+    };
+  }
+  return {
+    source: `let m = ${literal}; print(values(mapKeys(m, fn(k) { return k + "!"; })));`,
+    expected: mapRepr([...oracle.values()]) + '\n',
+  };
+}
+
+const mapIterations = Math.max(200, Math.floor(iterations / 2));
+for (let i = 0; i < mapIterations; i++) {
+  const { source, expected } = genMapCase(r);
+  const result = runCapture(source);
+  if (result.error) {
+    stats.maps.internal++;
+    saveFailure('map-error', source, `${result.error.name}: ${result.error.message}`);
+  } else if (result.output !== expected) {
+    stats.maps.mismatch++;
+    saveFailure('map-mismatch', source, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(result.output)}`);
+  } else {
+    stats.maps.ok++;
+  }
+}
+
+stats.savedFailures = failureCount;
 const logicIterations = Math.max(200, Math.floor(iterations / 2));
 for (let i = 0; i < logicIterations; i++) {
   const node = genValue(r, 4);
@@ -764,6 +855,7 @@ console.log(`  source soup     : ok ${stats.source.ok}, syntax errors ${stats.so
 console.log(`  arithmetic      : ok ${stats.arithmetic.ok}, mismatches ${stats.arithmetic.mismatch}, internal ${stats.arithmetic.internal}`);
 console.log(`  collections     : ok ${stats.collections.ok}, mismatches ${stats.collections.mismatch}, internal ${stats.collections.internal}`);
 console.log(`  strings         : ok ${stats.strings.ok}, mismatches ${stats.strings.mismatch}, internal ${stats.strings.internal}`);
+console.log(`  maps            : ok ${stats.maps.ok}, mismatches ${stats.maps.mismatch}, internal ${stats.maps.internal}`);
 console.log(`  logic           : ok ${stats.logic.ok}, mismatches ${stats.logic.mismatch}, internal ${stats.logic.internal}`);
 console.log(`  saved failures  : ${stats.savedFailures} (artifacts/fuzz-failures/)`);
 console.log(`  wrote ${path.relative(root, reportFile)}`);

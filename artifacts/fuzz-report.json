@@ -27,6 +27,11 @@
     "mismatch": 0,
     "internal": 0
   },
+  "maps": {
+    "ok": 200,
+    "mismatch": 0,
+    "internal": 0
+  },
   "logic": {
     "ok": 200,
     "mismatch": 0,

@@ -273,7 +273,7 @@ class Chunk {
 - shebang：`lex()` 在规范化换行之后检查源码是否以 `#!` 开头，若是就把第一行替换成空行（保留换行符），这样所有行号与列位置都不变；只有第一行有这个特例，别处的 `#` 仍然报 `unexpected character '#'`。
 - `compileFile(source, options)`（`src/index.js`）：先 `parse(lex(source))` 一次，如果顶层有 `Export*` 语句就按模块编译（`compileModuleToChunk`），否则按脚本编译（`compileToChunk`）。`loom run` / `loom check` / `loom time` 用它，所以模块文件可以直接运行（导出被忽略）；`tests/examples.mjs` 也改用它，并补上了 `resolveModule`/`compileModule` 宿主回调，因此示例可以互相 `import`。
 - 错误信息的源码行：每个 `Chunk` 记录 `file`（`compileToChunk` 用 `basePath`，`compileModuleToChunk` 用 `basePath`/模块名），嵌套函数的 chunk 继承父编译器的 `file`；`captureTrace()` 把 `file` 一并放进帧里。CLI 的 `formatError(error, source, file)` 只在「最内层帧的 `file` 与当前源文件一致」时打印源码行与 `^` 列指示（语法错误总是打印），这样跨模块报错不会指错行。REPL 的 `basePath` 是 `<repl>`，`loom eval` 是 `<eval>`。
-- 模糊测试的多种子战役：`tools/fuzz.mjs --seeds N` 不复制六路逻辑，而是用 `spawnSync` 把自己按 `seedBase, seedBase+1, ...` 各跑一遍（每次读回 `artifacts/fuzz-report.json`），把六路的计数相加后打印汇总；有内部错误、不匹配或子进程失败时退出码为 1。CI 的 fuzz 步骤现在用 `--seeds 2 --iterations 300`，所以每次 CI 都会走到这条路径。
+- 模糊测试的多种子战役：`tools/fuzz.mjs --seeds N` 不复制七路逻辑，而是用 `spawnSync` 把自己按 `seedBase, seedBase+1, ...` 各跑一遍（每次读回 `artifacts/fuzz-report.json`），把七路的计数相加后打印汇总；有内部错误、不匹配或子进程失败时退出码为 1。CI 的 fuzz 步骤现在用 `--seeds 2 --iterations 300`，所以每次 CI 都会走到这条路径。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。

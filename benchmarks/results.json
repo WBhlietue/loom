@@ -2,84 +2,84 @@
   {
     "benchmark": "concat.loom",
     "compileMs": 3.2,
-    "runMs": 53.6,
+    "runMs": 55.4,
     "repeat": 1,
     "output": "400000"
   },
   {
     "benchmark": "fib.loom",
     "compileMs": 1,
-    "runMs": 286.7,
+    "runMs": 304.1,
     "repeat": 1,
     "output": "317811"
   },
   {
     "benchmark": "forin.loom",
-    "compileMs": 0.6,
-    "runMs": 258,
+    "compileMs": 0.5,
+    "runMs": 284.4,
     "repeat": 1,
     "output": "499999500000"
   },
   {
     "benchmark": "index.loom",
-    "compileMs": 0.5,
-    "runMs": 177.6,
+    "compileMs": 0.6,
+    "runMs": 176.7,
     "repeat": 1,
     "output": "5000000"
   },
   {
     "benchmark": "loop.loom",
-    "compileMs": 0.3,
-    "runMs": 377.3,
+    "compileMs": 0.4,
+    "runMs": 389.3,
     "repeat": 1,
     "output": "5999995"
   },
   {
     "benchmark": "mapiter.loom",
     "compileMs": 0.6,
-    "runMs": 51.9,
+    "runMs": 53.5,
     "repeat": 1,
     "output": "10000"
   },
   {
     "benchmark": "methods.loom",
-    "compileMs": 1,
-    "runMs": 347,
+    "compileMs": 1.5,
+    "runMs": 348.3,
     "repeat": 1,
     "output": "1499994"
   },
   {
     "benchmark": "native.loom",
     "compileMs": 0.2,
-    "runMs": 133.1,
+    "runMs": 135.2,
     "repeat": 1,
     "output": "2400000"
   },
   {
     "benchmark": "props.loom",
     "compileMs": 0.4,
-    "runMs": 210.6,
+    "runMs": 187.3,
     "repeat": 1,
     "output": "5000000"
   },
   {
     "benchmark": "setprop.loom",
-    "compileMs": 0.3,
-    "runMs": 102.5,
+    "compileMs": 0.4,
+    "runMs": 99.5,
     "repeat": 1,
     "output": "499999"
   },
   {
     "benchmark": "sort.loom",
     "compileMs": 0.3,
-    "runMs": 38.7,
+    "runMs": 29.3,
     "repeat": 1,
     "output": "20736 | 2147470080"
   },
   {
     "benchmark": "tailrec.loom",
-    "compileMs": 0.3,
-    "runMs": 324.9,
+    "compileMs": 0.4,
+    "runMs": 370.6,
     "repeat": 1,
     "output": "500000500000"
   }

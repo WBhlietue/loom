@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.81.0 — 2026-12-29
+
+### Added
+
+- **Seventh fuzz pass: map builtins against a JavaScript `Map` oracle.**
+  `tools/fuzz.mjs` builds random map literals and compares `keys`, `values`,
+  `entries`, `has`, `len`, `del`, `merge`, `mapValues`, `mapKeys` and
+  `fromEntries` results with a plain JS `Map`. Counters are reported as
+  `maps: ok …, mismatches …, internal …` and folded into `--seeds` campaigns.
+- Verification: `--iterations 4000 --seed 777` (2,000 map cases) and
+  `--iterations 300 --seeds 2` ran with 0 mismatches and 0 internal errors.
+- Docs: fuzz header comment, README/internals/REPORT descriptions.
+
 ## 2.80.0 — 2026-12-29
 
 ### Added
