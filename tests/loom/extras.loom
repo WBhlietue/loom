@@ -1,0 +1,78 @@
+// Loom self-tests: features added after the 2.0 baseline — parseInt, windows /
+// unzip, the newer format types, defer blocks, eval and lenient builtins.
+// Run by `node tests/loom.mjs`; any failed assertion fails the file.
+
+// parseInt
+assert(parseInt("ff", 16) == 255, "parseInt hex");
+assert(parseInt("1010", 2) == 10, "parseInt binary");
+assert(parseInt("-1f", 16) == -31, "parseInt negative");
+assert(parseInt(" z ", 36) == 35, "parseInt base 36 with spaces");
+assert(parseInt("42") == 42, "parseInt defaults to base 10");
+assert(parseInt("0x10", 16) == 16, "parseInt accepts the 0x prefix");
+
+// windows / unzip
+assert(windows([1, 2, 3, 4], 2) == [[1, 2], [2, 3], [3, 4]], "windows of size 2");
+assert(len(windows([1, 2, 3], 2)) == 2, "windows count");
+assert(windows([1, 2, 3], 5) == [], "windows longer than the list");
+assert(unzip([[1, "a"], [2, "b"]]) == [[1, 2], ["a", "b"]], "unzip");
+assert(unzip(zip([1, 2], [3, 4])) == [[1, 2], [3, 4]], "unzip(zip) round trip");
+assert(unzip([[1, 2], [3]]) == [[1, 3]], "unzip uses the shortest row");
+
+// format types, sign flag and zero padding
+assert(format("{:.2f}", 3.14159) == "3.14", "format precision");
+assert(format("{:e}", 12345.678) == "1.234568e+4", "format e");
+assert(format("{:.2e}", 12345.678) == "1.23e+4", "format e with precision");
+assert(format("{:g}", 12345.678) == "12345.7", "format g");
+assert(format("{:g}", 1.5) == "1.5", "format g trims zeros");
+assert(format("{:+d}", 5) == "+5", "format sign flag");
+assert(format("{: d}", 7) == " 7", "format space flag");
+assert(format("{:06}", -42) == "-00042", "zero padding goes after the sign");
+assert(format("{:08X}", 255) == "000000FF", "format hex with zero padding");
+assert(format("{:>6}|{:<6}|{:^6}", "a", "b", "c") == "     a|b     |  c   ", "format alignment");
+
+// unsigned shift
+assert((255 >>> 4) == 15, "unsigned shift");
+assert((-1 >>> 28) == 15, "unsigned shift of a negative");
+
+// defer blocks
+fn deferred() {
+  let log = [];
+  defer {
+    push(log, "a");
+    push(log, "b");
+  }
+  push(log, "body");
+  return log;
+}
+assert(deferred() == ["body", "a", "b"], "defer block runs after the body");
+
+fn deferredOnThrow() {
+  let log = [];
+  defer { push(log, "cleanup"); }
+  error("boom");
+}
+try {
+  deferredOnThrow();
+  assert(false, "deferOnThrow should have thrown");
+} catch (e) {
+  assert(str(e) == "boom", "defer runs while unwinding");
+}
+
+// eval
+assert(eval("1 + 2") == 3, "eval returns the last expression");
+let base = 40;
+assert(eval("base + 2") == 42, "eval sees globals");
+eval("let fromEval = 7;");
+assert(fromEval == 7, "eval defines globals");
+
+// lenient builtins as callbacks
+assert(map(["1", "2"], num) == [1, 2], "num as a callback");
+assert(map([1, 2, 3], str) == ["1", "2", "3"], "str as a callback");
+
+// list helpers
+let items = [1, 2, 3];
+assert(repeat(items, 2) == [1, 2, 3, 1, 2, 3], "repeat on a list");
+assert(indexOf(items, 2) == 1, "indexOf on a list");
+assert(lastIndexOf([1, 2, 1], 1) == 2, "lastIndexOf on a list");
+assert(unique([{ id: 1 }, { id: 2 }, { id: 1 }], fn(u) { return u.id; }) == [{ id: 1 }, { id: 2 }], "unique with a key function");
+assert(sortBy(["bb", "a", "ccc"], fn(s) { return len(s); }) == ["a", "bb", "ccc"], "sortBy by length");

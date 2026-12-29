@@ -173,7 +173,7 @@ function check(name, predicate, detail) {
 
 {
   const r = run(['test']);
-  const ok = r.status === 0 && r.stdout.includes('ok   tests/loom/basics.loom') && r.stdout.includes('5 passed, 0 failed');
+  const ok = r.status === 0 && r.stdout.includes('ok   tests/loom/basics.loom') && r.stdout.includes('ok   tests/loom/extras.loom') && r.stdout.includes('6 passed, 0 failed');
   check('test command runs tests/loom', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))} stderr=${JSON.stringify(r.stderr)}`);
 }
 

@@ -2132,12 +2132,17 @@ function installBuiltins(vm) {
     let text = value.trim().toLowerCase();
     if (text.startsWith('+')) text = text.slice(1);
     const negative = text.startsWith('-');
-    const body = negative ? text.slice(1) : text;
+    let body = negative ? text.slice(1) : text;
+    // An explicit base prefix must match the radix: 0x for 16, 0b for 2, 0o
+    // for 8 (base 10 stays strict, so "0x10" is not a decimal number).
+    const prefix = base === 16 ? '0x' : base === 2 ? '0b' : base === 8 ? '0o' : null;
+    if (prefix && body.startsWith(prefix)) body = body.slice(2);
     const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, base);
     if (body === '' || [...body].some((ch) => !digits.includes(ch))) {
       vm.fail(`cannot parse '${value}' as a base ${base} integer`);
     }
-    return Number.parseInt(text, base);
+    const magnitude = Number.parseInt(body, base);
+    return negative ? -magnitude : magnitude;
   });
 
   // `eval(source)`: compile and run a source string in the current VM. The

@@ -1832,6 +1832,10 @@ check('eval syntax errors are catchable', 'try { eval("1 +"); } catch (e) { prin
 check('eval nests', "print(eval(\"eval('2 + 2')\"));", '4\n');
 checkError('eval expects a string', 'eval(5);', 'eval expects a string');
 
+check('parseInt accepts a matching base prefix', 'print(parseInt("0x10", 16), parseInt("0b101", 2), parseInt("0o17", 8), parseInt("-0xff", 16));', '16 5 15 -255\n');
+checkError('parseInt rejects a prefix that does not match the radix', 'parseInt("0x10");', "cannot parse '0x10' as a base 10 integer");
+checkError('parseInt rejects a dangling prefix', 'parseInt("0x", 16);', "cannot parse '0x' as a base 16 integer");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -6,6 +6,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.107.0 — 2026-12-29
+
+### Added
+
+- `tests/loom/extras.loom`: a sixth Loom self-test file covering features added
+  after the 2.0 baseline — `parseInt`, `windows`/`unzip`, the newer `format`
+  types (precision, `e`, `g`, sign flag, zero padding after the sign,
+  alignment), unsigned shifts, `defer` blocks (normal return and unwinding),
+  `eval`, and lenient builtins as callbacks. Self-test assertions 211 → 247.
+- **`parseInt` accepts a base prefix that matches the radix**: `0x` for 16,
+  `0b` for 2, `0o` for 8 (`parseInt("0b101", 2)` → 5,
+  `parseInt("-0xff", 16)` → -255). Base 10 stays strict (`parseInt("0x10")`
+  errors) and a dangling prefix errors too.
+- 3 new core tests (now 1208); `parseInt` docs rows in both languages.
+- The CLI test that runs `loom test` now expects the sixth self-test file
+  (`6 passed, 0 failed`); CLI test count stays 73.
+
+### Fixed
+
+- The English REPORT still said "seven-path fuzzer" and "5 self-test files" in
+  its closing paragraph; both now match the current eight fuzz passes and six
+  self-test files.
 ## 2.106.0 — 2026-12-29
 
 ### Added
