@@ -20,6 +20,13 @@ version.
   ways), and the full `--repeat 5 --compare` run is dominated by machine drift
   (±5%), so the win is reported from the targeted A/B only.
 - Docs: internals note (both languages).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.102.0 (version strings, rebuilt
+  bundle); REPORT statistics refreshed (220 files / ~33,120 lines / 329
+  commits).
+
 ## 2.101.0 — 2026-12-29
 
 ### Added

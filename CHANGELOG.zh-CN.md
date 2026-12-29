@@ -11,6 +11,11 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
 - **实例属性读取在没有访问器时跳过访问器链遍历。** `LoomClass` 在构造时算出 `hasGetters` / `hasStaticGetters`（自身或父类链上有访问器才为真），因此这类类的 `getProp` 不再调用 `findGetter()`；读字段也从 `has()` + `get()` 合并成一次 `fields.get(name)`。
 - 用 best-of-9 的小基准测：`benchmarks/methods.loom` 331 ms → 305 ms（约 -8%）；`benchmarks/props.loom` 在噪声内不变（两次都约 157 ms）。完整 `--repeat 5 --compare` 那次受机器漂移影响（±5%），所以这个收益只按针对性 A/B 报告。
 - 文档：internals 说明（中英两份）。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.102.0（版本号，重建 bundle）；REPORT 统计刷新（220 个文件 / 约 33,120 行 / 329 次提交）。
+
 ## 2.101.0 — 2026-12-29
 
 ### 新增
