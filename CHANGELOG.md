@@ -14,6 +14,13 @@ version.
   `answer mail -> fix bug -> write docs -> deploy`. Example count is now 36;
   golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.57.0: `heap` added to the example
+  chips and manual table (36 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (181 files / ~22,930 lines / 243
+  commits).
+
 ## 2.56.0 — 2026-12-29
 
 ### Added
