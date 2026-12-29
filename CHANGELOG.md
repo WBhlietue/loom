@@ -16,6 +16,13 @@ version.
 - 7 new core tests (now 1125).
 - Docs: stdlib row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.59.0: stats (1125 tests), the manual
+  stdlib list shows `unique(list, keyFn?)`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (181 files / ~23,030 lines / 247
+  commits).
+
 ## 2.58.0 — 2026-12-29
 
 ### Added
