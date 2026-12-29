@@ -4,6 +4,15 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.62.0 — 2026-12-29
+
+### Added
+
+- `examples/matrix.loom`: matrices as lists of rows — `zeros`, `multiply`,
+  `transpose`, `identity`, `minor`, and a recursive cofactor `determinant`.
+  Output: `A * B = [[19, 22], [43, 50]]`, `A^T = [[1, 3], [2, 4]]`,
+  `det(A) = -2`, `det(3x3) = 3`. Example count is now 37; golden output added.
+
 ## 2.61.0 — 2026-12-29
 
 ### Added

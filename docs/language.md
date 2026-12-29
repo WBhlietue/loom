@@ -997,3 +997,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/perceptron.loom` | 感知机学习 AND：训练、权重打印与 4 个样本的分类结果 |
 | `examples/markov.loom` | 二元马尔可夫链：学习词转移并用 `seedRandom` 生成可复现的句子 |
 | `examples/heap.loom` | 二叉最小堆：push/pop、堆排序与优先队列任务调度 |
+| `examples/matrix.loom` | 矩阵运算：乘法、转置、单位阵、余子式与递归行列式 |

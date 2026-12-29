@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 15269,
-    "executed": 14216,
-    "percent": 93.10367411094374
+    "total": 15782,
+    "executed": 14711,
+    "percent": 93.21378785958687
   },
   "opcodes": {
     "total": 80,
@@ -1646,6 +1646,90 @@
         "ADD_LOCAL_IMM",
         "ITER_PREP",
         "ITER_KEYS"
+      ]
+    },
+    {
+      "file": "examples\\matrix.loom",
+      "total": 513,
+      "executed": 495,
+      "percent": 96.49122807017544,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 91,
+          "covered": 91
+        },
+        {
+          "name": "zeros",
+          "total": 46,
+          "covered": 44
+        },
+        {
+          "name": "multiply",
+          "total": 94,
+          "covered": 92
+        },
+        {
+          "name": "transpose",
+          "total": 56,
+          "covered": 54
+        },
+        {
+          "name": "identity",
+          "total": 30,
+          "covered": 28
+        },
+        {
+          "name": "minor",
+          "total": 66,
+          "covered": 64
+        },
+        {
+          "name": "determinant",
+          "total": 86,
+          "covered": 80
+        },
+        {
+          "name": "show",
+          "total": 39,
+          "covered": 39
+        },
+        {
+          "name": "<anonymous>",
+          "total": 5,
+          "covered": 3
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "INDEX_SET",
+        "ADD",
+        "SUB",
+        "MUL",
+        "MOD",
+        "EQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
+        "INDEX_CONST"
       ]
     },
     {
