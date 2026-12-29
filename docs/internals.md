@@ -226,7 +226,7 @@ class Chunk {
 - 短路赋值：`compileAssignIf(c, node, mode)` 统一处理 `??=`/`||=`/`&&=`：读目标一次后 `DUP`，按模式生成“是否赋值”的测试（`??=`：`CONST nil; EQ`；`||=`：`NOT`；`&&=`：不生成，直接用值本身），`JUMP_IF_FALSE` 跳过赋值并保留原值，否则弹出原值、求值右侧并写回。索引/属性目标先把对象（与下标）存进隐藏局部，只求值一次。
 - 多个声明符：`parseLet` 把 `let a = 1, b = 2;` 解析成 `DeclList`（每个元素是一个 `Let` 节点），`compileStmt` 在当前作用域里依次 `compileLet`，因此顶层的仍然是全局、`for` 初始化里的仍落在循环作用域；`compileExport` 对 `DeclList` 逐个导出名字。没有 `=` 的声明符得到一个 `NilLit` 初值（`const` 与解构模式会被 `parseLet` 拒绝）。
 - 多值 case 标签：`parseSwitch` 把一个 `case` 后的逗号列表都推进同一个 case 的 `tests` 数组（与 `case 1: case 2:` 等价），`compileSwitch` 本来就按 `tests` 依次生成“判别式 == 标签”的比较与 `JUMP_IF_TRUE`，所以不需要新的编译或运行时支持；匹配成功后仍走原有的贯穿逻辑。
-- 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。
+- 基准运行器：`benchmarks/run.mjs` 支持 `--repeat N`：每个基准在全新的 VM 里执行 N 次，记录最小（最好）运行时间与对应的输出，`results.json` 里写入 `repeat`；默认 N=1 保持原有行为。`--compare FILE` 先读入旧的 `results.json`，再给每行追加 `±N% vs baseline (X ms)`；读不到基线时报错并继续跑（退出码 1）。
 - 带声明的 for-in：`parseFor` 用 `isDeclaredForIn()` 往前扫描（跳过 `[...]`/`{...}`/`(...)` 里的 token，遇到顶层的 `=` 或 `;` 就判定为 C 风格）来区分 `for (let x in ...)` 与 `for (let x = 0; ...)`；前者生成带 `isConst` 的 `ForIn` 节点，`compileForIn` 用 `declareLocal(..., isConst)` 与 `emitPatternChildren(..., isConst)` 声明循环变量，其余流程不变。
 - 自定义可迭代对象：`compileForIn` 在求值完被迭代表达式后、存入隐藏的 `$iter` 单元前发一条 `ITER_PREP`。`ITER_PREP` 检查值是否为实例且其类（沿继承链）有 `iter` 方法，有就调用一次并压入返回值；之后的 `LEN`/`ITER_GET`/`ITER_PAIR` 完全不变，所以列表、字符串、映射、实例（字段）与自定义 `iter()` 共用同一套循环代码。
 - 映射/实例迭代快照：`compileForIn` 在 `ITER_PREP` 之后按循环形式发 `ITER_KEYS`（单变量/模式）或 `ITER_ENTRIES`（双变量）。前者把 Map/实例换成键数组，后者换成 `IterPairs`（`entries` 是 `[键, 值]` 数组，`LEN` 与 `ITER_PAIR` 认识它）。原来每一步都要 `iterGet()` 从头数键（O(n²)），现在循环开始时只取一次快照（O(n)）；顺带的语义是：循环体内增删映射的键不会影响本轮迭代。

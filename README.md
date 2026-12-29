@@ -221,7 +221,7 @@ Loom playground: 11/11 embedded examples ran successfully
 | `benchmarks/index.loom` | 50 万次列表常量下标读取 | ~0.135 s |
 | `benchmarks/setprop.loom` | 50 万次实例字段写入 | ~0.060 s |
 
-`node benchmarks/run.mjs --repeat N` 会让每个基准在全新的 VM 里跑 N 次并记录最好成绩（`results.json` 里带 `repeat` 字段），适合做优化前后的 A/B 对比；默认仍只跑一次。
+`node benchmarks/run.mjs --repeat N` 会让每个基准在全新的 VM 里跑 N 次并记录最好成绩（`results.json` 里带 `repeat` 字段），适合做优化前后的 A/B 对比；默认仍只跑一次。`--compare FILE` 会在每个基准后面打印相对该文件（通常是上一次的 `results.json`）的运行时间变化百分比，例如 `node benchmarks/run.mjs --repeat 5 --compare benchmarks/results.json`。
 
 光线追踪：440×330、4 个球体 + 棋盘地面、阴影与一次反射，约 3 秒。
 

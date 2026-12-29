@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.59.0** ｜ 1125 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 36 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.60.0** ｜ 1125 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 36 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -188,6 +188,7 @@
 | 2.57.0 | 示例 `heap.loom`：二叉最小堆（push/pop/堆排序 + 优先队列任务调度） | 示例 35 → 36 |
 | 2.58.0 | 新增内置 `takeWhile(x, fn)` / `dropWhile(x, fn)`（列表或字符串，按谓词切分前缀）；内置 114 → 116 | +9 → 1118 |
 | 2.59.0 | `unique(list, keyFn?)`：按键去重、保留每组第一个元素（键同样支持深相等） | +7 → 1125 |
+| 2.60.0 | 基准运行器新增 `--compare FILE`：每行打印相对旧 `results.json` 的耗时变化百分比 | 工具增强 |
 
 ---
 
@@ -228,7 +229,7 @@
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、211 个 `assert(...)`（VM 计数的实际执行数），覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
 | `tests/playground.mjs` | 用 `node:vm` + 假 DOM 加载 bundle 与页面脚本，执行 11 个内嵌示例 |
-| `benchmarks/run.mjs` | 12 个基准并写 `benchmarks/results.json`；`--repeat N` 取 N 次最好成绩（`results.json` 记录 `repeat`） |
+| `benchmarks/run.mjs` | 12 个基准并写 `benchmarks/results.json`；`--repeat N` 取 N 次最好成绩（`results.json` 记录 `repeat`）；`--compare FILE` 打印相对旧结果的百分比变化 |
 
 ---
 

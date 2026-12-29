@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.60.0 — 2026-12-29
+
+### Added
+
+- **`benchmarks/run.mjs --compare FILE`**: prints the percentage change of
+  every benchmark against an earlier `results.json` (read before the new
+  results are written), e.g.
+  `concat.loom compile 3.2 ms run 43.3 ms (best of 2) 400000 -19.2% vs baseline (53.6 ms)`.
+  A missing/unreadable baseline reports `cannot read baseline '...'` and sets
+  exit code 1.
+- Docs: README benchmark section, internals note.
+
 ## 2.59.0 — 2026-12-29
 
 ### Added
