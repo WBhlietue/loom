@@ -32,7 +32,7 @@ export function compileFile(source, options = {}) {
 // Runs a whole program. Pass options.vm to reuse globals (REPL style).
 export function run(source, options = {}) {
   const chunk = compileSource(source, options);
-  const vm = options.vm || new VM(options);
+  const vm = options.vm || new VM({ compileSource, ...options });
   const value = vm.interpret(chunk);
   return { value, vm };
 }
@@ -52,6 +52,7 @@ export function runCapture(source, options = {}) {
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,
+    compileSource: options.compileSource || compileSource,
   });
   try {
     const value = vm.interpret(compileSource(source));

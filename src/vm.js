@@ -54,6 +54,7 @@ export class VM {
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;
     this.compileModule = options.compileModule || null;
+    this.compileSource = options.compileSource || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
     this.assertCount = 0;
@@ -209,6 +210,20 @@ export class VM {
       this.moduleCache.delete(resolved.id);
       throw error;
     }
+  }
+
+  // Compiles and runs a source string in this VM (the val builtin). The host
+  // supplies compileSource(source, options) -> Chunk; globals are shared with
+  // the caller because the chunk runs in the same VM.
+  evaluate(source) {
+    if (!this.compileSource) this.fail('eval is not available in this host');
+    let chunk;
+    try {
+      chunk = this.compileSource(source, { repl: true });
+    } catch (error) {
+      this.fail(`eval: ${error.message}`);
+    }
+    return this.callValue(new Closure(chunk, []), []);
   }
 
   // ---------------------------------------------------------- main loop

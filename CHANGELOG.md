@@ -6,6 +6,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.105.0 — 2026-12-29
+
+### Added
+
+- **New builtin `eval(source)`** (builtins 119 → 120): compiles and runs a
+  source string in the current VM, sharing its globals, and returns the value
+  of the last expression: `eval("1 + 2")` → `3`,
+  `let x = 10; eval("x * 2")` → `20`, `eval("let y = 5;"); y` → `5`,
+  `eval("")` → `nil`. Syntax errors are catchable and start with `eval: `
+  (`eval("1 +")` → `eval: unexpected end of input`), thrown values reach the
+  caller's `try/catch`, and `eval` can nest.
+- Implementation: the VM gained an `options.compileSource` host hook and
+  `vm.evaluate(source)` (compiles with `{ repl: true }`, then runs the chunk
+  through `callValue` like `loadModule` does for modules); the CLI, `run()`,
+  `runCapture()` and the playground bundle pass the hook, so `eval` works
+  everywhere except a bare `new VM()`.
+- 9 new core tests (now 1205); docs rows and internals note in both languages.
 ## 2.104.0 — 2026-12-29
 
 ### Added

@@ -229,6 +229,15 @@ export function installBuiltins(vm) {
     return Number.parseInt(text, base);
   });
 
+  // `eval(source)`: compile and run a source string in the current VM. The
+  // chunk shares this VM's globals, so `eval("let x = 1")` defines `x` for the
+  // caller. The host must provide `compileSource`; the playground does not.
+  def('eval', 1, (vm, [source]) => {
+    if (typeof source !== 'string') vm.fail('eval expects a string');
+    return vm.evaluate(source);
+  });
+
+  // `type` reports the name of a value's type.
   def('type', 1, (vm, [value]) => typeName(value));
 
   def('instanceOf', 2, (vm, [value, cls]) => {

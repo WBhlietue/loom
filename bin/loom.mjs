@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.104.0';
+const VERSION = '2.105.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -196,6 +196,7 @@ function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
     argv,
     resolveModule,
     compileModule,
+    compileSource,
   });
 
   try {
@@ -248,6 +249,7 @@ function runTestFile(full) {
     argv: [],
     resolveModule,
     compileModule,
+    compileSource,
   });
   const chunk = compileSource(source, { basePath: full });
   vm.interpret(chunk);
@@ -311,6 +313,7 @@ function makeReplVm() {
     makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     resolveModule,
     compileModule,
+    compileSource,
   });
 }
 

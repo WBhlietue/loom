@@ -1821,6 +1821,17 @@ checkError('format d type rejects fractions', 'format("{:d}", 1.5);', "format: t
 checkError('format sign flag needs a number', 'format("{:+6}", "x");', 'format: sign flag requires a number');
 checkError('format rejects a lone sign spec', 'format("{:+}", 1);', "format: bad format spec '+'");
 
+// ------------------------------------------- eval (2.105)
+check('eval evaluates an expression', 'print(eval("1 + 2"));', '3\n');
+check('eval sees globals', 'let x = 10; print(eval("x * 2"));', '20\n');
+check('eval can define globals', 'eval("let y = 5;"); print(y);', '5\n');
+check('eval returns the last expression value', 'print(eval("fn f(a) { return a + 1; } f(41)"));', '42\n');
+check('eval of an empty string is nil', 'print(eval(""));', 'nil\n');
+check('eval errors are catchable', "try { eval(\"fn g() { error('boom'); } g()\"); } catch (e) { print(\"caught: \" + str(e)); }", 'caught: boom\n');
+check('eval syntax errors are catchable', 'try { eval("1 +"); } catch (e) { print(starts(str(e), "eval: ")); }', 'true\n');
+check('eval nests', "print(eval(\"eval('2 + 2')\"));", '4\n');
+checkError('eval expects a string', 'eval(5);', 'eval expects a string');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

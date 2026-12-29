@@ -2140,6 +2140,15 @@ function installBuiltins(vm) {
     return Number.parseInt(text, base);
   });
 
+  // `eval(source)`: compile and run a source string in the current VM. The
+  // chunk shares this VM's globals, so `eval("let x = 1")` defines `x` for the
+  // caller. The host must provide `compileSource`; the playground does not.
+  def('eval', 1, (vm, [source]) => {
+    if (typeof source !== 'string') vm.fail('eval expects a string');
+    return vm.evaluate(source);
+  });
+
+  // `type` reports the name of a value's type.
   def('type', 1, (vm, [value]) => typeName(value));
 
   def('instanceOf', 2, (vm, [value, cls]) => {
@@ -5731,6 +5740,7 @@ class VM {
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;
     this.compileModule = options.compileModule || null;
+    this.compileSource = options.compileSource || null;
     this.moduleCache = new Map();
     this.coverage = options.coverage ? new Map() : null;
     this.assertCount = 0;
@@ -5886,6 +5896,20 @@ class VM {
       this.moduleCache.delete(resolved.id);
       throw error;
     }
+  }
+
+  // Compiles and runs a source string in this VM (the val builtin). The host
+  // supplies compileSource(source, options) -> Chunk; globals are shared with
+  // the caller because the chunk runs in the same VM.
+  evaluate(source) {
+    if (!this.compileSource) this.fail('eval is not available in this host');
+    let chunk;
+    try {
+      chunk = this.compileSource(source, { repl: true });
+    } catch (error) {
+      this.fail(`eval: ${error.message}`);
+    }
+    return this.callValue(new Closure(chunk, []), []);
   }
 
   // ---------------------------------------------------------- main loop
@@ -7204,7 +7228,7 @@ function compileFile(source, options = {}) {
 // Runs a whole program. Pass options.vm to reuse globals (REPL style).
 function run(source, options = {}) {
   const chunk = compileSource(source, options);
-  const vm = options.vm || new VM(options);
+  const vm = options.vm || new VM({ compileSource, ...options });
   const value = vm.interpret(chunk);
   return { value, vm };
 }
@@ -7224,6 +7248,7 @@ function runCapture(source, options = {}) {
     maxFrames: options.maxFrames,
     resolveModule: options.resolveModule,
     compileModule: options.compileModule,
+    compileSource: options.compileSource || compileSource,
   });
   try {
     const value = vm.interpret(compileSource(source));

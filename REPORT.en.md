@@ -4,7 +4,7 @@
 
 > Working directory: `D:\Desktop\dunno`
 > Project: **Loom** — a programming language implemented from scratch (lexer → parser → bytecode compiler → peephole optimizer → stack-based virtual machine → standard library → CLI/REPL → browser playground)
-> Current version: **2.104.0** ｜ 1196 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
+> Current version: **2.105.0** ｜ 1205 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
 >
 > Online site (GitHub Pages, `pages` branch): https://wbhlietue.github.io/loom/ ｜ [Getting-started manual](https://wbhlietue.github.io/loom/manual.html) ｜ [Playground](https://wbhlietue.github.io/loom/playground.html)
 
@@ -14,7 +14,7 @@
 
 You gave me an empty folder and said "do whatever you want, use up the tokens". I first built a complete programming language from scratch (Loom), then entered a loop of iteration: bitwise operations → ternary expressions → compound assignment → VM optimization → finally → do-while/switch → string interpolation → classes → modules → coverage/fuzzing → more works written in Loom → inheritance → peephole optimizer → standard library expansion → two-variable for-in → playground expansion → destructuring/parameter patterns/tail calls/static methods/re-exports → optimizer fusion and numeric fast paths → `??`/`?.`/`in`/optional catch → self-tests written in Loom and five-way fuzzing. Each round came with tests, documentation, CHANGELOG, and a git commit, and kept the full test suite passing.
 
-Final quantitative scale: **220 project files, about 33,250 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **119 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
+Final quantitative scale: **220 project files, about 33,330 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **120 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
 
 ---
 
@@ -235,6 +235,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | 2.102.0 | Property-read fast path: classes without accessors skip the `findGetter()` chain walk, field reads use a single `fields.get`; `methods.loom` best-of-9 about -8% | performance |
 | 2.103.0 | Property-write fast path: classes without accessors skip `findAccessors()`, empty method caches skip `delete`; `setprop.loom` best-of-9 about -5% | performance |
 | 2.104.0 | Cookbook adds 2 recipes (windows/unzip, parseInt/format), 22 recipes / 20 runnable blocks | docs +2 recipes |
+| 2.105.0 | New builtin `eval(source)` (compiles and runs in the current VM, shared globals, returns the last expression); VM gains the `options.compileSource` hook and `vm.evaluate()`; builtins 119 → 120 | core tests 1196 → 1205 |
 
 ---
 
@@ -249,7 +250,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 - **Classes**: `init` constructor, methods, `this` (capturable in closures), single inheritance, `extends`, `super(...)`, `super.method(...)`, static methods (separate method table, lookup along the inheritance chain), fields shadow methods, instance bound-method cache, instances support `len/keys/values/has/del/subscript/for..in`.
 - **Modules**: `import "path" as name;`, `import { a, b } from "path"`, `export let/const/fn/class`, `export { a, b }`, re-exports `export { a } from` and `export * from`, module-local scope, cached by path and executed once, circular-import detection, relative paths, `.loom` extension optional.
 - **Strings**: single-quoted plain strings, double-quoted templates `${expr}` (arbitrary expressions, nested templates, multi-line, `\$` escape), 7 escapes.
-- **Standard library** (119 built-in functions): core (including `assert`/`error`, `parseJson`/`toJson`), collections and higher-order functions (`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`), strings (`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd`, etc.), math (`toFixed/clamp/trunc/sign/...`), host I/O.
+- **Standard library** (120 built-in functions): core (including `assert`/`error`, `parseJson`/`toJson`), collections and higher-order functions (`map/filter/reduce/find/findIndex/any/all/sort/sortBy/groupBy/chunk/zip/take/drop/unique/merge/range/slice/flatten/sum/entries/fromEntries`), strings (`replace/indexOf/lastIndexOf/starts/ends/contains/trim/trimStart/trimEnd/padStart/padEnd`, etc.), math (`toFixed/clamp/trunc/sign/...`), host I/O.
 - **Error reporting**: `Syntax error at line N: ...`, `Runtime error: ...` followed by `at <fn> (line N)` call stack.
 - **Single-line/multi-line REPL**: `repl` mode compiles the last expression into a return value, auto-continues unclosed constructs, globals persist across statements.
 - **Optimization**: constant folding (does not fold expressions that would throw, and does not cross jump targets), `CONST;POP` removal, jump chaining, removal of unconditional jumps to the next instruction, increment/decrement assignment fusion (`ADD/SUB_LOCAL_IMM`/`ADD/SUB_GLOBAL_IMM`); all jump targets (including `TRY` catch targets) are remapped after code shortening.
@@ -269,7 +270,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | `tools/fuzz.mjs` | eight paths (sixth: string-pipeline differential; seventh: map built-in differential; eighth: string-search differential): random program execution (including destructuring and rest/defaults, labeled loops, `??=`, default and rest parameters, spread calls and literal spread, computed keys, class expressions and accessors/fields/static fields, `defer`, named function expressions, JSON builtins), random token soup fed to the compiler, random arithmetic expressions, random collection builtin pipelines, random boolean/nil/conditional expressions (the last three compared against JS reference implementations); failures saved to `artifacts/fuzz-failures/`, statistics written to `artifacts/fuzz-report.json`; `--seeds N` runs each seed and summarizes (CI uses `--seeds 2`) |
 | `tools/stats.mjs` | project statistics: files and lines by directory, reads instruction/built-in-function/example counts, git commit count; writes `artifacts/stats.json` and prints a table |
 | `tools/audit.mjs` | documentation/code consistency audit (42 checks): instruction numbering is contiguous, builtins/instructions appear in the docs, README/REPORT counts match the repository, versions agree across package/bin/CHANGELOG/REPORT, every CHANGELOG version has a REPORT table row, every example has golden output and is in the README example table, every built-in function is used in tests/examples/tools, every `loom` code block in `docs/cookbook.md` compiles and runs; wired into CI step 11 |
-| `tests/run.mjs` | 1196 core tests (language features, errors, stack traces, REPL compilation, optimizer, standard library) |
+| `tests/run.mjs` | 1205 core tests (language features, errors, stack traces, REPL compilation, optimizer, standard library) |
 | `tests/examples.mjs` | 51 example programs compared byte for byte with `tests/expected/*.out`; `--update` regenerates |
 | `tests/modules.mjs` | 46 module tests (caching, isolation, circular imports, missing modules, exported closures, runtime errors, multiple-declarator exports, side-effect imports) |
 | `tests/loom.mjs` + `tests/loom/*.loom` | self-tests written in Loom itself: 6 files, 211 `assert(...)` (actual execution count tracked by the VM), covering language features, collections, exceptions, classes and modules; also verifies that a failing assertion really throws |
@@ -282,7 +283,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 ## 5. Verification results (final round)
 
 ```
-Loom test suite: 1196 passed, 0 failed
+Loom test suite: 1205 passed, 0 failed
 Loom modules:   46 passed, 0 failed
 Loom CLI:       73 passed, 0 failed
 Loom examples:  51 passed, 0 failed
@@ -359,7 +360,7 @@ Interactive: double-click to open `playground.html` (13 examples to switch betwe
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 1196 passed, 0 failed
+node tests/run.mjs          # 1205 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 51 passed, 0 failed
 node tests/loom.mjs         # 5 files passed, 0 failed (Loom self-tests)
@@ -386,17 +387,17 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | Item | Value |
 | --- | --- |
-| Core implementation `src/` | 11 files, about 7,298 lines |
-| Tests `tests/` | 116 files, about 4,734 lines (including expected outputs, fixtures, and Loom self-tests) |
+| Core implementation `src/` | 11 files, about 7,323 lines |
+| Tests `tests/` | 116 files, about 4,745 lines (including expected outputs, fixtures, and Loom self-tests) |
 | Examples `examples/` | 53 files, about 4,022 lines |
 | Tools `tools/` | 9 files, about 1,956 lines |
-| Docs `docs/` | 6 files, about 3,685 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
-| CLI `bin/` | 1 file, about 534 lines |
+| Docs `docs/` | 6 files, about 3,689 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
+| CLI `bin/` | 1 file, about 537 lines |
 | Benchmarks `benchmarks/` | 13 files, about 208 lines |
-| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 33,250 lines |
-| bytecode instructions / builtins / `.loom` files | 81 / 119 / 122 |
+| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 33,330 lines |
+| bytecode instructions / builtins / `.loom` files | 81 / 120 / 122 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 333 (v1.0.0 → v2.104.0) |
+| git commits | 335 (v1.0.0 → v2.105.0) |
 
 ---
 
@@ -413,5 +414,5 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. Closing
 
-Starting from an empty folder, there is now a small language that can write a raytracer, a JSON parser, a Markdown renderer, Lisp/Brainfuck interpreters, a regex engine, a mini virtual machine, an N-body simulator, and N-queens/Dijkstra solvers; it has 1196 core tests, 46 module tests, 51 golden examples, 13 playground examples, 5 self-test files written in Loom itself, a seven-path fuzzer, a coverage tool, a peephole optimizer, and a CHANGELOG that has never been out of date. Everything can be reproduced in `D:\Desktop\dunno` with the commands above — that is how this round "spent the budget": not turning tokens into noise, but into code that can stay, be verified, and keep growing.
+Starting from an empty folder, there is now a small language that can write a raytracer, a JSON parser, a Markdown renderer, Lisp/Brainfuck interpreters, a regex engine, a mini virtual machine, an N-body simulator, and N-queens/Dijkstra solvers; it has 1205 core tests, 46 module tests, 51 golden examples, 13 playground examples, 5 self-test files written in Loom itself, a seven-path fuzzer, a coverage tool, a peephole optimizer, and a CHANGELOG that has never been out of date. Everything can be reproduced in `D:\Desktop\dunno` with the commands above — that is how this round "spent the budget": not turning tokens into noise, but into code that can stay, be verified, and keep growing.
 

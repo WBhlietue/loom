@@ -754,6 +754,7 @@ All builtins are global variables. Unless stated otherwise, a wrong argument typ
 | `num(x)` | numbers are returned as-is; booleans convert to 0/1; strings are parsed with JS number syntax, and failure raises an error |
 | `parseInt(text, radix = 10)` | parses an integer strictly in the given radix (2..36): leading and trailing whitespace and a `+`/`-` sign are allowed, and a character outside the radix or an empty string raises an error; `parseInt("ff", 16)` → 255 |
 | `type(x)` | the type name as a string |
+| `eval(source)` | compiles and runs a source string in the **current VM** (sharing its globals) and returns the value of the last expression; `eval("let y = 5;")` defines `y` for the caller. Syntax and runtime errors are catchable with `try/catch` (syntax errors start with `eval: `); the host must provide a compiler (the CLI, `run()` and the playground do, a bare `new VM()` does not) |
 | `instanceOf(value, Class)` | whether the value is an instance of that class (or a subclass), searched along the inheritance chain; an error if the second argument is not a class |
 | `assert(cond, msg?)` | returns `nil` when the condition is truthy, otherwise raises an error |
 | `error(msg)` | throws a runtime error |

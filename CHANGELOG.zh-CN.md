@@ -4,6 +4,13 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.105.0 — 2026-12-29
+
+### 新增
+
+- **新内置 `eval(source)`**（内置 119 → 120）：在当前 VM 里编译并运行一段源码，共享全局变量，返回最后一个表达式的值：`eval("1 + 2")` → `3`、`let x = 10; eval("x * 2")` → `20`、`eval("let y = 5;"); y` → `5`、`eval("")` → `nil`。语法错误可捕获且以 `eval: ` 开头（`eval("1 +")` → `eval: unexpected end of input`）；抛出的值会传给调用者的 `try/catch`；`eval` 可以嵌套。
+- 实现：VM 增加宿主钩子 `options.compileSource` 与 `vm.evaluate(source)`（用 `{ repl: true }` 编译，再像 `loadModule` 跑模块那样用 `callValue` 执行 chunk）；命令行、`run()`、`runCapture()` 与演练场的 bundle 都传这个钩子，所以除裸 `new VM()` 外 `eval` 处处可用。
+- 9 条新核心测试（现 1205 条）；中英两份文档行与 internals 说明。
 ## 2.104.0 — 2026-12-29
 
 ### 新增
