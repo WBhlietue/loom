@@ -19,6 +19,14 @@ version.
   12345` ran 2,000 + 200 string cases with 0 mismatches and 0 internal errors.
 - Docs: fuzz header comment, README/internals/REPORT descriptions.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.76.0: the manual's fuzz bullet and the
+  index feature list now say six passes (string pipelines included), and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (195 files / ~24,300 lines / 280
+  commits).
+
 ## 2.75.0 — 2026-12-29
 
 ### Added
