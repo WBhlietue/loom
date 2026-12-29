@@ -15,6 +15,11 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
   - `git clone --depth 1` 到临时目录后跑 `node tools/ci.mjs`：11/11 步；
   - `node tools/audit.mjs`：50 项检查通过。
 - 中英两份 REPORT 的第 5 节在快照旁边列出了这几项额外运行。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.114.0（版本号，重建 bundle）；REPORT 统计刷新（226 个文件 / 约 34,060 行 / 353 次提交）。
+
 ## 2.113.0 — 2026-12-29
 
 ### 修复

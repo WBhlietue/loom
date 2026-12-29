@@ -26,6 +26,13 @@ version.
   - `node tools/audit.mjs`: 50 checks passed.
 - REPORT section 5 lists these extra runs next to the snapshot in both
   languages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.114.0 (version strings, rebuilt
+  bundle); REPORT statistics refreshed (226 files / ~34,060 lines / 353
+  commits).
+
 ## 2.113.0 — 2026-12-29
 
 ### Fixed
