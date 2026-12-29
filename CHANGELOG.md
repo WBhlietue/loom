@@ -17,6 +17,14 @@ version.
 - 8 new core tests (now 1133).
 - Docs: stdlib rows, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.63.0: stats (1133 tests), the manual
+  mentions `repeat` for lists and `indexOf`/`lastIndexOf` deep lookups, and
+  the playground bundle rebuilt.
+- REPORT project statistics refreshed (183 files / ~23,300 lines / 255
+  commits).
+
 ## 2.62.0 — 2026-12-29
 
 ### Added
