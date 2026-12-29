@@ -6,6 +6,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.99.0 — 2026-12-29
+
+### Added
+
+- **Two new builtins** (117 → 119):
+  - `windows(list, n)` — consecutive n-element sublists (sliding windows):
+    `windows([1, 2, 3, 4], 2)` → `[[1, 2], [2, 3], [3, 4]]`; a window longer than
+    the list yields `[]`, and `n` must be a positive integer.
+  - `unzip(rows)` — transposes a list of lists; the shortest row decides the
+    column count (like `zip`), so `unzip(zip(a, b))` gives `[a, b]`.
+- 8 new core tests (now 1187); docs rows in both languages.
 ## 2.98.0 — 2026-12-29
 
 ### Added

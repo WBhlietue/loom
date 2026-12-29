@@ -1800,6 +1800,16 @@ checkError('parseInt radix must be 2..36', 'parseInt("10", 1);', 'parseInt radix
 checkError('parseInt rejects an empty string', 'parseInt("", 2);', "cannot parse '' as a base 2 integer");
 check('map(xs, num) still works', 'print(map(["1", "2", "3"], num));', '[1, 2, 3]\n');
 
+// ------------------------------------------- windows / unzip (2.99)
+check('windows yields consecutive sublists', 'print(windows([1, 2, 3, 4], 2));', '[[1, 2], [2, 3], [3, 4]]\n');
+check('windows of size 1 and of size larger than the list', 'print(windows([1, 2, 3], 1), windows([1, 2, 3], 5), windows([], 2));', '[[1], [2], [3]] [] []\n');
+checkError('windows needs a positive window size', 'windows([1, 2], 0);', 'windows expects a positive integer window size');
+checkError('windows needs a list', 'windows("abc", 2);', 'windows expects a list');
+check('unzip transposes rows', 'print(unzip([[1, "a"], [2, "b"]]));', '[[1, 2], ["a", "b"]]\n');
+check('unzip of zip round-trips', 'let a = [1, 2, 3]; let b = ["x", "y", "z"]; print(unzip(zip(a, b)) == [a, b]);', 'true\n');
+check('unzip uses the shortest row', 'print(unzip([[1, 2], [3]]), unzip([]));', '[[1, 3]] []\n');
+checkError('unzip needs a list of lists', 'unzip([1, 2]);', 'unzip expects a list');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

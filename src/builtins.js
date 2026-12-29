@@ -719,6 +719,33 @@ export function installBuiltins(vm) {
     return out;
   });
 
+  // `windows(list, n)`: consecutive n-element sublists. A window longer than
+  // the list yields no windows (the result is empty).
+  def('windows', 2, (vm, [value, rawCount]) => {
+    const list = toList(vm, value, 'windows');
+    if (typeof rawCount !== 'number' || !Number.isInteger(rawCount) || rawCount <= 0) {
+      vm.fail('windows expects a positive integer window size');
+    }
+    const out = [];
+    for (let i = 0; i + rawCount <= list.length; i++) out.push(list.slice(i, i + rawCount));
+    return out;
+  });
+
+  // `unzip(rows)`: transpose a list of lists; like `zip`, the shortest row
+  // decides the number of columns.
+  def('unzip', 1, (vm, [value]) => {
+    const rows = toList(vm, value, 'unzip');
+    if (rows.length === 0) return [];
+    let columns = Infinity;
+    for (const row of rows) {
+      const list = toList(vm, row, 'unzip');
+      if (list.length < columns) columns = list.length;
+    }
+    const out = [];
+    for (let i = 0; i < columns; i++) out.push(rows.map((row) => row[i]));
+    return out;
+  });
+
   // `at` supports negative indices (from the end); out of range yields nil.
   def('at', 2, (vm, [value, rawIndex]) => {
     const len = Array.isArray(value) || typeof value === 'string' ? value.length : -1;

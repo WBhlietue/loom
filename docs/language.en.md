@@ -803,6 +803,8 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `groupBy(list, fn)` | groups by key and returns a `键 -> 列表` map. Primitive keys are grouped by value and **list/map keys by deep equality** (consistent with `unique`, and the first key instance of each group is kept in the resulting map); instance/function keys by reference |
 | `chunk(list, size)` | splits a list into fixed-size smaller lists |
 | `zip(list, list, ...)` | pairs multiple lists by the shortest length into a list of `[元素...]` |
+| `windows(list, n)` | consecutive sublists of length `n` (sliding windows); `n` must be a positive integer, and a window longer than the list yields an empty list |
+| `unzip(rows)` | transposes a list of rows into a list of columns (the shortest row decides the column count, like `zip`); `unzip(zip(a, b))` gives `[a, b]` |
 | `take(x, n)` / `drop(x, n)` | takes the first n / drops the first n (list or string; n is clamped into range) |
 | `takeWhile(x, fn)` / `dropWhile(x, fn)` | splits at the first element where `fn(元素, 下标)` is falsy: `takeWhile` takes the prefix, `dropWhile` drops it (list or string; strings are tested by character) |
 | `at(x, i)` | the i-th element of a list/string; **a negative index counts from the end** (`at(xs, -1)` is the last one), and out of range returns `nil` |
