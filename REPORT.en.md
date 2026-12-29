@@ -387,7 +387,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | Project total (excluding `.git`/`dist`/`artifacts`/result files) | 216 files, about 32,580 lines |
 | bytecode instructions / builtins / `.loom` files | 81 / 117 / 120 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 319 (v1.0.0 → v2.95.0) |
+| git commits | 315 (v1.0.0 → v2.95.0) |
 
 ---
 
