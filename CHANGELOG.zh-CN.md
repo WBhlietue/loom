@@ -4,6 +4,13 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.110.0 — 2026-12-29
+
+### 新增
+
+- **模糊测试第九路：较新内置对比纯 JavaScript。** `tools/fuzz.mjs` 现在也把 `windows`（窗口大小会超过列表长度）、`unzip`（参差不齐的行）、`parseInt`（随机 2..36 进制与随机符号）与 `format`（右/左对齐、补零在符号之后、`{:+d}`）的结果与 JS 参考实现对照；计数写作 `modern: ok …, mismatches …, internal …`，并计入 `--seeds` 战役。
+- 验证：`--iterations 2000 --seed 31337`（1000 个用例）与 `--iterations 300 --seeds 2` 全部 0 不匹配、0 内部错误。
+- 文档：fuzz 头注释、README / internals / REPORT 的描述（八路 → 九路）；英文结尾段 “an nine-path fuzzer” 改为 “a nine-path fuzzer”。
 ## 2.109.0 — 2026-12-29
 
 ### 新增

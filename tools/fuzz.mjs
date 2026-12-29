@@ -1,7 +1,7 @@
 // Loom fuzzer / property tester.
 //   node tools/fuzz.mjs [--iterations N] [--seed S] [--seeds N]
 //
-// Eight independent passes:
+// Nine independent passes:
 //   1. random well-formed programs (statements + expressions) are executed;
 //   2. random token soup is fed to the compiler (parse-level robustness);
 //   3. random arithmetic expressions are compared against a JavaScript oracle;
@@ -51,6 +51,7 @@ if (seedCount > 1) {
     strings: { ok: 0, mismatch: 0, internal: 0 },
     maps: { ok: 0, mismatch: 0, internal: 0 },
     searches: { ok: 0, mismatch: 0, internal: 0 },
+    modern: { ok: 0, mismatch: 0, internal: 0 },
     logic: { ok: 0, mismatch: 0, internal: 0 },
     savedFailures: 0,
   };
@@ -75,18 +76,18 @@ if (seedCount > 1) {
     }
     let internal = 0;
     let mismatches = 0;
-    for (const key of ['programs', 'source', 'arithmetic', 'collections', 'strings', 'maps', 'searches', 'logic']) {
+    for (const key of ['programs', 'source', 'arithmetic', 'collections', 'strings', 'maps', 'searches', 'modern', 'logic']) {
       for (const field of Object.keys(totals[key])) totals[key][field] += report[key][field] || 0;
     }
     totals.savedFailures += report.savedFailures || 0;
     internal = report.programs.internal + report.source.internal +
-      report.arithmetic.internal + report.collections.internal + report.strings.internal + report.maps.internal + report.searches.internal + report.logic.internal;
-    mismatches = report.arithmetic.mismatch + report.collections.mismatch + report.strings.mismatch + report.maps.mismatch + report.searches.mismatch + report.logic.mismatch;
+      report.arithmetic.internal + report.collections.internal + report.strings.internal + report.maps.internal + report.searches.internal + report.modern.internal + report.logic.internal;
+    mismatches = report.arithmetic.mismatch + report.collections.mismatch + report.strings.mismatch + report.maps.mismatch + report.searches.mismatch + report.modern.mismatch + report.logic.mismatch;
     console.log(`seed ${seed}: ${report.programs.ok} programs ok, ${internal} internal, ${mismatches} mismatches`);
   }
   const internalTotal = totals.programs.internal + totals.source.internal +
-    totals.arithmetic.internal + totals.collections.internal + totals.strings.internal + totals.maps.internal + totals.searches.internal + totals.logic.internal;
-  const mismatchTotal = totals.arithmetic.mismatch + totals.collections.mismatch + totals.strings.mismatch + totals.maps.mismatch + totals.searches.mismatch + totals.logic.mismatch;
+    totals.arithmetic.internal + totals.collections.internal + totals.strings.internal + totals.maps.internal + totals.searches.internal + totals.modern.internal + totals.logic.internal;
+  const mismatchTotal = totals.arithmetic.mismatch + totals.collections.mismatch + totals.strings.mismatch + totals.maps.mismatch + totals.searches.mismatch + totals.modern.mismatch + totals.logic.mismatch;
   console.log(`\nFuzz campaign (seeds ${seedBase}..${seedBase + seedCount - 1}, ${iterations} iterations each)`);
   console.log(`  random programs : ok ${totals.programs.ok}, runtime errors ${totals.programs.runtime}, syntax errors ${totals.programs.syntax}, internal ${totals.programs.internal}`);
   console.log(`  source soup     : ok ${totals.source.ok}, syntax errors ${totals.source.syntax}, internal ${totals.source.internal}`);
@@ -95,6 +96,7 @@ if (seedCount > 1) {
   console.log(`  strings         : ok ${totals.strings.ok}, mismatches ${totals.strings.mismatch}, internal ${totals.strings.internal}`);
   console.log(`  maps            : ok ${totals.maps.ok}, mismatches ${totals.maps.mismatch}, internal ${totals.maps.internal}`);
   console.log(`  searches        : ok ${totals.searches.ok}, mismatches ${totals.searches.mismatch}, internal ${totals.searches.internal}`);
+  console.log(`  modern          : ok ${totals.modern.ok}, mismatches ${totals.modern.mismatch}, internal ${totals.modern.internal}`);
   console.log(`  logic           : ok ${totals.logic.ok}, mismatches ${totals.logic.mismatch}, internal ${totals.logic.internal}`);
   console.log(`  saved failures  : ${totals.savedFailures} (artifacts/fuzz-failures/)`);
   console.log(`  internal problems: ${internalTotal + mismatchTotal + totals.programs.syntax} in ${badSeeds} bad seed(s)`);
@@ -573,6 +575,7 @@ const stats = {
   strings: { ok: 0, mismatch: 0, internal: 0 },
   maps: { ok: 0, mismatch: 0, internal: 0 },
   searches: { ok: 0, mismatch: 0, internal: 0 },
+  modern: { ok: 0, mismatch: 0, internal: 0 },
   logic: { ok: 0, mismatch: 0, internal: 0 },
   savedFailures: 0,
 };
@@ -890,6 +893,80 @@ for (let i = 0; i < searchIterations; i++) {
 }
 
 stats.savedFailures = failureCount;
+// Pass 9: newer builtins (windows / unzip / parseInt / format) against plain
+// JavaScript.
+function genModernCase(r) {
+  const op = int(r, 4);
+  if (op === 0) {
+    const list = Array.from({ length: int(r, 7) }, () => int(r, 9) - 4);
+    const n = 1 + int(r, 4);
+    const expected = [];
+    for (let i = 0; i + n <= list.length; i++) expected.push(list.slice(i, i + n));
+    return {
+      source: `print(windows([${list.join(', ')}], ${n}));`,
+      expected: `${loomRepr(expected)}\n`,
+    };
+  }
+  if (op === 1) {
+    const rows = Array.from({ length: 1 + int(r, 4) }, () => Array.from({ length: 1 + int(r, 4) }, () => int(r, 9)));
+    const columns = Math.min(...rows.map((row) => row.length));
+    const expected = [];
+    for (let i = 0; i < columns; i++) expected.push(rows.map((row) => row[i]));
+    return {
+      source: `print(unzip([${rows.map((row) => `[${row.join(', ')}]`).join(', ')}]));`,
+      expected: `${loomRepr(expected)}\n`,
+    };
+  }
+  if (op === 2) {
+    const base = 2 + int(r, 35);
+    const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, base);
+    let text = '';
+    const len = 1 + int(r, 4);
+    for (let i = 0; i < len; i++) text += digits[int(r, base)];
+    const negative = int(r, 3) === 0;
+    const magnitude = Number.parseInt(text, base);
+    return {
+      source: `print(parseInt(${JSON.stringify(`${negative ? '-' : ''}${text}`)}, ${base}));`,
+      expected: `${negative ? -magnitude : magnitude}\n`,
+    };
+  }
+  const value = int(r, 2000) - 1000;
+  const width = 2 + int(r, 8);
+  const kind = int(r, 4);
+  if (kind === 0) {
+    return { source: `print(format("{:${width}}", ${value}));`, expected: `${String(value).padStart(width)}\n` };
+  }
+  if (kind === 1) {
+    return { source: `print(format("{:<${width}}", ${value}));`, expected: `${String(value).padEnd(width)}\n` };
+  }
+  if (kind === 2) {
+    // Zero padding goes after the sign.
+    const digits = String(Math.abs(value)).padStart(width - (value < 0 ? 1 : 0), '0');
+    return {
+      source: `print(format("{:0${width}}", ${value}));`,
+      expected: `${value < 0 ? '-' : ''}${digits}\n`,
+    };
+  }
+  return {
+    source: `print(format("{:+d}", ${value}));`,
+    expected: `${value < 0 ? value : `+${value}`}\n`,
+  };
+}
+
+const modernIterations = Math.max(200, Math.floor(iterations / 2));
+for (let i = 0; i < modernIterations; i++) {
+  const { source, expected } = genModernCase(r);
+  const result = runCapture(source);
+  if (result.error) {
+    stats.modern.internal++;
+    saveFailure('modern-error', source, `${result.error.name}: ${result.error.message}`);
+  } else if (result.output !== expected) {
+    stats.modern.mismatch++;
+    saveFailure('modern-mismatch', source, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(result.output)}`);
+  } else {
+    stats.modern.ok++;
+  }
+}
 const logicIterations = Math.max(200, Math.floor(iterations / 2));
 for (let i = 0; i < logicIterations; i++) {
   const node = genValue(r, 4);
@@ -920,6 +997,7 @@ console.log(`  collections     : ok ${stats.collections.ok}, mismatches ${stats.
 console.log(`  strings         : ok ${stats.strings.ok}, mismatches ${stats.strings.mismatch}, internal ${stats.strings.internal}`);
 console.log(`  maps            : ok ${stats.maps.ok}, mismatches ${stats.maps.mismatch}, internal ${stats.maps.internal}`);
 console.log(`  searches        : ok ${stats.searches.ok}, mismatches ${stats.searches.mismatch}, internal ${stats.searches.internal}`);
+console.log(`  modern          : ok ${stats.modern.ok}, mismatches ${stats.modern.mismatch}, internal ${stats.modern.internal}`);
 console.log(`  logic           : ok ${stats.logic.ok}, mismatches ${stats.logic.mismatch}, internal ${stats.logic.internal}`);
 console.log(`  saved failures  : ${stats.savedFailures} (artifacts/fuzz-failures/)`);
 console.log(`  wrote ${path.relative(root, reportFile)}`);

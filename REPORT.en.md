@@ -4,7 +4,7 @@
 
 > Working directory: `D:\Desktop\dunno`
 > Project: **Loom** — a programming language implemented from scratch (lexer → parser → bytecode compiler → peephole optimizer → stack-based virtual machine → standard library → CLI/REPL → browser playground)
-> Current version: **2.109.0** ｜ 1211 core tests + 46 module tests + 73 CLI tests + 53 golden examples + 13 playground examples + 6 Loom self-test files, all passing
+> Current version: **2.110.0** ｜ 1211 core tests + 46 module tests + 73 CLI tests + 53 golden examples + 13 playground examples + 6 Loom self-test files, all passing
 >
 > Online site (GitHub Pages, `pages` branch): https://wbhlietue.github.io/loom/ ｜ [Getting-started manual](https://wbhlietue.github.io/loom/manual.html) ｜ [Playground](https://wbhlietue.github.io/loom/playground.html)
 
@@ -14,7 +14,7 @@
 
 You gave me an empty folder and said "do whatever you want, use up the tokens". I first built a complete programming language from scratch (Loom), then entered a loop of iteration: bitwise operations → ternary expressions → compound assignment → VM optimization → finally → do-while/switch → string interpolation → classes → modules → coverage/fuzzing → more works written in Loom → inheritance → peephole optimizer → standard library expansion → two-variable for-in → playground expansion → destructuring/parameter patterns/tail calls/static methods/re-exports → optimizer fusion and numeric fast paths → `??`/`?.`/`in`/optional catch → self-tests written in Loom and five-way fuzzing. Each round came with tests, documentation, CHANGELOG, and a git commit, and kept the full test suite passing.
 
-Final quantitative scale: **225 project files, about 33,710 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **121 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
+Final quantitative scale: **225 project files, about 33,820 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **121 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
 
 ---
 
@@ -240,6 +240,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | 2.107.0 | Sixth self-test file `tests/loom/extras.loom` (parseInt / windows / unzip / format types / defer / eval / lenient builtins as callbacks); `parseInt` accepts `0x`/`0b`/`0o` prefixes | self-test assertions 211 → 247, core tests 1205 → 1208 |
 | 2.108.0 | 6 new audit checks (42 → 48): every standard-library table row must name a real builtin (72 rows each); all four docs must state the actual self-test file count (6) | audit 42 → 48 checks |
 | 2.109.0 | New builtin `env(name, fallback = nil)` (reads host environment variables); VM gains the `options.getEnv` hook; builtins 120 → 121 | core tests 1208 → 1211 |
+| 2.110.0 | Ninth fuzz pass: newer-builtins differential (windows / unzip / parseInt / format vs JS) | tooling |
 
 ---
 
@@ -394,14 +395,14 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | Core implementation `src/` | 11 files, about 7,340 lines |
 | Tests `tests/` | 119 files, about 4,840 lines (including expected outputs, fixtures, and Loom self-tests) |
 | Examples `examples/` | 55 files, about 4,094 lines |
-| Tools `tools/` | 9 files, about 1,983 lines |
+| Tools `tools/` | 9 files, about 2,061 lines |
 | Docs `docs/` | 6 files, about 3,697 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
 | CLI `bin/` | 1 file, about 538 lines |
 | Benchmarks `benchmarks/` | 13 files, about 208 lines |
-| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 225 files, about 33,710 lines |
+| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 225 files, about 33,820 lines |
 | bytecode instructions / builtins / `.loom` files | 81 / 121 / 125 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 343 (v1.0.0 → v2.109.0) |
+| git commits | 345 (v1.0.0 → v2.110.0) |
 
 ---
 
@@ -418,5 +419,5 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 ## 11. Closing
 
-Starting from an empty folder, there is now a small language that can write a raytracer, a JSON parser, a Markdown renderer, Lisp/Brainfuck interpreters, a regex engine, a mini virtual machine, an N-body simulator, and N-queens/Dijkstra solvers; it has 1211 core tests, 46 module tests, 53 golden examples, 13 playground examples, 6 self-test files written in Loom itself, an eight-path fuzzer, a coverage tool, a peephole optimizer, and a CHANGELOG that has never been out of date. Everything can be reproduced in `D:\Desktop\dunno` with the commands above — that is how this round "spent the budget": not turning tokens into noise, but into code that can stay, be verified, and keep growing.
+Starting from an empty folder, there is now a small language that can write a raytracer, a JSON parser, a Markdown renderer, Lisp/Brainfuck interpreters, a regex engine, a mini virtual machine, an N-body simulator, and N-queens/Dijkstra solvers; it has 1211 core tests, 46 module tests, 53 golden examples, 13 playground examples, 6 self-test files written in Loom itself, a nine-path fuzzer, a coverage tool, a peephole optimizer, and a CHANGELOG that has never been out of date. Everything can be reproduced in `D:\Desktop\dunno` with the commands above — that is how this round "spent the budget": not turning tokens into noise, but into code that can stay, be verified, and keep growing.
 

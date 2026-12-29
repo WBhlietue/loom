@@ -37,6 +37,11 @@
     "mismatch": 0,
     "internal": 0
   },
+  "modern": {
+    "ok": 200,
+    "mismatch": 0,
+    "internal": 0
+  },
   "logic": {
     "ok": 200,
     "mismatch": 0,

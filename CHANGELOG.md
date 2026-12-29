@@ -6,6 +6,22 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.110.0 — 2026-12-29
+
+### Added
+
+- **Ninth fuzz pass: the newer builtins against plain JavaScript.**
+  `tools/fuzz.mjs` now also compares `windows` (with the window size varying
+  past the list length), `unzip` (ragged rows), `parseInt` (random base 2..36
+  with a random sign) and `format` (right/left alignment, zero padding after
+  the sign, `{:+d}`) with a JavaScript oracle. Counters are reported as
+  `modern: ok …, mismatches …, internal …` and folded into `--seeds`
+  campaigns.
+- Verification: `--iterations 2000 --seed 31337` (1,000 modern cases) and
+  `--iterations 300 --seeds 2` ran with 0 mismatches and 0 internal errors.
+- Docs: fuzz header comment, README / internals / REPORT descriptions (eight →
+  nine passes), and the English closing paragraph's "an nine-path fuzzer" is
+  now "a nine-path fuzzer".
 ## 2.109.0 — 2026-12-29
 
 ### Added
