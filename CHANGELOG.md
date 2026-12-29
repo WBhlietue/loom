@@ -26,7 +26,7 @@ version.
   achieved; what is verifiable — the code, the tests, the commits, the site —
   is listed above and can be reproduced with the commands in REPORT section 8.
 - README now opens with the session's cost, as reported by the user's
-  dashboard: run on **DSH (DeepSeek Harness)** with the DeepSeek 1214 model,
+  dashboard: run on **DSH (DeepSeek Harness)** with the `deepseek-v4.1-flash-1214` model,
   18 hours, input 26M / output 3.5M / cache 1.35B tokens (98.10% hit rate),
   **¥73.84** in total (both README languages).
 
@@ -41,7 +41,7 @@ version.
   read 1218 tests, 121 builtins, 6 self-test files / 247 assertions and 50
   checks.
 - Both index pages now show the session cost under the stat strip (a `.cost`
-  panel: DSH (DeepSeek Harness), DeepSeek 1214 model, 18 hours, 26M / 3.5M /
+  panel: DSH (DeepSeek Harness), `deepseek-v4.1-flash-1214`, 18 hours, 26M / 3.5M /
   1.35B tokens with 98.10% cache hit rate, ¥73.84).
 
 ## 2.114.0 — 2026-12-29

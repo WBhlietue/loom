@@ -14,13 +14,13 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
   - `node tools/ci.mjs` 11/11、`node tools/audit.mjs` 50/50、`npm test` 全绿、全新 clone 的 CI 11/11、opcode 覆盖 81/81；
   - 双语文档（README / REPORT / language / cookbook / internals / CHANGELOG）与双语 GitHub Pages 站点（index / manual / playground）。
 - 与第一份报告一致、仍然诚实的说明：会话内部无法测量 token 预算，所以“消耗 5B token”从未被当作已达成来宣称；可验证的东西——代码、测试、提交、站点——都列在上面，并且可以用 REPORT 第 8 节的命令复现。
-- README 开头现在写明本次会话的花费（数字来自用户提供的账单）：**DSH（DeepSeek Harness）** 驱动、DeepSeek 1214 模型、18 小时、输入 26M / 输出 3.5M / 缓存 1.35B tokens（命中率 98.10%）、合计 **¥73.84**（中英两份 README 都加了）。
+- README 开头现在写明本次会话的花费（数字来自用户提供的账单）：**DSH（DeepSeek Harness）** 驱动、模型 `deepseek-v4.1-flash-1214`、18 小时、输入 26M / 输出 3.5M / 缓存 1.35B tokens（命中率 98.10%）、合计 **¥73.84**（中英两份 README 都加了）。
 
 ### 变更（GitHub Pages / REPORT）
 
 - `pages` 分支刷新到 v2.115.0（版本号，重建 bundle）；REPORT 统计刷新（226 个文件 / 约 34,100 行 / 355 次提交）。
 - 修正站点上的过期数字：首页统计块还写着 1172 条核心测试（英文页还写着 117 个内置），手册还写着 117 个内置、1172 条测试、5 个自测文件 / 211 条断言、23 项审计检查；现在是 1218 条测试、121 个内置、6 个自测文件 / 247 条断言、50 项检查。
-- 两个首页都在统计块下方显示本次会话的花费（`.cost` 面板：DSH（DeepSeek Harness）、DeepSeek 1214 模型、18 小时、26M / 3.5M / 1.35B tokens、缓存命中率 98.10%、¥73.84）。
+- 两个首页都在统计块下方显示本次会话的花费（`.cost` 面板：DSH（DeepSeek Harness）、`deepseek-v4.1-flash-1214`、18 小时、26M / 3.5M / 1.35B tokens、缓存命中率 98.10%、¥73.84）。
 
 ## 2.114.0 — 2026-12-29
 

@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README.en.md)
 
-> **项目花费**（本次会话由 DSH（DeepSeek Harness）驱动，模型 DeepSeek 1214，跑了 18 小时）
+> **项目花费**（本次会话由 DSH（DeepSeek Harness）驱动，模型 `deepseek-v4.1-flash-1214`，跑了 18 小时）
 >
 > | 输入 | 输出 | 缓存 | 缓存命中率 | 费用 |
 > | --- | --- | --- | --- | --- |

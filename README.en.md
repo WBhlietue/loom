@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | **English**
 
-> **Project cost** (this session ran on DSH (DeepSeek Harness), DeepSeek 1214 model, 18 hours of runtime)
+> **Project cost** (this session ran on DSH (DeepSeek Harness), model `deepseek-v4.1-flash-1214`, 18 hours of runtime)
 >
 > | Input | Output | Cache | Cache hit rate | Cost |
 > | --- | --- | --- | --- | --- |
