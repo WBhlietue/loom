@@ -15,6 +15,13 @@ version.
 - 5 new core tests (now 1159).
 - Docs: lexical section note, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.71.0: stats (1159 tests), the manual
+  notes the shebang rule, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (191 files / ~23,840 lines / 270
+  commits).
+
 ## 2.70.0 — 2026-12-29
 
 ### Added
