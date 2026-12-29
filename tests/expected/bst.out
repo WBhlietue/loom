@@ -1,0 +1,5 @@
+size: 7
+inorder: 1 3 4 5 7 8 9
+contains 4: true, contains 6: false
+min/max: 1/9
+height: 3, duplicate insert returns false

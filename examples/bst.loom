@@ -1,0 +1,94 @@
+// Binary search tree: insert, contains, traversals, min/max and height.
+
+class Node {
+  init(key) {
+    this.key = key;
+    this.left = nil;
+    this.right = nil;
+  }
+}
+
+fn walk(node, out) {
+  if (node == nil) return;
+  walk(node.left, out);
+  push(out, node.key);
+  walk(node.right, out);
+}
+
+fn depth(node) {
+  if (node == nil) return 0;
+  return 1 + max(depth(node.left), depth(node.right));
+}
+
+class BST {
+  init() {
+    this.root = nil;
+    this.size = 0;
+  }
+
+  insert(key) {
+    if (this.root == nil) {
+      this.root = Node(key);
+      this.size += 1;
+      return true;
+    }
+    let node = this.root;
+    while (true) {
+      if (key == node.key) return false;
+      if (key < node.key) {
+        if (node.left == nil) {
+          node.left = Node(key);
+          this.size += 1;
+          return true;
+        }
+        node = node.left;
+      } else {
+        if (node.right == nil) {
+          node.right = Node(key);
+          this.size += 1;
+          return true;
+        }
+        node = node.right;
+      }
+    }
+  }
+
+  contains(key) {
+    let node = this.root;
+    while (node != nil) {
+      if (key == node.key) return true;
+      node = key < node.key ? node.left : node.right;
+    }
+    return false;
+  }
+
+  inorder() {
+    let out = [];
+    walk(this.root, out);
+    return out;
+  }
+
+  min() {
+    let node = this.root;
+    while (node.left != nil) node = node.left;
+    return node.key;
+  }
+
+  max() {
+    let node = this.root;
+    while (node.right != nil) node = node.right;
+    return node.key;
+  }
+
+  height() {
+    return depth(this.root);
+  }
+}
+
+let tree = BST();
+for (key in [5, 3, 8, 1, 4, 7, 9, 3, 5]) tree.insert(key);
+print("size: " + str(tree.size));
+print("inorder: " + join(map(tree.inorder(), str), " "));
+print("contains 4: " + str(tree.contains(4)) + ", contains 6: " + str(tree.contains(6)));
+print("min/max: " + str(tree.min()) + "/" + str(tree.max()));
+print("height: " + str(tree.height()) + ", duplicate insert returns " + str(tree.insert(7)));

@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 18479,
-    "executed": 17302,
-    "percent": 93.6306077168678
+    "total": 18897,
+    "executed": 17706,
+    "percent": 93.6974122876647
   },
   "opcodes": {
     "total": 81,
@@ -344,6 +344,102 @@
         "ITER_GET",
         "ADD_LOCAL_IMM",
         "SUB_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS"
+      ]
+    },
+    {
+      "file": "examples\\bst.loom",
+      "total": 418,
+      "executed": 404,
+      "percent": 96.65071770334929,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 158,
+          "covered": 158
+        },
+        {
+          "name": "Node.init",
+          "total": 14,
+          "covered": 14
+        },
+        {
+          "name": "walk",
+          "total": 26,
+          "covered": 26
+        },
+        {
+          "name": "depth",
+          "total": 21,
+          "covered": 19
+        },
+        {
+          "name": "BST.init",
+          "total": 10,
+          "covered": 10
+        },
+        {
+          "name": "BST.insert",
+          "total": 92,
+          "covered": 90
+        },
+        {
+          "name": "BST.contains",
+          "total": 34,
+          "covered": 32
+        },
+        {
+          "name": "BST.inorder",
+          "total": 15,
+          "covered": 13
+        },
+        {
+          "name": "BST.min",
+          "total": 21,
+          "covered": 19
+        },
+        {
+          "name": "BST.max",
+          "total": 21,
+          "covered": 19
+        },
+        {
+          "name": "BST.height",
+          "total": 6,
+          "covered": 4
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "TRUE",
+        "FALSE",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "GET_PROP",
+        "SET_PROP",
+        "ADD",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "MAKE_CLASS",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
         "ITER_PREP",
         "ITER_KEYS"
       ]

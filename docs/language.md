@@ -1014,3 +1014,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/stats.loom` | 使用模块：导入 `stats-lib.loom` 的统计函数 |
 | `examples/stats-lib.loom` | 统计模块（`export`，无副作用）：`mean`/`median`/`stddev` |
 | `examples/unionfind.loom` | 并查集（路径压缩、按秩合并、连通分量计数） |
+| `examples/bst.loom` | 二叉搜索树（插入去重、`contains`、中序遍历、`min`/`max`、高度） |

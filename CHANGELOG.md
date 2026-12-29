@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.83.0 — 2026-12-29
+
+### Added
+
+- `examples/bst.loom`: a binary search tree (`Node` + `BST` classes) with
+  duplicate-rejecting `insert`, iterative `contains`, in-order traversal via a
+  recursive `walk` helper, `min`/`max` and a recursive `depth`. Output:
+  `size: 7`, `inorder: 1 3 4 5 7 8 9`,
+  `contains 4: true, contains 6: false`, `min/max: 1/9`,
+  `height: 3, duplicate insert returns false`. Example count is now 47.
+
 ## 2.82.0 — 2026-12-29
 
 ### Added
