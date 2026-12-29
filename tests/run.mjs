@@ -1841,6 +1841,15 @@ check('env reads host variables', 'print(env("LOOM_TEST"), env("LOOM_TEST", "fal
 checkError('env needs a host', 'env("LOOM_TEST");', 'environment variables are not available in this host');
 checkError('env needs a string', 'env(1);', 'env expects a string');
 
+// ------------------------------------------- string escapes (2.111)
+check('hex and unicode escapes', 'print("\\x41\\x42", "\\u0043", "\\u{41}", "\\u{1F600}");', 'AB C A \u{1F600}\n');
+check('C escapes b/f/v', 'print("\\b\\f\\v" == "\\u0008\\u000c\\u000b");', 'true\n');
+check('escapes work in triple-quoted strings', 'print("""\\x41\\u{42}""");', 'AB\n');
+checkError('invalid hex escape', 'print("\\x4");', "invalid x escape");
+checkError('unicode escape out of range', 'print("\\u{110000}");', 'unicode escape out of range');
+checkError('invalid unicode escape', 'print("\\u{}");', 'invalid unicode escape');
+checkError('short unicode escape', 'print("\\u12");', "invalid u escape");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

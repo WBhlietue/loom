@@ -102,6 +102,69 @@ export function lex(source) {
     return -1;
   }
 
+  // Reads exactly `count` hex digits starting at src[i]; fails with `label`
+  // when one is missing or is not a hex digit.
+  function readHexDigits(count, label) {
+    let text = '';
+    for (let k = 0; k < count; k++) {
+      if (i >= n) fail(`unterminated ${label} escape`, line, col);
+      text += src[i];
+      i++;
+      col++;
+    }
+    if (!/^[0-9a-fA-F]+$/.test(text)) fail(`invalid ${label} escape '\\${label}${text}'`, line, col - count);
+    return text;
+  }
+
+  // `\u{...}` (1..6 hex digits) or `\uHHHH`.
+  function readUnicodeEscape() {
+    if (src[i] === '{') {
+      const startCol = col;
+      i++;
+      col++;
+      let text = '';
+      while (i < n && src[i] !== '}') {
+        text += src[i];
+        i++;
+        col++;
+      }
+      if (i >= n) fail('unterminated unicode escape', line, startCol);
+      i++;
+      col++;
+      if (!/^[0-9a-fA-F]{1,6}$/.test(text)) fail(`invalid unicode escape '\\u{${text}}'`, line, startCol);
+      const code = Number.parseInt(text, 16);
+      if (code > 0x10ffff) fail(`unicode escape out of range '\\u{${text}}'`, line, startCol);
+      return String.fromCodePoint(code);
+    }
+    const text = readHexDigits(4, 'u');
+    return String.fromCodePoint(Number.parseInt(text, 16));
+  }
+
+  // Decodes the escape sequence starting at src[i] (just past the backslash)
+  // and advances past it. `\xHH`, `\uHHHH` and `\u{...}` cover characters that
+  // cannot be typed directly; `\b`, `\f` and `\v` are the remaining C escapes.
+  function decodeEscape() {
+    const esc = src[i];
+    i++;
+    col++;
+    switch (esc) {
+      case 'n': return '\n';
+      case 't': return '\t';
+      case 'r': return '\r';
+      case 'b': return '\b';
+      case 'f': return '\f';
+      case 'v': return '\v';
+      case '\\': return '\\';
+      case '"': return '"';
+      case "'": return "'";
+      case '$': return '$';
+      case '0': return '\0';
+      case 'x': return String.fromCharCode(Number.parseInt(readHexDigits(2, 'x'), 16));
+      case 'u': return readUnicodeEscape();
+      default: fail(`unknown escape sequence '\\${esc}'`, line, col - 2);
+    }
+  }
+
   while (i < n) {
     const c = src[i];
 
@@ -226,20 +289,7 @@ export function lex(source) {
             i++;
             col++;
             if (i >= n) fail('unterminated string', startLine, startCol);
-            const esc = src[i];
-            i++;
-            col++;
-            switch (esc) {
-              case 'n': value += '\n'; break;
-              case 't': value += '\t'; break;
-              case 'r': value += '\r'; break;
-              case '\\': value += '\\'; break;
-              case '"': value += '"'; break;
-              case "'": value += "'"; break;
-              case '$': value += '$'; break;
-              case '0': value += '\0'; break;
-              default: fail(`unknown escape sequence '\\${esc}'`, line, col - 2);
-            }
+            value += decodeEscape();
             continue;
           }
           value += ch;
@@ -277,20 +327,7 @@ export function lex(source) {
           i++;
           col++;
           if (i >= n) fail('unterminated string', startLine, startCol);
-          const esc = src[i];
-          i++;
-          col++;
-          switch (esc) {
-            case 'n': buf += '\n'; break;
-            case 't': buf += '\t'; break;
-            case 'r': buf += '\r'; break;
-            case '\\': buf += '\\'; break;
-            case '"': buf += '"'; break;
-            case "'": buf += "'"; break;
-            case '$': buf += '$'; break;
-            case '0': buf += '\0'; break;
-            default: fail(`unknown escape sequence '\\${esc}'`, line, col - 2);
-          }
+          buf += decodeEscape();
           continue;
         }
 

@@ -6,6 +6,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.111.0 — 2026-12-29
+
+### Added
+
+- **More string escapes** in the lexer: `\b`, `\f`, `\v`, plus code-point
+  escapes `\xHH`, `\uHHHH` and `\u{...}` — `"\x41"` → `A`, `"\u0043"` → `C`,
+  `"\u{1F600}"` → 😀. They work in single-, double- and triple-quoted strings,
+  and the two duplicated escape switches now share one `decodeEscape()` helper.
+  A short, non-hex, empty or out-of-range escape (`"\x4"`, `"\u12"`, `"\u{}"`,
+  `"\u{110000}"`) is a syntax error with a clear message.
+- 7 new core tests (now 1218); string-escape docs in both languages.
 ## 2.110.0 — 2026-12-29
 
 ### Added
