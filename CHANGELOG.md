@@ -19,6 +19,14 @@ version.
   internal errors and **0** oracle mismatches.
 - Docs: README command, internals note, REPORT tools row.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.74.0: the manual shows the
+  `--seeds 5` campaign command and mentions the aggregate in the fuzz bullet,
+  and the playground bundle rebuilt.
+- REPORT project statistics refreshed (193 files / ~24,050 lines / 276
+  commits).
+
 ## 2.73.0 — 2026-12-29
 
 ### Added
