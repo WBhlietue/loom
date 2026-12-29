@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.84.0 · 开始手册</div>
+  <div class="badge">Loom v2.85.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.84.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.85.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -319,7 +319,7 @@ node tools/fuzz.mjs --iterations 2000 --seeds 5    # 多种子战役（子进程
 node tools/coverage.mjs      # 指令与 opcode 覆盖率 → artifacts/coverage.json
 node benchmarks/run.mjs      # 12 个基准 → benchmarks/results.json（--repeat 5 取最好成绩；--compare FILE 与旧结果比百分比）
 node tools/stats.mjs         # 工程统计 → artifacts/stats.json
-node tools/audit.mjs         # 文档/代码一致性审计（22 项检查）
+node tools/audit.mjs         # 文档/代码一致性审计（23 项检查）
 node tools/build.mjs         # 打包 dist/loom.bundle.js
 node tools/serve.mjs 8080    # 本地静态服务器</pre>
   </div>
@@ -435,7 +435,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.84.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.85.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
