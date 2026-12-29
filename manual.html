@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.88.0 · 开始手册</div>
+  <div class="badge">Loom v2.89.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.88.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.89.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -311,7 +311,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
 node tests/run.mjs           # 1165 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 73 条 CLI + REPL 端到端测试
-node tests/examples.mjs      # 48 个示例的黄金输出（--update 重新生成）
+node tests/examples.mjs      # 49 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
@@ -405,6 +405,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>unionfind.loom</code></td><td>并查集：路径压缩 + 按秩合并，统计连通分量</td></tr>
       <tr><td><code>bst.loom</code></td><td>二叉搜索树：插入去重、<code>contains</code>、中序遍历、<code>min</code>/<code>max</code>、高度</td></tr>
       <tr><td><code>lzw.loom</code></td><td>LZW 压缩/解压：字符串字典、<code>previous + previous[0]</code> 特例、往返校验</td></tr>
+      <tr><td><code>date.loom</code></td><td>公历日期算术：days-from-civil / civil-from-days、闰年、星期</td></tr>
     </tbody>
   </table>
 
@@ -436,7 +437,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.88.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.89.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
