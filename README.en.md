@@ -2,6 +2,12 @@
 
 [简体中文](README.md) | **English**
 
+> **Project cost** (this session, DeepSeek 1214 model, 18 hours of runtime)
+>
+> | Input | Output | Cache | Cache hit rate | Cost |
+> | --- | --- | --- | --- | --- |
+> | 26M tokens | 3.5M tokens | 1.35B tokens | 98.10% | **¥73.84** |
+
 **Loom** is a small programming language implemented from scratch: a hand-written lexer, parser, bytecode compiler, stack-based virtual machine, closures and exceptions, standard library, CLI, REPL, disassembler, and browser playground. Zero third-party dependencies — only Node.js is required.
 
 > It is also the only main project in this folder — from the first line of lexing to the final raytraced image, everything was written from scratch in this session.

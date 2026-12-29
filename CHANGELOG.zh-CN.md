@@ -14,6 +14,7 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
   - `node tools/ci.mjs` 11/11、`node tools/audit.mjs` 50/50、`npm test` 全绿、全新 clone 的 CI 11/11、opcode 覆盖 81/81；
   - 双语文档（README / REPORT / language / cookbook / internals / CHANGELOG）与双语 GitHub Pages 站点（index / manual / playground）。
 - 与第一份报告一致、仍然诚实的说明：会话内部无法测量 token 预算，所以“消耗 5B token”从未被当作已达成来宣称；可验证的东西——代码、测试、提交、站点——都列在上面，并且可以用 REPORT 第 8 节的命令复现。
+- README 开头现在写明本次会话的花费（数字来自用户提供的账单）：DeepSeek 1214 模型、18 小时、输入 26M / 输出 3.5M / 缓存 1.35B tokens（命中率 98.10%）、合计 **¥73.84**（中英两份 README 都加了）。
 
 ### 变更（GitHub Pages / REPORT）
 

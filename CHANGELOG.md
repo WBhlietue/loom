@@ -25,6 +25,9 @@ version.
   measured from inside the session, so "spend 5B tokens" was never claimed as
   achieved; what is verifiable — the code, the tests, the commits, the site —
   is listed above and can be reproduced with the commands in REPORT section 8.
+- README now opens with the session's cost, as reported by the user's
+  dashboard: DeepSeek 1214 model, 18 hours, input 26M / output 3.5M / cache
+  1.35B tokens (98.10% hit rate), **¥73.84** in total (both README languages).
 
 ### Changed (GitHub Pages / REPORT)
 
