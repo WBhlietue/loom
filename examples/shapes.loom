@@ -1,0 +1,78 @@
+// Classes, inheritance and error handling: shapes with areas, a registry and
+// a spread call.
+
+class Shape {
+  init(name) {
+    this.name = name;
+  }
+
+  area() {
+    error(this.name + " has no area");
+  }
+
+  describe() {
+    return format("{} with area {:.2}", this.name, this.area());
+  }
+
+  str() {
+    return this.name;
+  }
+}
+
+class Rect extends Shape {
+  init(width, height) {
+    super.init("rect");
+    this.width = width;
+    this.height = height;
+  }
+
+  area() {
+    if (this.width < 0 or this.height < 0) error("negative rectangle");
+    return this.width * this.height;
+  }
+}
+
+class Square extends Rect {
+  init(side) {
+    super.init(side, side);
+    this.name = "square";
+  }
+}
+
+class Circle extends Shape {
+  init(radius) {
+    super.init("circle");
+    this.radius = radius;
+  }
+
+  area() {
+    if (this.radius < 0) error("negative radius: " + str(this.radius));
+    return 3.141592653589793 * this.radius ** 2;
+  }
+}
+
+fn totalArea(...shapes) {
+  let total = 0;
+  for (shape in shapes) total += shape.area();
+  return total;
+}
+
+let shapes = [Rect(3, 4), Square(5), Circle(2)];
+for (shape in shapes) print(shape.describe());
+print("total area: " + format("{:.2}", totalArea(...shapes)));
+print("names: " + join(map(shapes, str), ", ") + ", rect in list: " + str("rect" in ["rect", "circle"]));
+
+let bad = Circle(-1);
+try {
+  print(bad.area());
+} catch (e) {
+  print("caught: " + str(e));
+} finally {
+  print("finally: cleaned up " + bad.name);
+}
+
+try {
+  print(Shape("blob").area());
+} catch (e) {
+  print("caught: " + str(e));
+}

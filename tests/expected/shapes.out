@@ -1,0 +1,8 @@
+rect with area 12.00
+square with area 25.00
+circle with area 12.57
+total area: 49.57
+names: rect, square, circle, rect in list: true
+caught: negative radius: -1
+finally: cleaned up circle
+caught: blob has no area

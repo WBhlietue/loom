@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.70.0 — 2026-12-29
+
+### Added
+
+- `examples/shapes.loom`: a class hierarchy (`Shape` → `Rect` → `Square`,
+  `Shape` → `Circle`) exercising `super.init(...)`, `str()` overrides, `**`
+  for circle areas, a variadic `totalArea(...shapes)` called with a spread,
+  `in` membership, and `try/catch/finally` around custom `error()` messages.
+  Output: `rect with area 12.00`, `square with area 25.00`,
+  `circle with area 12.57`, `total area: 49.57`, `rect in list: true`,
+  `caught: negative radius: -1`, `finally: cleaned up circle`,
+  `caught: blob has no area`. Example count is now 41.
+- Side effect: the corpus now executes `CALL_SPREAD`, `GET_METHOD`, `IN` and
+  `POW`, so the coverage report reads `Opcodes: 74/81`.
+
 ## 2.69.0 — 2026-12-29
 
 ### Added

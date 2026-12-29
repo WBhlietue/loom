@@ -407,7 +407,7 @@ const upvalues = proto.upvalues.map((u) =>
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
-- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前约 93%；`node tools/coverage.mjs` 会写出 `artifacts/coverage.json`）。它同时统计**指令级之外的 opcode 覆盖**：哪些指令至少执行过一次（当前 70/81），从未执行的写进 `coverage.json` 的 `opcodes.missing`（示例与基准没有用到 `BIT_NOT`、`SUPER_PROP`/`SUPER_SET`、`POW`、`IMPORT` 等；`utf8.loom` 补上了位运算那几条，`crc32.loom` 又补上了 `USHR` 与 `BIT_XOR`）。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前约 93%；`node tools/coverage.mjs` 会写出 `artifacts/coverage.json`）。它同时统计**指令级之外的 opcode 覆盖**：哪些指令至少执行过一次（当前 74/81），从未执行的写进 `coverage.json` 的 `opcodes.missing`（示例与基准没有用到 `BIT_NOT`、`SUPER_PROP`/`SUPER_SET`、`IMPORT` 等；`utf8.loom` 补上了位运算那几条，`crc32.loom` 补上了 `USHR` 与 `BIT_XOR`，`shapes.loom` 补上了 `CALL_SPREAD`、`GET_METHOD`、`IN` 与 `POW`）。
 - `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
 - `tests/modules.mjs`：模块系统的 13 条测试（fixtures 在 `tests/fixtures/`）。
 

@@ -1002,3 +1002,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/trie.loom` | 前缀树类：插入/去重、`contains`、`startsWith` 与按字典序输出 |
 | `examples/utf8.loom` | 手写 UTF-8 编解码（位运算、`ord`/`chr`、十六进制转储） |
 | `examples/crc32.loom` | CRC-32 查表实现（`>>>` 无符号右移、标准测试向量） |
+| `examples/shapes.loom` | 类与继承（`super` 方法、`str()`、`**`、展开调用、`try/finally`） |
