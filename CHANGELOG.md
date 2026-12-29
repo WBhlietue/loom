@@ -16,6 +16,13 @@ version.
   `leap years 1900/2000/2024/2026: [false, true, true, false]`,
   `2026-12-29 is a Tuesday`. Example count is now 49.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.89.0: `date` added to the example chips
+  and manual table (49 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (209 files / ~25,310 lines / 307
+  commits).
+
 ## 2.88.0 — 2026-12-29
 
 ### Added
