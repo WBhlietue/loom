@@ -31,7 +31,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.99.0 · 开始手册</div>
+  <div class="badge">Loom v2.100.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -82,7 +82,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.99.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.100.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -325,7 +325,7 @@ node tools/build.mjs         # 打包 dist/loom.bundle.js
 node tools/serve.mjs 8080    # 本地静态服务器</pre>
   </div>
   <ul class="clean">
-    <li><b>模糊测试</b>：七路（随机程序含 <code>switch</code>/守卫/贯穿、随机 token 汤、算术差分、集合内建差分、字符串流水线差分、映射内建差分、逻辑/空值表达式差分），失败写入 <code>artifacts/fuzz-failures/</code>；<code>--seeds N</code> 逐个种子跑并汇总。</li>
+    <li><b>模糊测试</b>：八路（随机程序含 <code>switch</code>/守卫/贯穿、随机 token 汤、算术差分、集合内建差分、字符串流水线差分、映射内建差分、逻辑/空值表达式差分），失败写入 <code>artifacts/fuzz-failures/</code>；<code>--seeds N</code> 逐个种子跑并汇总。</li>
     <li><b>覆盖率</b>：跑全部示例与基准，统计每条字节码指令是否执行，当前约 92%。</li>
     <li><b>基准</b>：<code>fib</code>、<code>forin</code>、<code>loop</code>、<code>methods</code>、<code>props</code>、<code>sort</code>、<code>tailrec</code>、<code>concat</code>、<code>native</code>、<code>mapiter</code>、<code>index</code>、<code>setprop</code>。</li>
     <li><b>工程统计</b>：文件数/行数/指令数/内置数/示例数/提交数。</li>
@@ -438,7 +438,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.99.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.100.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
