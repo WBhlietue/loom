@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.65.0 · 开始手册</div>
+  <div class="badge">Loom v2.66.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.65.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.66.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -152,6 +152,7 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
 <span class="tok-k">while</span> (x &gt; <span class="tok-n">0</span>) x -= <span class="tok-n">1</span>;
 <span class="tok-k">do</span> { x += <span class="tok-n">1</span>; } <span class="tok-k">while</span> (x &lt; <span class="tok-n">3</span>);
 <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) print(i);
+<span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">5</span>; i &lt; j; i += <span class="tok-n">1</span>, j -= <span class="tok-n">1</span>) print(i, j);  <span class="tok-c">// init/update 可写逗号列表</span>
 <span class="tok-k">for</span> (v <span class="tok-k">in</span> items) print(v);   <span class="tok-c">// 映射/实例迭代先取快照（循环中增删键不影响本轮）</span>
 <span class="tok-k">for</span> (<span class="tok-k">let</span> v <span class="tok-k">in</span> items) print(v);       <span class="tok-c">// 声明循环变量（const 也可），不泄露到外层</span>
 <span class="tok-k">for</span> (i, v <span class="tok-k">in</span> items) print(i, v);
@@ -305,7 +306,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1139 条核心测试
+node tests/run.mjs           # 1145 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 66 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 38 个示例的黄金输出（--update 重新生成）
@@ -422,7 +423,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.65.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.66.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
