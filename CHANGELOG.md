@@ -23,6 +23,13 @@ version.
   the sign now stays first: `-00042` and `-03.50`.
 - 9 new core tests (now 1196); the `format` row of the standard-library table in
   both languages (the Chinese row was also missing the `e`/`g` types).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.101.0 (version and test-count strings,
+  rebuilt bundle); REPORT statistics refreshed (220 files / ~33,080 lines / 327
+  commits).
+
 ## 2.100.0 — 2026-12-29
 
 ### Added
