@@ -3377,6 +3377,7 @@ function optimizeChunk(chunk) {
 class Chunk {
   constructor(name) {
     this.name = name;
+    this.file = null; // source file, used in error messages
     this.code = [];
     this.constants = [];
     this.upvalues = []; // { name, isLocal, index, isConst }
@@ -3401,6 +3402,7 @@ class FuncCompiler {
   constructor(parent, name) {
     this.parent = parent;
     this.chunk = new Chunk(name);
+    this.chunk.file = parent ? parent.chunk.file : null;
     this.locals = []; // { name, depth, slot, isConst }
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
@@ -3449,6 +3451,7 @@ const BINARY_OPS = {
 
 function compileToChunk(program, options = {}) {
   const c = new FuncCompiler(null, '<main>');
+  c.chunk.file = options.basePath || null;
   c.moduleBase = options.basePath || null;
   const body = program.body;
   let lastLine = 1;
@@ -3475,6 +3478,7 @@ function compileToChunk(program, options = {}) {
 // exported names to their final values.
 function compileModuleToChunk(program, options = {}) {
   const c = new FuncCompiler(null, options.moduleName || '<module>');
+  c.chunk.file = options.basePath || options.moduleName || null;
   c.scopeDepth = 1; // module top-level declarations are function locals
   c.moduleRoot = true;
   c.moduleBase = options.basePath || options.moduleName || null;
@@ -6737,6 +6741,7 @@ class VM {
       const code = frame.closure.chunk.code;
       const ins = code[Math.max(0, Math.min(frame.ip - 1, code.length - 1))];
       trace.push({
+        file: frame.closure.chunk.file || null,
         name: frame.closure.chunk.name,
         line: ins ? ins.line : 0,
       });
