@@ -20,6 +20,13 @@ version.
   missing value becomes `nil` instead of leaking a JS `undefined` (caught while
   testing: `env("MISSING")` printed `undefined`).
 - 3 new core tests (now 1211); docs rows and internals note in both languages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.109.0 (version, test and builtin-count
+  strings, rebuilt bundle); REPORT statistics refreshed (225 files / ~33,710
+  lines / 343 commits).
+
 ## 2.108.0 — 2026-12-29
 
 ### Added
