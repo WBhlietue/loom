@@ -19,6 +19,13 @@ version.
   68.1 ms → 64.5 ms (about -5%), plus an earlier run 71.0 → 66.7 ms;
   `props.loom` and `methods.loom` are unchanged within noise.
 - Docs: internals note (both languages).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.103.0 (version strings, rebuilt
+  bundle); REPORT statistics refreshed (220 files / ~33,160 lines / 331
+  commits).
+
 ## 2.102.0 — 2026-12-29
 
 ### Changed (performance / optimizer)

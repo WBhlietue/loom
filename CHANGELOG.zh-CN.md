@@ -11,6 +11,11 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
 - **实例属性写入在没有访问器时跳过访问器缓存查找。** `LoomClass` 又算出 `hasSetters` / `hasStaticSetters`，于是整条链上没有任何 getter/setter 的类在 `setProp` 里跳过 `findAccessors()`；写字段后也只在方法缓存非空时才调用 `methodCache.delete(name)`。
 - 用 best-of-9 的 A/B 测：`benchmarks/setprop.loom` 68.1 ms → 64.5 ms（约 -5%），另一次 71.0 → 66.7 ms；`props.loom` 与 `methods.loom` 在噪声内不变。
 - 文档：internals 说明（中英两份）。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.103.0（版本号，重建 bundle）；REPORT 统计刷新（220 个文件 / 约 33,160 行 / 331 次提交）。
+
 ## 2.102.0 — 2026-12-29
 
 ### 变更（性能 / 优化器）
