@@ -18,6 +18,13 @@ version.
   Loom self-tests instead. Also adds a per-file `opcodes` list to each result.
 - Docs: internals coverage note, README tree line.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.61.0: the manual's coverage line
+  mentions opcode coverage, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (181 files / ~23,140 lines / 251
+  commits).
+
 ## 2.60.0 — 2026-12-29
 
 ### Added
