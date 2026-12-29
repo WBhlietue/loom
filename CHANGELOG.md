@@ -23,6 +23,13 @@ version.
   `runCapture()` and the playground bundle pass the hook, so `eval` works
   everywhere except a bare `new VM()`.
 - 9 new core tests (now 1205); docs rows and internals note in both languages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.105.0 (version, test and builtin-count
+  strings, rebuilt bundle); REPORT statistics refreshed (220 files / ~33,330
+  lines / 335 commits).
+
 ## 2.104.0 — 2026-12-29
 
 ### Added
