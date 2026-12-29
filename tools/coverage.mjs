@@ -1,13 +1,15 @@
 // Instruction coverage report over the example programs and benchmarks.
 //   node tools/coverage.mjs [--no-slow]
 // Runs each program in a fresh VM with `coverage: true` and aggregates the
-// executed-instruction bitmaps per chunk.
+// executed-instruction bitmaps per chunk. Also reports which opcodes were
+// executed at least once across the whole corpus.
 
 import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { VM } from '../src/vm.js';
 import { compileSource } from '../src/index.js';
+import { OP_NAMES } from '../src/opcodes.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const slow = !process.argv.includes('--no-slow');
@@ -42,10 +44,18 @@ function runFile(file) {
   let total = 0;
   let executed = 0;
   const details = [];
+  const opcodes = new Set();
   for (const c of chunks) {
     const hits = vm.coverage.get(c);
     let covered = 0;
-    if (hits) for (let i = 0; i < hits.length; i++) if (hits[i]) covered++;
+    if (hits) {
+      for (let i = 0; i < hits.length; i++) {
+        if (hits[i]) {
+          covered++;
+          opcodes.add(c.code[i].op);
+        }
+      }
+    }
     total += c.code.length;
     executed += covered;
     details.push({ name: c.name, total: c.code.length, covered });
@@ -56,6 +66,7 @@ function runFile(file) {
     executed,
     percent: total === 0 ? 100 : (executed / total) * 100,
     chunks: details,
+    opcodes: [...opcodes].sort((a, b) => a - b).map((op) => OP_NAMES[op]),
   };
 }
 
@@ -80,6 +91,30 @@ const executedAll = results.reduce((s, r) => s + r.executed, 0);
 const percentAll = totalAll === 0 ? 100 : (executedAll / totalAll) * 100;
 console.log(`\nOverall: ${executedAll}/${totalAll} instructions covered (${percentAll.toFixed(1)}%)`);
 
+// Which opcodes ran at least once across every example and benchmark?
+const allOpcodes = Object.values(OP_NAMES);
+const executedOpcodes = new Set();
+for (const result of results) for (const name of result.opcodes) executedOpcodes.add(name);
+const missingOpcodes = allOpcodes.filter((name) => !executedOpcodes.has(name));
+console.log(
+  `Opcodes: ${allOpcodes.length - missingOpcodes.length}/${allOpcodes.length} executed${missingOpcodes.length ? ` (never: ${missingOpcodes.join(', ')})` : ''}`,
+);
+
 const outFile = path.join(root, 'artifacts', 'coverage.json');
-writeFileSync(outFile, JSON.stringify({ overall: { total: totalAll, executed: executedAll, percent: percentAll }, results }, null, 2) + '\n');
+writeFileSync(
+  outFile,
+  JSON.stringify(
+    {
+      overall: { total: totalAll, executed: executedAll, percent: percentAll },
+      opcodes: {
+        total: allOpcodes.length,
+        executed: executedOpcodes.size,
+        missing: missingOpcodes,
+      },
+      results,
+    },
+    null,
+    2,
+  ) + '\n',
+);
 console.log(`wrote artifacts/coverage.json`);

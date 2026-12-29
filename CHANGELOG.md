@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.61.0 — 2026-12-29
+
+### Added
+
+- **Opcode coverage in `tools/coverage.mjs`**: besides the per-instruction
+  bitmap, the report now lists which opcodes were executed at least once
+  across all examples and benchmarks and writes `opcodes: { total, executed,
+  missing }` into `artifacts/coverage.json`. Current corpus:
+  `Opcodes: 64/80 executed (never: BIT_AND, BIT_OR, BIT_XOR, SHL, SHR, BIT_NOT,
+  RETHROW, IMPORT, GET_METHOD, CALL_SPREAD, MAP_MERGE, SUB_GLOBAL_IMM, IN,
+  SUPER_PROP, SUPER_SET, POW)` — those are exercised by the core tests and
+  Loom self-tests instead. Also adds a per-file `opcodes` list to each result.
+- Docs: internals coverage note, README tree line.
+
 ## 2.60.0 — 2026-12-29
 
 ### Added

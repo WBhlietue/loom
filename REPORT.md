@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.60.0** ｜ 1125 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 36 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.61.0** ｜ 1125 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 36 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -189,6 +189,7 @@
 | 2.58.0 | 新增内置 `takeWhile(x, fn)` / `dropWhile(x, fn)`（列表或字符串，按谓词切分前缀）；内置 114 → 116 | +9 → 1118 |
 | 2.59.0 | `unique(list, keyFn?)`：按键去重、保留每组第一个元素（键同样支持深相等） | +7 → 1125 |
 | 2.60.0 | 基准运行器新增 `--compare FILE`：每行打印相对旧 `results.json` 的耗时变化百分比 | 工具增强 |
+| 2.61.0 | 覆盖率工具新增 opcode 覆盖统计（64/80 条指令在示例/基准中出现，缺失列表写入 `coverage.json`） | 工具增强 |
 
 ---
 
@@ -219,7 +220,7 @@
 | `tools/serve.mjs` | 可选的本地静态服务器（演练场也可直接 `file://` 打开） |
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
-| `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json` |
+| `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json`；并统计 opcode 覆盖（当前 64/80，未执行的写入 `opcodes.missing`） |
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（21 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
