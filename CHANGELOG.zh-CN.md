@@ -11,6 +11,11 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
 - 审计新增 6 项检查（42 → 48）：
   - `docs/language.md` 与 `docs/language.en.md` 标准库表里每一行 `| `name(...)` |` 都必须是真实的内置函数（各 72 行），这样改名或删掉内置后不会留下过时的文档行；
   - README、README.en、REPORT、REPORT.en 都必须写出 `tests/loom/*.loom` 自测文件的实际数量（6 个）。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.108.0（版本号与审计项数，重建 bundle）；REPORT 统计刷新（225 个文件 / 约 33,650 行 / 341 次提交）。
+
 ## 2.107.0 — 2026-12-29
 
 ### 新增

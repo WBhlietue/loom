@@ -17,6 +17,13 @@ version.
     behind;
   - README, README.en, REPORT and REPORT.en must each state the actual number
     of `tests/loom/*.loom` self-test files (6).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.108.0 (version and audit-count
+  strings, rebuilt bundle); REPORT statistics refreshed (225 files / ~33,650
+  lines / 341 commits).
+
 ## 2.107.0 — 2026-12-29
 
 ### Added
