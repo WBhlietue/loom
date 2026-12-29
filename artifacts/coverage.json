@@ -1,15 +1,14 @@
 {
   "overall": {
-    "total": 19530,
-    "executed": 18318,
-    "percent": 93.79416282642089
+    "total": 19897,
+    "executed": 18543,
+    "percent": 93.19495401316782
   },
   "opcodes": {
     "total": 81,
-    "executed": 75,
+    "executed": 76,
     "missing": [
       "RETHROW",
-      "IMPORT",
       "MAP_MERGE",
       "SUB_GLOBAL_IMM",
       "SUPER_PROP",
@@ -2827,6 +2826,112 @@
         "ADD_GLOBAL_IMM",
         "ITER_PREP",
         "ITER_ENTRIES"
+      ]
+    },
+    {
+      "file": "examples\\stats-lib.loom",
+      "total": 158,
+      "executed": 30,
+      "percent": 18.9873417721519,
+      "chunks": [
+        {
+          "name": "<module>",
+          "total": 30,
+          "covered": 30
+        },
+        {
+          "name": "mean",
+          "total": 35,
+          "covered": 0
+        },
+        {
+          "name": "median",
+          "total": 46,
+          "covered": 0
+        },
+        {
+          "name": "stddev",
+          "total": 47,
+          "covered": 0
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "CLOSURE",
+        "RETURN",
+        "MAKE_MAP"
+      ]
+    },
+    {
+      "file": "examples\\stats.loom",
+      "total": 209,
+      "executed": 195,
+      "percent": 93.30143540669856,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 51,
+          "covered": 51
+        },
+        {
+          "name": "D:\\Desktop\\dunno\\examples\\stats-lib.loom",
+          "total": 30,
+          "covered": 30
+        },
+        {
+          "name": "mean",
+          "total": 35,
+          "covered": 33
+        },
+        {
+          "name": "median",
+          "total": 46,
+          "covered": 36
+        },
+        {
+          "name": "stddev",
+          "total": 47,
+          "covered": 45
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_UPVALUE",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "INDEX_GET",
+        "ADD",
+        "SUB",
+        "DIV",
+        "MOD",
+        "EQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "IMPORT",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
+        "INDEX_CONST",
+        "POW"
       ]
     },
     {

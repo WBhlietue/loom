@@ -234,6 +234,16 @@ expect(
     readmeCounts.slice(1).every((value, index) => value === reportCounts[index + 1]),
   `README and REPORT agree on the headline counts (README: ${readmeCounts ? readmeCounts.slice(1).join('/') : '?'}, REPORT: ${reportCounts ? reportCounts.slice(1).join('/') : '?'})`,
 );
+
+// The Loom self-test file count must match tests/loom/*.loom.
+const loomTestFiles = readdirSync(path.join(root, 'tests', 'loom')).filter((f) => f.endsWith('.loom')).length;
+const readmeLoomTests = readme.match(/(\d+) 个用 Loom 自己写的自测文件/);
+const reportLoomTests = report.match(/(\d+) 个 Loom 自测文件/);
+expect(
+  readmeLoomTests !== null && Number(readmeLoomTests[1]) === loomTestFiles &&
+    reportLoomTests !== null && Number(reportLoomTests[1]) === loomTestFiles,
+  `Loom self-test file count matches README/REPORT (tests/loom has ${loomTestFiles}, README says ${readmeLoomTests ? readmeLoomTests[1] : '?'}, REPORT says ${reportLoomTests ? reportLoomTests[1] : '?'})`,
+);
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);

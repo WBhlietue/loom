@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, m
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { VM } from '../src/vm.js';
-import { compileSource } from '../src/index.js';
+import { compileFile, compileModule } from '../src/index.js';
 import { OP_NAMES } from '../src/opcodes.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,7 +25,11 @@ function collectChunks(chunk, out) {
 
 function runFile(file) {
   const source = readFileSync(file, 'utf8');
-  const chunk = compileSource(source, { basePath: file });
+  // A file with top-level xport is a module; compileFile handles both, and the
+  // module loader below lets examples import each other (their chunks are
+  // collected too, so the denominator includes module code).
+  const chunk = compileFile(source, { basePath: file });
+  const moduleChunks = [];
   const vm = new VM({
     stdout: () => {},
     coverage: true,
@@ -35,11 +39,24 @@ function runFile(file) {
     fileExists: (p) => existsSync(path.resolve(root, p)),
     listDir: (p) => readdirSync(path.resolve(root, p)).sort(),
     makeDir: (p) => mkdirSync(path.resolve(root, p), { recursive: true }),
+    resolveModule: (specifier, fromPath) => {
+      const baseDir = fromPath ? path.dirname(fromPath) : path.dirname(file);
+      let target = path.resolve(baseDir, specifier);
+      if (!existsSync(target) && existsSync(target + '.loom')) target += '.loom';
+      if (!existsSync(target)) return null;
+      return { id: target, source: readFileSync(target, 'utf8') };
+    },
+    compileModule: (text, options) => {
+      const compiled = compileModule(text, options);
+      moduleChunks.push(compiled);
+      return compiled;
+    },
   });
   vm.interpret(chunk);
 
   const chunks = [];
   collectChunks(chunk, chunks);
+  for (const moduleChunk of moduleChunks) collectChunks(moduleChunk, chunks);
 
   let total = 0;
   let executed = 0;

@@ -32,7 +32,8 @@ const files = readdirSync(dir)
   .filter((f) => f.endsWith('.loom'))
   .sort();
 
-let passed = 0;
+let passed = 0; // files
+let checks = 0; // extra checks that are not files
 let failed = 0;
 let assertionsRun = 0;
 const failures = [];
@@ -61,10 +62,10 @@ if (!negative.error || !String(negative.error.message).includes('one is not two'
   failed++;
   failures.push(`failing assert: got ${negative.error ? negative.error.message : 'no error'}`);
 } else {
-  passed++;
+  checks++;
 }
 
 console.log(`\nLoom self-tests: ${passed} files passed, ${failed} failed`);
-if (assertionsRun > 0) console.log(`  (${assertionsRun} assertions executed in the suite)`);
+if (assertionsRun > 0) console.log(`  (${assertionsRun} assertions executed in the suite; ${checks} negative check)`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failed > 0) process.exitCode = 1;

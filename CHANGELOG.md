@@ -4,6 +4,28 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.92.0 — 2026-12-29
+
+### Fixed
+
+- **`tools/coverage.mjs` now understands modules.** It compiled everything as a
+  script, so `examples/stats-lib.loom` printed
+  `ERROR 'export' is only allowed at the top level of a module` and
+  `examples/stats.loom` printed `ERROR import is not available in this host`.
+  It now uses `compileFile` plus a `resolveModule`/`compileModule` host, and the
+  imported module chunks are collected into the instruction denominator. The
+  corpus is complete (no ERROR lines) and the `IMPORT` opcode is finally
+  executed: opcode coverage 75 → **76/81** (never: RETHROW, MAP_MERGE,
+  SUB_GLOBAL_IMM, SUPER_PROP, SUPER_SET); instruction coverage 93.2%.
+- **`tests/loom.mjs` counted its negative check as a file**: it reported
+  "6 files passed" while `tests/loom/` holds 5 `.loom` files. Files and the
+  extra check are now counted separately:
+  `Loom self-tests: 5 files passed, 0 failed` /
+  `(211 assertions executed in the suite; 1 negative check)`. README and REPORT
+  were corrected accordingly (6 → 5 self-test files).
+- **New audit check (23 → 24)**: the self-test file count must match
+  `tests/loom/*.loom` in both README and REPORT.
+
 ## 2.91.0 — 2026-12-29
 
 ### Changed
