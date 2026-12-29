@@ -16,6 +16,14 @@ version.
 - README fix: the "observable" bullet still claimed 91.0% instruction
   coverage; it now reads 93.6% with the current opcode coverage (75/81).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.82.0: the playground copy now has the
+  two new examples, the index stat tiles were corrected (46 examples instead
+  of a stale 24, coverage 93.6% instead of 92%), and the bundle rebuilt.
+- REPORT project statistics refreshed (202 files / ~24,870 lines / 292
+  commits).
+
 ## 2.81.0 — 2026-12-29
 
 ### Added

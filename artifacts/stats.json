@@ -1,8 +1,8 @@
 {
-  "version": "2.81.0",
-  "commits": 289,
+  "version": "2.82.0",
+  "commits": 291,
   "files": 202,
-  "lines": 24744,
+  "lines": 24868,
   "groups": {
     "src": {
       "files": 11,
@@ -34,7 +34,7 @@
     },
     "root": {
       "files": 7,
-      "lines": 5052
+      "lines": 5176
     }
   },
   "opcodes": 81,
@@ -42,5 +42,5 @@
   "loomFiles": 116,
   "exampleFiles": 46,
   "fixtureFiles": 53,
-  "playgroundExamples": 11
+  "playgroundExamples": 13
 }
