@@ -1,5 +1,5 @@
 // Loom fuzzer / property tester.
-//   node tools/fuzz.mjs [--iterations N] [--seed S]
+//   node tools/fuzz.mjs [--iterations N] [--seed S] [--seeds N]
 //
 // Five independent passes:
 //   1. random well-formed programs (statements + expressions) are executed;
@@ -15,7 +15,7 @@
 // Only Loom-level errors are acceptable. Any internal JS error or arithmetic
 // mismatch is written to artifacts/fuzz-failures/ and counted.
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { runCapture, compileSource } from '../src/index.js';
@@ -31,6 +31,65 @@ function argValue(name, fallback) {
 
 const iterations = Number(argValue('--iterations', 2000));
 const seedBase = Number(argValue('--seed', 12345));
+const seedCount = Number(argValue('--seeds', 1));
+
+// A multi-seed campaign runs this script once per seed (seedBase, seedBase+1,
+// ...) and prints an aggregate report. Each child writes its own
+// artifacts/fuzz-report.json, which is read back here.
+if (seedCount > 1) {
+  const { spawnSync } = await import('node:child_process');
+  const reportPath = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'artifacts', 'fuzz-report.json');
+  const totals = {
+    programs: { ok: 0, syntax: 0, runtime: 0, internal: 0 },
+    source: { ok: 0, syntax: 0, internal: 0 },
+    arithmetic: { ok: 0, mismatch: 0, internal: 0 },
+    collections: { ok: 0, mismatch: 0, internal: 0 },
+    logic: { ok: 0, mismatch: 0, internal: 0 },
+    savedFailures: 0,
+  };
+  let badSeeds = 0;
+  for (let i = 0; i < seedCount; i++) {
+    const seed = seedBase + i;
+    const child = spawnSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), '--iterations', String(iterations), '--seed', String(seed)],
+      { encoding: 'utf8' },
+    );
+    let report = null;
+    try {
+      report = JSON.parse(readFileSync(reportPath, 'utf8'));
+    } catch {
+      report = null;
+    }
+    if (!report || child.status !== 0) badSeeds++;
+    if (!report) {
+      console.error(`seed ${seed}: no report (exit ${child.status})`);
+      continue;
+    }
+    let internal = 0;
+    let mismatches = 0;
+    for (const key of ['programs', 'source', 'arithmetic', 'collections', 'logic']) {
+      for (const field of Object.keys(totals[key])) totals[key][field] += report[key][field] || 0;
+    }
+    totals.savedFailures += report.savedFailures || 0;
+    internal = report.programs.internal + report.source.internal +
+      report.arithmetic.internal + report.collections.internal + report.logic.internal;
+    mismatches = report.arithmetic.mismatch + report.collections.mismatch + report.logic.mismatch;
+    console.log(`seed ${seed}: ${report.programs.ok} programs ok, ${internal} internal, ${mismatches} mismatches`);
+  }
+  const internalTotal = totals.programs.internal + totals.source.internal +
+    totals.arithmetic.internal + totals.collections.internal + totals.logic.internal;
+  const mismatchTotal = totals.arithmetic.mismatch + totals.collections.mismatch + totals.logic.mismatch;
+  console.log(`\nFuzz campaign (seeds ${seedBase}..${seedBase + seedCount - 1}, ${iterations} iterations each)`);
+  console.log(`  random programs : ok ${totals.programs.ok}, runtime errors ${totals.programs.runtime}, syntax errors ${totals.programs.syntax}, internal ${totals.programs.internal}`);
+  console.log(`  source soup     : ok ${totals.source.ok}, syntax errors ${totals.source.syntax}, internal ${totals.source.internal}`);
+  console.log(`  arithmetic      : ok ${totals.arithmetic.ok}, mismatches ${totals.arithmetic.mismatch}, internal ${totals.arithmetic.internal}`);
+  console.log(`  collections     : ok ${totals.collections.ok}, mismatches ${totals.collections.mismatch}, internal ${totals.collections.internal}`);
+  console.log(`  logic           : ok ${totals.logic.ok}, mismatches ${totals.logic.mismatch}, internal ${totals.logic.internal}`);
+  console.log(`  saved failures  : ${totals.savedFailures} (artifacts/fuzz-failures/)`);
+  console.log(`  internal problems: ${internalTotal + mismatchTotal + totals.programs.syntax} in ${badSeeds} bad seed(s)`);
+  process.exit(internalTotal + mismatchTotal + totals.programs.syntax + badSeeds > 0 ? 1 : 0);
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failuresDir = path.join(root, 'artifacts', 'fuzz-failures');

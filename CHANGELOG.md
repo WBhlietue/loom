@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.74.0 — 2026-12-29
+
+### Added
+
+- **`tools/fuzz.mjs --seeds N`**: a multi-seed campaign mode. The script
+  re-runs itself once per seed (`seedBase … seedBase+N-1`) through
+  `spawnSync`, reads each child's `artifacts/fuzz-report.json` back, prints a
+  per-seed line and an aggregate report, and exits 1 on any internal error,
+  oracle mismatch or failed child. The CI fuzz step now uses
+  `--seeds 2 --iterations 300`.
+- Verification: `--seeds 1` campaigns with 20,000 (seed 777) and 15,000
+  (seeds 2024, 31337) iterations — 50,000 iterations total — found **0**
+  internal errors and **0** oracle mismatches.
+- Docs: README command, internals note, REPORT tools row.
+
 ## 2.73.0 — 2026-12-29
 
 ### Added

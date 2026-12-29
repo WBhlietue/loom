@@ -17,7 +17,7 @@ const steps = [
   { name: 'example goldens', args: ['tests/examples.mjs'] },
   { name: 'Loom self-tests', args: ['tests/loom.mjs'] },
   { name: 'playground smoke', args: ['tests/playground.mjs'] },
-  { name: 'fuzz (fixed seed)', args: ['tools/fuzz.mjs', '--iterations', '400', '--seed', '12345'] },
+  { name: 'fuzz (2 seeds)', args: ['tools/fuzz.mjs', '--iterations', '300', '--seeds', '2'] },
   { name: 'coverage (fast)', args: ['tools/coverage.mjs', '--no-slow'] },
   { name: 'benchmarks', args: ['benchmarks/run.mjs'] },
   { name: 'image check', args: ['tools/verify-image.mjs', 'artifacts/raytrace.ppm', 'artifacts/raytrace.png'] },

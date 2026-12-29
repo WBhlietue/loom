@@ -54,6 +54,7 @@ node benchmarks/run.mjs --repeat 5
 # 覆盖率与模糊测试
 node tools/coverage.mjs
 node tools/fuzz.mjs --iterations 2000 --seed 12345
+node tools/fuzz.mjs --iterations 2000 --seeds 5      # 多随机种子战役（子进程逐个跑 + 汇总）
 
 # 一条命令跑完整条验证流水线（11 步，含文档/代码一致性审计）
 node tools/ci.mjs

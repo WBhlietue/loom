@@ -1,15 +1,15 @@
 {
-  "seed": 12345,
-  "iterations": 400,
+  "seed": 12346,
+  "iterations": 300,
   "programs": {
-    "ok": 88,
+    "ok": 65,
     "syntax": 0,
-    "runtime": 312,
+    "runtime": 235,
     "internal": 0
   },
   "source": {
-    "ok": 1,
-    "syntax": 399,
+    "ok": 0,
+    "syntax": 300,
     "internal": 0
   },
   "arithmetic": {
