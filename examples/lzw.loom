@@ -1,0 +1,51 @@
+// LZW compression and decompression on strings (dictionary of strings -> codes).
+
+fn compress(text) {
+  let dict = {};
+  for (let i = 0; i < 256; i += 1) dict[chr(i)] = i;
+  let codes = [];
+  let next = 256;
+  let current = "";
+  for (ch in chars(text)) {
+    let candidate = current + ch;
+    if (has(dict, candidate)) {
+      current = candidate;
+    } else {
+      push(codes, dict[current]);
+      dict[candidate] = next;
+      next += 1;
+      current = ch;
+    }
+  }
+  if (current != "") push(codes, dict[current]);
+  return codes;
+}
+
+fn decompress(codes) {
+  let dict = {};
+  for (let i = 0; i < 256; i += 1) dict[i] = chr(i);
+  let next = 256;
+  let out = "";
+  let previous = nil;
+  for (code in codes) {
+    let entry = has(dict, code) ? dict[code] : previous + previous[0];
+    out += entry;
+    if (previous != nil) {
+      dict[next] = previous + entry[0];
+      next += 1;
+    }
+    previous = entry;
+  }
+  return out;
+}
+
+let samples = [
+  "TOBEORNOTTOBEORTOBEORNOT",
+  "abracadabra abracadabra abracadabra",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+];
+for (text in samples) {
+  let packed = compress(text);
+  let back = decompress(packed);
+  print(format("{:>38}  {} codes  round trip: {}", text, len(packed), back == text));
+}

@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 18897,
-    "executed": 17706,
-    "percent": 93.6974122876647
+    "total": 19153,
+    "executed": 17958,
+    "percent": 93.76076854800814
   },
   "opcodes": {
     "total": 81,
@@ -1683,6 +1683,58 @@
         "POP_HANDLER",
         "ITER_GET",
         "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
+        "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\lzw.loom",
+      "total": 256,
+      "executed": 252,
+      "percent": 98.4375,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 55,
+          "covered": 55
+        },
+        {
+          "name": "compress",
+          "total": 104,
+          "covered": 102
+        },
+        {
+          "name": "decompress",
+          "total": 97,
+          "covered": 95
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "INDEX_GET",
+        "INDEX_SET",
+        "ADD",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
         "ADD_LOCAL_IMM",
         "ITER_PREP",
         "ITER_KEYS",

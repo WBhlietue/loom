@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.88.0 — 2026-12-29
+
+### Added
+
+- `examples/lzw.loom`: LZW compression and decompression. The compressor
+  grows a dictionary from single characters (`chr(i)` for 0..255) and emits
+  codes; the decompressor rebuilds the dictionary on the fly, including the
+  classic `previous + previous[0]` case. Output:
+  `TOBEORNOTTOBEORTOBEORNOT  16 codes  round trip: true`,
+  `abracadabra abracadabra abracadabra  19 codes  round trip: true`,
+  `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  8 codes  round trip: true`.
+  Example count is now 48.
+
 ## 2.87.0 — 2026-12-29
 
 ### Added
