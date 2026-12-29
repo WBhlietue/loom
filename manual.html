@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.77.0 · 开始手册</div>
+  <div class="badge">Loom v2.78.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.77.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.78.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -299,6 +299,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
     <li><b>副作用导入</b>：<code>import "./setup.loom";</code> 只求值模块、不绑定名字（仍按路径缓存，重复导入只运行一次）。</li>
 <li><b>命名空间</b>：<code>import * as ns from "./shapes.loom"</code> 与 <code>import "./shapes.loom" as ns</code> 都绑定导出映射的<b>副本</b>（含 <code>"default"</code>）：可用 <code>ns.square(2)</code>、<code>ns.default</code>，修改副本不影响模块本身。点号后的属性名可以是关键字（<code>ns.default</code>、<code>obj.class</code>）。</li>
     <li><b>宿主加载</b>：CLI/REPL 提供模块加载器（相对路径、可省 <code>.loom</code>）；浏览器演练场里没有宿主加载器，<code>import</code> 会给出明确错误。</li>
+<li><b>直接运行模块</b>：带顶层 <code>export</code> 的文件会被当作模块编译，<code>loom run stats-lib.loom</code> 可以跑（导出被忽略）；<code>loom check</code> 同样接受。</li>
   </ul>
 
   <!-- ============================================================ tooling -->
@@ -309,8 +310,8 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
 node tests/run.mjs           # 1159 条核心测试
 node tests/modules.mjs       # 46 条模块测试
-node tests/cli.mjs           # 69 条 CLI + REPL 端到端测试
-node tests/examples.mjs      # 43 个示例的黄金输出（--update 重新生成）
+node tests/cli.mjs           # 71 条 CLI + REPL 端到端测试
+node tests/examples.mjs      # 45 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
@@ -399,6 +400,8 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>shapes.loom</code></td><td>类与继承：<code>super</code> 方法、<code>str()</code>、<code>**</code>、展开调用、<code>try/finally</code></td></tr>
       <tr><td><code>bignum.loom</code></td><td>任意精度整数：十进制数字列表 + <code>add</code>/<code>mulSmall</code>（<code>2^100</code>、<code>50!</code>、<code>fib(100)</code>）</td></tr>
       <tr><td><code>sha256.loom</code></td><td>手写 SHA-256：填充、消息调度、64 轮压缩（摘要与 Node <code>crypto</code> 一致）</td></tr>
+      <tr><td><code>stats.loom</code></td><td>使用模块：从 <code>stats-lib.loom</code> 导入 <code>mean</code>/<code>median</code>/<code>stddev</code></td></tr>
+      <tr><td><code>stats-lib.loom</code></td><td>统计模块（<code>export</code>，无副作用）：<code>mean</code>、<code>median</code>、<code>stddev</code></td></tr>
     </tbody>
   </table>
 
@@ -430,7 +433,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.77.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.78.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
