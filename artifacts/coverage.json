@@ -1,14 +1,13 @@
 {
   "overall": {
-    "total": 17484,
-    "executed": 16330,
-    "percent": 93.39967970716083
+    "total": 18186,
+    "executed": 17024,
+    "percent": 93.61046959199383
   },
   "opcodes": {
     "total": 81,
-    "executed": 74,
+    "executed": 75,
     "missing": [
-      "BIT_NOT",
       "RETHROW",
       "IMPORT",
       "MAP_MERGE",
@@ -2381,6 +2380,80 @@
         "ITER_PREP",
         "ITER_KEYS",
         "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\sha256.loom",
+      "total": 702,
+      "executed": 694,
+      "percent": 98.86039886039886,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 126,
+          "covered": 126
+        },
+        {
+          "name": "rotr",
+          "total": 14,
+          "covered": 12
+        },
+        {
+          "name": "pad",
+          "total": 103,
+          "covered": 101
+        },
+        {
+          "name": "sha256",
+          "total": 451,
+          "covered": 449
+        },
+        {
+          "name": "<anonymous>",
+          "total": 8,
+          "covered": 6
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "INDEX_SET",
+        "ADD",
+        "SUB",
+        "MUL",
+        "MOD",
+        "EQ",
+        "NEQ",
+        "LT",
+        "GE",
+        "LEN",
+        "ITER_GET",
+        "BIT_AND",
+        "BIT_OR",
+        "BIT_XOR",
+        "SHL",
+        "BIT_NOT",
+        "CALL_TAIL",
+        "LIST_SPREAD",
+        "ADD_LOCAL_IMM",
+        "SUB_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
+        "INDEX_CONST",
+        "USHR"
       ]
     },
     {

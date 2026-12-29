@@ -4,6 +4,33 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.75.0 — 2026-12-29
+
+### Added
+
+- `examples/sha256.loom`: SHA-256 (FIPS 180-4) written by hand — `pad` builds
+  the padded message with a 64-bit big-endian bit length, the message
+  schedule expands to 64 words, and the 64 compression rounds use `>>>`, `~`,
+  `&`, `^` with `>>> 0` normalisation. Digests match Node's `crypto`:
+  `""` → `e3b0c442…52b855`, `abc` → `ba7816bf…0015ad`,
+  `The quick brown fox jumps over the lazy dog` → `d7a8fbb3…c9e592`,
+  `Loom 1.0` → `ca45ed7b…bea1507`. Example count is now 43.
+  - While writing it I got a wrong digest for `abc`: I had emitted the 32-bit
+    low word of the length *before* the high word. The empty message worked
+    because its length is 0 — a good reminder that a passing vector can hide a
+    padding bug. A JS mirror of the same code reproduced the wrong value, which
+    pinned it on the algorithm rather than on Loom.
+- Side effect: the corpus now executes `BIT_NOT`, so the coverage report reads
+  `Opcodes: 75/81`.
+
+### Measured and reverted
+
+- Tried making the per-frame `handlers` array lazy (`null` until the first
+  `TRY`) to cut one allocation per call. Best-of-5/7 runs with
+  `benchmarks/run.mjs --compare` showed only noise (`fib` +1.2% then −0.9%,
+  `forin` +0.3% then −1.9%), so the change was reverted rather than kept as
+  unmeasured complexity.
+
 ## 2.74.0 — 2026-12-29
 
 ### Added

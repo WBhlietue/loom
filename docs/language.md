@@ -1006,3 +1006,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/crc32.loom` | CRC-32 查表实现（`>>>` 无符号右移、标准测试向量） |
 | `examples/shapes.loom` | 类与继承（`super` 方法、`str()`、`**`、展开调用、`try/finally`） |
 | `examples/bignum.loom` | 任意精度整数（十进制数字列表、`add`/`mulSmall`、`2^100`/`50!`/`fib(100)`） |
+| `examples/sha256.loom` | 手写 SHA-256（填充、消息调度、64 轮压缩；`>>>`/`~`/`&`/`^`） |
