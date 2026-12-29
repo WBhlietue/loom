@@ -23,6 +23,13 @@ version.
   opcodes no example had run (`RETHROW`, `MAP_MERGE`, `SUB_GLOBAL_IMM`,
   `SUPER_PROP`, `SUPER_SET`). Instruction coverage is 92.3% (the module chunks
   add unexecuted function bodies). Example count is now 53.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.106.0 (version, example-count and
+  coverage strings, rebuilt bundle); REPORT statistics refreshed (224 files /
+  ~33,450 lines / 337 commits).
+
 ## 2.105.0 — 2026-12-29
 
 ### Added
