@@ -31,6 +31,13 @@ version.
   `forin` +0.3% then −1.9%), so the change was reverted rather than kept as
   unmeasured complexity.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.75.0: `sha256` added to the example
+  chips and manual table (43 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (195 files / ~24,180 lines / 278
+  commits).
+
 ## 2.74.0 — 2026-12-29
 
 ### Added
