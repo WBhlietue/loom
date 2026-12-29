@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.85.0 — 2026-12-29
+
+### Added
+
+- **New audit check (22 → 23)**: README and REPORT must agree on the five
+  headline counts (core tests, module tests, CLI tests, golden examples,
+  playground examples):
+  `ok    README and REPORT agree on the headline counts (README: 1159/46/71/47/13, REPORT: 1159/46/71/47/13)`.
+  Both are edited by hand every round, so drift is easy to introduce.
+- Docs: audit count 22 → 23 in README/REPORT.
+
 ## 2.84.0 — 2026-12-29
 
 ### Added

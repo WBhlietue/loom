@@ -224,6 +224,16 @@ expect(
     reportPlayground !== null && Number(reportPlayground[1]) === playgroundOptions,
   `playground example count matches README/REPORT (playground.html has ${playgroundOptions}, README says ${readmePlayground ? readmePlayground[1] : '?'}, REPORT says ${reportPlayground ? reportPlayground[1] : '?'})`,
 );
+
+// README and REPORT must agree on the five headline counts (they are edited by
+// hand every round).
+const readmeCounts = readme.match(/(\d+) 条语言测试 \+ (\d+) 条模块测试 \+ (\d+) 条 CLI 测试 \+ (\d+) 个示例程序的黄金输出 \+ (\d+) 个演练场嵌入式示例/);
+const reportCounts = report.match(/(\d+) 条核心测试 \+ (\d+) 条模块测试 \+ (\d+) 条 CLI 测试 \+ (\d+) 个黄金示例 \+ (\d+) 个演练场示例/);
+expect(
+  readmeCounts !== null && reportCounts !== null &&
+    readmeCounts.slice(1).every((value, index) => value === reportCounts[index + 1]),
+  `README and REPORT agree on the headline counts (README: ${readmeCounts ? readmeCounts.slice(1).join('/') : '?'}, REPORT: ${reportCounts ? reportCounts.slice(1).join('/') : '?'})`,
+);
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);
