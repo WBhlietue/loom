@@ -17,6 +17,13 @@ version.
   `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  8 codes  round trip: true`.
   Example count is now 48.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.88.0: `lzw` added to the example chips
+  and manual table (48 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (207 files / ~25,240 lines / 305
+  commits).
+
 ## 2.87.0 — 2026-12-29
 
 ### Added
