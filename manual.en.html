@@ -249,7 +249,7 @@ builtins ignore extra arguments just like user functions (so <code>map(xs, str)<
 <code>at(x, i)</code> (negative indices supported), <code>first</code>/<code>last</code>,
   <code>seedRandom(n)</code> (makes <code>random()</code> a reproducible Park–Miller sequence),
   <code>instanceOf(value, Class)</code> (check an instance along the inheritance chain), <code>stackTrace()</code> (the current call stack, innermost first, formatted like error frames)
-  and more (117 builtins in total, including <code>parseInt(text, radix = 10)</code> to parse an integer in radix 2..36). Increment/decrement <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> supports variables, properties and subscript targets (postfix returns the old value).</p>
+  and more (121 builtins in total, including <code>parseInt(text, radix = 10)</code> to parse an integer in radix 2..36). Increment/decrement <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> supports variables, properties and subscript targets (postfix returns the old value).</p>
 <p>Math: <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>pow</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>atan2</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>log</code>, <code>exp</code>, <code>log2</code>, <code>log10</code>, <code>hypot(...)</code>, <code>clamp</code>, <code>toFixed</code>, <code>random</code>, <code>seedRandom</code>, and the constant <code>PI</code>.</p>
 
   <h3>Exceptions</h3>
@@ -313,14 +313,14 @@ node tests/run.mjs           # 1218 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 73 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 53 个示例的黄金输出（--update 重新生成）
-node tests/loom.mjs          # 5 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
+node tests/loom.mjs          # 6 个用 Loom 写的自测文件（247 个 assert，由 VM 实际计数）
 node tests/playground.mjs    # 13 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
 node tools/fuzz.mjs --iterations 2000 --seeds 5    # 多种子战役（子进程逐个跑 + 汇总）
 node tools/coverage.mjs      # 指令与 opcode 覆盖率 → artifacts/coverage.json
 node benchmarks/run.mjs      # 12 个基准 → benchmarks/results.json（--repeat 5 取最好成绩；--compare FILE 与旧结果比百分比）
 node tools/stats.mjs         # 工程统计 → artifacts/stats.json
-node tools/audit.mjs         # 文档/代码一致性审计（23 项检查）
+node tools/audit.mjs         # 文档/代码一致性审计（50 项检查）
 node tools/build.mjs         # 打包 dist/loom.bundle.js
 node tools/serve.mjs 8080    # 本地静态服务器</pre>
   </div>
@@ -345,7 +345,7 @@ node tools/serve.mjs 8080    # 本地静态服务器</pre>
   disasm.js      disassembler
   index.js       public entry point
 bin/loom.mjs     command line (run/check/repl/test/disasm/version/help)
-tests/           1172 core + 46 module + 73 CLI tests, golden outputs, Loom self-tests
+tests/           1218 core + 46 module + 73 CLI tests, golden outputs, Loom self-tests
 examples/        49 Loom example programs
 benchmarks/      12 benchmarks
 tools/           ci / fuzz / coverage / build / stats / serve / ppm2png / verify-image
