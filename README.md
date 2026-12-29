@@ -10,7 +10,7 @@ This is the `pages` branch. It only contains Loom's static site (not the languag
 | `style.css` | Site styles (zero dependencies, dark theme, responsive) |
 | `assets/` | Icons and showcase images (raytrace.png, nbody.svg, sort.svg, primes.svg) |
 
-The site content corresponds to **v2.109.0** on the `master` branch.
+The site content corresponds to **v2.110.0** on the `master` branch.
 
 ## Updating the site
 
