@@ -30,6 +30,14 @@ version.
 - 2 new CLI tests (now 69) and 1 new fixture (`cli-error-fn.loom`).
 - Docs: error section in the language reference, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.77.0: 69 CLI tests in the manual and
+  the error paragraph mentions the printed source line and caret, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (196 files / ~24,390 lines / 282
+  commits).
+
 ## 2.76.0 — 2026-12-29
 
 ### Added
