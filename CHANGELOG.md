@@ -22,6 +22,13 @@ version.
 - Docs: fuzz header comment, README / internals / REPORT descriptions (eight →
   nine passes), and the English closing paragraph's "an nine-path fuzzer" is
   now "a nine-path fuzzer".
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.110.0 (version and fuzz-pass strings,
+  rebuilt bundle); REPORT statistics refreshed (225 files / ~33,820 lines / 345
+  commits).
+
 ## 2.109.0 — 2026-12-29
 
 ### Added
