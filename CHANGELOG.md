@@ -19,6 +19,13 @@ version.
   `tests/playground.mjs` row were corrected the same way.
 - 2 new audit checks (48 → 50) keep the sample block honest: it must show the
   actual self-test file count and the playground total of both pages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.112.0 (version and audit-count
+  strings, rebuilt bundle); REPORT statistics refreshed (225 files / ~33,950
+  lines / 349 commits).
+
 ## 2.111.0 — 2026-12-29
 
 ### Added
