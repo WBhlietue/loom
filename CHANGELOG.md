@@ -13,6 +13,13 @@ version.
   Output: `A * B = [[19, 22], [43, 50]]`, `A^T = [[1, 3], [2, 4]]`,
   `det(A) = -2`, `det(3x3) = 3`. Example count is now 37; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.62.0: `matrix` added to the example
+  chips and manual table (37 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (183 files / ~23,250 lines / 253
+  commits).
+
 ## 2.61.0 — 2026-12-29
 
 ### Added
