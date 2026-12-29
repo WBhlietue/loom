@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 17123,
-    "executed": 15982,
-    "percent": 93.33644805232728
+    "total": 17484,
+    "executed": 16330,
+    "percent": 93.39967970716083
   },
   "opcodes": {
     "total": 81,
@@ -224,6 +224,75 @@
         "LEN",
         "ITER_GET",
         "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS"
+      ]
+    },
+    {
+      "file": "examples\\bignum.loom",
+      "total": 361,
+      "executed": 348,
+      "percent": 96.39889196675901,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 135,
+          "covered": 135
+        },
+        {
+          "name": "fromNumber",
+          "total": 37,
+          "covered": 30
+        },
+        {
+          "name": "toString",
+          "total": 33,
+          "covered": 31
+        },
+        {
+          "name": "mulSmall",
+          "total": 73,
+          "covered": 71
+        },
+        {
+          "name": "add",
+          "total": 83,
+          "covered": 81
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "SET_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "JUMP_IF_TRUE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "ADD",
+        "SUB",
+        "MUL",
+        "DIV",
+        "MOD",
+        "EQ",
+        "LT",
+        "LE",
+        "GT",
+        "GE",
+        "LEN",
+        "ITER_GET",
+        "ADD_LOCAL_IMM",
+        "SUB_LOCAL_IMM",
         "ITER_PREP",
         "ITER_KEYS"
       ]

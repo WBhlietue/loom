@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.73.0 — 2026-12-29
+
+### Added
+
+- `examples/bignum.loom`: arbitrary-precision integers as little-endian
+  decimal digit lists — `fromNumber`, `toString`, `mulSmall`, `add`, then
+  `2^100`, `50!` and `fib(100)` with the expected values
+  (`2^100 = 1267650600228229401496703205376`,
+  `50! = 30414093201713378043612608166064768844377641568960512000000000000`,
+  `fib(100) = 354224848179261915075`). Example count is now 42.
+- Docs fix: the "differences" section said there is no `instanceof`; it now
+  says there is no `instanceof` *operator* and points at `instanceOf(value,
+  Class)`.
+
 ## 2.72.0 — 2026-12-29
 
 ### Added

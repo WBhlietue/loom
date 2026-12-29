@@ -954,7 +954,7 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 
 - 字符串拼接用 `+`，不是 `..`；双引号支持 `${expr}` 插值，单引号是纯字符串。
 - 只有 `false` 与 `nil` 为假。
-- 类只支持单继承：没有接口、多重继承、抽象类或 `instanceof`；构造器返回值被忽略。
+- 类只支持单继承：没有接口、多重继承、抽象类；也没有 `instanceof` 运算符（用 `instanceOf(value, Class)` 内置函数沿继承链判断）；构造器返回值被忽略。
 - 没有 `new` 关键字：类直接用 `Name(...)` 调用创建实例。
 - 脚本的顶层声明都是全局变量；模块通过 `import`/`export` 隔离，但没有包管理器、版本解析或搜索路径配置。
 - 没有垃圾回收（值由 JavaScript 运行时管理，Loom 的单元就是普通对象）。
@@ -1005,3 +1005,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/utf8.loom` | 手写 UTF-8 编解码（位运算、`ord`/`chr`、十六进制转储） |
 | `examples/crc32.loom` | CRC-32 查表实现（`>>>` 无符号右移、标准测试向量） |
 | `examples/shapes.loom` | 类与继承（`super` 方法、`str()`、`**`、展开调用、`try/finally`） |
+| `examples/bignum.loom` | 任意精度整数（十进制数字列表、`add`/`mulSmall`、`2^100`/`50!`/`fib(100)`） |

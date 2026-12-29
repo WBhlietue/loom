@@ -1,0 +1,64 @@
+// Arbitrary-precision integers as lists of decimal digits (little-endian).
+
+fn fromNumber(n) {
+  let digits = [];
+  if (n == 0) push(digits, 0);
+  while (n > 0) {
+    push(digits, n % 10);
+    n = floor(n / 10);
+  }
+  return digits;
+}
+
+fn toString(digits) {
+  let out = "";
+  for (let i = len(digits) - 1; i >= 0; i -= 1) out += str(digits[i]);
+  return out;
+}
+
+fn mulSmall(digits, factor) {
+  let out = [];
+  let carry = 0;
+  for (digit in digits) {
+    let product = digit * factor + carry;
+    push(out, product % 10);
+    carry = floor(product / 10);
+  }
+  while (carry > 0) {
+    push(out, carry % 10);
+    carry = floor(carry / 10);
+  }
+  return out;
+}
+
+fn add(a, b) {
+  let out = [];
+  let carry = 0;
+  for (let i = 0; i < max(len(a), len(b)) or carry > 0; i += 1) {
+    let sum = carry;
+    if (i < len(a)) sum += a[i];
+    if (i < len(b)) sum += b[i];
+    push(out, sum % 10);
+    carry = floor(sum / 10);
+  }
+  return out;
+}
+
+let power = fromNumber(1);
+for (let i = 0; i < 100; i += 1) power = mulSmall(power, 2);
+print("2^100 = " + toString(power));
+
+let factorial = fromNumber(1);
+for (let i = 2; i <= 50; i += 1) factorial = mulSmall(factorial, i);
+print("50! = " + toString(factorial));
+
+let a = fromNumber(1);
+let b = fromNumber(1);
+for (let i = 0; i < 98; i += 1) {
+  let next = add(a, b);
+  a = b;
+  b = next;
+}
+print("fib(100) = " + toString(b));
+
+print("7 + 8 = " + toString(add(fromNumber(7), fromNumber(8))) + ", 99 * 99 = " + toString(mulSmall(fromNumber(99), 99)));
