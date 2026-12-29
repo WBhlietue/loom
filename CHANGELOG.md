@@ -31,6 +31,11 @@ version.
 - The `pages` branch was refreshed to v2.115.0 (version strings, rebuilt
   bundle); REPORT statistics refreshed (226 files / ~34,100 lines / 355
   commits).
+- Fixed stale numbers on the site: the index stat tiles still said 1172 core tests
+  (and 117 builtins on the English page), the manual still said 117 builtins,
+  1172 tests, 5 self-test files / 211 assertions and a 23-check audit; they now
+  read 1218 tests, 121 builtins, 6 self-test files / 247 assertions and 50
+  checks.
 
 ## 2.114.0 — 2026-12-29
 
