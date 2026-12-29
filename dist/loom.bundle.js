@@ -1773,6 +1773,8 @@ class LoomClass {
     // creation, so these flags never change.
     this.hasGetters = this.getters.size > 0 || (superclass ? superclass.hasGetters : false);
     this.hasStaticGetters = this.staticGetters.size > 0 || (superclass ? superclass.hasStaticGetters : false);
+    this.hasSetters = this.setters.size > 0 || (superclass ? superclass.hasSetters : false);
+    this.hasStaticSetters = this.staticSetters.size > 0 || (superclass ? superclass.hasStaticSetters : false);
     this.fieldInits = fieldInits || new Map();
     this.staticFields = staticFields || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);
@@ -7140,14 +7142,16 @@ class VM {
       return;
     }
     if (object instanceof LoomInstance) {
-      const accessors = this.findAccessors(object.cls, name);
-      if (accessors.setter) {
-        this.callValue(accessors.setter, [object, value]);
-        return;
+      if (object.cls.hasGetters || object.cls.hasSetters) {
+        const accessors = this.findAccessors(object.cls, name);
+        if (accessors.setter) {
+          this.callValue(accessors.setter, [object, value]);
+          return;
+        }
+        if (accessors.getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       }
-      if (accessors.getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       object.fields.set(name, value);
-      object.methodCache.delete(name);
+      if (object.methodCache.size > 0) object.methodCache.delete(name);
       return;
     }
     if (object instanceof LoomClass) {
