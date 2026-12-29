@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.82.0 — 2026-12-29
+
+### Added
+
+- **Two more playground examples**: `unionfind` (path compression + union by
+  rank, prints the merges, the component count and the compressed parent
+  array) and `sha256` (the hand-written SHA-256, printing the digests of `""`,
+  `abc` and the quick-brown-fox sentence). The playground now embeds 13
+  examples and `tests/playground.mjs` runs all of them (`13/13`).
+- README fix: the "observable" bullet still claimed 91.0% instruction
+  coverage; it now reads 93.6% with the current opcode coverage (75/81).
+
 ## 2.81.0 — 2026-12-29
 
 ### Added

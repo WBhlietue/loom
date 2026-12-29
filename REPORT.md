@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.81.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 46 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.82.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 46 个黄金示例 + 13 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -210,6 +210,7 @@
 | 2.79.0 | 示例 `unionfind.loom`：并查集（路径压缩 + 按秩合并 + 连通分量） | 示例 45 → 46 |
 | 2.80.0 | 食谱新增 2 个（位运算与无符号值、多关键字排序/按键去重/深键分组），共 20 个食谱 / 18 个可运行代码块 | 文档 +2 食谱 |
 | 2.81.0 | 模糊测试新增第七路：映射内建差分（keys/values/entries/has/del/merge/mapValues/mapKeys/fromEntries 对比 JS Map） | 工具增强 |
+| 2.82.0 | 演练场新增 2 个示例（并查集、SHA-256），嵌入式示例 11 → 13；README 覆盖率数字更新为 93.6% | 演练场示例 11 → 13 |
 
 ---
 
@@ -389,3 +390,4 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 ## 11. 结语
 
 从空文件夹开始，现在这里有一门能写光线追踪器、JSON 解析器、Markdown 渲染器、Lisp/Brainfuck 解释器、正则引擎、迷你虚拟机、N 体模拟器和 N 皇后/Dijkstra 求解器的小语言；有 482 条核心测试、21 条模块测试、19 个黄金示例、11 个演练场示例、6 个用 Loom 自己写的自测文件、五路模糊测试器、覆盖率工具、窥孔优化器和一份从未过时的 CHANGELOG。所有东西都能在 `D:\Desktop\dunno` 里用上面那些命令复现——这就是这一轮"消耗预算"的方式：不是把 token 变成噪声，而是把它变成能留下来、能验证、能继续长大的代码。
+
