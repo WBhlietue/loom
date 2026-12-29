@@ -1810,6 +1810,17 @@ check('unzip of zip round-trips', 'let a = [1, 2, 3]; let b = ["x", "y", "z"]; p
 check('unzip uses the shortest row', 'print(unzip([[1, 2], [3]]), unzip([]));', '[[1, 3]] []\n');
 checkError('unzip needs a list of lists', 'unzip([1, 2]);', 'unzip expects a list');
 
+// ------------------------------------------- format sign flag and d type (2.101)
+check('format + flag adds a sign', 'print(format("{:+d}", 5), format("{:+d}", -5));', '+5 -5\n');
+check('format space flag pads positive numbers', 'print("[" + format("{: d}", 7) + "]");', '[ 7]\n');
+check('format sign with zero padding', 'print(format("{:+06d}", 42), format("{:+5d}", 42));', '+00042   +42\n');
+check('format sign with precision', 'print(format("{:+.2f}", 3.14159), format("{:+.2f}", -1.5));', '+3.14 -1.50\n');
+check('format zero padding goes after the sign', 'print(format("{:06}", -42), format("{:06.2f}", -3.5));', '-00042 -03.50\n');
+check('format d type requires an integer', 'print(format("{:d}", 42), format("{:d}", -7));', '42 -7\n');
+checkError('format d type rejects fractions', 'format("{:d}", 1.5);', "format: type 'd' requires an integer");
+checkError('format sign flag needs a number', 'format("{:+6}", "x");', 'format: sign flag requires a number');
+checkError('format rejects a lone sign spec', 'format("{:+}", 1);', "format: bad format spec '+'");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

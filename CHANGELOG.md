@@ -6,6 +6,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.101.0 — 2026-12-29
+
+### Added
+
+- **`format` gains a sign flag and a `d` type**:
+  `format("{:+d}", 5)` → `+5`, `format("{: d}", 7)` → ` 7`,
+  `format("{:+.2f}", 3.14159)` → `+3.14`, `format("{:d}", 42)` → `42`.
+  A sign flag on a non-number reports `format: sign flag requires a number`;
+  `d` on a fraction reports `format: type 'd' requires an integer`.
+
+### Fixed
+
+- **Zero padding with negative numbers** used to put the zeros before the sign
+  (`format("{:06}", -42)` → `000-42`, `format("{:06.2f}", -3.5)` → `0-3.50`);
+  the sign now stays first: `-00042` and `-03.50`.
+- 9 new core tests (now 1196); the `format` row of the standard-library table in
+  both languages (the Chinese row was also missing the `e`/`g` types).
 ## 2.100.0 — 2026-12-29
 
 ### Added

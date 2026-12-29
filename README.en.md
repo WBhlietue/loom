@@ -22,7 +22,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **Bytecode VM and optimizer**: 81 instructions; constant folding, dead-code elimination, jump cleanup, compound-assignment fusion (expressions that would throw are not folded, and folding does not cross jump targets), and VM numeric fast paths.
 - **No library dependencies**: the core implementation is all hand-written JavaScript — even the PNG encoder and PPM transcoder are our own.
 - **Observable**: a built-in disassembler; runtime errors carry a call stack with function names and line numbers; a visual playground; instruction coverage 93.2% (opcode coverage 76/81).
-- **Verifiable**: 1187 language tests + 46 module tests + 73 CLI tests + 51 golden example outputs + 13 embedded playground examples + 5 Loom self-test files written in Loom itself (211 `assert`s, actually counted by the VM); plus eight fuzzers for random programs / source code / arithmetic differential / collection builtins / string pipelines / map builtins / string searches / logical expressions (10,000+ rounds with zero internal errors).
+- **Verifiable**: 1196 language tests + 46 module tests + 73 CLI tests + 51 golden example outputs + 13 embedded playground examples + 5 Loom self-test files written in Loom itself (211 `assert`s, actually counted by the VM); plus eight fuzzers for random programs / source code / arithmetic differential / collection builtins / string pipelines / map builtins / string searches / logical expressions (10,000+ rounds with zero internal errors).
 - **Works on display**: Loom itself implements a JSON parser, a Markdown→HTML renderer, a Brainfuck interpreter, a mini Lisp interpreter, a regex engine, a mini stack VM, an N-body simulator (SVG), N-queens and Dijkstra solvers, a raytracer (outputs a PNG image), and an SVG chart generator.
 
 ![Raytraced image rendered with Loom](artifacts/raytrace.png)
@@ -129,7 +129,7 @@ dunno/
 │   ├── disasm.js           disassembler
 │   └── index.js            public API
 ├── tests/
-│   ├── run.mjs             1187 core tests
+│   ├── run.mjs             1196 core tests
 │   ├── examples.mjs        golden-output tests for the examples
 │   ├── modules.mjs         46 module-system tests
 │   ├── loom.mjs            runs the Loom self-tests in tests/loom/*.loom
@@ -219,7 +219,7 @@ dunno/
 Results of the most recent run (on this machine):
 
 ```
-Loom test suite: 1187 passed, 0 failed
+Loom test suite: 1196 passed, 0 failed
 Loom modules:   46 passed, 0 failed
 Loom examples:   49 passed, 0 failed
 Loom playground: 13/13 embedded examples ran successfully
