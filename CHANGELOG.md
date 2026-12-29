@@ -16,6 +16,13 @@ version.
   exit code 1.
 - Docs: README benchmark section, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.60.0: the manual's benchmark line
+  mentions `--compare FILE`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (181 files / ~23,080 lines / 249
+  commits).
+
 ## 2.59.0 — 2026-12-29
 
 ### Added
