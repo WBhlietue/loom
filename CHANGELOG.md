@@ -17,6 +17,14 @@ version.
   `--iterations 300 --seeds 2` ran with 0 mismatches and 0 internal errors.
 - Docs: fuzz header comment, README/internals/REPORT descriptions.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.81.0: the manual's fuzz bullet and the
+  index feature list now say seven passes (map builtins included), and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (202 files / ~24,740 lines / 290
+  commits).
+
 ## 2.80.0 — 2026-12-29
 
 ### Added
