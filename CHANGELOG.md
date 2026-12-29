@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.91.0 — 2026-12-29
+
+### Changed
+
+- `docs/internals.md`: two stale "known limitation" bullets corrected — classes
+  *do* have getters/setters (`get`/`set`, static variants), and modules *do*
+  support re-exports (`export { a as b } from "…"`, `export * from "…"`) and
+  `export default` (both verified by running them).
+- New section **13. 扩展指南**: checklists for adding a builtin, a bytecode
+  instruction, an example and a CLI command — which files to touch, which
+  counts the audit cross-checks, and two known traps (the audit's `(\d+) 个内置`
+  regex, and README/REPORT headline counts having to agree).
+
 ## 2.90.0 — 2026-12-29
 
 ### Added

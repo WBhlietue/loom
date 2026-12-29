@@ -426,7 +426,46 @@ const upvalues = proto.upvalues.map((u) =>
 - 没有内建正则表达式（`examples/regex.loom` 是用 Loom 写的演示性引擎）；没有异步/并发，也没有包管理器。
 - 没有垃圾回收的显式控制（交给 JS 运行时）；闭包形成环时由 JS GC 处理。
 - 尾调用只在 `return f(...)` 且不在 `try`/`finally` 内时优化；深的非尾递归仍受 `maxFrames`（默认 4000）限制。
-- 只有单继承，没有接口/抽象类/`instanceof`，也没有 getter/setter。
-- 模块没有重导出（`export * from`）和默认导出；导入缺失的命名导出绑定为 `nil`。
+- 只有单继承，没有接口/抽象类；`instanceof` 是内置函数 `instanceOf(value, Class)` 而不是运算符（实例的类、父类链与静态侧都已支持）；类有 getter/setter（`get`/`set` 方法、静态 getter/setter），但没有私有字段语法（约定用 `_name`）。
+- 模块支持重导出（`export { a as b } from "..."`、`export * from "..."`）与默认导出（`export default`）；导入缺失的命名导出绑定为 `nil`。
 - 打包器只支持本仓库的模块写法，不是通用 ESM 打包器。
 - 标准库中的 `readFile`/`writeFile` 由宿主注入，默认 VM 没有文件访问能力（演练场因此是安全的）。
+
+## 13. 扩展指南（每类改动的清单）
+
+改动通常要同时动代码、测试、文档和计数，`tools/audit.mjs` 与 `tools/ci.mjs` 会检查其中的大部分。
+
+### 新增一个内置函数
+
+1. `src/builtins.js`：用 `def('name', arity, (vm, args) => ...)` 注册；`arity` 是**最少**实参个数，多传的实参不会被拒绝（内置函数常被当作回调传给 `map`/`filter`，回调会收到 `(值, 下标)`）。
+2. `tests/run.mjs`（或 `tests/modules.mjs`、示例、工具）里至少用到它——审计会检查每个内置都在测试/示例/工具中出现。
+3. `docs/language.md` 的标准库表加一行（反引号写名字），审计会检查每个内置都在文档里出现。
+4. 计数：`README.md` 的「N 条语言测试」、`REPORT.md` 的 `**N 个内置函数**` / `- **标准库**（N 个内置）` / 最终表格 `| 字节码指令 / 内置函数 / .loom 文件 | 81 / N / M |` 与版本表新行、`CHANGELOG.md` 顶部新节、`package.json` 与 `bin/loom.mjs` 的版本号。
+5. `node tools/build.mjs` 重建 `dist/loom.bundle.js`（演练场用它），再跑 `node tools/ci.mjs`。
+
+### 新增一条字节码指令
+
+1. `src/opcodes.js` 追加（编号必须连续，`OP_NAMES` 自动生成）。
+2. `src/compiler.js` 发射它；`src/vm.js` 的 `switch` 加 `case`（漏掉会得到 `unknown opcode N`）。
+3. `src/optimizer.js` 的 `FOLDABLE_BINARY` 里加上它（如果常量折叠能处理）。
+4. `docs/internals.md` 的指令表加一行（审计检查每条指令都出现）。
+5. `tools/coverage.mjs` 会统计它有没有被执行；`README.md` 的「N 条指令」、`REPORT.md` 的 `**N 条字节码指令**` 与表格同步。
+
+### 新增一个示例
+
+1. `examples/name.loom`。
+2. `node tests/examples.mjs --update` 生成 `tests/expected/name.out`（不要手写黄金输出）。
+3. `README.md` 与 `docs/language.md` 的示例表各加一行（审计检查每个示例都在 README 里出现）。
+4. 计数：示例数、`.loom` 文件数。
+
+### 新增一个 CLI 子命令
+
+1. `bin/loom.mjs`：`usage()` 加一行，分派链加分支。
+2. `tests/cli.mjs`：用 `run([...], { input })` 起子进程，断言 stdout/stderr/退出码。
+3. 文档：`README.md` 的命令列表、`docs/language.md` 的「快速运行」。
+
+### 改计数时的坑
+
+- 审计用正则 `(\d+) 个内置` 校验内置数，正文里别写「13 个内置示例」这种句子（会被当成内置数）；写「内置示例 13 个」。
+- `README.md` 与 `REPORT.md` 的五项头条计数必须一致（审计检查）。
+- 每次改完跑 `node tools/audit.mjs` 与 `node tools/ci.mjs`；`artifacts/` 下的覆盖率、模糊报告、统计、基准结果是生成物，一起提交。
