@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom — a small programming language built from scratch</title>
+<meta name="description" content="Loom is a zero-dependency programming language implemented from scratch: a hand-written lexer, parser, bytecode compiler, stack-based virtual machine, closures and exceptions, standard library, CLI, REPL, disassembler, and a browser playground.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.en.html"><span class="brand-mark">L</span>Loom</a>
+    <nav class="nav">
+      <a href="#features">Features</a>
+      <a href="#language">Language tour</a>
+      <a href="#showcase">Showcase</a>
+      <a href="#examples">Examples</a>
+      <a href="manual.en.html">Getting-started manual</a>
+      <a href="playground.en.html">Playground</a>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+      <a class="lang" href="index.html">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="badge">v2.94.0 · zero third-party dependencies · only Node.js required</div>
+      <h1>Built from scratch<br><span class="grad">a small programming language</span></h1>
+      <p class="lead">
+        Loom is a complete language implementation: a hand-written lexer, a recursive-descent + Pratt parser,
+        a bytecode compiler, a stack-based virtual machine, closures and exception handling, classes and inheritance, a module system, a standard library,
+        a CLI, a REPL, a disassembler, and a browser playground. All of the core code is hand-written JavaScript; even the
+        PNG encoder and the PPM transcoder are written by hand.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="manual.en.html">Getting-started manual →</a>
+        <a class="btn ghost" href="playground.en.html">Live playground</a>
+        <a class="btn ghost" href="https://github.com/WBhlietue/loom">GitHub repository</a>
+      </div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;counter.loom</div>
+<pre><span class="tok-c">// 类、访问器、可选链与空值合并</span>
+<span class="tok-k">class</span> <span class="tok-t">Counter</span> {
+  <span class="tok-f">init</span>(start = <span class="tok-n">0</span>) { <span class="tok-k">this</span>.n = start; }
+  <span class="tok-k">get</span> value() { <span class="tok-k">return</span> <span class="tok-k">this</span>.n; }
+  <span class="tok-k">set</span> value(v) { <span class="tok-k">this</span>.n = v; }
+  <span class="tok-f">add</span>(k = <span class="tok-n">1</span>) { <span class="tok-k">this</span>.n += k; <span class="tok-k">return</span> <span class="tok-k">this</span>; }
+}
+
+<span class="tok-k">let</span> c = Counter(<span class="tok-n">10</span>);
+c.add(<span class="tok-n">5</span>).add();
+print(c.value);                 <span class="tok-c">// 16</span>
+print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// none</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>81</b><span>bytecode instructions</span></div>
+    <div class="stat"><b>117</b><span>builtins</span></div>
+    <div class="stat"><b>1172</b><span>core tests</span></div>
+    <div class="stat"><b>49</b><span>example programs</span></div>
+    <div class="stat"><b>11</b><span>CI steps</span></div>
+    <div class="stat"><b>93.2%</b><span>instruction coverage</span></div>
+  </div>
+</div>
+
+<section id="milestone">
+<div class="wrap">
+<h2>The 2.0 milestone</h2>
+<p class="section-lead">
+2.0 is a purely additive release over 1.x (no breaking changes). Compared with 1.0 it adds: class fields and static fields, accessors, static <code>super</code>, custom <code>str()</code>/<code>iter()</code>, <code>defer</code>, destructuring <code>catch</code>, multi-value <code>case</code> labels, <code>++</code>/<code>--</code>, <code>||=</code>/<code>&amp;&amp;=</code>, multiple declarators and uninitialized <code>let</code>, <code>for..in</code> with a declaration, <code>format</code>/<code>input</code>/<code>exit</code>/<code>instanceOf</code>; tooling adds documentation/code consistency auditing, benchmark <code>--repeat</code>, and 11,000 rounds of fuzzing.
+</p>
+</div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything a language implementation <span class="sub">should have</span></h2>
+    <p class="section-lead">
+      From source code to bytecode to results, every layer can be read, changed, and tested in the repository.
+      Every new feature comes with its tests, docs, CHANGELOG entry, and git commit.
+    </p>
+    <div class="features">
+      <div class="card">
+        <span class="tag">lexer → parser → compiler → vm</span>
+        <h3>Complete pipeline</h3>
+        <p>A hand-written lexer, a recursive-descent + Pratt parser (with a readable precedence table), a bytecode compiler, and a stack-based virtual machine. A built-in disassembler lets you inspect the generated instructions; 81 instructions in total.</p>
+      </div>
+      <div class="card">
+        <span class="tag">optimizer</span>
+        <h3>Peephole optimizer</h3>
+        <p>Constant folding (never folding expressions that would throw, never across jump targets), dead code elimination, jump cleanup and chaining, compound-assignment fusion (<code>ADD/SUB_LOCAL_IMM</code> etc.), plus numeric fast paths in the VM.</p>
+      </div>
+      <div class="card">
+        <span class="tag">functions</span>
+        <h3>Functions and closures</h3>
+        <p>First-class functions, recursion and mutual recursion, default parameters, rest parameters, spread calls, parameter destructuring, closures capturing cells on the heap, per-iteration capture in loops, and true tail calls (<code>CALL_TAIL</code>).</p>
+      </div>
+      <div class="card">
+        <span class="tag">classes</span>
+        <h3>Classes and objects</h3>
+        <p>Constructor <code>init</code>, instance field initialization, static fields, methods, static methods, getters/setters (including static accessors), single inheritance, <code>super(...)</code>/<code>super.method(...)</code>/<code>super.name</code>/<code>super.name = v</code>, instance method caching, and field/method shadowing rules.</p>
+      </div>
+      <div class="card">
+        <span class="tag">exceptions</span>
+        <h3>Exception handling</h3>
+        <p><code>throw</code> of any value, <code>try/catch/finally</code>, optional catch binding, catchable runtime errors, stack traces with function names and line numbers, <code>finally</code> covering every exit path, and rethrow preserving type and stack.</p>
+      </div>
+      <div class="card">
+        <span class="tag">modules</span>
+        <h3>Module system</h3>
+        <p>Named imports/exports, <code>as</code> aliases, namespace imports, default imports/exports, <code>export { ... } from</code>, <code>export *</code>, path-based caching, circular-import detection, and relative paths.</p>
+      </div>
+      <div class="card">
+        <span class="tag">stdlib</span>
+        <h3>117 builtins</h3>
+        <p>Collections and higher-order functions (<code>map/filter/reduce/sortBy/groupBy/chunk/zip/minBy/maxBy/at/first/last/unique</code>…), strings, math, <code>parseJson/toJson</code>, host I/O (<code>readFile/writeFile/appendFile/exists/listDir/makeDir</code>); every builtin has documentation and tests.</p>
+      </div>
+      <div class="card">
+        <span class="tag">tooling</span>
+        <h3>Toolchain</h3>
+        <p>CLI (<code>run/check/time/eval/repl/test/disasm/version/help</code>), REPL commands (<code>.load/.globals/.time/.reset/.help</code>), an 11-step CI, coverage reporting, a seven-way fuzzer, 12 benchmarks, and project statistics scripts.</p>
+      </div>
+      <div class="card">
+        <span class="tag">playground</span>
+        <h3>Browser playground</h3>
+        <p>Bundled into a single file <code>dist/loom.bundle.js</code>, it runs 13 embedded examples without a server; this page itself also runs directly on GitHub Pages.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="language">
+  <div class="wrap">
+    <h2>Language tour</h2>
+    <p class="section-lead">Every snippet below can be run directly in the playground or in <code>loom repl</code>.</p>
+    <div class="snippets">
+
+      <div class="code-card">
+        <div class="code-head">Destructuring · default parameters · rest parameters</div>
+<pre><span class="tok-k">let</span> [a, b = <span class="tok-n">2</span>] = [<span class="tok-n">1</span>];
+<span class="tok-k">let</span> {name, tag = <span class="tok-s">"?"</span>} = {name: <span class="tok-s">"loom"</span>};
+<span class="tok-k">fn</span> <span class="tok-f">greet</span>(who, prefix = <span class="tok-s">"hello"</span>) {
+  <span class="tok-k">return</span> prefix + <span class="tok-s">" "</span> + who;
+}
+print(a, b, name, tag, greet(<span class="tok-s">"world"</span>));</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">?? · ?. · ??= · in</div>
+<pre><span class="tok-k">let</span> cfg = {};
+cfg.theme ??= <span class="tok-s">"dark"</span>;
+print(cfg?.theme ?? <span class="tok-s">"light"</span>);  <span class="tok-c">// dark</span>
+print(<span class="tok-s">"theme"</span> <span class="tok-k">in</span> cfg);         <span class="tok-c">// true</span>
+print(cfg?.missing?.deep ?? <span class="tok-n">0</span>);  <span class="tok-c">// 0</span>
+print(nil?.(<span class="tok-n">1</span>) ?? <span class="tok-s">"skipped"</span>);     <span class="tok-c">// skipped（实参不求值）</span>
+print(<span class="tok-n">0xFF</span>, <span class="tok-n">0b1010</span>, <span class="tok-n">0o17</span>, <span class="tok-n">1_000_000</span>);  <span class="tok-c">// 255 10 15 1000000</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Labeled loops</div>
+<pre><span class="tok-k">let</span> out = [];
+<span class="tok-t">outer</span>: <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) {
+  <span class="tok-k">for</span> (<span class="tok-k">let</span> j = <span class="tok-n">0</span>; j &lt; <span class="tok-n">3</span>; j += <span class="tok-n">1</span>) {
+    <span class="tok-k">if</span> (j == <span class="tok-n">1</span>) <span class="tok-k">continue</span> outer;
+    push(out, [i, j]);
+  }
+}
+print(out);  <span class="tok-c">// [[0, 0], [1, 0], [2, 0]]</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Exceptions and finally</div>
+<pre><span class="tok-k">let</span> log = [];
+<span class="tok-k">try</span> {
+  <span class="tok-k">throw</span> <span class="tok-s">"boom"</span>;
+} <span class="tok-k">catch</span> (e) {
+  push(log, <span class="tok-s">"caught "</span> + e);
+} <span class="tok-k">finally</span> {
+  push(log, <span class="tok-s">"finally"</span>);
+}
+print(log);  <span class="tok-c">// ["caught boom", "finally"]</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Modules</div>
+<pre><span class="tok-c">// shapes.loom</span>
+<span class="tok-k">export</span> <span class="tok-k">default</span> <span class="tok-k">fn</span> <span class="tok-f">square</span>(x) { <span class="tok-k">return</span> x * x; }
+
+<span class="tok-c">// main.loom</span>
+<span class="tok-k">import</span> square <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;
+print(square(<span class="tok-n">6</span>));  <span class="tok-c">// 36</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Tail calls (constant stack)</div>
+<pre><span class="tok-k">fn</span> <span class="tok-f">sumTo</span>(n, acc = <span class="tok-n">0</span>) {
+  <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> acc;
+  <span class="tok-k">return</span> sumTo(n - <span class="tok-n">1</span>, acc + n);
+}
+print(sumTo(<span class="tok-n">1000000</span>));  <span class="tok-c">// 500000500000</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Spread literals · named function expressions</div>
+<pre><span class="tok-k">let</span> xs = [<span class="tok-n">1</span>, <span class="tok-n">2</span>];
+print([<span class="tok-n">0</span>, ...xs, <span class="tok-n">3</span>]);        <span class="tok-c">// [0, 1, 2, 3]</span>
+<span class="tok-k">let</span> base = {a: <span class="tok-n">1</span>};
+print({...base, b: <span class="tok-n">2</span>});      <span class="tok-c">// {"a": 1, "b": 2}</span>
+
+<span class="tok-k">let</span> f = <span class="tok-k">fn</span> <span class="tok-f">fact</span>(n) {
+  <span class="tok-k">return</span> n &lt;= <span class="tok-n">1</span> ? <span class="tok-n">1</span> : n * fact(n - <span class="tok-n">1</span>);
+};
+print(f(<span class="tok-n">5</span>));                 <span class="tok-c">// 120</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Destructuring defaults · rest collection · computed keys</div>
+<pre><span class="tok-k">let</span> [first, second = <span class="tok-n">2</span>, ...rest] = [<span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>, <span class="tok-n">10</span>];
+print(first, second, rest);        <span class="tok-c">// 1 5 [9, 10]</span>
+
+<span class="tok-k">let</span> {a, ...others} = {a: <span class="tok-n">1</span>, b: <span class="tok-n">2</span>, c: <span class="tok-n">3</span>};
+print(others);                     <span class="tok-c">// {"b": 2, "c": 3}</span>
+
+<span class="tok-k">let</span> key = <span class="tok-s">"dyn"</span>;
+print({[key]: <span class="tok-n">1</span>});               <span class="tok-c">// {"dyn": 1}</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Class expressions · accessors</div>
+<pre><span class="tok-k">let</span> Counter = <span class="tok-k">class</span> {
+  <span class="tok-f">init</span>() { <span class="tok-k">this</span>.n = <span class="tok-n">0</span>; }
+  <span class="tok-k">get</span> next() { <span class="tok-k">return</span> <span class="tok-k">this</span>.n += <span class="tok-n">1</span>; }
+};
+
+<span class="tok-k">class</span> <span class="tok-t">Scale</span> {
+  <span class="tok-k">static</span> <span class="tok-k">get</span> unit() { <span class="tok-k">return</span> <span class="tok-s">"C"</span>; }
+}
+print(Counter().next, Scale.unit);  <span class="tok-c">// 1 C</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Fields · static fields · defer</div>
+<pre><span class="tok-k">class</span> <span class="tok-t">Counter</span> {
+  count = <span class="tok-n">0</span>;
+  <span class="tok-k">static</span> created = <span class="tok-n">0</span>;
+  <span class="tok-f">init</span>() { Counter.created += <span class="tok-n">1</span>; }
+  <span class="tok-f">inc</span>() { <span class="tok-k">this</span>.count += <span class="tok-n">1</span>; <span class="tok-k">return</span> <span class="tok-k">this</span>.count; }
+}
+
+<span class="tok-k">let</span> c1 = Counter();
+<span class="tok-k">let</span> c2 = Counter();
+print(c1.inc(), c2.count, Counter.created);  <span class="tok-c">// 1 0 2</span>
+
+<span class="tok-k">fn</span> <span class="tok-f">work</span>() {
+  <span class="tok-k">defer</span> print(<span class="tok-s">"cleanup"</span>);
+  print(<span class="tok-s">"body"</span>);
+}
+work();                                       <span class="tok-c">// body, then cleanup</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Increment · higher-order functions</div>
+<pre><span class="tok-k">let</span> i = <span class="tok-n">0</span>;
+<span class="tok-k">while</span> (i &lt; <span class="tok-n">3</span>) print(i++);       <span class="tok-c">// 0 1 2</span>
+<span class="tok-k">let</span> m = {n: <span class="tok-n">1</span>};
+print(m.n++, m.n, ++m.n);    <span class="tok-c">// 1 2 3</span>
+
+<span class="tok-k">let</span> users = [{name: <span class="tok-s">"ada"</span>, age: <span class="tok-n">36</span>}, {name: <span class="tok-s">"bob"</span>, age: <span class="tok-n">17</span>}];
+print(flatMap(users, fn(u) { <span class="tok-k">return</span> [u.name]; }));
+print(sumBy(users, fn(u) { <span class="tok-k">return</span> u.age; }));   <span class="tok-c">// 53</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Custom str()</div>
+<pre><span class="tok-k">class</span> <span class="tok-t">Point</span> {
+  <span class="tok-f">init</span>(x, y) { <span class="tok-k">this</span>.x = x; <span class="tok-k">this</span>.y = y; }
+  <span class="tok-f">str</span>() { <span class="tok-k">return</span> <span class="tok-s">"("</span> + str(<span class="tok-k">this</span>.x) + <span class="tok-s">", "</span> + str(<span class="tok-k">this</span>.y) + <span class="tok-s">")"</span>; }
+}
+<span class="tok-k">let</span> p = Point(<span class="tok-n">1</span>, <span class="tok-n">2</span>);
+print(p);                  <span class="tok-c">// (1, 2)</span>
+print(<span class="tok-s">"point = "</span> + p);  <span class="tok-c">// point = (1, 2)</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Short-circuit assignment · hashing</div>
+<pre><span class="tok-k">let</span> name = nil;
+name ||= <span class="tok-s">"anonymous"</span>;      <span class="tok-c">// anonymous</span>
+<span class="tok-k">let</span> count = <span class="tok-n">0</span>;
+count ||= <span class="tok-n">10</span>;             <span class="tok-c">// 保持 0（0 在 Loom 里为真）</span>
+
+<span class="tok-k">fn</span> <span class="tok-f">djb2</span>(text) {
+  <span class="tok-k">let</span> h = <span class="tok-n">5381</span>;
+  <span class="tok-k">for</span> (ch <span class="tok-k">in</span> chars(text)) h = (h * <span class="tok-n">33</span> + ord(ch)) % <span class="tok-n">4294967296</span>;
+  <span class="tok-k">return</span> h;
+}
+print(djb2(<span class="tok-s">"hello"</span>));              <span class="tok-c">// 261238937</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Multiple declarators · instanceOf</div>
+<pre><span class="tok-k">let</span> a = <span class="tok-n">1</span>, b = a + <span class="tok-n">1</span>;       <span class="tok-c">// 1 2</span>
+<span class="tok-k">const</span> x = <span class="tok-n">10</span>, y = <span class="tok-n">20</span>;       <span class="tok-c">// 30</span>
+print(a + b, x + y);
+
+<span class="tok-k">class</span> <span class="tok-t">Shape</span> { <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-n">0</span>; } }
+<span class="tok-k">class</span> <span class="tok-t">Square</span> <span class="tok-k">extends</span> Shape {
+  <span class="tok-f">init</span>(side) { <span class="tok-k">this</span>.side = side; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-k">this</span>.side * <span class="tok-k">this</span>.side; }
+}
+<span class="tok-k">let</span> s = Square(<span class="tok-n">4</span>);
+print(instanceOf(s, Shape), s.area());   <span class="tok-c">// true 16</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Multi-value case · ledger</div>
+<pre><span class="tok-k">let</span> x = <span class="tok-n">2</span>;
+<span class="tok-k">switch</span> (x) {
+  <span class="tok-k">case</span> <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>: print(<span class="tok-s">"low"</span>); <span class="tok-k">break</span>;
+  <span class="tok-k">default</span>: print(<span class="tok-s">"high"</span>);
+}
+
+<span class="tok-k">class</span> <span class="tok-t">Account</span> {
+  <span class="tok-k">static</span> count = <span class="tok-n">0</span>;
+  balance = <span class="tok-n">0</span>;
+  <span class="tok-f">init</span>(owner) { Account.count += <span class="tok-n">1</span>; <span class="tok-k">this</span>.owner = owner; }
+  <span class="tok-f">str</span>() { <span class="tok-k">return</span> <span class="tok-k">this</span>.owner + <span class="tok-s">": "</span> + str(<span class="tok-k">this</span>.balance); }
+}
+<span class="tok-k">let</span> a = Account(<span class="tok-s">"Ada"</span>);
+a.balance += <span class="tok-n">50</span>;
+print(a, Account.count);   <span class="tok-c">// Ada: 50 1</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">for-in with a declaration</div>
+<pre><span class="tok-k">let</span> total = <span class="tok-n">0</span>;
+<span class="tok-k">for</span> (<span class="tok-k">let</span> v <span class="tok-k">in</span> [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>]) total += v;
+<span class="tok-k">for</span> (<span class="tok-k">const</span> [k, v] <span class="tok-k">in</span> [[<span class="tok-s">"a"</span>, <span class="tok-n">1</span>], [<span class="tok-s">"b"</span>, <span class="tok-n">2</span>]]) print(k, v);
+print(total);   <span class="tok-c">// 6</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">format · iter()</div>
+<pre>print(format(<span class="tok-s">"{} has {} items"</span>, <span class="tok-s">"list"</span>, <span class="tok-n">3</span>));   <span class="tok-c">// list has 3 items</span>
+
+<span class="tok-k">class</span> <span class="tok-t">Range</span> {
+  <span class="tok-f">init</span>(n) { <span class="tok-k">this</span>.n = n; }
+  <span class="tok-f">iter</span>() { <span class="tok-k">return</span> range(<span class="tok-k">this</span>.n); }
+}
+<span class="tok-k">let</span> sum = <span class="tok-n">0</span>;
+<span class="tok-k">for</span> (<span class="tok-k">let</span> x <span class="tok-k">in</span> Range(<span class="tok-n">4</span>)) sum += x;
+print(sum);                                <span class="tok-c">// 6</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">Static super · destructuring catch</div>
+<pre><span class="tok-k">class</span> <span class="tok-t">Base</span> { <span class="tok-k">static</span> <span class="tok-f">tag</span>() { <span class="tok-k">return</span> <span class="tok-s">"base"</span>; } }
+<span class="tok-k">class</span> <span class="tok-t">Sub</span> <span class="tok-k">extends</span> Base { <span class="tok-k">static</span> <span class="tok-f">tag</span>() { <span class="tok-k">return</span> super.tag() + <span class="tok-s">"+sub"</span>; } }
+print(Sub.tag());                      <span class="tok-c">// base+sub</span>
+
+<span class="tok-k">try</span> {
+  <span class="tok-k">throw</span> {code: <span class="tok-n">7</span>, msg: <span class="tok-s">"oops"</span>};
+} <span class="tok-k">catch</span> ({code, msg}) {
+  print(code, msg);                    <span class="tok-c">// 7 oops</span>
+}</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">exit · exit codes</div>
+<pre><span class="tok-c">// script.loom</span>
+<span class="tok-k">let</span> missing = <span class="tok-k">true</span>;
+<span class="tok-k">if</span> (missing) exit(<span class="tok-n">2</span>);
+print(<span class="tok-s">"never printed"</span>);
+
+<span class="tok-c">// $ loom run script.loom; echo $?</span>
+<span class="tok-c">// 2</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">format alignment</div>
+<pre>print(format(<span class="tok-s">"|{:>6}|{:<6}|{:^6}|"</span>, <span class="tok-s">"ab"</span>, <span class="tok-s">"ab"</span>, <span class="tok-s">"ab"</span>));
+<span class="tok-c">// |    ab|ab    |  ab  |</span>
+print(format(<span class="tok-s">"{:04}"</span>, <span class="tok-n">42</span>));        <span class="tok-c">// 0042</span>
+print(format(<span class="tok-s">"{0:>8} = {1}"</span>, <span class="tok-s">"total"</span>, <span class="tok-n">7</span>));  <span class="tok-c">//    total = 7</span>
+print(format(<span class="tok-s">"{:8.2}"</span>, <span class="tok-n">3.14159</span>));          <span class="tok-c">//     3.14（小数精度）</span>
+print(format(<span class="tok-s">"{:04x}"</span>, <span class="tok-n">255</span>), format(<span class="tok-s">"{:.2f}"</span>, <span class="tok-n">3.14159</span>));  <span class="tok-c">// 00ff 3.14</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">split · contains</div>
+<pre>print(split(<span class="tok-s">"a,b,c,d"</span>, <span class="tok-s">","</span>, <span class="tok-n">2</span>));        <span class="tok-c">// ["a", "b"]</span>
+print(contains([<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>], <span class="tok-n">2</span>));      <span class="tok-c">// true</span>
+print(contains([[<span class="tok-n">1</span>, <span class="tok-n">2</span>]], [<span class="tok-n">1</span>, <span class="tok-n">2</span>]));  <span class="tok-c">// true（深相等）</span>
+print(contains({k: <span class="tok-n">1</span>}, <span class="tok-s">"k"</span>));          <span class="tok-c">// true（按键）</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">toJson · instances</div>
+<pre><span class="tok-k">class</span> <span class="tok-t">Point</span> {
+  <span class="tok-f">init</span>(x, y) { <span class="tok-k">this</span>.x = x; <span class="tok-k">this</span>.y = y; }
+  <span class="tok-f">toJson</span>() { <span class="tok-k">return</span> {x: <span class="tok-k">this</span>.x, y: <span class="tok-k">this</span>.y}; }
+}
+print(toJson(Point(<span class="tok-n">1</span>, <span class="tok-n">2</span>)));   <span class="tok-c">// {"x":1,"y":2}</span>
+print(toJson(parseJson(<span class="tok-s">"[1,2,3]"</span>)));  <span class="tok-c">// [1,2,3]</span></pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">JSON · standard library</div>
+<pre><span class="tok-k">let</span> cfg = parseJson(<span class="tok-s">"{\"name\": \"loom\", \"tags\": [\"small\", \"fast\"]}"</span>);
+print(cfg.name, len(cfg.tags));
+print(toJson({ok: <span class="tok-k">true</span>, items: [<span class="tok-n">1</span>, <span class="tok-n">2</span>]}, <span class="tok-n">2</span>));</pre>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="showcase">
+  <div class="wrap">
+    <h2>Things <span class="sub">built with Loom</span></h2>
+    <p class="section-lead">These images are not screenshots: they are generated by Loom programs in the repository, with outputs in <code>artifacts/</code>.</p>
+    <div class="showcase">
+      <figure class="figure">
+        <img src="assets/raytrace.png" alt="Loom ray-tracing render" loading="lazy">
+        <figcaption><b>raytrace.loom</b> — 440×330 ray tracing: 4 spheres, a checkered floor, shadows and reflections; the PPM is converted by a hand-written PNG encoder and verified pixel by pixel with an independent decoder.</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/nbody.svg" alt="N-body simulation trajectories" loading="lazy">
+        <figcaption><b>nbody.loom</b> — N-body simulation (the Sun plus two planets, symplectic Euler integration), outputting an SVG trajectory plot.</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/sort.svg" alt="Insertion sort visualization" loading="lazy">
+        <figcaption><b>sortviz.loom</b> — 4 snapshots of insertion sort (initial, 1/3, 2/3, sorted) rendered as SVG bar charts.</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/primes.svg" alt="Prime statistics chart" loading="lazy">
+        <figcaption><b>primechart.loom</b> — counts primes and generates an SVG chart.</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/fractal.svg" alt="Recursive binary tree" loading="lazy">
+        <figcaption><b>fractal.loom</b> — a recursive binary tree: <code>cos</code>/<code>sin</code> and <code>format</code> generate an SVG with 127 branches.</figcaption>
+      </figure>
+      <figure class="figure">
+<pre>astar    cost=18 visited=30
+dijkstra cost=18 visited=57
+******#.....
+.###.*#.###.
+...#.***#...
+##.#.##*#.#.
+.....#.***#.
+.#####.##*#.
+.......#.***
+.###.###.##*</pre>
+        <figcaption><b>astar.loom</b> — A* and Dijkstra on the same grid: both at cost 18, visiting 30 vs 57 nodes.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>49 example programs</h2>
+    <p class="section-lead">
+      Every example has a golden-output test (<code>tests/expected/*.out</code>) and is wired into coverage.
+      Click a name to jump to the source on GitHub.
+    </p>
+    <div class="chips">
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/fizzbuzz.loom">fizzbuzz</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/fib.loom">fib</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/closures.loom">closures</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/quicksort.loom">quicksort</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/mandelbrot.loom">mandelbrot</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/primechart.loom">primechart</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/raytrace.loom">raytrace</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/markdown.loom">markdown</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/json.loom">json</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/lisp.loom">lisp</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/brainfuck.loom">brainfuck</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/wordcount.loom">wordcount</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/life.loom">life</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/regex.loom">regex</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/vm.loom">vm</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/nbody.loom">nbody</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/queens.loom">queens</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/dijkstra.loom">dijkstra</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sudoku.loom">sudoku</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sortviz.loom">sortviz</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/calc.loom">calc</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/hash.loom">hash</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/bank.loom">bank</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/base64.loom">base64</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/fractal.loom">fractal</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/maze.loom">maze</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/astar.loom">astar</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/todo.loom">todo</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/idioms.loom">idioms</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/turing.loom">turing</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/diff.loom">diff</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/huffman.loom">huffman</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/csv.loom">csv</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/perceptron.loom">perceptron</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/markov.loom">markov</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/heap.loom">heap</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/matrix.loom">matrix</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/trie.loom">trie</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/utf8.loom">utf8</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/crc32.loom">crc32</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/shapes.loom">shapes</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/bignum.loom">bignum</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/sha256.loom">sha256</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/stats.loom">stats</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/stats-lib.loom">stats-lib</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/unionfind.loom">unionfind</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/bst.loom">bst</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/lzw.loom">lzw</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/date.loom">date</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How to get started</h2>
+    <p class="section-lead">All you need is Node.js (Node 24 for development). After cloning the repository, four commands get you running:</p>
+    <div class="two-col">
+      <div class="code-card">
+        <div class="code-head">Terminal</div>
+<pre>git clone https://github.com/WBhlietue/loom.git
+cd loom
+
+node bin/loom.mjs run examples/fizzbuzz.loom
+node bin/loom.mjs repl
+node tools/ci.mjs</pre>
+      </div>
+      <div>
+        <ul class="clean">
+          <li><b><a href="manual.en.html">Getting-started manual</a></b>: installation, CLI, language tour, toolchain, project structure, and FAQ.</li>
+          <li><b><a href="playground.en.html">Live playground</a></b>: run 13 embedded examples right in your browser.</li>
+          <li><b><a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a></b>: every iteration from v1.0.0 to v1.61.0.</li>
+          <li><b><a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">Language reference</a></b>, <b><a href="https://github.com/WBhlietue/loom/blob/master/docs/cookbook.md">Cookbook</a></b>, and <b><a href="https://github.com/WBhlietue/loom/blob/master/docs/internals.md">Implementation notes</a></b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Loom v2.94.0 · MIT · built from scratch, zero third-party dependencies</span>
+    <span>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
+      <a href="manual.en.html">Getting-started manual</a> ·
+      <a href="playground.en.html">Playground</a> ·
+      <a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

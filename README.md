@@ -1,24 +1,24 @@
-# Loom — GitHub Pages 站点
+# Loom — GitHub Pages site
 
-这是 `pages` 分支，只包含 Loom 的静态站点（不包含语言实现本身）：
+This is the `pages` branch. It only contains Loom's static site (not the language implementation itself). Every page exists in Chinese and English; the language switcher is the `English` / `中文` link in the top navigation.
 
-| 文件 | 内容 |
+| File | Content |
 | --- | --- |
-| `index.html` | 产品介绍页：特性、语言速览、作品展示、示例列表 |
-| `manual.html` | 开始手册：安装、CLI/REPL、语言速览、模块、工具链、项目结构、FAQ |
-| `playground.html` + `dist/loom.bundle.js` | 浏览器演练场（11 个内嵌示例） |
-| `style.css` | 站点样式（零依赖，深色主题，响应式） |
-| `assets/` | 图标与示例作品（raytrace.png、nbody.svg、sort.svg、primes.svg） |
+| `index.html` / `index.en.html` | Product page: features, language tour, showcase, example list |
+| `manual.html` / `manual.en.html` | Getting-started manual: installation, CLI/REPL, language tour, modules, toolchain, project layout, FAQ |
+| `playground.html` / `playground.en.html` + `dist/loom.bundle.js` | Browser playground (13 embedded examples) |
+| `style.css` | Site styles (zero dependencies, dark theme, responsive) |
+| `assets/` | Icons and showcase images (raytrace.png, nbody.svg, sort.svg, primes.svg) |
 
-站点内容对应 `master` 分支的 **v2.91.0**。
+The site content corresponds to **v2.94.0** on the `master` branch.
 
-## 更新站点
+## Updating the site
 
-从 `master` 复制最新产物到本分支后提交推送：
+Copy the latest artifacts from `master` to this branch, then commit and push:
 
 ```powershell
 git checkout pages
-Copy-Item ..\dunno\playground.html .
+Copy-Item ..\dunno\playground.html,..\dunno\playground.en.html .
 Copy-Item ..\dunno\dist\loom.bundle.js dist\
 Copy-Item ..\dunno\artifacts\raytrace.png,..\dunno\artifacts\nbody.svg,..\dunno\artifacts\sort.svg,..\dunno\artifacts\primes.svg assets\
 git add -A
@@ -26,4 +26,4 @@ git commit -m "site: refresh from master"
 git push origin pages
 ```
 
-GitHub Pages 设置为 `pages` 分支根目录（`/`）。
+GitHub Pages is configured to serve the root of the `pages` branch (`/`).

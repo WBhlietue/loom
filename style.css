@@ -383,3 +383,5 @@ footer a:hover { color: var(--text); }
   .nav { margin-left: 0; }
   .hero { padding-top: 40px; }
 }
+
+.nav a.lang { border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; opacity: .85; }

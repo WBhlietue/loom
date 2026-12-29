@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting-Started Manual — Loom</title>
+<meta name="description" content="Loom getting-started manual: installation, CLI and REPL, language tour, modules, tooling, project structure and FAQ.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.en.html"><span class="brand-mark">L</span>Loom</a>
+    <nav class="nav">
+      <a href="index.en.html">Home</a>
+      <a href="#install">Installation</a>
+      <a href="#cli">CLI</a>
+      <a href="#language">Language</a>
+      <a href="#tooling">Tooling</a>
+      <a href="#structure">Structure</a>
+      <a href="#faq">FAQ</a>
+      <a class="active" href="manual.en.html">Getting-Started Manual</a>
+      <a href="playground.en.html">Playground</a>
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+      <a class="lang" href="manual.html">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap manual">
+
+  <div class="badge">Loom v2.94.0 · Getting-Started Manual</div>
+  <h1>Getting-Started Manual</h1>
+  <p>
+    Loom is a small programming language implemented from scratch: a hand-written lexer, parser, bytecode compiler, stack-based virtual machine,
+    standard library, CLI, REPL, disassembler and browser playground. It has zero third-party dependencies and only needs Node.js.
+    This manual covers the path from your first run to understanding the whole project.
+  </p>
+
+  <nav class="toc" aria-label="Table of contents">
+    <a href="#install">1. Installation and the first command</a>
+    <a href="#cli">2. CLI and REPL</a>
+    <a href="#language">3. Language tour</a>
+    <a href="#modules">4. Modules</a>
+    <a href="#tooling">5. Tooling and verification</a>
+    <a href="#structure">6. Project structure</a>
+    <a href="#examples">7. Example programs at a glance</a>
+    <a href="#faq">8. FAQ</a>
+  </nav>
+
+  <!-- ============================================================ install -->
+  <h2 id="install">1. Installation and the first command</h2>
+  <p>You only need Node.js (the development environment uses Node 24; newer Node 18+ also works). There is no <code>npm install</code> step.</p>
+  <div class="code-card">
+    <div class="code-head">Terminal</div>
+<pre>git clone https://github.com/WBhlietue/loom.git
+cd loom
+
+node bin/loom.mjs run examples/fizzbuzz.loom
+node bin/loom.mjs run examples/raytrace.loom
+node bin/loom.mjs repl</pre>
+  </div>
+  <p>
+    <code>examples/fizzbuzz.loom</code> prints FizzBuzz; <code>raytrace.loom</code> writes
+    <code>raytrace.ppm</code> under <code>artifacts/</code> (convert it to PNG with <code>node tools/ppm2png.mjs</code>).
+    In the REPL you can enter expressions, statements and multi-line function definitions; use <code>.help</code> to see the commands.
+  </p>
+
+  <!-- ============================================================ cli -->
+  <h2 id="cli">2. CLI and REPL</h2>
+  <p>All commands are in <code>bin/loom.mjs</code>:</p>
+  <table>
+    <thead><tr><th>Command</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>loom &lt;file.loom&gt;</code></td><td>Run a file directly (equivalent to <code>loom run</code>)</td></tr>
+      <tr><td><code>loom run &lt;file.loom&gt; [args...]</code></td><td>Run a program; top-level <code>let</code> declares globals, which is REPL-friendly; extra arguments can be read with <code>argv()</code></td></tr>
+      <tr><td><code>loom eval "code"</code> / <code>-e</code></td><td>Run the code string given on the command line (relative imports resolve from the current directory)</td></tr>
+      <tr><td><code>loom repl [file.loom]</code></td><td>Interactive REPL: automatic continuation lines, persistent globals, <code>.load</code> to load a file; a file passed on the command line is loaded first</td></tr>
+      <tr><td><code>loom test [dir|files...]</code></td><td>Run <code>.loom</code> test files (default <code>tests/loom</code>), printing <code>ok</code>/<code>FAIL</code> per file (with the number of assertions actually executed) and a summary (with the total assertion count); exit code 1 on failure</td></tr>
+<tr><td><code>loom check &lt;files...&gt;</code></td><td>Compile only, don't run (syntax check); <code>ok</code> per file; exit code 1 on failure</td></tr>
+<tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>Run and print the elapsed time to stderr (<code>loom time: N ms</code>)</td></tr>
+      <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>Print bytecode (constant pool + instructions + jump targets)</td></tr>
+      <tr><td><code>loom version</code></td><td>Print the version (currently <code>loom 2.94.0</code>)</td></tr>
+      <tr><td><code>loom help</code></td><td>Usage information</td></tr>
+    </tbody>
+  </table>
+  <p>In a program you can call <code>exit(code?)</code> to terminate and set the exit code (default 0); it cannot be caught by <code>try/catch</code>, and it does not run <code>finally</code>/<code>defer</code>.
+  <code>loom test</code> treats <code>exit(0)</code> in a test file as a pass and a non-zero value as a failure (printing <code>exit(N)</code>).
+  You can also read standard input line by line with <code>input()</code> (the trailing newline is stripped; EOF returns <code>nil</code>):
+  <code>echo "world" | loom run hello.loom</code>.</p>
+
+  <h3>REPL commands</h3>
+  <table>
+    <thead><tr><th>Command</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>.help</code></td><td>List REPL commands</td></tr>
+      <tr><td><code>.globals</code></td><td>List the current global names (hidden <code>$</code> internal names excluded)</td></tr>
+      <tr><td><code>.load &lt;file&gt;</code></td><td>Compile and run a file in the current session (functions and variables persist)</td></tr>
+<tr><td><code>.time</code></td><td>Toggle timing output for each evaluation (shows <code>(n ms)</code> after the result)</td></tr>
+<tr><td><code>.reset</code></td><td>Discard all globals and start with a fresh VM</td></tr>
+      <tr><td><code>.clear</code></td><td>Clear the current incomplete multi-line input</td></tr>
+      <tr><td><code>.exit</code> / <code>.quit</code></td><td>Exit</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    Error formats: syntax errors are <code>Syntax error at line N: ...</code>, runtime errors are
+    <code>Runtime error: ...</code> followed by a call stack of <code>at &lt;fn&gt; (line N)</code> frames, and the offending source line is printed (syntax errors also carry a <code>^</code> column marker); runtime errors can be caught with <code>try/catch</code>.
+  </div>
+
+  <!-- ============================================================ language -->
+  <h2 id="language">3. Language tour</h2>
+
+  <h3>Variables and values</h3>
+  <p>Value types: number, string, bool, nil, list, map, function, class, instance. Only <code>false</code> and <code>nil</code> are falsy.
+A declaration can list several declarators (<code>let a = 1, b = a + 1;</code>), initialized in order.
+Numeric literals support <code>0x</code>/<code>0b</code>/<code>0o</code> radix prefixes and <code>_</code> separators: <code>0xFF</code>, <code>0b1010</code>, <code>0o17</code>, <code>1_000_000</code>, <code>1_000.5</code>.
+A leading <code>#!</code> line is ignored as a shebang (<code>#!/usr/bin/env loom run</code>); subsequent line numbers are unchanged.</p>
+<pre><span class="tok-k">let</span> count = <span class="tok-n">0</span>;
+<span class="tok-k">const</span> name = <span class="tok-s">"loom"</span>;
+<span class="tok-k">let</span> items = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>];
+<span class="tok-k">let</span> user = {name: <span class="tok-s">"ada"</span>, tags: [<span class="tok-s">"math"</span>]};
+print(name, len(items), user.name, user.tags[<span class="tok-n">0</span>]);</pre>
+
+  <h3>Functions, default parameters, rest parameters and closures</h3>
+<pre><span class="tok-k">fn</span> <span class="tok-f">greet</span>(who, prefix = <span class="tok-s">"hello"</span>) {
+  <span class="tok-k">return</span> prefix + <span class="tok-s">" "</span> + who;
+}
+<span class="tok-k">fn</span> <span class="tok-f">sum</span>(...nums) {
+  <span class="tok-k">let</span> total = <span class="tok-n">0</span>;
+  <span class="tok-k">for</span> (n <span class="tok-k">in</span> nums) total += n;
+  <span class="tok-k">return</span> total;
+}
+print(greet(<span class="tok-s">"world"</span>), sum(<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>));
+print(greet(...[<span class="tok-s">"loom"</span>, <span class="tok-s">"hi"</span>]));  <span class="tok-c">// 展开调用</span>
+
+<span class="tok-k">fn</span> <span class="tok-f">makeCounter</span>() {
+  <span class="tok-k">let</span> n = <span class="tok-n">0</span>;
+  <span class="tok-k">return</span> <span class="tok-k">fn</span>() { n += <span class="tok-n">1</span>; <span class="tok-k">return</span> n; };
+}
+<span class="tok-k">let</span> next = makeCounter();
+print(next(), next());  <span class="tok-c">// 1 2</span></pre>
+  <p>
+    Tail calls (<code>return f(...)</code> and <code>return this.m(...)</code>) are true tail calls:
+    they reuse the current stack frame, so <code>sumTo(1000000)</code> does not overflow the stack.
+    A named function expression <code>let f = fn fact(n) { ... }</code> binds the name into the current scope,
+    so it can call itself recursively (<code>f.name</code> is <code>"fact"</code>); an anonymous expression's name is
+    <code>"&lt;anonymous&gt;"</code>.
+  </p>
+
+  <h3>Control flow</h3>
+<pre><span class="tok-k">if</span> (x &gt; <span class="tok-n">10</span>) print(<span class="tok-s">"big"</span>);
+<span class="tok-k">while</span> (x &gt; <span class="tok-n">0</span>) x -= <span class="tok-n">1</span>;
+<span class="tok-k">do</span> { x += <span class="tok-n">1</span>; } <span class="tok-k">while</span> (x &lt; <span class="tok-n">3</span>);
+<span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) print(i);
+<span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">5</span>; i &lt; j; i += <span class="tok-n">1</span>, j -= <span class="tok-n">1</span>) print(i, j);  <span class="tok-c">// init/update 可写逗号列表</span>
+<span class="tok-k">for</span> (v <span class="tok-k">in</span> items) print(v);   <span class="tok-c">// 映射/实例迭代先取快照（循环中增删键不影响本轮）</span>
+<span class="tok-k">for</span> (<span class="tok-k">let</span> v <span class="tok-k">in</span> items) print(v);       <span class="tok-c">// 声明循环变量（const 也可），不泄露到外层</span>
+<span class="tok-k">for</span> (i, v <span class="tok-k">in</span> items) print(i, v);
+<span class="tok-k">for</span> ([a, b] <span class="tok-k">in</span> [[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]]) print(a + b);
+
+<span class="tok-k">switch</span> (x) {
+  <span class="tok-k">case</span> <span class="tok-n">1</span>, <span class="tok-n">2</span>: print(<span class="tok-s">"small"</span>); <span class="tok-k">break</span>;   <span class="tok-c">// 逗号列表等价多个 case 标签</span>
+  <span class="tok-k">case</span> <span class="tok-n">3</span> <span class="tok-k">when</span> x &gt; <span class="tok-n">2</span>: print(<span class="tok-s">"guarded"</span>); <span class="tok-k">break</span>;   <span class="tok-c">// 守卫：相等且条件为真才匹配</span>
+  <span class="tok-k">default</span>: print(<span class="tok-s">"other"</span>);
+}
+
+<span class="tok-t">outer</span>: <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">3</span>; i += <span class="tok-n">1</span>) {
+  <span class="tok-k">for</span> (<span class="tok-k">let</span> j = <span class="tok-n">0</span>; j &lt; <span class="tok-n">3</span>; j += <span class="tok-n">1</span>) {
+    <span class="tok-k">if</span> (j == <span class="tok-n">1</span>) <span class="tok-k">continue</span> outer;
+  }
+}
+
+<span class="tok-c">// 标签也可以加在块上：break 跳到块结束处</span>
+<span class="tok-t">blk</span>: {
+  print(<span class="tok-s">"before"</span>);
+  <span class="tok-k">break</span> blk;
+  print(<span class="tok-s">"unreachable"</span>);
+}</pre>
+
+  <h3>Operators</h3>
+  <table>
+    <thead><tr><th>Category</th><th>Operators</th></tr></thead>
+    <tbody>
+      <tr><td>Arithmetic</td><td><code>+ - * / %</code> (<code>+</code> is overloaded for strings/lists, <code>*</code> can repeat strings); <code>**</code> exponentiation (right-associative, higher precedence than <code>*</code>, <code>-2 ** 2</code> is -4)</td></tr>
+      <tr><td>Comparison</td><td><code>== != &lt; &lt;= &gt; &gt;=</code> (deep equality, with cycle protection); comparisons at the same level can be chained: <code>0 &lt;= n &lt;= 10</code>, <code>a == b == c</code> (the middle operand is evaluated only once, short-circuit)</td></tr>
+      <tr><td>Logical</td><td><code>and or not</code> (short-circuit, return an operand); <code>&amp;&amp;</code> / <code>||</code> are aliases for <code>and</code> / <code>or</code></td></tr>
+      <tr><td>Null / short-circuit assignment</td><td><code>??</code>, <code>??=</code>, <code>||=</code>, <code>&amp;&amp;=</code>, optional chaining <code>?.</code> / <code>?.[i]</code> / optional call <code>f?.(args)</code></td></tr>
+      <tr><td>Bitwise</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code> (<code>&gt;&gt;</code> is arithmetic right shift, <code>&gt;&gt;&gt;</code> is unsigned right shift, <code>-1 &gt;&gt;&gt; 1</code> is 2147483647)</td></tr>
+      <tr><td>Other</td><td><code>in</code>/<code>not in</code> membership tests, <code>...expr</code> spread, ternary <code>? :</code>, 12 compound assignments (including <code>**=</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Strings and interpolation</h3>
+<pre><span class="tok-k">let</span> who = <span class="tok-s">"loom"</span>;
+print(<span class="tok-s">"hello ${who}, 1 + 2 = ${1 + 2}"</span>);   <span class="tok-c">// 模板字符串（双引号）</span>
+print(<span class="tok-s">'single quotes are plain'</span>);</pre>
+<p>Multi-line strings: <code>"""..."""</code> can span lines, with the content preserved verbatim (newlines and indentation); escapes and <code>${}</code> interpolation work as usual,
+and you can write a lone <code>"</code> or <code>'</code> inside.</p>
+
+  <h3>Destructuring</h3>
+<pre><span class="tok-k">let</span> [first, second = <span class="tok-s">"default"</span>] = [<span class="tok-n">1</span>];
+<span class="tok-k">let</span> {x, y: renamed, z = <span class="tok-n">3</span>} = {x: <span class="tok-n">10</span>, y: <span class="tok-n">20</span>};
+[first, second] = [second, first];            <span class="tok-c">// 解构赋值（交换）</span>
+<span class="tok-k">fn</span> <span class="tok-f">dist</span>({x, y}) { <span class="tok-k">return</span> x * x + y * y; }  <span class="tok-c">// 参数解构</span></pre>
+  <p>
+    List and map literals support spread: <code>[0, ...xs, 3]</code>, <code>{...base, b: 3}</code>
+    (later entries override earlier ones); literals without spread still use the original fast-path bytecode.
+    Destructuring declarations and destructuring assignments both support defaults and rest collection (<code>let [a, b = 2, ...rest] = xs</code>,
+    <code>let {x, ...others} = obj</code>); map literals support computed keys (<code>{[k]: v}</code>).
+  </p>
+
+  <h3>Classes, inheritance and accessors</h3>
+<pre><span class="tok-k">class</span> <span class="tok-t">Shape</span> {
+  <span class="tok-f">init</span>(name) { <span class="tok-k">this</span>.name = name; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-n">0</span>; }
+  <span class="tok-k">static</span> <span class="tok-f">kind</span>() { <span class="tok-k">return</span> <span class="tok-s">"shape"</span>; }
+}
+
+<span class="tok-k">class</span> <span class="tok-t">Rect</span> <span class="tok-k">extends</span> Shape {
+  <span class="tok-f">init</span>(w, h) { <span class="tok-k">super</span>(<span class="tok-s">"rect"</span>); <span class="tok-k">this</span>.w = w; <span class="tok-k">this</span>.h = h; }
+  <span class="tok-f">area</span>() { <span class="tok-k">return</span> <span class="tok-k">this</span>.w * <span class="tok-k">this</span>.h; }
+  <span class="tok-k">get</span> square() { <span class="tok-k">return</span> <span class="tok-k">this</span>.w == <span class="tok-k">this</span>.h; }
+  <span class="tok-k">set</span> width(v) { <span class="tok-k">this</span>.w = v; }
+}
+
+<span class="tok-k">let</span> r = Rect(<span class="tok-n">3</span>, <span class="tok-n">4</span>);
+print(r.area(), r.square, Shape.kind());  <span class="tok-c">// 12 false shape</span>
+r.width = <span class="tok-n">5</span>;
+print(r.w);                               <span class="tok-c">// 5</span></pre>
+  <p>Instance methods and static methods are looked up along the superclass chain; fields shadow methods of the same name; bound methods are cached (<code>a.m == a.m</code>).
+  Classes can also be written as expressions: <code>let C = class { ... };</code> or <code>let D = class extends A { ... };</code>
+  (the name is only a display name and is not bound); accessors (<code>get</code>/<code>set</code>) and static accessors
+  (<code>static get</code>/<code>static set</code>) are also looked up along the inheritance chain.</p>
+  <p>The standard library also provides <code>parseJson(text)</code> and <code>toJson(value, indent?)</code> (instances are serialized by field; a class can define <code>toJson()</code> to override),
+builtins ignore extra arguments just like user functions (so <code>map(xs, str)</code> works), and error when too few arguments are supplied,
+<code>readFile</code>/<code>writeFile</code>/<code>appendFile</code>/<code>exists</code>/<code>listDir</code>/<code>makeDir</code> (host file I/O),
+  <code>format(template, ...args)</code> (<code>{}</code>/<code>{N}</code> placeholders, <code>{:&gt;6}</code>/<code>{:&lt;6}</code>/<code>{:^6}</code>/<code>{:04}</code> width alignment, <code>{:.2}</code> decimal precision, <code>{:x}</code>/<code>{:04x}</code>/<code>{:.2f}</code> radix and fixed-point types),
+  <code>exit(code?)</code> (terminate the program and set the exit code, default 0; cannot be caught by <code>try/catch</code>),
+  <code>input()</code> (read standard input line by line, EOF returns <code>nil</code>), <code>argv()</code> (extra command-line arguments, a copy),
+  <code>split(str, sep, limit?)</code> (limit the number of segments), <code>contains</code> (substring / deep list equality / map key),
+  <code>repeat</code> (repeat a string or list), <code>indexOf</code>/<code>lastIndexOf</code> (substring or deep-equality lookup of list elements),
+  as well as <code>avg</code>/<code>count</code> (list count or substring occurrences)/<code>starts</code>/<code>ends</code> (string prefix/suffix, or list prefix/suffix list)/<code>minBy</code>/<code>maxBy</code>/<code>mapValues</code>/<code>mapKeys</code>,
+  <code>flatMap</code>/<code>partition</code>/<code>findLast</code>/<code>findLastIndex</code>/<code>sumBy</code>,
+<code>sortBy(list, fn)</code> (keys can be numbers, strings or lists; list keys are compared item by item → multi-key sorting),
+<code>unique(list, keyFn?)</code> (deduplicate, containers compared by deep equality; given a key function, deduplicate by key), <code>groupBy</code>'s container keys are also grouped by deep equality,
+<code>takeWhile(x, fn)</code>/<code>dropWhile(x, fn)</code> (split at the first false predicate, for lists or strings),
+<code>at(x, i)</code> (negative indices supported), <code>first</code>/<code>last</code>,
+  <code>seedRandom(n)</code> (makes <code>random()</code> a reproducible Park–Miller sequence),
+  <code>instanceOf(value, Class)</code> (check an instance along the inheritance chain), <code>stackTrace()</code> (the current call stack, innermost first, formatted like error frames)
+  and more (117 builtins in total, including <code>parseInt(text, radix = 10)</code> to parse an integer in radix 2..36). Increment/decrement <code>x++</code>/<code>++x</code>/<code>x--</code>/<code>--x</code> supports variables, properties and subscript targets (postfix returns the old value).</p>
+<p>Math: <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>pow</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>atan2</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>log</code>, <code>exp</code>, <code>log2</code>, <code>log10</code>, <code>hypot(...)</code>, <code>clamp</code>, <code>toFixed</code>, <code>random</code>, <code>seedRandom</code>, and the constant <code>PI</code>.</p>
+
+  <h3>Exceptions</h3>
+<pre><span class="tok-k">try</span> {
+  <span class="tok-k">throw</span> {code: <span class="tok-n">42</span>};          <span class="tok-c">// 可以抛任意值</span>
+} <span class="tok-k">catch</span> (e) {
+  print(e.code);
+} <span class="tok-k">finally</span> {
+  print(<span class="tok-s">"always"</span>);
+}
+
+<span class="tok-k">try</span> { error(<span class="tok-s">"boom"</span>); } <span class="tok-k">catch</span> { print(<span class="tok-s">"no binding needed"</span>); }</pre>
+  <p>The binding of <code>catch</code> can also be a destructuring pattern: <code>catch ({code})</code>, <code>catch ([a, b])</code> (nested patterns, defaults and rest supported).</p>
+  <p><code>defer expr;</code> or <code>defer { stmt; ... }</code> registers an "execute on exit" expression/statement block inside a function: on a normal return, an early <code>return</code> or an exception propagating outward, it runs in last-in-first-out order
+  (the function body is wrapped in a synthetic <code>try/finally</code>). Expressions are evaluated at exit time, so a closure sees the variable's value at exit time; a top-level <code>defer</code> is a compile error.</p>
+  <p>A class body can contain field initializers (<code>x = 1;</code>, executed before <code>init</code> from parent to child, with <code>this</code> available) and static fields
+  (<code>static total = 0;</code>, evaluated when the class is created, shared by all instances, looked up along the inheritance chain; assignment in a subclass shadows the parent).</p>
+  <p>If a class defines a <code>str()</code> method, instances use the custom representation in <code>str()</code>, <code>print()</code>, <code>error()</code>, string concatenation and interpolation;
+  inside containers they still display as <code>&lt;instance class-name&gt;</code>. If a class defines an <code>iter()</code> method,
+  <code>for..in</code> calls it once and iterates over its return value (custom iterable objects).</p>
+  <p>Static methods, static accessors and static field initializers have no <code>this</code>: <code>super.method(...)</code> looks up the parent's
+  <strong>static method</strong> and does not pass a receiver; writing <code>super(...)</code> in a static method is a compile error.</p>
+  <p>A <code>super.name</code> without a call can also be read: in an instance method it first looks for a parent getter (called with <code>this</code>), otherwise it looks for a method and returns a bound method;
+  in a static context it checks static getters, static fields and static methods in that order. Instance fields are not on the class chain, so <code>super.field</code> never reads a field.</p>
+  <p>Writing <code>super.name = v</code>: it first looks for a parent setter (called with <code>this</code>), and with no setter it writes to the instance field;
+  if the parent only has a getter, it errors. <code>super.v += 1</code>, <code>super.v++</code> and <code>super.v ??= x</code> all read through the parent getter first and then write back.</p>
+
+  <!-- ============================================================ modules -->
+  <h2 id="modules">4. Modules</h2>
+<pre><span class="tok-c">// shapes.loom</span>
+<span class="tok-k">export</span> <span class="tok-k">let</span> MAX = <span class="tok-n">100</span>;
+<span class="tok-k">export</span> <span class="tok-k">fn</span> <span class="tok-f">square</span>(x) { <span class="tok-k">return</span> x * x; }
+<span class="tok-k">export</span> <span class="tok-k">default</span> <span class="tok-k">fn</span> <span class="tok-f">cube</span>(x) { <span class="tok-k">return</span> x * x * x; }
+
+<span class="tok-c">// shapes2.loom：把 shapes 的导出整体重导出为 ns</span>
+<span class="tok-k">export</span> * <span class="tok-k">as</span> ns <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;
+
+<span class="tok-c">// main.loom</span>
+<span class="tok-k">import</span> cube <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;                  <span class="tok-c">// 默认导入</span>
+<span class="tok-k">import</span> {square <span class="tok-k">as</span> sq, MAX} <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;  <span class="tok-c">// 命名导入 + 别名</span>
+<span class="tok-k">import</span> <span class="tok-s">"./shapes.loom"</span> <span class="tok-k">as</span> shapes;                  <span class="tok-c">// 命名空间导入（导出映射的副本）</span>
+<span class="tok-k">import</span> * <span class="tok-k">as</span> ns <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;         <span class="tok-c">// 等价的 JS 风格写法</span>
+<span class="tok-k">import</span> cube2, {MAX <span class="tok-k">as</span> LIMIT} <span class="tok-k">from</span> <span class="tok-s">"./shapes.loom"</span>;  <span class="tok-c">// 默认 + 命名</span>
+print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX, shapes.MAX, ns.MAX, ns.default(<span class="tok-n">3</span>), cube2(<span class="tok-n">2</span>), LIMIT);</pre>
+  <ul class="clean">
+    <li><b>Export forms</b>: <code>export let/const/fn/class</code>, <code>export { a, b }</code>, <code>export { a as b }</code>, <code>export { a } from "path"</code>, <code>export * from "path"</code>, <code>export * as ns from "path"</code>, <code>export default expr</code>, <code>export default fn/class</code>.</li>
+    <li><b>Caching and isolation</b>: Modules are cached by path and execute only once; a module's top level is its own local scope; circular imports raise an error.</li>
+    <li><b>Side-effect imports</b>: <code>import "./setup.loom";</code> only evaluates the module and binds no names (still cached by path, so repeated imports run only once).</li>
+<li><b>Namespaces</b>: <code>import * as ns from "./shapes.loom"</code> and <code>import "./shapes.loom" as ns</code> both bind a <b>copy</b> of the export map (including <code>"default"</code>): you can use <code>ns.square(2)</code> and <code>ns.default</code>, and modifying the copy does not affect the module itself. Property names after a dot can be keywords (<code>ns.default</code>, <code>obj.class</code>).</li>
+    <li><b>Host loading</b>: The CLI/REPL provides a module loader (relative paths, <code>.loom</code> optional); the browser playground has no host loader, and <code>import</code> gives a clear error.</li>
+<li><b>Running a module directly</b>: Files with a top-level <code>export</code> are compiled as modules; <code>loom run stats-lib.loom</code> works (exports are ignored); <code>loom check</code> accepts them too.</li>
+  </ul>
+
+  <!-- ============================================================ tooling -->
+  <h2 id="tooling">5. Tooling and verification</h2>
+  <p>The repository ships a full set of verification tools, all with zero dependencies:</p>
+  <div class="code-card">
+    <div class="code-head">Terminal</div>
+<pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
+node tests/run.mjs           # 1172 条核心测试
+node tests/modules.mjs       # 46 条模块测试
+node tests/cli.mjs           # 73 条 CLI + REPL 端到端测试
+node tests/examples.mjs      # 49 个示例的黄金输出（--update 重新生成）
+node tests/loom.mjs          # 5 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
+node tests/playground.mjs    # 13 个内嵌演练场示例
+node tools/fuzz.mjs --iterations 2000 --seed 12345
+node tools/fuzz.mjs --iterations 2000 --seeds 5    # 多种子战役（子进程逐个跑 + 汇总）
+node tools/coverage.mjs      # 指令与 opcode 覆盖率 → artifacts/coverage.json
+node benchmarks/run.mjs      # 12 个基准 → benchmarks/results.json（--repeat 5 取最好成绩；--compare FILE 与旧结果比百分比）
+node tools/stats.mjs         # 工程统计 → artifacts/stats.json
+node tools/audit.mjs         # 文档/代码一致性审计（23 项检查）
+node tools/build.mjs         # 打包 dist/loom.bundle.js
+node tools/serve.mjs 8080    # 本地静态服务器</pre>
+  </div>
+  <ul class="clean">
+    <li><b>Fuzzing</b>: seven routes (random programs with <code>switch</code>/guards/fallthrough, random token soup, arithmetic differential testing, collection builtin differential testing, string pipeline differential testing, map builtin differential testing, logic/null expression differential testing); failures are written to <code>artifacts/fuzz-failures/</code>; <code>--seeds N</code> runs each seed in a subprocess and summarizes.</li>
+    <li><b>Coverage</b>: runs all examples and benchmarks and tracks whether each bytecode instruction executed; currently about 92%.</li>
+    <li><b>Benchmarks</b>: <code>fib</code>, <code>forin</code>, <code>loop</code>, <code>methods</code>, <code>props</code>, <code>sort</code>, <code>tailrec</code>, <code>concat</code>, <code>native</code>, <code>mapiter</code>, <code>index</code>, <code>setprop</code>.</li>
+    <li><b>Project statistics</b>: file count / line count / instruction count / builtin count / example count / commit count.</li>
+  </ul>
+
+  <!-- ============================================================ structure -->
+  <h2 id="structure">6. Project structure</h2>
+<pre>src/
+  opcodes.js     instruction table (81)
+  lexer.js       lexer
+  parser.js      recursive-descent + Pratt parser
+  compiler.js    bytecode compiler
+  optimizer.js   peephole optimizer
+  values.js      value types (LoomClass / LoomInstance / BoundMethod…)
+  builtins.js    117 builtin functions
+  vm.js          stack-based virtual machine
+  disasm.js      disassembler
+  index.js       public entry point
+bin/loom.mjs     command line (run/check/repl/test/disasm/version/help)
+tests/           1172 core + 46 module + 73 CLI tests, golden outputs, Loom self-tests
+examples/        49 Loom example programs
+benchmarks/      12 benchmarks
+tools/           ci / fuzz / coverage / build / stats / serve / ppm2png / verify-image
+docs/            language.md (language reference), cookbook.md (20 recipes), internals.md (implementation notes + extension guide)
+artifacts/       generated images, statistics and reports
+dist/loom.bundle.js  bundled browser build</pre>
+
+  <!-- ============================================================ examples -->
+  <h2 id="examples">7. Example programs at a glance</h2>
+  <table>
+    <thead><tr><th>Example</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>fizzbuzz.loom</code></td><td>FizzBuzz</td></tr>
+      <tr><td><code>fib.loom</code></td><td>Recursive Fibonacci</td></tr>
+      <tr><td><code>closures.loom</code></td><td>Closures and counters</td></tr>
+      <tr><td><code>quicksort.loom</code></td><td>Quicksort</td></tr>
+      <tr><td><code>mandelbrot.loom</code></td><td>Mandelbrot set (ASCII)</td></tr>
+      <tr><td><code>primechart.loom</code></td><td>Prime statistics → SVG chart</td></tr>
+      <tr><td><code>raytrace.loom</code></td><td>Ray tracing (shadows + reflections) → PNG</td></tr>
+      <tr><td><code>markdown.loom</code></td><td>Markdown → HTML renderer</td></tr>
+      <tr><td><code>json.loom</code></td><td>JSON parsing and printing</td></tr>
+      <tr><td><code>lisp.loom</code></td><td>Mini Lisp interpreter</td></tr>
+      <tr><td><code>brainfuck.loom</code></td><td>Brainfuck interpreter</td></tr>
+      <tr><td><code>wordcount.loom</code></td><td>Word frequency count</td></tr>
+      <tr><td><code>life.loom</code></td><td>Conway's Game of Life</td></tr>
+      <tr><td><code>regex.loom</code></td><td>Regex engine</td></tr>
+      <tr><td><code>vm.loom</code></td><td>Mini stack-based virtual machine + assembler</td></tr>
+      <tr><td><code>nbody.loom</code></td><td>N-body simulation → SVG trajectories</td></tr>
+      <tr><td><code>queens.loom</code></td><td>N-queens backtracking solver</td></tr>
+      <tr><td><code>dijkstra.loom</code></td><td>Dijkstra shortest paths</td></tr>
+      <tr><td><code>sudoku.loom</code></td><td>9×9 Sudoku solver</td></tr>
+      <tr><td><code>sortviz.loom</code></td><td>Insertion sort visualization → SVG</td></tr>
+      <tr><td><code>calc.loom</code></td><td>Arithmetic calculator (tokenizing + recursive descent)</td></tr>
+      <tr><td><code>hash.loom</code></td><td>djb2 hash + hexadecimal + hash buckets</td></tr>
+      <tr><td><code>bank.loom</code></td><td>Class fields / static counter / custom str() / defer ledger</td></tr>
+      <tr><td><code>base64.loom</code></td><td>Base64 encoding/decoding (ord/chr + bitwise operations)</td></tr>
+      <tr><td><code>fractal.loom</code></td><td>Recursive binary tree → SVG (cos/sin + format)</td></tr>
+      <tr><td><code>maze.loom</code></td><td>Maze generation (backtracking + LCG) + BFS shortest paths</td></tr>
+      <tr><td><code>astar.loom</code></td><td>A* (Manhattan heuristic) vs. Dijkstra comparison</td></tr>
+      <tr><td><code>todo.loom</code></td><td>JSON-file-persisted todo list (toJson/parseJson + file I/O)</td></tr>
+      <tr><td><code>idioms.loom</code></td><td>Language idioms cheat sheet (destructuring/closures/guards/labeled blocks/defer/classes and iter/optional chaining/JSON/radix)</td></tr>
+      <tr><td><code>turing.loom</code></td><td>Turing machine interpreter (transition table as data, binary increment/unary increment)</td></tr>
+      <tr><td><code>diff.loom</code></td><td>Line-level diff (LCS table + backtracking, outputs <code>-</code>/<code>+</code> prefixes)</td></tr>
+      <tr><td><code>huffman.loom</code></td><td>Huffman coding: frequency table → prefix tree → code table → encode/decode round trip</td></tr>
+      <tr><td><code>csv.loom</code></td><td>CSV parsing (quoted fields, <code>""</code> escaping) and aligned report</td></tr>
+      <tr><td><code>perceptron.loom</code></td><td>Perceptron learning AND (converges in 6 epochs, 4/4 correct)</td></tr>
+      <tr><td><code>markov.loom</code></td><td>Bigram Markov chain: learn word transitions + reproducible generation with <code>seedRandom</code></td></tr>
+      <tr><td><code>heap.loom</code></td><td>Binary min-heap: push/pop, heap sort and priority-queue task scheduling</td></tr>
+      <tr><td><code>matrix.loom</code></td><td>Matrix operations: multiplication, transpose, identity matrix, minors and recursive determinant</td></tr>
+      <tr><td><code>trie.loom</code></td><td>Prefix-tree class: insert/deduplicate, <code>contains</code>, <code>startsWith</code> and lexicographic output</td></tr>
+      <tr><td><code>utf8.loom</code></td><td>Hand-written UTF-8 encoding/decoding: bitwise operations, <code>ord</code>/<code>chr</code>, hex dump</td></tr>
+ <tr><td><code>crc32.loom</code></td><td>CRC-32 table-driven implementation (<code>&gt;&gt;&gt;</code>, standard test-vector verification)</td></tr>
+      <tr><td><code>shapes.loom</code></td><td>Classes and inheritance: <code>super</code> methods, <code>str()</code>, <code>**</code>, spread calls, <code>try/finally</code></td></tr>
+      <tr><td><code>bignum.loom</code></td><td>Arbitrary-precision integers: decimal digit list + <code>add</code>/<code>mulSmall</code> (<code>2^100</code>, <code>50!</code>, <code>fib(100)</code>)</td></tr>
+      <tr><td><code>sha256.loom</code></td><td>Hand-written SHA-256: padding, message schedule, 64-round compression (digest matches Node <code>crypto</code>)</td></tr>
+      <tr><td><code>stats.loom</code></td><td>Using modules: import <code>mean</code>/<code>median</code>/<code>stddev</code> from <code>stats-lib.loom</code></td></tr>
+      <tr><td><code>stats-lib.loom</code></td><td>Statistics module (<code>export</code>, no side effects): <code>mean</code>, <code>median</code>, <code>stddev</code></td></tr>
+      <tr><td><code>unionfind.loom</code></td><td>Union-find: path compression + union by rank, counting connected components</td></tr>
+      <tr><td><code>bst.loom</code></td><td>Binary search tree: insert/deduplicate, <code>contains</code>, in-order traversal, <code>min</code>/<code>max</code>, height</td></tr>
+      <tr><td><code>lzw.loom</code></td><td>LZW compression/decompression: string dictionary, <code>previous + previous[0]</code> special case, round-trip verification</td></tr>
+      <tr><td><code>date.loom</code></td><td>Gregorian date arithmetic: days-from-civil / civil-from-days, leap years, weekday</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============================================================ faq -->
+  <h2 id="faq">8. FAQ</h2>
+
+  <h3>Why does the <code>assert(cond, msg)</code> message look like error text?</h3>
+  <p><code>assert</code> throws its second argument as the error message when the condition is false (default <code>"assertion failed"</code>). So in self-tests you write <code>assert(x == 1, "x should be 1")</code>, and on failure you see <code>x should be 1</code>.</p>
+
+  <h3>How do I try a file in the REPL?</h3>
+  <p>Use <code>.load path/to/file.loom</code>: the file runs in the current session, and top-level functions and variables remain available for later input.</p>
+
+  <h3>Can it run in the browser?</h3>
+  <p>Yes. The repository bundles <code>src/</code> into a single file <code>dist/loom.bundle.js</code>, which <code>playground.html</code> references directly. This site also includes the playground: <a href="playground.en.html">open the playground</a>. Note that the browser has no host module loader, so <code>import</code> is unavailable.</p>
+
+  <h3>How fast is it?</h3>
+  <p>This is an interpreter, not a JIT: <code>fib(28)</code> takes about 0.3–0.4 seconds, a 2-million-iteration loop about 0.3 seconds, and 1 million tail-recursive calls about 0.25 seconds. The optimizer does constant folding, dead-code elimination, jump cleanup, increment-assignment fusion and constant-index fusion (<code>CONST k; INDEX_GET</code> → <code>INDEX_CONST</code>); the VM has fast paths for numeric operations and map reads (a single hash), and <code>for..in</code> over maps/instances takes a single snapshot (O(n)). Benchmark numbers vary by machine; reproduce them with <code>node benchmarks/run.mjs</code>; adding <code>--repeat 5</code> takes the best of 5 runs, which is suitable for A/B comparisons.</p>
+
+  <h3>How do I verify that my changes didn't break anything?</h3>
+  <p><code>node tools/ci.mjs</code> runs all 11 steps in one command: core tests, module tests, CLI tests, example golden outputs, Loom self-tests, playground smoke tests, fixed-seed fuzzing, coverage, benchmarks, image checks, and documentation/code consistency audit.</p>
+
+  <div class="note">
+    Want to go deeper? Read <a href="https://github.com/WBhlietue/loom/blob/master/docs/language.md">docs/language.md</a> (complete language reference) and <a href="https://github.com/WBhlietue/loom/blob/master/docs/cookbook.md">docs/cookbook.md</a> (cookbook)
+    and <a href="https://github.com/WBhlietue/loom/blob/master/docs/internals.md">docs/internals.md</a> (implementation notes for the compiler and VM),
+    then see <a href="https://github.com/WBhlietue/loom/blob/master/CHANGELOG.md">CHANGELOG</a> to learn what each iteration did.
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Loom v2.94.0 · MIT · Built from scratch, zero third-party dependencies</span>
+    <span>
+      <a href="index.en.html">Home</a> ·
+      <a href="manual.en.html">Getting-Started Manual</a> ·
+      <a href="playground.en.html">Playground</a> ·
+      <a href="https://github.com/WBhlietue/loom">GitHub</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
