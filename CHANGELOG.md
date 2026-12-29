@@ -15,6 +15,13 @@ version.
   `prefix function: [0, 0, 1, 2, 3, 4, 0]`, `kmp   : [0, 7, 14]`,
   `naive : [0, 7, 14]`, `overlapping 'aba' in 'ababa': [0, 2]`,
   `no match: []`. Example count is now 50.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.97.0 (version and example-count
+  strings, rebuilt bundle); REPORT statistics refreshed (218 files / ~32,690
+  lines / 319 commits).
+
 ## 2.96.0 — 2026-12-29
 
 ### Added
