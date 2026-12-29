@@ -703,6 +703,35 @@ export function installBuiltins(vm) {
     return value.slice(n);
   });
 
+  // takeWhile / dropWhile: split at the first element where `fn` is falsy
+  // (works on lists and strings, like take/drop).
+  def('takeWhile', 2, (vm, [value, fn]) => {
+    const isString = typeof value === 'string';
+    if (!isString && !Array.isArray(value)) {
+      vm.fail(`takeWhile expects a list or string, got ${typeName(value)}`);
+    }
+    if (!isCallable(fn)) vm.fail('takeWhile expects a function');
+    const items = isString ? Array.from(value) : value;
+    const out = [];
+    for (let i = 0; i < items.length; i++) {
+      if (!truthy(vm.callValue(fn, [items[i], i]))) break;
+      out.push(items[i]);
+    }
+    return isString ? out.join('') : out;
+  });
+
+  def('dropWhile', 2, (vm, [value, fn]) => {
+    const isString = typeof value === 'string';
+    if (!isString && !Array.isArray(value)) {
+      vm.fail(`dropWhile expects a list or string, got ${typeName(value)}`);
+    }
+    if (!isCallable(fn)) vm.fail('dropWhile expects a function');
+    const items = isString ? Array.from(value) : value;
+    let i = 0;
+    while (i < items.length && truthy(vm.callValue(fn, [items[i], i]))) i++;
+    return isString ? items.slice(i).join('') : items.slice(i);
+  });
+
   def('insert', 3, (vm, [list, rawIndex, value]) => {
     toList(vm, list, 'insert');
     let index = toNumber(vm, rawIndex, 'insert');

@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.58.0 — 2026-12-29
+
+### Added
+
+- **`takeWhile(x, fn)` / `dropWhile(x, fn)`**: split at the first element where
+  `fn(element, index)` is falsy — `takeWhile` keeps the prefix, `dropWhile`
+  drops it. Works on lists and strings (a string is split by characters) and
+  accepts an always-false predicate (`[]` / the whole list).
+- 9 new core tests (now 1118). Builtin count 114 → 116.
+- Docs: stdlib rows, internals note.
+
 ## 2.57.0 — 2026-12-29
 
 ### Added

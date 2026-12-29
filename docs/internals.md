@@ -264,6 +264,7 @@ class Chunk {
 - 断言计数：`assert` 内置函数每次调用都把 `vm.assertCount` 加一（VM 构造函数里初始化为 0）；`runCapture` 现在也返回 `vm`，所以 `tests/loom.mjs` 能报告实际执行的断言数，`loom test` 则在每个文件后打印 `(N asserts)`（通过 `exit(0)` 结束的文件显示 `(exit 0)`）。
 - 内置函数的元数：`callNative` 只在实参**不足**时报 `'name' expects N argument(s) but got M`；多余的实参被忽略（与用户闭包一致，见 `CALL` 里“extra arguments are ignored”的注释），因此内置函数可以当高阶函数的回调使用。
 - `sortBy` 的键比较：`compareKeys(a, b)` 递归处理列表（逐项比较、长度短的小），数字用减法、字符串用 `<`/`>`；其它组合报 `sortBy keys must be numbers, strings or lists of those`。
+- `takeWhile`/`dropWhile`：与 `take`/`drop` 一样接受列表或字符串（字符串用 `Array.from` 拆成字符再拼回）；谓词按 `(元素, 下标)` 调用，在第一个假值处停下。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。

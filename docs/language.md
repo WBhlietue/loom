@@ -797,6 +797,7 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `chunk(list, size)` | 把列表切成大小固定的小列表 |
 | `zip(list, list, ...)` | 把多个列表按最短长度配对成 `[元素...]` 列表 |
 | `take(x, n)` / `drop(x, n)` | 取前 n 个／去掉前 n 个（列表或字符串；n 会被夹在范围内） |
+| `takeWhile(x, fn)` / `dropWhile(x, fn)` | 在 `fn(元素, 下标)` 第一次为假处切开：`takeWhile` 取前缀，`dropWhile` 丢掉前缀（列表或字符串；字符串按字符判断） |
 | `at(x, i)` | 列表/字符串的第 i 个元素；**负下标从末尾数**（`at(xs, -1)` 是最后一个），越界返回 `nil` |
 | `first(x)` / `last(x)` | 列表/字符串的第一个／最后一个元素；空值返回 `nil` |
 | `merge(map, map, ...)` | 合并多个映射为新映射（后者覆盖前者） |

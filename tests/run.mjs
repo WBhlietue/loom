@@ -1701,6 +1701,18 @@ check('sortBy nested list keys', 'print(sortBy([[[2]], [[1, 5]]], fn(x) { return
 check('sortBy still sorts numbers and strings', 'print(sortBy([3, 1, 2], fn(x) { return x; }), sortBy(["b", "a"], fn(x) { return x; }));', '[1, 2, 3] ["a", "b"]\n');
 checkError('sortBy rejects mixed list key types', 'print(sortBy([[1], ["a"]], fn(x) { return x; }));', 'sortBy keys must be numbers, strings or lists of those');
 
+// ------------------------------------------- takeWhile / dropWhile (2.58)
+
+check('takeWhile stops at the first false', 'print(takeWhile([1, 2, 3, 4, 1], fn(x) { return x < 3; }));', '[1, 2]\n');
+check('dropWhile skips the prefix', 'print(dropWhile([1, 2, 3, 4, 1], fn(x) { return x < 3; }));', '[3, 4, 1]\n');
+check('takeWhile with an always-false predicate', 'print(takeWhile([1, 2], fn(x) { return x > 5; }));', '[]\n');
+check('dropWhile with an always-false predicate', 'print(dropWhile([1, 2], fn(x) { return x > 5; }));', '[1, 2]\n');
+check('takeWhile passes the index', 'print(takeWhile([5, 5, 5], fn(x, i) { return i < 2; }));', '[5, 5]\n');
+check('takeWhile and dropWhile work on strings', 'print(takeWhile("aaabbc", fn(c) { return c == "a"; }), dropWhile("aaabbc", fn(c) { return c == "a"; }));', 'aaa bbc\n');
+check('takeWhile on an empty list', 'print(takeWhile([], fn(x) { return true; }));', '[]\n');
+checkError('takeWhile needs a list or string', 'takeWhile(5, fn(x) { return true; });', 'takeWhile expects a list or string, got number');
+checkError('dropWhile needs a function', 'dropWhile([1], 5);', 'dropWhile expects a function');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
