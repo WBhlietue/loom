@@ -312,3 +312,28 @@ print(keys(groups), len(groups["Li"]));
 
 `sortBy` 的键可以是列表（逐项比较 → 多关键字排序）；`unique(list, keyFn)` 按键去重并保留
 每组的第一个元素；`groupBy` 的列表/映射键按深相等分组（结果映射保留每组第一个键实例）。
+## 21. 窗口与转置：windows / unzip
+
+```loom
+let xs = [3, 1, 4, 1, 5, 9, 2, 6];
+print(windows(xs, 3));
+print(windows(xs, 20));
+let columns = unzip(windows(xs, 4));
+print(columns);
+print(map(columns, sum));
+```
+
+`windows(list, n)` 给出长度为 `n` 的连续子列表（`n` 大于列表长度时为空列表）；`unzip(rows)`
+把「行的列表」转置成「列的列表」，列数取最短行——所以 `unzip(zip(a, b))` 得到 `[a, b]`。
+
+## 22. 进制解析与格式化：parseInt / format
+
+```loom
+print(parseInt("ff", 16), parseInt("1010", 2), parseInt("-1f", 16));
+print(format("{:+d} {:+06d} {:.2e} {:g} {:08X}", 42, 42, 12345.678, 12345.678, 255));
+print(format("{:>8}|{:<8}|{:^8}", "a", "b", "c"));
+```
+
+`parseInt(text, radix = 10)` 严格按 2..36 进制解析（`num()` 只解析十进制）；`format` 的格式
+说明支持宽度/对齐/补零、精度、类型 `x`/`X`/`b`/`o`/`f`/`e`/`g`/`d`，以及符号标志 `+`/空格
+（`{:+06d}` 的 0 补在符号后面）。

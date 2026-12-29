@@ -307,3 +307,30 @@ print(keys(groups), len(groups["Li"]));
 ```
 
 `sortBy` keys can be lists (compared item by item → multi-key sorting); `unique(list, keyFn)` deduplicates by key and keeps the first element of each group; `groupBy` groups list/map keys by deep equality (the resulting map keeps the first key instance of each group).
+## 21. Windows and transposition: windows / unzip
+
+```loom
+let xs = [3, 1, 4, 1, 5, 9, 2, 6];
+print(windows(xs, 3));
+print(windows(xs, 20));
+let columns = unzip(windows(xs, 4));
+print(columns);
+print(map(columns, sum));
+```
+
+`windows(list, n)` yields consecutive sublists of length `n` (an empty list when `n` is
+larger than the list); `unzip(rows)` transposes a list of rows into a list of columns,
+the shortest row deciding the column count — so `unzip(zip(a, b))` gives `[a, b]`.
+
+## 22. Radix parsing and formatting: parseInt / format
+
+```loom
+print(parseInt("ff", 16), parseInt("1010", 2), parseInt("-1f", 16));
+print(format("{:+d} {:+06d} {:.2e} {:g} {:08X}", 42, 42, 12345.678, 12345.678, 255));
+print(format("{:>8}|{:<8}|{:^8}", "a", "b", "c"));
+```
+
+`parseInt(text, radix = 10)` parses strictly in bases 2..36 (`num()` only parses decimal);
+`format` specifiers support width/alignment/zero padding, precision, the types
+`x`/`X`/`b`/`o`/`f`/`e`/`g`/`d`, and a sign flag `+` or space (in `{:+06d}` the zeros go
+after the sign).

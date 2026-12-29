@@ -6,6 +6,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.104.0 — 2026-12-29
+
+### Added
+
+- Two more recipes in `docs/cookbook.md` and `docs/cookbook.en.md` (22 recipes,
+  20 runnable `loom` blocks, all executed by the audit):
+  - *Windows and transposition*: `windows([3, 1, 4, 1, 5, 9, 2, 6], 3)` gives six
+    windows, `windows(xs, 20)` → `[]`, `unzip(windows(xs, 4))` gives four
+    columns and `map(columns, sum)` → `[14, 20, 21, 23]`;
+  - *Radix parsing and formatting*: `parseInt("ff", 16)` → 255,
+    `format("{:+d} {:+06d} {:.2e} {:g} {:08X}", 42, 42, 12345.678, 12345.678, 255)`
+    → `+42 +00042 1.23e+4 12345.7 000000FF`, plus width/alignment examples.
 ## 2.103.0 — 2026-12-29
 
 ### Changed (performance / optimizer)
