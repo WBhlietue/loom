@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.71.0';
+const VERSION = '2.72.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -248,11 +248,13 @@ function runTests(args) {
   }
   let passed = 0;
   let failed = 0;
+  let assertsTotal = 0;
   for (const full of files) {
     const rel = relative(process.cwd(), full).replace(/\\/g, '/');
     try {
       const asserts = runTestFile(full);
       passed += 1;
+      assertsTotal += asserts;
       console.log(`ok   ${rel} (${asserts} asserts)`);
     } catch (error) {
       if (error instanceof LoomExit && error.code === 0) {
@@ -266,7 +268,8 @@ function runTests(args) {
       }
     }
   }
-  console.log(`\n${passed} passed, ${failed} failed`);
+  const assertsNote = assertsTotal > 0 ? `, ${assertsTotal} asserts` : '';
+  console.log(`\n${passed} passed, ${failed} failed${assertsNote}`);
   if (failed > 0) process.exitCode = 1;
 }
 

@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.71.0** ｜ 1159 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 41 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.72.0** ｜ 1159 条核心测试 + 46 条模块测试 + 67 条 CLI 测试 + 41 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -200,6 +200,7 @@
 | 2.69.0 | 示例 `crc32.loom`：CRC-32 查表实现（`>>>`、标准测试向量校验）；opcode 覆盖 68 → 70/81 | 示例 39 → 40 |
 | 2.70.0 | 示例 `shapes.loom`：类与继承（`super`、`str()`、`**`、展开调用、`try/finally`）；opcode 覆盖 70 → 74/81 | 示例 40 → 41 |
 | 2.71.0 | 支持首行 shebang（`#!/usr/bin/env loom run`），后续行号不变 | +5 → 1159 |
+| 2.72.0 | `loom test` 汇总行追加断言总数（`5 passed, 0 failed, 211 asserts`） | CLI 66 → 67 |
 
 ---
 
@@ -249,7 +250,7 @@
 ```
 Loom test suite: 1159 passed, 0 failed
 Loom modules:   46 passed, 0 failed
-Loom CLI:       66 passed, 0 failed
+Loom CLI:       67 passed, 0 failed
 Loom examples:  41 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (211 assertions executed)
 Loom playground: 11/11 embedded examples ran successfully
@@ -328,7 +329,7 @@ node tests/run.mjs          # 1159 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 41 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 66 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 67 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json

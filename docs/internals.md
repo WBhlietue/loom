@@ -262,7 +262,7 @@ class Chunk {
 - `>>>` 无符号右移：词法器把它排在 `>>` 之前（最长优先，`>>>=` 又在 `>>>` 之前），`INFIX['>>>']` 与 `<<`/`>>` 同为 11 级、左结合；编译器映射到 `USHR` 指令（80），VM 的 `bitwise()` 用 `a >>> b`，优化器同样折叠整数常量；`>>>=` 是它的复合赋值（`INFIX` 里 `op: '>>>'`），对局部、全局、属性、下标与实例字段都有效。
 - `&&` / `||`：词法器把它们作为二元运算符，`INFIX` 里与 `and` / `or` 同级（5 / 4）；解析器在构造 `Logical` 节点时把 `&&` 归一成 `and`、`||` 归一成 `or`，所以编译器与短路代码生成完全复用。
 - `stackTrace()`：直接调用 `vm.captureTrace()`（与运行时错误同一条路径，读取每个帧 `ip - 1` 处的指令行号），再格式化成 `at name (line N)`；每次调用新建列表，所以修改它不影响后续调用。方法帧的名字是 `类名.方法名`。
-- 断言计数：`assert` 内置函数每次调用都把 `vm.assertCount` 加一（VM 构造函数里初始化为 0）；`runCapture` 现在也返回 `vm`，所以 `tests/loom.mjs` 能报告实际执行的断言数，`loom test` 则在每个文件后打印 `(N asserts)`（通过 `exit(0)` 结束的文件显示 `(exit 0)`）。
+- 断言计数：`assert` 内置函数每次调用都把 `vm.assertCount` 加一（VM 构造函数里初始化为 0）；`runCapture` 现在也返回 `vm`，所以 `tests/loom.mjs` 能报告实际执行的断言数，`loom test` 则在每个文件后打印 `(N asserts)`（通过 `exit(0)` 结束的文件显示 `(exit 0)`），并在最后的汇总行追加总数（`5 passed, 0 failed, 211 asserts`；没有断言时不显示这段）。
 - 内置函数的元数：`callNative` 只在实参**不足**时报 `'name' expects N argument(s) but got M`；多余的实参被忽略（与用户闭包一致，见 `CALL` 里“extra arguments are ignored”的注释），因此内置函数可以当高阶函数的回调使用。
 - `sortBy` 的键比较：`compareKeys(a, b)` 递归处理列表（逐项比较、长度短的小），数字用减法、字符串用 `<`/`>`；其它组合报 `sortBy keys must be numbers, strings or lists of those`。
 - `takeWhile`/`dropWhile`：与 `take`/`drop` 一样接受列表或字符串（字符串用 `Array.from` 拆成字符再拼回）；谓词按 `(元素, 下标)` 调用，在第一个假值处停下。

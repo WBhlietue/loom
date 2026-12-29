@@ -366,8 +366,14 @@ check('implicit file form passes arguments', ok, `status=${r.status} stdout=${JS
 
 {
   const r = run(['test', 'tests/loom']);
-  const ok = r.status === 0 && /ok   tests\/loom\/basics\.loom \(\d+ asserts\)/.test(r.stdout) && r.stdout.includes('5 passed, 0 failed');
-  check('test reports assert counts for the self-test suite', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(0, 200))}`);
+  const ok = r.status === 0 && /ok   tests\/loom\/basics\.loom \(\d+ asserts\)/.test(r.stdout) && /\d+ passed, \d+ failed, \d+ asserts/.test(r.stdout);
+  check('test summary counts the executed asserts', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout.slice(-120))}`);
+}
+
+{
+  const r = run(['test', 'tests/fixtures/cli-asserts.loom']);
+  const ok = r.status === 0 && r.stdout.includes('1 passed, 0 failed, 3 asserts');
+  check('test summary reports the fixture assert count', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
 {

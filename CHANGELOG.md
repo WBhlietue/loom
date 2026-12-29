@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.72.0 — 2026-12-29
+
+### Added
+
+- **`loom test` summary shows the total assert count**:
+  `5 passed, 0 failed, 211 asserts` (the segment is omitted when no asserts
+  ran). Complements the per-file `(N asserts)` added in 2.52.0.
+- 1 new CLI test (now 67; the per-file assert test now also checks the
+  summary).
+- Docs: internals note, README/REPORT CLI counts.
+
 ## 2.71.0 — 2026-12-29
 
 ### Added
