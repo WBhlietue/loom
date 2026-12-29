@@ -1781,6 +1781,16 @@ check('defer blocks run LIFO', 'fn h() { defer { print("first registered"); } de
 check('defer block sees exit-time values', 'fn h() { let x = 1; defer { print("x = " + str(x)); } x = 42; } h();', 'x = 42\n');
 check('defer expression still works', 'fn f() { defer print("cleanup"); print("body"); } f();', 'body\ncleanup\n');
 
+// ------------------------------------------- parseInt (2.90)
+
+check('parseInt parses with a radix', 'print(parseInt("ff", 16), parseInt("1010", 2), parseInt(" z ", 36), parseInt("+10", 8), parseInt("-1f", 16));', '255 10 35 8 -31\n');
+check('parseInt defaults to base 10', 'print(parseInt("42"), parseInt(" -7 "), parseInt("0"));', '42 -7 0\n');
+checkError('parseInt rejects digits outside the radix', 'parseInt("zz", 16);', "cannot parse 'zz' as a base 16 integer");
+checkError('parseInt needs a string', 'parseInt(10);', 'parseInt expects a string');
+checkError('parseInt radix must be 2..36', 'parseInt("10", 1);', 'parseInt radix must be an integer between 2 and 36');
+checkError('parseInt rejects an empty string', 'parseInt("", 2);', "cannot parse '' as a base 2 integer");
+check('map(xs, num) still works', 'print(map(["1", "2", "3"], num));', '[1, 2, 3]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

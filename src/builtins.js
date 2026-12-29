@@ -183,6 +183,25 @@ export function installBuiltins(vm) {
     vm.fail(`cannot convert ${typeName(value)} to a number`);
   });
 
+  // `parseInt(text, radix = 10)`: strict integer parsing in bases 2..36. Unlike
+  // `num` it never guesses: every character must be a digit of the base.
+  def('parseInt', 1, (vm, [value, radix]) => {
+    if (typeof value !== 'string') vm.fail('parseInt expects a string');
+    const base = radix === undefined || radix === null ? 10 : radix;
+    if (typeof base !== 'number' || !Number.isInteger(base) || base < 2 || base > 36) {
+      vm.fail('parseInt radix must be an integer between 2 and 36');
+    }
+    let text = value.trim().toLowerCase();
+    if (text.startsWith('+')) text = text.slice(1);
+    const negative = text.startsWith('-');
+    const body = negative ? text.slice(1) : text;
+    const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, base);
+    if (body === '' || [...body].some((ch) => !digits.includes(ch))) {
+      vm.fail(`cannot parse '${value}' as a base ${base} integer`);
+    }
+    return Number.parseInt(text, base);
+  });
+
   def('type', 1, (vm, [value]) => typeName(value));
 
   def('instanceOf', 2, (vm, [value, cls]) => {

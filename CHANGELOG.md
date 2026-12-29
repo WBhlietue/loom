@@ -4,6 +4,27 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.90.0 — 2026-12-29
+
+### Added
+
+- **New builtin `parseInt(text, radix = 10)`** (builtins 116 → 117): strict
+  integer parsing in bases 2..36. Leading/trailing whitespace and a `+`/`-`
+  sign are accepted; any character outside the base, an empty string, or a
+  radix outside 2..36 is an error:
+
+  ```
+  print(parseInt("ff", 16), parseInt("1010", 2), parseInt(" z ", 36), parseInt("+10", 8), parseInt("-1f", 16));
+  // 255 10 35 8 -31
+  ```
+
+  `parseInt("zz", 16)` → `cannot parse 'zz' as a base 16 integer`.
+- Design note: the radix was first tried as an optional second parameter of
+  `num`, but `map(xs, num)` passes the element index as the second argument, so
+  `num` stays decimal-only and `parseInt` is a separate builtin (a test now
+  pins `map(["1", "2", "3"], num)` → `[1, 2, 3]`).
+- 7 new core tests (now 1172); docs row, internals note, builtin counts.
+
 ## 2.89.0 — 2026-12-29
 
 ### Added
