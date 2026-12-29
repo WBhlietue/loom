@@ -14,6 +14,13 @@ version.
   (path compression visible) and `union(0, 3) again -> false, components: 3`.
   Example count is now 46.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.79.0: `unionfind` added to the example
+  chips and manual table (46 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (202 files / ~24,570 lines / 286
+  commits).
+
 ## 2.78.0 — 2026-12-29
 
 ### Added
