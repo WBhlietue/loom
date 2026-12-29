@@ -23,6 +23,16 @@ version.
     longer depend on the git line-ending setting.
 - Local verification after the change: examples 53/53, CLI 73/73, audit 50/50,
   `node tools/ci.mjs` 11/11.
+- Fresh-clone verification after pushing: `git clone --depth 1` into a scratch
+  directory and `node tools/ci.mjs` there → **11/11 steps passed** (was 8/11
+  before the fix).
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.113.0 (version strings, rebuilt
+  bundle); REPORT statistics refreshed (226 files / ~34,000 lines / 351
+  commits).
+
 ## 2.112.0 — 2026-12-29
 
 ### Changed (documentation)

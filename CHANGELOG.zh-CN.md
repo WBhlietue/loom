@@ -12,6 +12,12 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
   - 新增 `.gitattributes`（`* text=auto eol=lf`），让文本文件在任何平台都以 LF 检出。
   - `tests/examples.mjs` 与 `tests/cli.mjs` 在比较黄金输出前先把 CRLF 折掉，审计的 cookbook 正则也接受 `\r?\n`，这样测试套件不再依赖 git 的行尾设置。
 - 改动后本地验证：示例 53/53、CLI 73/73、审计 50/50、`node tools/ci.mjs` 11/11。
+- 推送后再做全新 clone 验证：`git clone --depth 1` 到临时目录跑 `node tools/ci.mjs` → **11/11 步全过**（修复前是 8/11）。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.113.0（版本号，重建 bundle）；REPORT 统计刷新（226 个文件 / 约 34,000 行 / 351 次提交）。
+
 ## 2.112.0 — 2026-12-29
 
 ### 变更（文档）
