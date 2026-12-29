@@ -90,6 +90,24 @@ function check(name, predicate, detail) {
   check('syntax error formatting and exit code', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
 }
 
+{
+  const r = run(['run', 'tests/fixtures/cli-error-fn.loom']);
+  const ok = r.status === 1 &&
+    r.stderr.includes("Runtime error: undefined variable 'missing'") &&
+    r.stderr.includes('at boom (line 2)') &&
+    r.stderr.includes('2 |   return missing;');
+  check('runtime errors show the offending source line', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['eval', 'let z = ;']);
+  const ok = r.status === 1 &&
+    r.stderr.includes('Syntax error at line 1') &&
+    r.stderr.includes('1 | let z = ;') &&
+    r.stderr.includes('^');
+  check('syntax errors show the source line and a caret', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
 // ---------------------------------------------------------------- disasm
 
 {

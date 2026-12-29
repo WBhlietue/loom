@@ -14,6 +14,7 @@ import { optimizeChunk } from './optimizer.js';
 export class Chunk {
   constructor(name) {
     this.name = name;
+    this.file = null; // source file, used in error messages
     this.code = [];
     this.constants = [];
     this.upvalues = []; // { name, isLocal, index, isConst }
@@ -38,6 +39,7 @@ class FuncCompiler {
   constructor(parent, name) {
     this.parent = parent;
     this.chunk = new Chunk(name);
+    this.chunk.file = parent ? parent.chunk.file : null;
     this.locals = []; // { name, depth, slot, isConst }
     this.scopeDepth = parent ? 1 : 0;
     this.loops = [];
@@ -86,6 +88,7 @@ const BINARY_OPS = {
 
 export function compileToChunk(program, options = {}) {
   const c = new FuncCompiler(null, '<main>');
+  c.chunk.file = options.basePath || null;
   c.moduleBase = options.basePath || null;
   const body = program.body;
   let lastLine = 1;
@@ -112,6 +115,7 @@ export function compileToChunk(program, options = {}) {
 // exported names to their final values.
 export function compileModuleToChunk(program, options = {}) {
   const c = new FuncCompiler(null, options.moduleName || '<module>');
+  c.chunk.file = options.basePath || options.moduleName || null;
   c.scopeDepth = 1; // module top-level declarations are function locals
   c.moduleRoot = true;
   c.moduleBase = options.basePath || options.moduleName || null;

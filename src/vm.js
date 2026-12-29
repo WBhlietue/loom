@@ -1150,6 +1150,7 @@ export class VM {
       const code = frame.closure.chunk.code;
       const ins = code[Math.max(0, Math.min(frame.ip - 1, code.length - 1))];
       trace.push({
+        file: frame.closure.chunk.file || null,
         name: frame.closure.chunk.name,
         line: ins ? ins.line : 0,
       });

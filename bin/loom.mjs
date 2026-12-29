@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.76.0';
+const VERSION = '2.77.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -38,19 +38,42 @@ Usage:
 `;
 }
 
-function formatError(error) {
+// Adds the offending source line under an error message. `col` (syntax
+// errors) also gets a caret. Only called when the line is known to belong to
+// `source` (syntax errors, and runtime errors raised in the main chunk).
+function withSourceLine(text, source, line, col) {
+  if (!source || !Number.isInteger(line) || line < 1) return text;
+  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  if (line > lines.length) return text;
+  const code = lines[line - 1].replace(/\t/g, ' ');
+  const gutter = String(line).padStart(4);
+  let out = `${text}\n  ${gutter} | ${code}`;
+  if (Number.isInteger(col) && col >= 1) {
+    out += `\n  ${' '.repeat(gutter.length)} | ${' '.repeat(col - 1)}^`;
+  }
+  return out;
+}
+
+function formatError(error, source = null, file = null) {
   if (error instanceof LoomExit) {
     return `exit(${error.code})`;
   }
   if (error instanceof LoomSyntaxError) {
-    return `Syntax error at line ${error.line}: ${error.message}`;
+    return withSourceLine(`Syntax error at line ${error.line}: ${error.message}`, source, error.line, error.col);
   }
   if (error instanceof LoomRuntimeError) {
     const lines = [`Runtime error: ${error.message}`];
     for (const frame of error.trace) {
       lines.push(`  at ${frame.name} (line ${frame.line})`);
     }
-    return lines.join('\n');
+    const text = lines.join('\n');
+    const top = error.trace[0];
+    // Only frames compiled from the same file as `source` can use its lines;
+    // frames from imported modules point at their own files.
+    if (top && (top.file === file || (top.file === null && top.name === '<main>'))) {
+      return withSourceLine(text, source, top.line);
+    }
+    return text;
   }
   return `Internal error: ${error && error.stack ? error.stack : error}`;
 }
@@ -102,12 +125,14 @@ function timeFile(file, { argv = [] } = {}) {
 function checkFiles(files) {
   let failed = 0;
   for (const file of files) {
+    let source = null;
     try {
-      compileSource(readProgram(file), { basePath: resolve(process.cwd(), file) });
+      source = readProgram(file);
+      compileSource(source, { basePath: resolve(process.cwd(), file) });
       console.log(`ok   ${file}`);
     } catch (error) {
       if (error instanceof LoomSyntaxError || error instanceof SyntaxError || error instanceof RangeError) {
-        console.error(formatError(error));
+        console.error(formatError(error, source, resolve(process.cwd(), file)));
       } else {
         console.error(`loom: no such file '${file}'`);
       }
@@ -149,7 +174,7 @@ function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
   try {
     chunk = compileSource(source, { basePath });
   } catch (error) {
-    console.error(formatError(error));
+    console.error(formatError(error, source, basePath));
     process.exitCode = 1;
     return;
   }
@@ -181,7 +206,7 @@ function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
       process.exitCode = error.code;
       return;
     }
-    console.error(formatError(error));
+    console.error(formatError(error, source, basePath));
     process.exitCode = 1;
   }
 }
@@ -355,7 +380,7 @@ async function repl() {
           const chunk = compileSource(source, { basePath: full });
           vm.interpret(chunk);
         } catch (error) {
-          console.error(formatError(error));
+          console.error(formatError(error, source, full));
         }
         rl.prompt();
         return;
@@ -394,13 +419,14 @@ async function repl() {
         rl.prompt();
         return;
       }
-      console.error(formatError(error));
+      console.error(formatError(error, buffer, resolve(process.cwd(), '<repl>')));
       buffer = '';
       rl.setPrompt('loom> ');
       rl.prompt();
       return;
     }
 
+    const evaluated = buffer;
     rl.setPrompt('loom> ');
     buffer = '';
 
@@ -415,7 +441,7 @@ async function repl() {
         process.exitCode = error.code;
         return;
       }
-      console.error(formatError(error));
+      console.error(formatError(error, evaluated, resolve(process.cwd(), '<repl>')));
     }
     rl.prompt();
   });

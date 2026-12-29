@@ -854,14 +854,17 @@ CLI 中相对路径相对于**当前工作目录**。浏览器演练场不提供
 
 ```
 Syntax error at line 3: expected ';' but found 'print'
+     3 | let x = 1
+       |         ^
 Runtime error: division by zero
   at inner (line 2)
   at outer (line 5)
   at <main> (line 7)
+     2 |   return a / b;
 ```
 
-- 语法错误带行列（REPL 中只显示行）。
-- 运行时错误带调用栈，最内层在最前面。
+- 语法错误带行列（REPL 中只显示行），命令行会在下面打印出错的那一行并用 `^` 指出列。
+- 运行时错误带调用栈，最内层在最前面；命令行还会打印最内层帧所在源文件的那一行（跨模块时只打印本文件的帧，避免指错行）。
 - `throw` 的未捕获值会变成 `Runtime error: uncaught exception: ...`，并带上抛出位置的调用栈。
 
 ## 13. 语法汇总

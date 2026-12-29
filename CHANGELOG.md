@@ -4,6 +4,32 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.77.0 — 2026-12-29
+
+### Added
+
+- **Error messages show the offending source line.** The CLI now prints the
+  line under the message, with a caret for syntax errors:
+
+  ```
+  Syntax error at line 1: unexpected ';'
+       1 | let z = ;
+         |         ^
+  Runtime error: undefined variable 'missing'
+    at boom (line 2)
+    at <main> (line 4)
+       2 |   return missing;
+  ```
+
+  To make this safe, `Chunk` records its `file` (`basePath`), nested function
+  chunks inherit it, and `captureTrace()` puts `file` into each frame; the
+  line is only shown when the innermost frame comes from the same file as the
+  source being reported (so errors raised inside an imported module do not
+  point at a wrong line of the importer). Works for `run`, `check`, `eval`,
+  `.load` and the REPL.
+- 2 new CLI tests (now 69) and 1 new fixture (`cli-error-fn.loom`).
+- Docs: error section in the language reference, internals note.
+
 ## 2.76.0 — 2026-12-29
 
 ### Added

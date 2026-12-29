@@ -271,6 +271,7 @@ class Chunk {
 - `groupBy` 的键：原始值直接作为 `Map` 键；列表/映射键先在 `containerKeys` 里用 `equals` 找已有分组（这样 `[x.a]` 这类每次新建的键仍能分到同一组），找到就复用那个桶，找不到才 `out.set(key, bucket)` 保留第一个键实例；实例/函数键因为 `equals` 按引用比较，自然也是按引用分组。
 - `for` 头里的逗号列表：解析器在 C 风格 `for` 的 init/update 位置收集逗号分隔的表达式，多于一个时包成 `Sequence` 节点；编译器把它编译成「逐个求值，除最后一个外都 `POP`」。逗号不是通用运算符，所以普通表达式里的 `(1, 2)` 仍会报语法错误。
 - shebang：`lex()` 在规范化换行之后检查源码是否以 `#!` 开头，若是就把第一行替换成空行（保留换行符），这样所有行号与列位置都不变；只有第一行有这个特例，别处的 `#` 仍然报 `unexpected character '#'`。
+- 错误信息的源码行：每个 `Chunk` 记录 `file`（`compileToChunk` 用 `basePath`，`compileModuleToChunk` 用 `basePath`/模块名），嵌套函数的 chunk 继承父编译器的 `file`；`captureTrace()` 把 `file` 一并放进帧里。CLI 的 `formatError(error, source, file)` 只在「最内层帧的 `file` 与当前源文件一致」时打印源码行与 `^` 列指示（语法错误总是打印），这样跨模块报错不会指错行。REPL 的 `basePath` 是 `<repl>`，`loom eval` 是 `<eval>`。
 - 模糊测试的多种子战役：`tools/fuzz.mjs --seeds N` 不复制六路逻辑，而是用 `spawnSync` 把自己按 `seedBase, seedBase+1, ...` 各跑一遍（每次读回 `artifacts/fuzz-report.json`），把六路的计数相加后打印汇总；有内部错误、不匹配或子进程失败时退出码为 1。CI 的 fuzz 步骤现在用 `--seeds 2 --iterations 300`，所以每次 CI 都会走到这条路径。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。

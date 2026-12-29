@@ -1,0 +1,4 @@
+fn boom() {
+  return missing;
+}
+print(boom());

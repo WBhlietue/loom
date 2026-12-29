@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.76.0** ｜ 1159 条核心测试 + 46 条模块测试 + 67 条 CLI 测试 + 43 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.77.0** ｜ 1159 条核心测试 + 46 条模块测试 + 69 条 CLI 测试 + 43 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**195 个工程文件、约 24,300 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**112 个 `.loom` 源文件**、**约 7,075 行核心实现**。
+最终的量化规模：**196 个工程文件、约 24,390 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**113 个 `.loom` 源文件**、**约 7,075 行核心实现**。
 
 ---
 
@@ -205,6 +205,7 @@
 | 2.74.0 | 模糊测试新增 `--seeds N` 多种子战役（子进程 + 汇总，CI 改用 `--seeds 2`）；50,000 次迭代三 seed 干净 | 工具增强 |
 | 2.75.0 | 示例 `sha256.loom`：手写 SHA-256（填充/调度/64 轮压缩，摘要与 Node `crypto` 一致）；opcode 覆盖 74 → 75/81；另记录一次回退的 `handlers` 懒分配实验 | 示例 42 → 43 |
 | 2.76.0 | 模糊测试新增第六路：字符串流水线差分（upper/lower/trim/reverse/repeat/pad/replace/slice/split+join 对比 JS） | 工具增强 |
+| 2.77.0 | 错误信息打印出错源码行（语法错误带 `^` 列指示）；`Chunk.file` + 调用栈帧带 `file`，跨模块不指错行 | CLI 67 → 69 |
 
 ---
 
@@ -254,7 +255,7 @@
 ```
 Loom test suite: 1159 passed, 0 failed
 Loom modules:   46 passed, 0 failed
-Loom CLI:       67 passed, 0 failed
+Loom CLI:       69 passed, 0 failed
 Loom examples:  43 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (211 assertions executed)
 Loom playground: 11/11 embedded examples ran successfully
@@ -333,7 +334,7 @@ node tests/run.mjs          # 1159 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 43 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
-node tests/cli.mjs          # 67 passed, 0 failed (CLI + REPL smoke)
+node tests/cli.mjs          # 69 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
 
 node benchmarks/run.mjs     # 写 benchmarks/results.json
@@ -356,17 +357,17 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | 项目 | 数值 |
 | --- | --- |
-| 核心实现 `src/` | 11 个文件，约 7,188 行 |
-| 测试 `tests/` | 106 个文件，约 4,566 行（含期望输出、fixtures 与 Loom 自测） |
+| 核心实现 `src/` | 11 个文件，约 7,193 行 |
+| 测试 `tests/` | 107 个文件，约 4,589 行（含期望输出、fixtures 与 Loom 自测） |
 | 示例 `examples/` | 45 个文件，约 3,610 行 |
 | 工具 `tools/` | 9 个文件，约 1,340 行 |
-| 文档 `docs/` | 3 个文件，约 1,709 行（语言参考 + 食谱 + 实现笔记） |
-| 命令行 `bin/` | 1 个文件，约 490 行 |
+| 文档 `docs/` | 3 个文件，约 1,713 行（语言参考 + 食谱 + 实现笔记） |
+| 命令行 `bin/` | 1 个文件，约 516 行 |
 | 基准 `benchmarks/` | 13 个文件，约 208 行 |
-| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 195 个文件，约 24,300 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 112 |
+| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 196 个文件，约 24,390 行 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 113 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 251 KB |
-| git 提交 | 280 次（v1.0.0 → v2.76.0） |
+| git 提交 | 282 次（v1.0.0 → v2.77.0） |
 
 ---
 
