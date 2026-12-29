@@ -15,6 +15,14 @@ version.
 - 9 new core tests (now 1118). Builtin count 114 → 116.
 - Docs: stdlib rows, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.58.0: stats (116 builtins, 1118
+  tests), `takeWhile`/`dropWhile` in the manual stdlib list, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (181 files / ~22,990 lines / 245
+  commits).
+
 ## 2.57.0 — 2026-12-29
 
 ### Added
