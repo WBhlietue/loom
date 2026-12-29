@@ -473,5 +473,5 @@ const upvalues = proto.upvalues.map((u) =>
 - 每次改完跑 `node tools/audit.mjs` 与 `node tools/ci.mjs`；`artifacts/` 下的覆盖率、模糊报告、统计、基准结果是生成物，一起提交。
 ### 文档改动（双语）
 
-- 每份文档都有一个 `.en.md` 英文对照版：`README.md` ↔ `README.en.md`、`REPORT.md` ↔ `REPORT.en.md`、`docs/language.md` ↔ `docs/language.en.md`、`docs/cookbook.md` ↔ `docs/cookbook.en.md`、`docs/internals.md` ↔ `docs/internals.en.md`。改中文正文时同步改英文版，并保留标题下面那行语言切换链接（`**简体中文** | [English](…)` / `[简体中文](…) | **English**`）。
+- 每份文档都有一个 `.en.md` 英文对照版：`README.md` ↔ `README.en.md`、`REPORT.md` ↔ `REPORT.en.md`、`docs/language.md` ↔ `docs/language.en.md`、`docs/cookbook.md` ↔ `docs/cookbook.en.md`、`docs/internals.md` ↔ `docs/internals.en.md`、`CHANGELOG.md`（英文）↔ `CHANGELOG.zh-CN.md`（中文）。改中文正文时同步改英文版，并保留标题下面那行语言切换链接（`**简体中文** | [English](…)` / `[简体中文](…) | **English**`）。
 - 审计会检查：切换链接成对存在、英文版里的计数与中文版一致、英文参考文档提到全部内置函数与指令、英文 cookbook 的 `loom` 代码块能运行。

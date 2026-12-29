@@ -155,6 +155,7 @@ dunno/
 ├── docs/                   language.md / cookbook.md / internals.md (each with an .en.md English twin)
 ├── package.json
 ├── REPORT.md               the full report for this session (REPORT.en.md in English)
+├── CHANGELOG.md            changelog (CHANGELOG.zh-CN.md in Chinese)
 └── README.md
 
 ## Examples

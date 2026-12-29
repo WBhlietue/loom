@@ -1,9 +1,24 @@
 # Changelog
 
+[简体中文](CHANGELOG.zh-CN.md) | **English**
+
 All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.95.0 — 2026-12-29
+
+### Added
+
+- **Chinese changelog** (`CHANGELOG.zh-CN.md`): a full Chinese translation of all
+  195 version sections (3644 lines), with the language switcher under the title
+  (`**简体中文** | [English](CHANGELOG.md)` in the Chinese file,
+  `[简体中文](CHANGELOG.zh-CN.md) | **English**` in `CHANGELOG.md`). The English
+  `CHANGELOG.md` stays primary; the Chinese file mirrors it section by section
+  with the same version headings in the same order.
+- 1 new audit check (40 → 41): `CHANGELOG.zh-CN.md` must list the same versions
+  in the same order as `CHANGELOG.md` (195 sections); the switcher link pair is
+  covered by the existing link check.
 ## 2.94.0 — 2026-12-29
 
 ### Added

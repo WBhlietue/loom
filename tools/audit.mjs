@@ -271,6 +271,7 @@ const docPairs = [
   ['docs/language.md', 'docs/language.en.md'],
   ['docs/cookbook.md', 'docs/cookbook.en.md'],
   ['docs/internals.md', 'docs/internals.en.md'],
+  ['CHANGELOG.zh-CN.md', 'CHANGELOG.md'],
 ];
 const missingSwitchers = [];
 const baseName = (p) => p.split('/').pop();
@@ -376,6 +377,15 @@ for (const [index, source] of cookbookEnBlocks.entries()) {
 expect(
   cookbookEnBlocks.length === cookbookBlocks.length && cookbookEnFailures.length === 0,
   `all ${cookbookEnBlocks.length} Loom blocks in docs/cookbook.en.md compile and run${cookbookEnFailures.length ? ` (${cookbookEnFailures.join('; ')})` : ''}`,
+);
+
+
+// The English changelog must mirror the Chinese one: same versions, same order.
+const changelogZh = read('CHANGELOG.zh-CN.md');
+const changelogZhVersions = [...changelogZh.matchAll(/^## (\d+\.\d+\.\d+)/gm)].map((m) => m[1]);
+expect(
+  changelogZhVersions.join(',') === changelogVersions.join(','),
+  `CHANGELOG.zh-CN.md has the same versions as CHANGELOG.md (${changelogZhVersions.length} vs ${changelogVersions.length})`,
 );
 
 // ---------------------------------------------------------------- summary
