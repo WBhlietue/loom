@@ -87,6 +87,7 @@ const OP = Object.freeze({
   SUPER_PROP: 77,
   SUPER_SET: 78,
   POW: 79,
+  USHR: 80,
 });
 
 const OP_NAMES = Object.fromEntries(
@@ -137,10 +138,10 @@ class LoomSyntaxError extends Error {
 const OPERATORS = [
   '...',
   '||=', '&&=',
-  '<<=', '>>=', '**=',
+  '<<=', '>>=', '>>>=' , '**=',
   '==', '!=', '<=', '>=', '??=', '??', '?.', '||', '&&',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
-  '<<', '>>', '**',
+  '<<', '>>>', '>>', '**',
   '++', '--',
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '&', '|', '^', '~',
   '(', ')', '{', '}', '[', ']', ',', ';', ':', '.', '?',
@@ -511,6 +512,7 @@ const INFIX = {
   '^=': { prec: 1, rightAssoc: true, kind: 'assign', op: '^' },
   '<<=': { prec: 1, rightAssoc: true, kind: 'assign', op: '<<' },
   '>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>' },
+  '>>>=': { prec: 1, rightAssoc: true, kind: 'assign', op: '>>>' },
   '??=': { prec: 1, rightAssoc: true, kind: 'assign', op: '??' },
   '||=': { prec: 1, rightAssoc: true, kind: 'assign', op: '||' },
   '&&=': { prec: 1, rightAssoc: true, kind: 'assign', op: '&&' },
@@ -529,6 +531,7 @@ const INFIX = {
   '&': { prec: 10, rightAssoc: false, kind: 'binary' },
   '<<': { prec: 11, rightAssoc: false, kind: 'binary' },
   '>>': { prec: 11, rightAssoc: false, kind: 'binary' },
+  '>>>': { prec: 11, rightAssoc: false, kind: 'binary' },
   '**': { prec: 14, rightAssoc: true, kind: 'binary' },
   '+': { prec: 12, rightAssoc: false, kind: 'binary' },
   '-': { prec: 12, rightAssoc: false, kind: 'binary' },
@@ -3024,7 +3027,7 @@ function installBuiltins(vm) {
 
 const FOLDABLE_BINARY = new Set([
   OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD, OP.POW,
-  OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR,
+  OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR, OP.USHR,
   OP.EQ, OP.NEQ, OP.LT, OP.LE, OP.GT, OP.GE,
 ]);
 
@@ -3098,13 +3101,15 @@ function foldBinary(chunk, a, b, op, line) {
     case OP.BIT_XOR:
     case OP.SHL:
     case OP.SHR:
+    case OP.USHR:
       if (typeof a === 'number' && typeof b === 'number' &&
           Number.isInteger(a) && Number.isInteger(b)) {
         if (op === OP.BIT_AND) value = a & b;
         else if (op === OP.BIT_OR) value = a | b;
         else if (op === OP.BIT_XOR) value = a ^ b;
         else if (op === OP.SHL) value = a << b;
-        else value = a >> b;
+        else if (op === OP.SHR) value = a >> b;
+        else value = a >>> b;
         ok = true;
       }
       break;
@@ -3432,6 +3437,7 @@ const BINARY_OPS = {
   '^': OP.BIT_XOR,
   '<<': OP.SHL,
   '>>': OP.SHR,
+  '>>>': OP.USHR,
   'in': OP.IN,
 };
 
@@ -6597,7 +6603,8 @@ class VM {
         case OP.BIT_OR:
         case OP.BIT_XOR:
         case OP.SHL:
-        case OP.SHR: {
+        case OP.SHR:
+        case OP.USHR: {
           const b = stack.pop();
           const a = stack.pop();
           stack.push(this.bitwise(a, b, ins.op));
@@ -6802,6 +6809,7 @@ class VM {
       case OP.BIT_XOR: return a ^ b;
       case OP.SHL: return a << b;
       case OP.SHR: return a >> b;
+      case OP.USHR: return a >>> b;
     }
     return 0;
   }

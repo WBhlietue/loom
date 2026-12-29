@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.67.0 · 开始手册</div>
+  <div class="badge">Loom v2.69.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.67.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.69.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -185,7 +185,7 @@ print(next(), next());  <span class="tok-c">// 1 2</span></pre>
       <tr><td>比较</td><td><code>== != &lt; &lt;= &gt; &gt;=</code>（深相等，带环保护）；同级可以连写：<code>0 &lt;= n &lt;= 10</code>、<code>a == b == c</code>（中间操作数只求值一次、短路）</td></tr>
       <tr><td>逻辑</td><td><code>and or not</code>（短路，返回操作数）；<code>&amp;&amp;</code> / <code>||</code> 是 <code>and</code> / <code>or</code> 的别名</td></tr>
       <tr><td>空值 / 短路赋值</td><td><code>??</code>、<code>??=</code>、<code>||=</code>、<code>&&=</code>、可选链 <code>?.</code> / <code>?.[i]</code> / 可选调用 <code>f?.(args)</code></td></tr>
-      <tr><td>位运算</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td></tr>
+      <tr><td>位运算</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>（<code>&gt;&gt;</code> 算术右移、<code>&gt;&gt;&gt;</code> 无符号右移，<code>-1 &gt;&gt;&gt; 1</code> 是 2147483647）</td></tr>
       <tr><td>其他</td><td><code>in</code>/<code>not in</code> 成员测试、<code>...expr</code> 展开、三目 <code>? :</code>、12 种复合赋值（含 <code>**=</code>）</td></tr>
     </tbody>
   </table>
@@ -306,10 +306,10 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1145 条核心测试
+node tests/run.mjs           # 1154 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 66 条 CLI + REPL 端到端测试
-node tests/examples.mjs      # 39 个示例的黄金输出（--update 重新生成）
+node tests/examples.mjs      # 40 个示例的黄金输出（--update 重新生成）
 node tests/loom.mjs          # 6 个用 Loom 写的自测文件（211 个 assert，由 VM 实际计数）
 node tests/playground.mjs    # 11 个内嵌演练场示例
 node tools/fuzz.mjs --iterations 2000 --seed 12345
@@ -330,7 +330,7 @@ node tools/serve.mjs 8080    # 本地静态服务器</pre>
   <!-- ============================================================ structure -->
   <h2 id="structure">6. 项目结构</h2>
 <pre>src/
-  opcodes.js     指令表（80 条）
+  opcodes.js     指令表（81 条）
   lexer.js       词法分析器
   parser.js      递归下降 + Pratt 解析器
   compiler.js    字节码编译器
@@ -393,6 +393,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
       <tr><td><code>matrix.loom</code></td><td>矩阵运算：乘法、转置、单位阵、余子式与递归行列式</td></tr>
       <tr><td><code>trie.loom</code></td><td>前缀树类：插入/去重、<code>contains</code>、<code>startsWith</code> 与字典序输出</td></tr>
       <tr><td><code>utf8.loom</code></td><td>手写 UTF-8 编解码：位运算、<code>ord</code>/<code>chr</code>、十六进制转储</td></tr>
+ <tr><td><code>crc32.loom</code></td><td>CRC-32 查表实现（<code>&gt;&gt;&gt;</code>、标准测试向量校验）</td></tr>
     </tbody>
   </table>
 
@@ -424,7 +425,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.67.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.69.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·

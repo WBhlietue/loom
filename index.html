@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge">v2.67.0 · 零第三方依赖 · 只需要 Node.js</div>
+      <div class="badge">v2.69.0 · 零第三方依赖 · 只需要 Node.js</div>
       <h1>从零实现的<br><span class="grad">小型编程语言</span></h1>
       <p class="lead">
         Loom 是一个完整的语言实现：手写词法分析器、递归下降 + Pratt 解析器、
@@ -65,9 +65,9 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
 
 <div class="wrap">
   <div class="stats">
-    <div class="stat"><b>80</b><span>字节码指令</span></div>
+    <div class="stat"><b>81</b><span>字节码指令</span></div>
     <div class="stat"><b>116</b><span>内置函数</span></div>
-    <div class="stat"><b>1145</b><span>核心测试</span></div>
+    <div class="stat"><b>1154</b><span>核心测试</span></div>
     <div class="stat"><b>24</b><span>示例程序</span></div>
     <div class="stat"><b>11</b><span>CI 步骤</span></div>
     <div class="stat"><b>92%</b><span>指令覆盖率</span></div>
@@ -94,7 +94,7 @@ print(nil?.value ?? <span class="tok-s">"none"</span>);  <span class="tok-c">// 
       <div class="card">
         <span class="tag">lexer → parser → compiler → vm</span>
         <h3>完整流水线</h3>
-        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 80 条指令。</p>
+        <p>手写词法分析器、递归下降 + Pratt 解析器（优先级表可读）、字节码编译器、栈式虚拟机。内置反汇编器可直接看生成的指令；共 81 条指令。</p>
       </div>
       <div class="card">
         <span class="tag">optimizer</span>
@@ -469,7 +469,7 @@ dijkstra cost=18 visited=57
 
 <section id="examples">
   <div class="wrap">
-    <h2>39 个示例程序</h2>
+    <h2>40 个示例程序</h2>
     <p class="section-lead">
       每个示例都有黄金输出测试（<code>tests/expected/*.out</code>），并接入覆盖率统计。
       点击名字跳到 GitHub 上的源码。
@@ -514,6 +514,7 @@ dijkstra cost=18 visited=57
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/matrix.loom">matrix</a>
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/trie.loom">trie</a>
       <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/utf8.loom">utf8</a>
+      <a class="chip" href="https://github.com/WBhlietue/loom/blob/master/examples/crc32.loom">crc32</a>
     </div>
   </div>
 </section>
@@ -548,7 +549,7 @@ node tools/ci.mjs</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.67.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.69.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="https://github.com/WBhlietue/loom">GitHub</a> ·
       <a href="manual.html">开始手册</a> ·
