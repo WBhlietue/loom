@@ -6,6 +6,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.108.0 — 2026-12-29
+
+### Added
+
+- 6 new audit checks (42 → 48):
+  - every `| `name(...)` |` row of the standard-library tables in
+    `docs/language.md` and `docs/language.en.md` must name a real builtin (72
+    rows each), so a renamed or removed builtin cannot leave a stale doc row
+    behind;
+  - README, README.en, REPORT and REPORT.en must each state the actual number
+    of `tests/loom/*.loom` self-test files (6).
 ## 2.107.0 — 2026-12-29
 
 ### Added

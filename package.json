@@ -1,6 +1,6 @@
 {
   "name": "loom-lang",
-  "version": "2.107.0",
+  "version": "2.108.0",
   "description": "Loom: a small programming language implemented from scratch (lexer, parser, bytecode compiler, VM, stdlib, CLI, playground).",
   "type": "module",
   "bin": {

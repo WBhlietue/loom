@@ -396,6 +396,33 @@ expect(
   `every CHANGELOG version has a REPORT.en.md version-table row${missingRowsEn.length ? ` (missing: ${missingRowsEn.join(', ')})` : ''}`,
 );
 
+// Every `| `name(...)` |` row of the standard-library tables must name a real
+// builtin, so a renamed or removed builtin cannot leave a stale doc row behind.
+for (const [label, text, heading, next] of [
+  ['docs/language.md', language, '## 11. 标准库', '## 12.'],
+  ['docs/language.en.md', languageEn, '## 11. Standard Library', '## 12.'],
+]) {
+  const from = text.indexOf(heading);
+  const to = text.indexOf(next, from + 1);
+  const section = from < 0 || to < 0 ? '' : text.slice(from, to);
+  const documented = [...section.matchAll(/^\| `([a-zA-Z][a-zA-Z0-9]*)\s*\(/gm)].map((m) => m[1]);
+  const unknown = [...new Set(documented.filter((name) => !builtinNames.includes(name)))];
+  expect(
+    documented.length > 50 && unknown.length === 0,
+    `${label} standard-library rows name real builtins${unknown.length ? ` (unknown: ${unknown.join(', ')})` : ` (${documented.length} rows)`}`,
+  );
+}
+
+// The self-test file count in README and REPORT must match tests/loom/.
+const selfTestFiles = readdirSync(path.join(root, 'tests/loom')).filter((name) => name.endsWith('.loom')).length;
+for (const [label, text] of [['README.md', readme], ['README.en.md', readmeEn], ['REPORT.md', report], ['REPORT.en.md', reportEn]]) {
+  expect(
+    text.includes(`${selfTestFiles} 个 Loom 自测文件`) || text.includes(`${selfTestFiles} 个用 Loom 自己写的自测文件`) ||
+      text.includes(`${selfTestFiles} Loom self-test files`) || text.includes(`${selfTestFiles} self-test files`),
+    `${label} states ${selfTestFiles} self-test files`,
+  );
+}
+
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);
