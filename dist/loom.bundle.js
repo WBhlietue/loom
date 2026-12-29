@@ -2037,14 +2037,15 @@ function installBuiltins(vm) {
         }
         let text = vm.stringify(value);
         if (spec !== '') {
-          // spec = [0][align][width][.precision][x|X|b|o|f|e|g]
-          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbofeg])?$/);
+          // spec = [sign][0][align][width][.precision][x|X|b|o|f|e|g|d]
+          const m = spec.match(/^([+ ]?)(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbofegd])?$/);
           if (!m) vm.fail(`format: bad format spec '${spec}'`);
-          const fill = m[1] === '0' ? '0' : ' ';
-          const align = m[2] || '>';
-          const widthText = m[3];
-          const precisionText = m[4];
-          const type = m[5];
+          const sign = m[1];
+          const fill = m[2] === '0' ? '0' : ' ';
+          const align = m[3] || '>';
+          const widthText = m[4];
+          const precisionText = m[5];
+          const type = m[6];
           if (widthText === '' && precisionText === undefined && type === undefined) {
             vm.fail(`format: bad format spec '${spec}'`);
           }
@@ -2065,11 +2066,23 @@ function installBuiltins(vm) {
             const radix = type === 'b' ? 2 : type === 'o' ? 8 : 16;
             text = value.toString(radix);
             if (type === 'X') text = text.toUpperCase();
+          } else if (type === 'd') {
+            if (typeof value !== 'number' || !Number.isInteger(value)) {
+              vm.fail("format: type 'd' requires an integer");
+            }
+          }
+          if (sign !== '') {
+            if (typeof value !== 'number') vm.fail('format: sign flag requires a number');
+            if (!text.startsWith('-')) text = sign + text;
           }
           const width = widthText === '' ? 0 : Number(widthText);
           if (width > text.length) {
             const pad = width - text.length;
-            if (align === '<') text = text + fill.repeat(pad);
+            const signed = text.startsWith('-') || text.startsWith('+') || text.startsWith(' ');
+            if (fill === '0' && align === '>' && signed) {
+              // Zero padding goes after the sign: "-00042", not "000-42".
+              text = text[0] + '0'.repeat(pad) + text.slice(1);
+            } else if (align === '<') text = text + fill.repeat(pad);
             else if (align === '>') text = fill.repeat(pad) + text;
             else text = fill.repeat(Math.floor(pad / 2)) + text + fill.repeat(Math.ceil(pad / 2));
           }
