@@ -19,6 +19,13 @@ version.
 - Side effect: the corpus now executes `CALL_SPREAD`, `GET_METHOD`, `IN` and
   `POW`, so the coverage report reads `Opcodes: 74/81`.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.70.0: `shapes` added to the example
+  chips and manual table (41 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (191 files / ~23,810 lines / 268
+  commits).
+
 ## 2.69.0 — 2026-12-29
 
 ### Added
