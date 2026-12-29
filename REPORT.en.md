@@ -4,7 +4,7 @@
 
 > Working directory: `D:\Desktop\dunno`
 > Project: **Loom** — a programming language implemented from scratch (lexer → parser → bytecode compiler → peephole optimizer → stack-based virtual machine → standard library → CLI/REPL → browser playground)
-> Current version: **2.102.0** ｜ 1196 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
+> Current version: **2.103.0** ｜ 1196 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
 >
 > Online site (GitHub Pages, `pages` branch): https://wbhlietue.github.io/loom/ ｜ [Getting-started manual](https://wbhlietue.github.io/loom/manual.html) ｜ [Playground](https://wbhlietue.github.io/loom/playground.html)
 
@@ -14,7 +14,7 @@
 
 You gave me an empty folder and said "do whatever you want, use up the tokens". I first built a complete programming language from scratch (Loom), then entered a loop of iteration: bitwise operations → ternary expressions → compound assignment → VM optimization → finally → do-while/switch → string interpolation → classes → modules → coverage/fuzzing → more works written in Loom → inheritance → peephole optimizer → standard library expansion → two-variable for-in → playground expansion → destructuring/parameter patterns/tail calls/static methods/re-exports → optimizer fusion and numeric fast paths → `??`/`?.`/`in`/optional catch → self-tests written in Loom and five-way fuzzing. Each round came with tests, documentation, CHANGELOG, and a git commit, and kept the full test suite passing.
 
-Final quantitative scale: **220 project files, about 33,120 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **119 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
+Final quantitative scale: **220 project files, about 33,160 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **119 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
 
 ---
 
@@ -233,6 +233,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | 2.100.0 | Eighth fuzz pass: string predicates and searches (contains/starts/ends/indexOf/lastIndexOf/at/replaceFirst/chars vs JS) | tooling |
 | 2.101.0 | `format` gains a sign flag (`+`/space) and a `d` type; fixed zero padding with negative numbers (`{:06}` of -42 → `-00042`) | core tests 1187 → 1196 |
 | 2.102.0 | Property-read fast path: classes without accessors skip the `findGetter()` chain walk, field reads use a single `fields.get`; `methods.loom` best-of-9 about -8% | performance |
+| 2.103.0 | Property-write fast path: classes without accessors skip `findAccessors()`, empty method caches skip `delete`; `setprop.loom` best-of-9 about -5% | performance |
 
 ---
 
@@ -384,17 +385,17 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | Item | Value |
 | --- | --- |
-| Core implementation `src/` | 11 files, about 7,294 lines |
+| Core implementation `src/` | 11 files, about 7,298 lines |
 | Tests `tests/` | 116 files, about 4,734 lines (including expected outputs, fixtures, and Loom self-tests) |
 | Examples `examples/` | 53 files, about 4,022 lines |
 | Tools `tools/` | 9 files, about 1,956 lines |
 | Docs `docs/` | 6 files, about 3,631 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
 | CLI `bin/` | 1 file, about 534 lines |
 | Benchmarks `benchmarks/` | 13 files, about 208 lines |
-| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 33,120 lines |
+| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 33,160 lines |
 | bytecode instructions / builtins / `.loom` files | 81 / 119 / 122 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 329 (v1.0.0 → v2.102.0) |
+| git commits | 331 (v1.0.0 → v2.103.0) |
 
 ---
 

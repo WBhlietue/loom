@@ -6,6 +6,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.103.0 — 2026-12-29
+
+### Changed (performance / optimizer)
+
+- **Instance property writes skip the accessor cache when there are no
+  accessors.** `LoomClass` now also computes `hasSetters` / `hasStaticSetters`,
+  so `setProp` skips `findAccessors()` when a class has no getters or setters
+  anywhere in its chain, and a field write only calls
+  `methodCache.delete(name)` when that cache is non-empty.
+- Measured with the best-of-9 A/B harness: `benchmarks/setprop.loom`
+  68.1 ms → 64.5 ms (about -5%), plus an earlier run 71.0 → 66.7 ms;
+  `props.loom` and `methods.loom` are unchanged within noise.
+- Docs: internals note (both languages).
 ## 2.102.0 — 2026-12-29
 
 ### Changed (performance / optimizer)

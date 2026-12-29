@@ -33,6 +33,8 @@ export class LoomClass {
     // creation, so these flags never change.
     this.hasGetters = this.getters.size > 0 || (superclass ? superclass.hasGetters : false);
     this.hasStaticGetters = this.staticGetters.size > 0 || (superclass ? superclass.hasStaticGetters : false);
+    this.hasSetters = this.setters.size > 0 || (superclass ? superclass.hasSetters : false);
+    this.hasStaticSetters = this.staticSetters.size > 0 || (superclass ? superclass.hasStaticSetters : false);
     this.fieldInits = fieldInits || new Map();
     this.staticFields = staticFields || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);

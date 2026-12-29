@@ -1465,14 +1465,16 @@ export class VM {
       return;
     }
     if (object instanceof LoomInstance) {
-      const accessors = this.findAccessors(object.cls, name);
-      if (accessors.setter) {
-        this.callValue(accessors.setter, [object, value]);
-        return;
+      if (object.cls.hasGetters || object.cls.hasSetters) {
+        const accessors = this.findAccessors(object.cls, name);
+        if (accessors.setter) {
+          this.callValue(accessors.setter, [object, value]);
+          return;
+        }
+        if (accessors.getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       }
-      if (accessors.getter) this.fail(`cannot set property '${name}' on instance (it has a getter but no setter)`);
       object.fields.set(name, value);
-      object.methodCache.delete(name);
+      if (object.methodCache.size > 0) object.methodCache.delete(name);
       return;
     }
     if (object instanceof LoomClass) {
