@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.86.0** ｜ 1159 条核心测试 + 46 条模块测试 + 73 条 CLI 测试 + 47 个黄金示例 + 13 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.87.0** ｜ 1165 条核心测试 + 46 条模块测试 + 73 条 CLI 测试 + 47 个黄金示例 + 13 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**205 个工程文件、约 25,120 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**118 个 `.loom` 源文件**、**约 7,075 行核心实现**。
+最终的量化规模：**205 个工程文件、约 25,160 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**118 个 `.loom` 源文件**、**约 7,075 行核心实现**。
 
 ---
 
@@ -215,6 +215,7 @@
 | 2.84.0 | 审计新增「演练场示例数在 playground.html / README / REPORT 之间一致」检查（21 → 22 项）；修正 README（演练场内置示例 11 → 13）与 internals（模块测试 13 → 46 条）的过期数字 | 审计 21 → 22 |
 | 2.85.0 | 审计新增「README 与 REPORT 的五项头条计数一致」检查（22 → 23 项） | 审计 22 → 23 |
 | 2.86.0 | `loom repl file.loom` 先加载文件再进入交互（`loaded <file>`，失败时报告源码行） | CLI 71 → 73 |
+| 2.87.0 | `defer { ... }` 块形式（多语句、LIFO、return/throw 都执行） | 核心测试 1159 → 1165 |
 
 ---
 
@@ -249,7 +250,7 @@
 | `tools/fuzz.mjs` | 七路（第六路字符串流水线差分、第七路映射内建差分）：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json`；`--seeds N` 逐个种子跑并汇总（CI 用 `--seeds 2`） |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（23 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
-| `tests/run.mjs` | 1159 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
+| `tests/run.mjs` | 1165 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 47 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 46 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出、副作用导入） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、211 个 `assert(...)`（VM 计数的实际执行数），覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
@@ -262,7 +263,7 @@
 ## 5. 验证结果（最终一轮运行）
 
 ```
-Loom test suite: 1159 passed, 0 failed
+Loom test suite: 1165 passed, 0 failed
 Loom modules:   46 passed, 0 failed
 Loom CLI:       73 passed, 0 failed
 Loom examples:  47 passed, 0 failed
@@ -339,7 +340,7 @@ Coverage: 8517/9355 executed instructions (91.0%)
 ```powershell
 cd D:\Desktop\dunno
 
-node tests/run.mjs          # 1159 passed, 0 failed
+node tests/run.mjs          # 1165 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
 node tests/examples.mjs     # 47 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
@@ -366,17 +367,17 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | 项目 | 数值 |
 | --- | --- |
-| 核心实现 `src/` | 11 个文件，约 7,206 行 |
-| 测试 `tests/` | 112 个文件，约 4,646 行（含期望输出、fixtures 与 Loom 自测） |
+| 核心实现 `src/` | 11 个文件，约 7,212 行 |
+| 测试 `tests/` | 112 个文件，约 4,655 行（含期望输出、fixtures 与 Loom 自测） |
 | 示例 `examples/` | 49 个文件，约 3,786 行 |
 | 工具 `tools/` | 9 个文件，约 1,340 行 |
-| 文档 `docs/` | 3 个文件，约 1,761 行（语言参考 + 食谱 + 实现笔记） |
+| 文档 `docs/` | 3 个文件，约 1,762 行（语言参考 + 食谱 + 实现笔记） |
 | 命令行 `bin/` | 1 个文件，约 534 行 |
 | 基准 `benchmarks/` | 13 个文件，约 208 行 |
-| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 205 个文件，约 25,120 行 |
+| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 205 个文件，约 25,160 行 |
 | 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 118 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 251 KB |
-| git 提交 | 301 次（v1.0.0 → v2.86.0） |
+| git 提交 | 303 次（v1.0.0 → v2.87.0） |
 
 ---
 

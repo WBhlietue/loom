@@ -4,6 +4,29 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.87.0 — 2026-12-29
+
+### Added
+
+- **`defer { ... }` block form.** `defer` used to accept only an expression;
+  now a block registers several statements that run at function exit:
+
+  ```
+  fn f() {
+    defer { print("cleanup 1"); print("cleanup 2"); }
+    print("body");
+  }
+  f();   // body / cleanup 1 / cleanup 2
+  ```
+
+  The parser turns `defer { ... }` into `{ type: 'Defer', expr: null, body }`
+  and the compiler uses that block as the thunk body, so block and expression
+  forms share the same closure + `RUN_DEFERS` path (LIFO order, runs on `return`
+  and on throw, sees exit-time values).
+- 6 new core tests (now 1165) covering block form, multiple statements, return,
+  throw, LIFO order, exit-time values and the expression form.
+- Docs: `defer` section of the language reference, internals note.
+
 ## 2.86.0 — 2026-12-29
 
 ### Added

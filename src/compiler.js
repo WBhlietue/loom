@@ -441,7 +441,7 @@ function compileStmt(c, stmt) {
       if (c.deferSlot < 0) syntaxError("'defer' is only allowed inside a function", stmt.line);
       // Register a closure that evaluates the expression at function exit.
       c.emit(OP.GET_LOCAL, stmt.line, c.deferSlot);
-      const thunkBody = {
+      const thunkBody = stmt.body || {
         type: 'Block',
         body: [{ type: 'ExprStmt', expr: stmt.expr, line: stmt.line }],
         line: stmt.line,

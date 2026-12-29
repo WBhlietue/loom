@@ -1772,6 +1772,15 @@ check('shebang-only file is empty', '#!/usr/bin/env loom', '');
 checkError('shebang is only special on the first line', 'print("a");\n#!/usr/bin/env loom', "unexpected character '#'");
 check('shebang with code after it', '#!/usr/bin/env loom\nlet x = 1 + 1;\nprint(x);', '2\n');
 
+// ------------------------------------------- defer blocks (2.87)
+
+check('defer block runs multiple statements', 'fn f() { defer { print("a"); print("b"); } print("body"); } f();', 'body\na\nb\n');
+check('defer block runs on return', 'fn f() { defer { print("d"); } return 1; } print(f());', 'd\n1\n');
+check('defer block runs on throw', 'fn g() { defer { print("on exit"); } error("boom"); } try { g(); } catch (e) { print("caught " + str(e)); }', 'on exit\ncaught boom\n');
+check('defer blocks run LIFO', 'fn h() { defer { print("first registered"); } defer { print("second registered"); } } h();', 'second registered\nfirst registered\n');
+check('defer block sees exit-time values', 'fn h() { let x = 1; defer { print("x = " + str(x)); } x = 42; } h();', 'x = 42\n');
+check('defer expression still works', 'fn f() { defer print("cleanup"); print("body"); } f();', 'body\ncleanup\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

@@ -194,6 +194,12 @@ class Parser {
           return this.parseTry();
         case 'defer': {
           this.advance();
+          // `defer { ... }` runs a block at function exit; `defer expr;` wraps an
+          // expression. Both are compiled into a thunk that runs LIFO.
+          if (this.at('op', '{')) {
+            const body = this.parseBlock();
+            return { type: 'Defer', expr: null, body, line: t.line };
+          }
           const expr = this.parseExpression();
           this.expectSemi();
           return { type: 'Defer', expr, line: t.line };

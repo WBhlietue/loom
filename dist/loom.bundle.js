@@ -698,6 +698,12 @@ class Parser {
           return this.parseTry();
         case 'defer': {
           this.advance();
+          // `defer { ... }` runs a block at function exit; `defer expr;` wraps an
+          // expression. Both are compiled into a thunk that runs LIFO.
+          if (this.at('op', '{')) {
+            const body = this.parseBlock();
+            return { type: 'Defer', expr: null, body, line: t.line };
+          }
           const expr = this.parseExpression();
           this.expectSemi();
           return { type: 'Defer', expr, line: t.line };
@@ -3804,7 +3810,7 @@ function compileStmt(c, stmt) {
       if (c.deferSlot < 0) syntaxError("'defer' is only allowed inside a function", stmt.line);
       // Register a closure that evaluates the expression at function exit.
       c.emit(OP.GET_LOCAL, stmt.line, c.deferSlot);
-      const thunkBody = {
+      const thunkBody = stmt.body || {
         type: 'Block',
         body: [{ type: 'ExprStmt', expr: stmt.expr, line: stmt.line }],
         line: stmt.line,
