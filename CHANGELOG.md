@@ -18,6 +18,13 @@ version.
   - *Radix parsing and formatting*: `parseInt("ff", 16)` → 255,
     `format("{:+d} {:+06d} {:.2e} {:g} {:08X}", 42, 42, 12345.678, 12345.678, 255)`
     → `+42 +00042 1.23e+4 12345.7 000000FF`, plus width/alignment examples.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.104.0 (version and recipe-count
+  strings, rebuilt bundle); REPORT statistics refreshed (220 files / ~33,250
+  lines / 333 commits).
+
 ## 2.103.0 — 2026-12-29
 
 ### Changed (performance / optimizer)
