@@ -18,6 +18,13 @@ version.
   coverage report went from `Opcodes: 64/80` to `68/80` (`BIT_AND`, `BIT_OR`,
   `SHL`, `SHR` are no longer in `opcodes.missing`).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.67.0: `utf8` added to the example
+  chips and manual table (39 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (187 files / ~23,590 lines / 263
+  commits).
+
 ## 2.66.0 — 2026-12-29
 
 ### Added
