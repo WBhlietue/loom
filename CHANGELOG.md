@@ -27,6 +27,14 @@ version.
   throw, LIFO order, exit-time values and the expression form.
 - Docs: `defer` section of the language reference, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.87.0: 1165 core tests on the index
+  stat tile and in the manual, the `defer` paragraph now mentions the block
+  form, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (205 files / ~25,160 lines / 303
+  commits).
+
 ## 2.86.0 — 2026-12-29
 
 ### Added
