@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 18186,
-    "executed": 17024,
-    "percent": 93.61046959199383
+    "total": 18479,
+    "executed": 17302,
+    "percent": 93.6306077168678
   },
   "opcodes": {
     "total": 81,
@@ -2880,6 +2880,71 @@
         "LT",
         "GE",
         "ADD_LOCAL_IMM",
+        "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\unionfind.loom",
+      "total": 293,
+      "executed": 278,
+      "percent": 94.88054607508532,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 129,
+          "covered": 129
+        },
+        {
+          "name": "UnionFind.init",
+          "total": 37,
+          "covered": 37
+        },
+        {
+          "name": "UnionFind.find",
+          "total": 48,
+          "covered": 46
+        },
+        {
+          "name": "UnionFind.union",
+          "total": 79,
+          "covered": 66
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "TRUE",
+        "FALSE",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "INDEX_GET",
+        "INDEX_SET",
+        "GET_PROP",
+        "SET_PROP",
+        "ADD",
+        "SUB",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "DUP2",
+        "MAKE_CLASS",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
         "INDEX_CONST"
       ]
     },

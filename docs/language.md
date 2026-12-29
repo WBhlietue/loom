@@ -1013,3 +1013,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/sha256.loom` | 手写 SHA-256（填充、消息调度、64 轮压缩；`>>>`/`~`/`&`/`^`） |
 | `examples/stats.loom` | 使用模块：导入 `stats-lib.loom` 的统计函数 |
 | `examples/stats-lib.loom` | 统计模块（`export`，无副作用）：`mean`/`median`/`stddev` |
+| `examples/unionfind.loom` | 并查集（路径压缩、按秩合并、连通分量计数） |

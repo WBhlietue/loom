@@ -4,6 +4,16 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.79.0 — 2026-12-29
+
+### Added
+
+- `examples/unionfind.loom`: a `UnionFind` class with path compression and
+  union by rank. Output: five merges (`union(0, 1) -> true` …), `components: 3`,
+  `find(0) = 0, find(3) = 0`, `parent after find: [0, 0, 0, 0, 4, 4, 6, 6]`
+  (path compression visible) and `union(0, 3) again -> false, components: 3`.
+  Example count is now 46.
+
 ## 2.78.0 — 2026-12-29
 
 ### Added
