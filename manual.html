@@ -30,7 +30,7 @@
 
 <main class="wrap manual">
 
-  <div class="badge">Loom v2.86.0 · 开始手册</div>
+  <div class="badge">Loom v2.87.0 · 开始手册</div>
   <h1>开始手册</h1>
   <p>
     Loom 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、
@@ -81,7 +81,7 @@ node bin/loom.mjs repl</pre>
 <tr><td><code>loom check &lt;files...&gt;</code></td><td>只编译不运行（语法检查），逐文件 <code>ok</code>，失败退出码 1</td></tr>
 <tr><td><code>loom time &lt;file&gt; [args...]</code></td><td>运行并把耗时打印到 stderr（<code>loom time: N ms</code>）</td></tr>
       <tr><td><code>loom disasm &lt;file.loom&gt;</code></td><td>打印字节码（常量池 + 指令 + 跳转目标）</td></tr>
-      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.86.0</code>）</td></tr>
+      <tr><td><code>loom version</code></td><td>打印版本（当前 <code>loom 2.87.0</code>）</td></tr>
       <tr><td><code>loom help</code></td><td>用法说明</td></tr>
     </tbody>
   </table>
@@ -262,7 +262,7 @@ print(r.w);                               <span class="tok-c">// 5</span></pre>
 
 <span class="tok-k">try</span> { error(<span class="tok-s">"boom"</span>); } <span class="tok-k">catch</span> { print(<span class="tok-s">"no binding needed"</span>); }</pre>
   <p><code>catch</code> 的绑定也可以是解构模式：<code>catch ({code})</code>、<code>catch ([a, b])</code>（支持嵌套、默认值与剩余）。</p>
-  <p><code>defer 表达式;</code> 在函数里注册“退出时执行”的表达式：正常返回、提前 <code>return</code> 或异常向外传播时按后进先出顺序执行
+  <p><code>defer 表达式;</code> 或 <code>defer { 语句; ... }</code> 在函数里注册“退出时执行”的表达式/语句块：正常返回、提前 <code>return</code> 或异常向外传播时按后进先出顺序执行
   （函数体被包进合成的 <code>try/finally</code>）。表达式在退出时求值，闭包看到的是变量退出时的值；顶层写 <code>defer</code> 是编译错误。</p>
   <p>类体里可以写字段初始化（<code>x = 1;</code>，在 <code>init</code> 之前按父类到子类执行，可用 <code>this</code>）与静态字段
   （<code>static total = 0;</code>，类创建时求值、所有实例共享、沿继承链查找、赋值到子类会遮蔽父类）。</p>
@@ -308,7 +308,7 @@ print(sq(<span class="tok-n">3</span>), cube(<span class="tok-n">2</span>), MAX,
   <div class="code-card">
     <div class="code-head">终端</div>
 <pre>node tools/ci.mjs            # 11 步 CI：核心/模块/CLI/示例/自测/演练场/模糊/覆盖率/基准/图像/文档审计
-node tests/run.mjs           # 1159 条核心测试
+node tests/run.mjs           # 1165 条核心测试
 node tests/modules.mjs       # 46 条模块测试
 node tests/cli.mjs           # 73 条 CLI + REPL 端到端测试
 node tests/examples.mjs      # 47 个示例的黄金输出（--update 重新生成）
@@ -435,7 +435,7 @@ dist/loom.bundle.js  打包后的浏览器版本</pre>
 
 <footer>
   <div class="wrap">
-    <span>Loom v2.86.0 · MIT · 从零实现，零第三方依赖</span>
+    <span>Loom v2.87.0 · MIT · 从零实现，零第三方依赖</span>
     <span>
       <a href="index.html">首页</a> ·
       <a href="manual.html">开始手册</a> ·
