@@ -4,6 +4,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.76.0 — 2026-12-29
+
+### Added
+
+- **Sixth fuzz pass: string pipelines against a JavaScript oracle.**
+  `tools/fuzz.mjs` now generates 1–4 chained string operations over an ASCII
+  alphabet — `upper`, `lower`, `trim`, `trimStart`, `trimEnd`, `reverse`,
+  `repeat`, `padEnd`, `padStart`, `replace`, `slice` and `split`+`join` — and
+  compares the printed result with the equivalent JS computation. Counters are
+  reported as `strings: ok …, mismatches …, internal …` and folded into the
+  aggregate (also for `--seeds` campaigns).
+- Verification: `--iterations 4000 --seed 777` and `--iterations 300 --seed
+  12345` ran 2,000 + 200 string cases with 0 mismatches and 0 internal errors.
+- Docs: fuzz header comment, README/internals/REPORT descriptions.
+
 ## 2.75.0 — 2026-12-29
 
 ### Added

@@ -22,6 +22,11 @@
     "mismatch": 0,
     "internal": 0
   },
+  "strings": {
+    "ok": 200,
+    "mismatch": 0,
+    "internal": 0
+  },
   "logic": {
     "ok": 200,
     "mismatch": 0,
