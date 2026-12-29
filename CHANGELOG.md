@@ -15,6 +15,13 @@ version.
   `startsWith ca: true`, `words: car, cart, cat, do, dog, dot`. Example count
   is now 38; golden output added.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.65.0: `trie` added to the example
+  chips and manual table (38 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (185 files / ~23,440 lines / 259
+  commits).
+
 ## 2.64.0 — 2026-12-29
 
 ### Fixed
