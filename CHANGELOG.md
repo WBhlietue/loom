@@ -18,6 +18,13 @@ version.
   says there is no `instanceof` *operator* and points at `instanceOf(value,
   Class)`.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.73.0: `bignum` added to the example
+  chips and manual table (42 examples), and the playground bundle rebuilt.
+- REPORT project statistics refreshed (193 files / ~23,960 lines / 274
+  commits).
+
 ## 2.72.0 — 2026-12-29
 
 ### Added
