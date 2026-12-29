@@ -23,6 +23,14 @@ version.
 - 2 new CLI tests (now 71) for running and checking a module file.
 - Docs: modules section bullet, examples tables, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.78.0: 45 examples (chips and manual
+  rows for `stats` / `stats-lib`), 71 CLI tests, a manual bullet about running
+  module files directly, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (200 files / ~24,490 lines / 284
+  commits).
+
 ## 2.77.0 — 2026-12-29
 
 ### Added
