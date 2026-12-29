@@ -17,6 +17,13 @@ version.
   - `unzip(rows)` — transposes a list of lists; the shortest row decides the
     column count (like `zip`), so `unzip(zip(a, b))` gives `[a, b]`.
 - 8 new core tests (now 1187); docs rows in both languages.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.99.0 (version, test and builtin-count
+  strings, rebuilt bundle); REPORT statistics refreshed (220 files / ~32,910
+  lines / 323 commits).
+
 ## 2.98.0 — 2026-12-29
 
 ### Added
