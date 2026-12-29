@@ -106,6 +106,7 @@
   #status { padding: 6px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel); }
   #status.ok { color: var(--ok); }
   #status.err { color: var(--err); }
+  .lang { border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; opacity: .85; text-decoration: none; }
   @media (max-width: 860px) {
     .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
   }
@@ -139,6 +140,7 @@
     <button id="clear">清空输出</button>
     <span class="spacer"></span>
     <span class="sub" id="stats">就绪</span>
+    <a class="lang" href="playground.en.html">English</a>
   </div>
 
   <div class="workspace">

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom Playground</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1d212b;
+    --border: #2a2f3a;
+    --text: #d7dce5;
+    --muted: #7d8595;
+    --accent: #6ea8fe;
+    --ok: #67d391;
+    --err: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: 0.5px; }
+  header h1 span { color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    flex-wrap: wrap;
+  }
+  select, button {
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  button.primary { background: #234a8f; border-color: #2f63bd; }
+  button:hover { border-color: var(--accent); }
+  button.primary:hover { background: #2b5aa8; }
+  select:focus, button:focus, textarea:focus { outline: 1px solid var(--accent); }
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-height: 0;
+  }
+  .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); }
+  .pane .label {
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  textarea {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    border: 0;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 12px;
+    tab-size: 2;
+  }
+  pre#output {
+    flex: 1;
+    margin: 0;
+    overflow: auto;
+    padding: 12px;
+    background: var(--panel);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #status { padding: 6px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel); }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  .lang { border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; opacity: .85; text-decoration: none; }
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Loom <span>Playground</span></h1>
+    <span class="sub">A bytecode virtual machine language built from scratch · runs right on this page</span>
+    <span class="spacer"></span>
+    <span class="sub">Ctrl + Enter to run</span>
+  </header>
+
+  <div class="toolbar">
+    <select id="examples" aria-label="Example programs">
+      <option value="welcome">Welcome / Language tour</option>
+      <option value="fizzbuzz">FizzBuzz</option>
+      <option value="closures">Closures and memoization</option>
+      <option value="quicksort">Quicksort</option>
+      <option value="mandelbrot">Mandelbrot fractal</option>
+      <option value="life">Game of Life</option>
+      <option value="classes">Classes and inheritance</option>
+      <option value="templates">String interpolation</option>
+      <option value="controlflow">switch / do-while / finally</option>
+      <option value="modern">Modern syntax: destructuring / spread / ?? / ?. / labeled loops</option>
+      <option value="inheritance">Inheritance and static factories</option>
+      <option value="unionfind">Union-find (path compression)</option>
+      <option value="sha256">SHA-256 (hand-written bit ops)</option>
+    </select>
+    <button class="primary" id="run">▶ Run</button>
+    <button id="clear">Clear output</button>
+    <span class="spacer"></span>
+    <span class="sub" id="stats">Ready</span>
+    <a class="lang" href="playground.html">中文</a>
+  </div>
+
+  <div class="workspace">
+    <section class="pane">
+      <div class="label"><span>Program</span><span id="lines">0 lines</span></div>
+      <textarea id="editor" spellcheck="false" autocomplete="off"></textarea>
+    </section>
+    <section class="pane">
+      <div class="label"><span>Output</span><span>stdout</span></div>
+      <pre id="output"></pre>
+    </section>
+  </div>
+
+  <div id="status">Loom loaded.</div>
+
+  <script src="dist/loom.bundle.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var examples = {};
+
+      examples.welcome = `// Welcome to Loom! A bytecode virtual machine language built from scratch.
+// Syntax is close to C/JS, with closures, exceptions, lists, maps, and higher-order functions.
+
+// Variables: let is mutable, const is immutable
+let name = "Loom";
+const year = 2026;
+
+// Functions and recursion
+fn fib(n) {
+  if (n < 2) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+
+// Lists, maps, strings
+let primes = filter(range(2, 40), fn(n) {
+  return all(range(2, n), fn(d) { return n % d != 0; });
+});
+
+let info = {name: name, year: year, primes: primes};
+
+// String concatenation uses +; any value is converted to a string
+print("Hello, " + info.name + "!");
+print("fib(10) = " + fib(10));
+print("primes  = " + primes);
+print("type    = " + type(info));
+
+// for ... in: lists iterate elements, maps iterate keys
+let total = 0;
+for (p in primes) {
+  if (p > 20) break;
+  total = total + p;
+}
+print("sum of primes <= 20 = " + total);
+`;
+
+      examples.fizzbuzz = `// FizzBuzz: print 1..40, replacing multiples of 3 with "Fizz" and multiples of 5 with "Buzz"
+for (i in range(1, 41)) {
+  let out = "";
+  if (i % 3 == 0) out = out + "Fizz";
+  if (i % 5 == 0) out = out + "Buzz";
+  if (out == "") out = str(i);
+  print(out);
+}
+`;
+
+      examples.closures = `// Closures: each counter keeps its own state, independent of the others
+fn makeCounter(start) {
+  let n = start;
+  return {
+    incr: fn() { n = n + 1; return n; },
+    get: fn() { return n; }
+  };
+}
+
+let a = makeCounter(0);
+let b = makeCounter(100);
+print(a.incr());
+print(a.incr());
+print(b.incr());
+print("a = " + a.get() + ", b = " + b.get());
+
+// Memoization: use a closure to keep a map cache
+fn memoize(f) {
+  let cache = {};
+  return fn(x) {
+    let key = str(x);
+    if (has(cache, key)) return cache[key];
+    let value = f(x);
+    cache[key] = value;
+    return value;
+  };
+}
+
+let calls = 0;
+let square = memoize(fn(x) { calls = calls + 1; return x * x; });
+print(square(9));
+print(square(9));
+print(square(10));
+print("actual calls: " + calls);
+`;
+
+      examples.quicksort = `// Quicksort (functional style)
+fn quicksort(xs) {
+  if (len(xs) <= 1) return xs;
+  let pivot = xs[0];
+  let rest = slice(xs, 1);
+  let less = filter(rest, fn(x) { return x < pivot; });
+  let more = filter(rest, fn(x) { return x >= pivot; });
+  return quicksort(less) + [pivot] + quicksort(more);
+}
+
+let data = [5, 3, 8, 1, 9, 2, 7, 4, 6, 0];
+print(quicksort(data));
+
+// Sort words by length with sort's built-in comparator
+let words = ["pear", "fig", "banana", "kiwi", "strawberry"];
+print(sort(words, fn(a, b) { return len(a) - len(b); }));
+`;
+
+      examples.mandelbrot = `// ASCII Mandelbrot set
+let W = 76;
+let H = 30;
+let palette = chars(" .:-=+*#%@");
+let maxIter = 100;
+
+for (py in range(H)) {
+  let line = "";
+  for (px in range(W)) {
+    let x0 = -2.5 + px * 3.5 / W;
+    let y0 = -1.2 + py * 2.4 / H;
+    let x = 0;
+    let y = 0;
+    let i = 0;
+    while (i < maxIter and x * x + y * y < 4) {
+      let t = x * x - y * y + x0;
+      y = 2 * x * y + y0;
+      x = t;
+      i = i + 1;
+    }
+    line = line + palette[floor(i * 9 / maxIter)];
+  }
+  print(line);
+}
+`;
+
+      examples.life = `// Conway's Game of Life: a glider moving across the board
+let W = 24;
+let H = 14;
+
+fn blank() {
+  let grid = [];
+  for (y in range(H)) {
+    let row = [];
+    for (x in range(W)) push(row, false);
+    push(grid, row);
+  }
+  return grid;
+}
+
+let grid = blank();
+fn setCell(g, x, y) { if (y >= 0 and y < H and x >= 0 and x < W) g[y][x] = true; }
+setCell(grid, 1, 0);
+setCell(grid, 2, 1);
+setCell(grid, 0, 2);
+setCell(grid, 1, 2);
+setCell(grid, 2, 2);
+
+fn neighbours(g, x, y) {
+  let n = 0;
+  for (dy in [-1, 0, 1]) {
+    for (dx in [-1, 0, 1]) {
+      if (dx == 0 and dy == 0) continue;
+      let nx = x + dx;
+      let ny = y + dy;
+      if (ny >= 0 and ny < H and nx >= 0 and nx < W) {
+        if (g[ny][nx]) n = n + 1;
+      }
+    }
+  }
+  return n;
+}
+
+fn step(g) {
+  let next = blank();
+  for (y in range(H)) {
+    for (x in range(W)) {
+      let n = neighbours(g, x, y);
+      next[y][x] = n == 3 or (g[y][x] and n == 2);
+    }
+  }
+  return next;
+}
+
+fn render(g) {
+  for (y in range(H)) {
+    let line = "";
+    for (x in range(W)) {
+      if (g[y][x]) line = line + "#"; else line = line + ".";
+    }
+    print(line);
+  }
+}
+
+for (gen in range(4)) {
+  print("generation " + gen);
+  render(grid);
+  grid = step(grid);
+}
+`;
+
+      examples.classes = `// Classes, single inheritance, and super
+class Shape {
+  init(name) { this.name = name; }
+  area() { return 0; }
+  describe() { return this.name + ": area = " + this.area(); }
+}
+
+class Rect extends Shape {
+  init(w, h) { super("rect"); this.w = w; this.h = h; }
+  area() { return this.w * this.h; }
+}
+
+class Square extends Rect {
+  init(s) { super(s, s); this.name = "square"; }
+}
+
+let shapes = [Rect(2, 3), Square(4)];
+for (s in shapes) print(s.describe());
+print(Shape("generic").describe());
+`;
+
+      examples.templates = `// String interpolation and the standard library
+let name = "Loom";
+let n = 3;
+print("hello \${name}, n = \${n}, n*n = \${n * n}");
+print("\\\${literal} stays \${n > 2 ? "big" : "small"}");
+
+print("replace: " + replace("a-b-c", "-", "+"));
+print("indexOf: " + indexOf("banana", "an"));
+print("reverse: " + reverse("abc"));
+print("sum: " + sum([1, 2, 3, 4]));
+print("toFixed: " + toFixed(3.14159, 2));
+`;
+
+      examples.controlflow = `// switch, do-while, two-variable for, try/finally
+let value = 3;
+switch (value) {
+  case 1: print("one"); break;
+  case 3: print("three"); break;
+  default: print("other");
+}
+
+let i = 0;
+do { i += 1; } while (i < 3);
+print("do-while: " + i);
+
+for (index, item in ["a", "b", "c"]) {
+  print(index + " -> " + item);
+}
+for (k, v in {x: 10, y: 20}) print(k + " = " + v);
+
+try {
+  throw "oops";
+} catch (e) {
+  print("caught: " + e);
+} finally {
+  print("finally always runs");
+}
+`;
+
+      examples.modern = `// A tour of syntax added since 1.15
+let point = {x: 3, y: 4};
+let {x, y} = point;
+print("map destructuring: " + x + ", " + y);
+
+let [a, b, c] = "hi!";
+print("string destructuring: " + a + b + c);
+
+let p = 0;
+let q = 0;
+[p, q] = [8, 9];
+print("destructuring assignment: " + p + "," + q);
+
+print("shorthand map: " + {x, y});
+
+fn greet(name, greeting = "Hello", suffix = "!") {
+  return greeting + ", " + name + suffix;
+}
+print(greet("Loom"));
+print(greet("Loom", "Hi"));
+
+fn sum(...xs) {
+  let total = 0;
+  for (v in xs) total += v;
+  return total;
+}
+print("rest parameters: " + sum(1, 2, 3, 4));
+let nums = [5, 6, 7];
+print("spread call: " + sum(0, ...nums));
+
+let total = 0;
+for (let i = 1; i <= 10; i += 1) {
+  if (i % 2 == 0) continue;
+  if (i > 7) break;
+  total += i;
+}
+print("C-style for: " + total);
+
+let settings = {theme: nil};
+print("??: " + (settings?.theme ?? "default"));
+settings.theme ??= "dark";
+print("??=: " + settings?.theme);
+print("in: " + ("theme" in settings) + ", " + ("missing" in settings));
+
+let out = [];
+outer: for (let i = 0; i < 3; i += 1) {
+  for (let j = 0; j < 3; j += 1) {
+    if (j == 1) continue outer;
+    push(out, [i, j]);
+  }
+}
+print("label: " + str(out));
+
+class Counter {
+  init(start = 0) { this.n = start; }
+  add(k = 1) { this.n += k; return this.n; }
+  static fromList(xs) { return Counter(len(xs)); }
+  get() { return this.n; }
+}
+let counter = Counter.fromList([1, 2, 3]);
+print("static factory: " + counter.get());
+print("default parameters: " + counter.add() + ", " + counter.add(10));
+
+fn sumTo(n, acc = 0) {
+  if (n == 0) return acc;
+  return sumTo(n - 1, acc + n);
+}
+print("tail recursion 100000: " + sumTo(100000));
+`;
+
+      examples.inheritance = `// Inheritance, super, and static factories
+class Shape {
+  init(name) { this.name = name; }
+  area() { return 0; }
+  describe() { return this.name + " area=" + this.area(); }
+  static unit() { return Shape("shape"); }
+}
+
+class Rect extends Shape {
+  init(w, h) { super("rect"); this.w = w; this.h = h; }
+  area() { return this.w * this.h; }
+}
+
+class Square extends Rect {
+  init(side) { super(side, side); this.name = "square"; }
+  static of(side) { return Square(side); }
+  describe() { return "[" + this.name + "] " + this.area(); }
+}
+
+let shapes = [Rect(3, 4), Square(5), Shape.unit()];
+for (s in shapes) print(s.describe() + " (" + type(s) + ")");
+print("static: " + Square.of(2).area());
+print("static inherited: " + Rect.unit().describe());
+`;
+
+      examples.unionfind = `// Union-find: path compression + union by rank
+class UnionFind {
+  init(n) {
+    this.parent = [];
+    this.rank = [];
+    for (let i = 0; i < n; i += 1) { push(this.parent, i); push(this.rank, 0); }
+    this.components = n;
+  }
+  find(x) {
+    let root = x;
+    while (this.parent[root] != root) root = this.parent[root];
+    while (this.parent[x] != root) { let next = this.parent[x]; this.parent[x] = root; x = next; }
+    return root;
+  }
+  union(a, b) {
+    let ra = this.find(a);
+    let rb = this.find(b);
+    if (ra == rb) return false;
+    if (this.rank[ra] < this.rank[rb]) { let t = ra; ra = rb; rb = t; }
+    this.parent[rb] = ra;
+    if (this.rank[ra] == this.rank[rb]) this.rank[ra] += 1;
+    this.components -= 1;
+    return true;
+  }
+}
+
+let uf = UnionFind(8);
+for (edge in [[0, 1], [2, 3], [1, 3], [4, 5], [6, 7]]) {
+  print("union(" + str(edge[0]) + ", " + str(edge[1]) + ") -> " + str(uf.union(edge[0], edge[1])));
+}
+print("components: " + str(uf.components));
+print("parent after find(3): " + str(uf.find(3)) + " " + str(uf.parent));
+`;
+
+      examples.sha256 = `// Hand-written SHA-256 (FIPS 180-4) using only 32-bit bitwise operations
+let K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+let H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+fn rotr(x, n) {
+  return ((x >>> n) | (x << (32 - n))) >>> 0;
+}
+
+fn pad(message) {
+  let bytes = [];
+  for (ch in chars(message)) push(bytes, ord(ch) & 0xFF);
+  let bitLength = len(bytes) * 8;
+  push(bytes, 0x80);
+  while (len(bytes) % 64 != 56) push(bytes, 0);
+  for (let i = 0; i < 4; i += 1) push(bytes, 0);
+  for (let i = 3; i >= 0; i -= 1) push(bytes, (bitLength >>> (8 * i)) & 0xFF);
+  return bytes;
+}
+
+fn sha256(message) {
+  let bytes = pad(message);
+  let h = [...H0];
+  for (let offset = 0; offset < len(bytes); offset += 64) {
+    let w = [];
+    for (let i = 0; i < 16; i += 1) {
+      let j = offset + i * 4;
+      push(w, ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0);
+    }
+    for (let i = 16; i < 64; i += 1) {
+      let s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      let s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      push(w, (w[i - 16] + s0 + w[i - 7] + s1) >>> 0);
+    }
+    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (let i = 0; i < 64; i += 1) {
+      let S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      let ch = (e & f) ^ (~e & g);
+      let temp1 = (hh + S1 + ch + K[i] + w[i]) >>> 0;
+      let S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      let maj = (a & b) ^ (a & c) ^ (b & c);
+      let temp2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0;
+    h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+    h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0;
+    h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+  }
+  return join(map(h, fn(v) { return format("{:08x}", v >>> 0); }), "");
+}
+
+for (text in ["", "abc", "The quick brown fox jumps over the lazy dog"]) {
+  print(format("{:>43}  {}", text == "" ? "<empty>" : text, sha256(text)));
+}
+`;
+
+      var editor = document.getElementById('editor');
+      var output = document.getElementById('output');
+      var status = document.getElementById('status');
+      var stats = document.getElementById('stats');
+      var linesLabel = document.getElementById('lines');
+      var select = document.getElementById('examples');
+      var runButton = document.getElementById('run');
+      var clearButton = document.getElementById('clear');
+
+      function setExample(name) {
+        editor.value = examples[name] || '';
+        updateLines();
+        output.textContent = '';
+        setStatus('Loaded example: ' + name, '');
+        stats.textContent = 'Ready';
+      }
+
+      function updateLines() {
+        linesLabel.textContent = editor.value.split('\\n').length + ' lines';
+      }
+
+      function setStatus(text, kind) {
+        status.textContent = text;
+        status.className = kind || '';
+      }
+
+      function formatError(error) {
+        if (error && error.name === 'LoomSyntaxError') {
+          return 'Syntax error (line ' + error.line + '): ' + error.message;
+        }
+        if (error && error.name === 'LoomRuntimeError') {
+          var lines = ['Runtime error: ' + error.message];
+          if (error.trace) {
+            for (var i = 0; i < error.trace.length; i++) {
+              lines.push('    at ' + error.trace[i].name + ' (line ' + error.trace[i].line + ')');
+            }
+          }
+          return lines.join('\\n');
+        }
+        return 'Internal error: ' + (error && error.stack ? error.stack : String(error));
+      }
+
+      function run() {
+        if (!window.Loom) {
+          setStatus('Error: loom.bundle.js failed to load', 'err');
+          return;
+        }
+        var chunks = [];
+        var started = performance.now();
+        try {
+          window.Loom.run(editor.value, {
+            stdout: function (s) { chunks.push(s); }
+          });
+          var ms = performance.now() - started;
+          output.textContent = chunks.join('');
+          setStatus('Run succeeded', 'ok');
+          stats.textContent = ms.toFixed(1) + ' ms';
+        } catch (error) {
+          output.textContent = chunks.join('') + formatError(error) + '\\n';
+          setStatus('Run failed', 'err');
+          stats.textContent = (performance.now() - started).toFixed(1) + ' ms';
+        }
+      }
+
+      select.addEventListener('change', function () { setExample(select.value); });
+      runButton.addEventListener('click', run);
+      clearButton.addEventListener('click', function () {
+        output.textContent = '';
+        stats.textContent = 'Ready';
+        setStatus('Output cleared', '');
+      });
+      editor.addEventListener('input', updateLines);
+      editor.addEventListener('keydown', function (event) {
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          var start = editor.selectionStart;
+          var end = editor.selectionEnd;
+          editor.value = editor.value.slice(0, start) + '  ' + editor.value.slice(end);
+          editor.selectionStart = editor.selectionEnd = start + 2;
+          updateLines();
+        }
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+          event.preventDefault();
+          run();
+        }
+      });
+
+      setExample('welcome');
+    })();
+  </script>
+</body>
+</html>

@@ -151,7 +151,7 @@ dunno/
 │   └── stats.mjs           project statistics (files, lines, instructions, builtins, commits)
 ├── dist/loom.bundle.js     single-file browser build (generated)
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg / sort.svg
-├── playground.html         browser playground
+├── playground.html         browser playground (playground.en.html in English)
 ├── docs/                   language.md / cookbook.md / internals.md (each with an .en.md English twin)
 ├── package.json
 ├── REPORT.md               the full report for this session (REPORT.en.md in English)

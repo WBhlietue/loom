@@ -245,6 +245,20 @@ expect(
   `Loom self-test file count matches README/REPORT (tests/loom has ${loomTestFiles}, README says ${readmeLoomTests ? readmeLoomTests[1] : '?'}, REPORT says ${reportLoomTests ? reportLoomTests[1] : '?'})`,
 );
 
+
+// The English playground must list the same examples and link back.
+const playgroundEn = read('playground.en.html');
+const playgroundNames = [...read('playground.html').matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+const playgroundEnNames = [...playgroundEn.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+expect(
+  playgroundEnNames.join(',') === playgroundNames.join(','),
+  `playground.en.html lists the same examples as playground.html (${playgroundEnNames.length} vs ${playgroundNames.length})`,
+);
+expect(
+  read('playground.html').includes('href="playground.en.html"') && playgroundEn.includes('href="playground.html"'),
+  'playground.html and playground.en.html link to each other',
+);
+
 // ---------------------------------------------------------------- English twins
 
 const readmeEn = read('README.en.md');

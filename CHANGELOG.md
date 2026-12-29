@@ -4,6 +4,31 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.94.0 — 2026-12-29
+
+### Added
+
+- **Bilingual site.** Every GitHub Pages page now has an English twin:
+  `index.en.html` (product page), `manual.en.html` (getting-started manual) and
+  `playground.en.html` (playground). Each page ends its navigation bar with a
+  language switch (`English` / `中文`), and the English pages link to the
+  English pages.
+- **Bilingual playground.** `playground.en.html` translates the UI text, the
+  example labels and the comments (and the printed labels) of all 13 examples;
+  the script and the example logic are otherwise identical.
+  `tests/playground.mjs` now runs both pages (`26/26 embedded examples ran
+  successfully`).
+- 2 new audit checks (38 → 40): `playground.en.html` lists the same examples as
+  `playground.html`, and the two pages link to each other.
+- Site numbers refreshed: coverage `93.6%` → 93.2%, `11 embedded examples` →
+  13, `6 self-test files` → 5, and the manual's project-layout block (520 core /
+  26 module / 22 CLI tests and 20 examples) → 1172 / 46 / 73 and 49.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.94.0 with the bilingual pages and the
+  rebuilt bundle; its README now documents the pairs and the copy step.
+
 ## 2.93.0 — 2026-12-29
 
 ### Added
