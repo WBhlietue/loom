@@ -6,6 +6,26 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.114.0 — 2026-12-29
+
+### Changed (final verification)
+
+- Final verification round (round 299 of the 300-round goal) — no code changes,
+  only recorded results:
+  - `npm test`: 1218 core tests + 46 module tests + 73 CLI tests + 53 example
+    goldens + 6 self-test files (247 assertions) + 26 playground examples, all
+    passing;
+  - `node tools/coverage.mjs --no-slow` (what CI runs): 19415/21024 instructions
+    (92.3%), opcodes 81/81; the full corpus including the raytrace benchmark:
+    20414/22031 (92.7%), opcodes 81/81;
+  - `node tools/fuzz.mjs --iterations 2000 --seeds 3`: 3 seeds × 2000
+    iterations, about 21,000 differential cases across nine passes, 0
+    mismatches, 0 internal errors;
+  - `git clone --depth 1` into a scratch directory followed by
+    `node tools/ci.mjs`: 11/11 steps;
+  - `node tools/audit.mjs`: 50 checks passed.
+- REPORT section 5 lists these extra runs next to the snapshot in both
+  languages.
 ## 2.113.0 — 2026-12-29
 
 ### Fixed
