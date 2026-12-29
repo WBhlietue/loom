@@ -4,6 +4,11 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.97.0 — 2026-12-29
+
+### 新增
+
+- 示例 `examples/kmp.loom`：KMP 字符串匹配 —— `prefixFunction`、`kmpSearch` 以及用于对照的 `naiveSearch`。输出：`prefix function: [0, 0, 1, 2, 3, 4, 0]`、`kmp   : [0, 7, 14]`、`naive : [0, 7, 14]`、`overlapping 'aba' in 'ababa': [0, 2]`、`no match: []`。示例数量现为 50 个。
 ## 2.96.0 — 2026-12-29
 
 ### 新增

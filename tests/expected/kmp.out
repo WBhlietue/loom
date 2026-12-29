@@ -1,0 +1,5 @@
+prefix function: [0, 0, 1, 2, 3, 4, 0]
+kmp   : [0, 7, 14]
+naive : [0, 7, 14]
+overlapping 'aba' in 'ababa': [0, 2]
+no match: []

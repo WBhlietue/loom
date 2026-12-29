@@ -1,0 +1,45 @@
+// KMP string matching: prefix function, KMP search, naive search for comparison.
+
+fn prefixFunction(pattern) {
+  let pi = [0];
+  for (let i = 1; i < len(pattern); i += 1) {
+    let j = pi[i - 1];
+    while (j > 0 and pattern[i] != pattern[j]) j = pi[j - 1];
+    if (pattern[i] == pattern[j]) j += 1;
+    push(pi, j);
+  }
+  return pi;
+}
+
+fn kmpSearch(text, pattern) {
+  let pi = prefixFunction(pattern);
+  let matches = [];
+  let j = 0;
+  for (let i = 0; i < len(text); i += 1) {
+    while (j > 0 and text[i] != pattern[j]) j = pi[j - 1];
+    if (text[i] == pattern[j]) j += 1;
+    if (j == len(pattern)) {
+      push(matches, i - j + 1);
+      j = pi[j - 1];
+    }
+  }
+  return matches;
+}
+
+fn naiveSearch(text, pattern) {
+  let matches = [];
+  for (let i = 0; i + len(pattern) <= len(text); i += 1) {
+    let k = 0;
+    while (k < len(pattern) and text[i + k] == pattern[k]) k += 1;
+    if (k == len(pattern)) push(matches, i);
+  }
+  return matches;
+}
+
+let pattern = "abababc";
+print("prefix function: " + str(prefixFunction(pattern)));
+let text = "abababcabababcabababc";
+print("kmp   : " + str(kmpSearch(text, pattern)));
+print("naive : " + str(naiveSearch(text, pattern)));
+print("overlapping 'aba' in 'ababa': " + str(kmpSearch("ababa", "aba")));
+print("no match: " + str(kmpSearch("aaaaa", "aab")));

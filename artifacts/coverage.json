@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 19897,
-    "executed": 18543,
-    "percent": 93.19495401316782
+    "total": 20180,
+    "executed": 18820,
+    "percent": 93.26065411298316
   },
   "opcodes": {
     "total": 81,
@@ -1505,6 +1505,60 @@
         "THROW",
         "TRY",
         "CALL_TAIL"
+      ]
+    },
+    {
+      "file": "examples\\kmp.loom",
+      "total": 283,
+      "executed": 277,
+      "percent": 97.87985865724382,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 66,
+          "covered": 66
+        },
+        {
+          "name": "prefixFunction",
+          "total": 68,
+          "covered": 66
+        },
+        {
+          "name": "kmpSearch",
+          "total": 87,
+          "covered": 85
+        },
+        {
+          "name": "naiveSearch",
+          "total": 62,
+          "covered": 60
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "ADD",
+        "SUB",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LE",
+        "GT",
+        "ADD_LOCAL_IMM"
       ]
     },
     {

@@ -1020,3 +1020,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/bst.loom` | a binary search tree (deduplicating insertion, `contains`, in-order traversal, `min`/`max`, height) |
 | `examples/lzw.loom` | LZW compression/decompression (a string dictionary, `chr`/`chars`, round-trip verification) |
 | `examples/date.loom` | Gregorian calendar arithmetic (days-from-civil, civil-from-days, leap years, weekdays) |
+| `examples/kmp.loom` | KMP string matching (prefix function, KMP search, naive search for comparison) |

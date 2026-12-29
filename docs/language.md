@@ -1020,3 +1020,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/bst.loom` | 二叉搜索树（插入去重、`contains`、中序遍历、`min`/`max`、高度） |
 | `examples/lzw.loom` | LZW 压缩/解压（字符串字典、`chr`/`chars`、往返校验） |
 | `examples/date.loom` | 公历日期算术（days-from-civil、civil-from-days、闰年、星期） |
+| `examples/kmp.loom` | KMP 字符串匹配（前缀函数、KMP 搜索、朴素搜索对照） |

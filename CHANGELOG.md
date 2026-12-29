@@ -6,6 +6,15 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.97.0 — 2026-12-29
+
+### Added
+
+- `examples/kmp.loom`: KMP string matching — `prefixFunction`, `kmpSearch` and a
+  `naiveSearch` for comparison. Output:
+  `prefix function: [0, 0, 1, 2, 3, 4, 0]`, `kmp   : [0, 7, 14]`,
+  `naive : [0, 7, 14]`, `overlapping 'aba' in 'ababa': [0, 2]`,
+  `no match: []`. Example count is now 50.
 ## 2.96.0 — 2026-12-29
 
 ### Added
