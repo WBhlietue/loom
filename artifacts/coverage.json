@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 15782,
-    "executed": 14711,
-    "percent": 93.21378785958687
+    "total": 16156,
+    "executed": 15075,
+    "percent": 93.30898737311215
   },
   "opcodes": {
     "total": 80,
@@ -2454,6 +2454,84 @@
         "ITER_PREP",
         "ITER_KEYS",
         "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\trie.loom",
+      "total": 374,
+      "executed": 364,
+      "percent": 97.32620320855615,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 152,
+          "covered": 152
+        },
+        {
+          "name": "collect",
+          "total": 45,
+          "covered": 45
+        },
+        {
+          "name": "Trie.init",
+          "total": 10,
+          "covered": 10
+        },
+        {
+          "name": "Trie.insert",
+          "total": 64,
+          "covered": 62
+        },
+        {
+          "name": "Trie.contains",
+          "total": 44,
+          "covered": 40
+        },
+        {
+          "name": "Trie.startsWith",
+          "total": 42,
+          "covered": 40
+        },
+        {
+          "name": "Trie.words",
+          "total": 17,
+          "covered": 15
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "TRUE",
+        "FALSE",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "INDEX_GET",
+        "INDEX_SET",
+        "GET_PROP",
+        "SET_PROP",
+        "ADD",
+        "NOT",
+        "NEQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "MAKE_CLASS",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS"
       ]
     },
     {

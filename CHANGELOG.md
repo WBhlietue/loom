@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.65.0 — 2026-12-29
+
+### Added
+
+- `examples/trie.loom`: a `Trie` class built from nested maps — `insert`
+  (returns `false` for duplicates), `contains`, `startsWith`, and `words()`
+  which walks the tree with a top-level `collect` helper and returns the
+  sorted word list. Output: 6 words, `contains ca: false`,
+  `startsWith ca: true`, `words: car, cart, cat, do, dog, dot`. Example count
+  is now 38; golden output added.
+
 ## 2.64.0 — 2026-12-29
 
 ### Fixed

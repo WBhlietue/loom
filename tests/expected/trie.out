@@ -1,0 +1,5 @@
+size: 6
+duplicate insert returns false, size 6
+contains cat: true, contains ca: false, contains cart: true
+startsWith ca: true, startsWith do: true, startsWith z: false
+words: car, cart, cat, do, dog, dot

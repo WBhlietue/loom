@@ -998,3 +998,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/markov.loom` | 二元马尔可夫链：学习词转移并用 `seedRandom` 生成可复现的句子 |
 | `examples/heap.loom` | 二叉最小堆：push/pop、堆排序与优先队列任务调度 |
 | `examples/matrix.loom` | 矩阵运算：乘法、转置、单位阵、余子式与递归行列式 |
+| `examples/trie.loom` | 前缀树类：插入/去重、`contains`、`startsWith` 与按字典序输出 |

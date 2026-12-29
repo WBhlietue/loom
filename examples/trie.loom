@@ -1,0 +1,59 @@
+// A trie (prefix tree) over words: insert, contains, startsWith, words.
+
+fn collect(node, prefix, out) {
+  if (has(node, "$")) push(out, prefix);
+  for (ch in keys(node)) {
+    if (ch != "$") collect(node[ch], prefix + ch, out);
+  }
+}
+
+class Trie {
+  init() {
+    this.root = {};
+    this.size = 0;
+  }
+
+  insert(word) {
+    let node = this.root;
+    for (ch in chars(word)) {
+      if (!has(node, ch)) node[ch] = {};
+      node = node[ch];
+    }
+    if (has(node, "$")) return false;
+    node["$"] = true;
+    this.size += 1;
+    return true;
+  }
+
+  contains(word) {
+    let node = this.root;
+    for (ch in chars(word)) {
+      if (!has(node, ch)) return false;
+      node = node[ch];
+    }
+    return has(node, "$");
+  }
+
+  startsWith(prefix) {
+    let node = this.root;
+    for (ch in chars(prefix)) {
+      if (!has(node, ch)) return false;
+      node = node[ch];
+    }
+    return true;
+  }
+
+  words() {
+    let out = [];
+    collect(this.root, "", out);
+    return sort(out);
+  }
+}
+
+let trie = Trie();
+for (word in ["cat", "car", "cart", "dog", "dot", "do"]) trie.insert(word);
+print("size: " + str(trie.size));
+print("duplicate insert returns " + str(trie.insert("cat")) + ", size " + str(trie.size));
+print("contains cat: " + str(trie.contains("cat")) + ", contains ca: " + str(trie.contains("ca")) + ", contains cart: " + str(trie.contains("cart")));
+print("startsWith ca: " + str(trie.startsWith("ca")) + ", startsWith do: " + str(trie.startsWith("do")) + ", startsWith z: " + str(trie.startsWith("z")));
+print("words: " + join(trie.words(), ", "));
