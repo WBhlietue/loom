@@ -18,6 +18,14 @@ version.
 - Docs: README usage line, REPL paragraph in the language reference, internals
   note, usage text (`loom repl [file.loom]`).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.86.0: 73 CLI tests in the manual, the
+  `loom repl [file.loom]` row mentions the preload, and the playground bundle
+  rebuilt.
+- REPORT project statistics refreshed (205 files / ~25,120 lines / 301
+  commits).
+
 ## 2.85.0 — 2026-12-29
 
 ### Added
