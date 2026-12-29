@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.79.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 46 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.80.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 46 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -208,6 +208,7 @@
 | 2.77.0 | 错误信息打印出错源码行（语法错误带 `^` 列指示）；`Chunk.file` + 调用栈帧带 `file`，跨模块不指错行 | CLI 67 → 69 |
 | 2.78.0 | 模块示例对 `stats.loom` / `stats-lib.loom`；`compileFile` 自动识别模块（`loom run` 可直接运行模块文件）；示例测试支持 `import` | 示例 43 → 45，CLI 69 → 71 |
 | 2.79.0 | 示例 `unionfind.loom`：并查集（路径压缩 + 按秩合并 + 连通分量） | 示例 45 → 46 |
+| 2.80.0 | 食谱新增 2 个（位运算与无符号值、多关键字排序/按键去重/深键分组），共 20 个食谱 / 18 个可运行代码块 | 文档 +2 食谱 |
 
 ---
 

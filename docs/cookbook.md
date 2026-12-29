@@ -269,3 +269,44 @@ try {
 assert(wrapper(4) == 8, "wrapper doubles");
 print("ok");
 ```
+## 19. 位运算与无符号值
+
+```loom
+fn popcount(n) {
+  let count = 0;
+  let x = n;
+  while (x != 0) {
+    count += x & 1;
+    x = x >>> 1;
+  }
+  return count;
+}
+
+print(popcount(0b1011_0101));
+print(0xFF >>> 4, -1 >>> 28);
+print(format("{:08X}", (0x1234 << 16) | 0xABCD));
+print(~0, 0xFF & 0x0F, 0b1100 ^ 0b1010);
+```
+
+位运算按 32 位整数计算：`>>` 是算术右移（`-1 >> 1` 仍是 `-1`），`>>>` 是无符号右移
+（`-1 >>> 28` 是 `15`），所以处理无符号 32 位值时用 `>>>`。`~x`、`&`、`|`、`^`、`<<` 同理；
+需要打印成无符号十六进制时配合 `format("{:08X}", v >>> 0)`。
+
+## 20. 多关键字排序、按键去重与深键分组
+
+```loom
+let people = [
+  {last: "Li", first: "Bo", age: 31},
+  {last: "Li", first: "An", age: 27},
+  {last: "Ada", first: "Zed", age: 44},
+];
+let byName = sortBy(people, fn(p) { return [p.last, p.first]; });
+print(join(map(byName, fn(p) { return p.last + " " + p.first; }), ", "));
+let firstPerLast = unique(people, fn(p) { return p.last; });
+print(len(firstPerLast), firstPerLast[0].first);
+let groups = groupBy(people, fn(p) { return p.last; });
+print(keys(groups), len(groups["Li"]));
+```
+
+`sortBy` 的键可以是列表（逐项比较 → 多关键字排序）；`unique(list, keyFn)` 按键去重并保留
+每组的第一个元素；`groupBy` 的列表/映射键按深相等分组（结果映射保留每组第一个键实例）。

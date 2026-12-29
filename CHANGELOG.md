@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.80.0 — 2026-12-29
+
+### Added
+
+- Two more recipes in `docs/cookbook.md` (20 recipes, 18 runnable `loom`
+  blocks, all executed by the audit):
+  - *位运算与无符号值*: `popcount` with `&` and `>>>`, `-1 >>> 28` = 15,
+    `format("{:08X}", (0x1234 << 16) | 0xABCD)` → `1234ABCD`, `~0` = -1;
+  - *多关键字排序、按键去重与深键分组*: `sortBy` with `[last, first]` list
+    keys, `unique(people, fn(p) { return p.last; })` and `groupBy` on keys.
+
 ## 2.79.0 — 2026-12-29
 
 ### Added
