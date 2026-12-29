@@ -1713,6 +1713,16 @@ check('takeWhile on an empty list', 'print(takeWhile([], fn(x) { return true; })
 checkError('takeWhile needs a list or string', 'takeWhile(5, fn(x) { return true; });', 'takeWhile expects a list or string, got number');
 checkError('dropWhile needs a function', 'dropWhile([1], 5);', 'dropWhile expects a function');
 
+// ------------------------------------------- unique with a key function (2.59)
+
+check('unique without a key still dedupes', 'print(unique([1, 2, 1, 3]), unique([[1], [1], [2]]));', '[1, 2, 3] [[1], [2]]\n');
+check('unique with a key function', 'print(unique([{id: 1}, {id: 2}, {id: 1}], fn(u) { return u.id; }));', '[{"id": 1}, {"id": 2}]\n');
+check('unique keeps the first element of each key', 'print(map(unique([{id: 1, n: "a"}, {id: 1, n: "b"}], fn(u) { return u.id; }), fn(u) { return u.n; }));', '["a"]\n');
+check('unique key function gets the index', 'print(unique([5, 5, 5], fn(x, i) { return i % 2; }));', '[5, 5]\n');
+check('unique compares list keys deeply', 'print(unique([[1], [1], [2]], fn(x) { return x; }));', '[[1], [2]]\n');
+checkError('unique key must be a function', 'unique([1], 5);', 'unique key must be a function');
+check('unique with a key on an empty list', 'print(unique([], fn(x) { return x; }));', '[]\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

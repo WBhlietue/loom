@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.59.0 — 2026-12-29
+
+### Added
+
+- **`unique(list, keyFn?)`**: an optional key function deduplicates by
+  `keyFn(element, index)` while keeping the first element of each group —
+  `unique([{id: 1}, {id: 2}, {id: 1}], fn(u) { return u.id; })`. Keys follow
+  the same rules as values (primitives by value, lists/maps deep, instances
+  by reference); `unique(list)` is unchanged.
+- 7 new core tests (now 1125).
+- Docs: stdlib row, internals note.
+
 ## 2.58.0 — 2026-12-29
 
 ### Added

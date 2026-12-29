@@ -584,22 +584,26 @@ export function installBuiltins(vm) {
     return -1;
   });
 
-  def('unique', 1, (vm, [list]) => {
+  def('unique', -1, (vm, [list, keyFn]) => {
     toList(vm, list, 'unique');
+    const withKey = keyFn !== undefined && keyFn !== null;
+    if (withKey && !isCallable(keyFn)) vm.fail('unique key must be a function');
     const out = [];
     const seen = new Set();
     const objects = [];
-    for (const value of list) {
+    for (let i = 0; i < list.length; i++) {
+      const value = list[i];
+      const key = withKey ? vm.callValue(keyFn, [value, i]) : value;
       // Primitives go through a Set; lists/maps are compared with `equals`
       // (deep, matching `==`), instances/functions by reference.
-      const primitive = value === null || typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean';
+      const primitive = key === null || typeof key === 'number' || typeof key === 'string' || typeof key === 'boolean';
       if (primitive) {
-        if (seen.has(value)) continue;
-        seen.add(value);
+        if (seen.has(key)) continue;
+        seen.add(key);
         out.push(value);
       } else {
-        if (objects.some((item) => equals(item, value))) continue;
-        objects.push(value);
+        if (objects.some((item) => equals(item, key))) continue;
+        objects.push(key);
         out.push(value);
       }
     }
