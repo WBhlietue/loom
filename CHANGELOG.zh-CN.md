@@ -4,6 +4,13 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.100.0 — 2026-12-29
+
+### 新增
+
+- **模糊测试第八路：字符串谓词与检索，对比 JavaScript 参考实现。** `tools/fuzz.mjs` 生成随机字符串，把 `contains`、`starts`、`ends`、`indexOf`、`lastIndexOf`、`at`（含负下标与越界返回 `nil`）、`replaceFirst` 以及 `len(chars(s))` 的结果与纯 JS 对照；计数写作 `searches: ok …, mismatches …, internal …`，并计入 `--seeds` 战役。
+- 验证：`--iterations 2000 --seed 999`（1000 个检索用例）与 `--iterations 300 --seeds 2` 全部 0 不匹配、0 内部错误。
+- 文档：fuzz 头注释、README / internals / REPORT 的描述（七路 → 八路）。
 ## 2.99.0 — 2026-12-29
 
 ### 新增

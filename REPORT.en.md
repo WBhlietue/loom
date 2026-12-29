@@ -4,7 +4,7 @@
 
 > Working directory: `D:\Desktop\dunno`
 > Project: **Loom** — a programming language implemented from scratch (lexer → parser → bytecode compiler → peephole optimizer → stack-based virtual machine → standard library → CLI/REPL → browser playground)
-> Current version: **2.99.0** ｜ 1187 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
+> Current version: **2.100.0** ｜ 1187 core tests + 46 module tests + 73 CLI tests + 51 golden examples + 13 playground examples + 5 Loom self-test files, all passing
 >
 > Online site (GitHub Pages, `pages` branch): https://wbhlietue.github.io/loom/ ｜ [Getting-started manual](https://wbhlietue.github.io/loom/manual.html) ｜ [Playground](https://wbhlietue.github.io/loom/playground.html)
 
@@ -14,7 +14,7 @@
 
 You gave me an empty folder and said "do whatever you want, use up the tokens". I first built a complete programming language from scratch (Loom), then entered a loop of iteration: bitwise operations → ternary expressions → compound assignment → VM optimization → finally → do-while/switch → string interpolation → classes → modules → coverage/fuzzing → more works written in Loom → inheritance → peephole optimizer → standard library expansion → two-variable for-in → playground expansion → destructuring/parameter patterns/tail calls/static methods/re-exports → optimizer fusion and numeric fast paths → `??`/`?.`/`in`/optional catch → self-tests written in Loom and five-way fuzzing. Each round came with tests, documentation, CHANGELOG, and a git commit, and kept the full test suite passing.
 
-Final quantitative scale: **220 project files, about 32,910 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **119 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
+Final quantitative scale: **220 project files, about 33,010 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **119 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
 
 ---
 
@@ -230,6 +230,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | 2.97.0 | Example `kmp.loom`: KMP string matching (prefix function, KMP search, naive search for comparison) | examples 49 → 50 |
 | 2.98.0 | Example `avl.loom`: AVL self-balancing binary search tree (rotations, heights, balance check); new audit check that every version has a row in the English REPORT (41 → 42) | examples 50 → 51 |
 | 2.99.0 | New builtins `windows(list, n)` (sliding windows) and `unzip(rows)` (transpose); builtins 117 → 119 | core tests 1179 → 1187 |
+| 2.100.0 | Eighth fuzz pass: string predicates and searches (contains/starts/ends/indexOf/lastIndexOf/at/replaceFirst/chars vs JS) | tooling |
 
 ---
 
@@ -261,7 +262,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | `tools/ppm2png.mjs` | hand-written PNG encoder (IHDR/IDAT/IEND, CRC32, zlib deflate) and P3 PPM parser |
 | `tools/verify-image.mjs` | independently decodes PNG (verifies CRC, inflates, un-filters), compares pixel by pixel against PPM, outputs statistics and an ASCII preview |
 | `tools/coverage.mjs` | runs all examples and benchmarks, records whether each instruction executed, writes `artifacts/coverage.json`; also counts opcode coverage (currently 76/81; unexecuted ones go into `opcodes.missing`) |
-| `tools/fuzz.mjs` | seven paths (sixth: string-pipeline differential; seventh: map built-in differential): random program execution (including destructuring and rest/defaults, labeled loops, `??=`, default and rest parameters, spread calls and literal spread, computed keys, class expressions and accessors/fields/static fields, `defer`, named function expressions, JSON builtins), random token soup fed to the compiler, random arithmetic expressions, random collection builtin pipelines, random boolean/nil/conditional expressions (the last three compared against JS reference implementations); failures saved to `artifacts/fuzz-failures/`, statistics written to `artifacts/fuzz-report.json`; `--seeds N` runs each seed and summarizes (CI uses `--seeds 2`) |
+| `tools/fuzz.mjs` | eight paths (sixth: string-pipeline differential; seventh: map built-in differential; eighth: string-search differential): random program execution (including destructuring and rest/defaults, labeled loops, `??=`, default and rest parameters, spread calls and literal spread, computed keys, class expressions and accessors/fields/static fields, `defer`, named function expressions, JSON builtins), random token soup fed to the compiler, random arithmetic expressions, random collection builtin pipelines, random boolean/nil/conditional expressions (the last three compared against JS reference implementations); failures saved to `artifacts/fuzz-failures/`, statistics written to `artifacts/fuzz-report.json`; `--seeds N` runs each seed and summarizes (CI uses `--seeds 2`) |
 | `tools/stats.mjs` | project statistics: files and lines by directory, reads instruction/built-in-function/example counts, git commit count; writes `artifacts/stats.json` and prints a table |
 | `tools/audit.mjs` | documentation/code consistency audit (42 checks): instruction numbering is contiguous, builtins/instructions appear in the docs, README/REPORT counts match the repository, versions agree across package/bin/CHANGELOG/REPORT, every CHANGELOG version has a REPORT table row, every example has golden output and is in the README example table, every built-in function is used in tests/examples/tools, every `loom` code block in `docs/cookbook.md` compiles and runs; wired into CI step 11 |
 | `tests/run.mjs` | 1187 core tests (language features, errors, stack traces, REPL compilation, optimizer, standard library) |
@@ -384,14 +385,14 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | Core implementation `src/` | 11 files, about 7,272 lines |
 | Tests `tests/` | 116 files, about 4,723 lines (including expected outputs, fixtures, and Loom self-tests) |
 | Examples `examples/` | 53 files, about 4,022 lines |
-| Tools `tools/` | 9 files, about 1,892 lines |
+| Tools `tools/` | 9 files, about 1,956 lines |
 | Docs `docs/` | 6 files, about 3,631 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
 | CLI `bin/` | 1 file, about 534 lines |
 | Benchmarks `benchmarks/` | 13 files, about 208 lines |
-| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 32,910 lines |
+| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 220 files, about 33,010 lines |
 | bytecode instructions / builtins / `.loom` files | 81 / 119 / 122 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 323 (v1.0.0 → v2.99.0) |
+| git commits | 325 (v1.0.0 → v2.100.0) |
 
 ---
 

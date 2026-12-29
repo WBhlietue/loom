@@ -6,6 +6,21 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.100.0 — 2026-12-29
+
+### Added
+
+- **Eighth fuzz pass: string predicates and searches against a JavaScript
+  oracle.** `tools/fuzz.mjs` generates random strings and compares `contains`,
+  `starts`, `ends`, `indexOf`, `lastIndexOf`, `at` (including negative indices
+  and out-of-range `nil`), `replaceFirst` and `len(chars(s))` with plain
+  JavaScript. Counters are reported as
+  `searches: ok …, mismatches …, internal …` and folded into `--seeds`
+  campaigns.
+- Verification: `--iterations 2000 --seed 999` (1,000 search cases) and
+  `--iterations 300 --seeds 2` ran with 0 mismatches and 0 internal errors.
+- Docs: fuzz header comment, README / internals / REPORT descriptions (seven →
+  eight passes).
 ## 2.99.0 — 2026-12-29
 
 ### Added
