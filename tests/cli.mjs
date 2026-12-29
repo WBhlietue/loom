@@ -64,9 +64,9 @@ function check(name, predicate, detail) {
 // ---------------------------------------------------------------- run
 
 {
-  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8');
+  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8').replace(/\r\n/g, '\n');
   const r = run(['run', 'examples/fib.loom']);
-  check('run example output matches golden', r.status === 0 && r.stdout === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+  check('run example output matches golden', r.status === 0 && r.stdout.replace(/\r\n/g, '\n') === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
 {
@@ -80,9 +80,9 @@ function check(name, predicate, detail) {
 }
 
 {
-  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8');
+  const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8').replace(/\r\n/g, '\n');
   const r = run(['examples/fib.loom']);
-  check('file argument without run', r.status === 0 && r.stdout === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
+  check('file argument without run', r.status === 0 && r.stdout.replace(/\r\n/g, '\n') === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);
 }
 
 {

@@ -1,0 +1,6 @@
+# Check text files out with LF everywhere, so the golden outputs
+# (tests/expected/*.out), the docs and the fuzz/coverage comparisons behave the
+# same on Windows as on Linux/macOS. Without this, a fresh Windows clone with
+# core.autocrlf=true gets CRLF and tests/examples.mjs, tests/cli.mjs and
+# tools/audit.mjs fail.
+* text=auto eol=lf

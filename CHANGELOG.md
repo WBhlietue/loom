@@ -6,6 +6,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.113.0 — 2026-12-29
+
+### Fixed
+
+- **A fresh Windows clone now passes every test.** With `core.autocrlf=true`
+  git checks the golden files (`tests/expected/*.out`) and the docs out with
+  CRLF, so `tests/examples.mjs` (53 failures), `tests/cli.mjs` (2) and the
+  cookbook check of `tools/audit.mjs` (`0 Loom blocks`) failed on a clean
+  clone even though the code was fine — found by cloning the pushed repository
+  into a scratch directory and running `node tools/ci.mjs` there (8/11 steps).
+  - New `.gitattributes` (`* text=auto eol=lf`) makes text files check out with
+    LF on every platform.
+  - `tests/examples.mjs` and `tests/cli.mjs` fold CRLF away before comparing
+    goldens, and the audit's cookbook regexes accept `\r?\n`, so the suites no
+    longer depend on the git line-ending setting.
+- Local verification after the change: examples 53/53, CLI 73/73, audit 50/50,
+  `node tools/ci.mjs` 11/11.
 ## 2.112.0 — 2026-12-29
 
 ### Changed (documentation)

@@ -201,7 +201,7 @@ expect(
 // Every ```loom block in docs/cookbook.md must compile and run without error,
 // so the recipes cannot rot.
 const cookbook = read('docs/cookbook.md');
-const cookbookBlocks = [...cookbook.matchAll(/```loom\n([\s\S]*?)```/g)].map((m) => m[1]);
+const cookbookBlocks = [...cookbook.matchAll(/```loom\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
 const cookbookFailures = [];
 for (const [index, source] of cookbookBlocks.entries()) {
   const result = runCapture(source);
@@ -368,7 +368,7 @@ expect(
 );
 
 const cookbookEn = read('docs/cookbook.en.md');
-const cookbookEnBlocks = [...cookbookEn.matchAll(/```loom\n([\s\S]*?)```/g)].map((m) => m[1]);
+const cookbookEnBlocks = [...cookbookEn.matchAll(/```loom\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
 const cookbookEnFailures = [];
 for (const [index, source] of cookbookEnBlocks.entries()) {
   const result = runCapture(source);

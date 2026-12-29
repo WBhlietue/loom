@@ -4,6 +4,14 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.113.0 — 2026-12-29
+
+### 修复
+
+- **在 Windows 上全新 clone 的仓库现在能通过全部测试。** `core.autocrlf=true` 时 git 会把黄金文件（`tests/expected/*.out`）与文档按 CRLF 检出，于是 `tests/examples.mjs`（53 个失败）、`tests/cli.mjs`（2 个）与 `tools/audit.mjs` 的 cookbook 检查（`0 Loom blocks`）在干净的 clone 里失败，尽管代码本身没问题 —— 这是把已推送的仓库 clone 到临时目录跑 `node tools/ci.mjs`（只过了 8/11 步）时发现的。
+  - 新增 `.gitattributes`（`* text=auto eol=lf`），让文本文件在任何平台都以 LF 检出。
+  - `tests/examples.mjs` 与 `tests/cli.mjs` 在比较黄金输出前先把 CRLF 折掉，审计的 cookbook 正则也接受 `\r?\n`，这样测试套件不再依赖 git 的行尾设置。
+- 改动后本地验证：示例 53/53、CLI 73/73、审计 50/50、`node tools/ci.mjs` 11/11。
 ## 2.112.0 — 2026-12-29
 
 ### 变更（文档）

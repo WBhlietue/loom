@@ -62,8 +62,10 @@ for (const file of files) {
     continue;
   }
 
-  const expected = readFileSync(expectedPath, 'utf8');
-  if (expected !== text) {
+  // Compare with CRLF folded away: a Windows checkout with core.autocrlf
+  // would otherwise turn the golden file into CRLF and fail every example.
+  const expected = readFileSync(expectedPath, 'utf8').replace(/\r\n/g, '\n');
+  if (expected !== text.replace(/\r\n/g, '\n')) {
     failed++;
     failures.push(`${file}: output differs from tests/expected/${name}.out`);
   } else {
