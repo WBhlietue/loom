@@ -2523,14 +2523,28 @@ function installBuiltins(vm) {
     toList(vm, list, 'groupBy');
     if (!isCallable(keyFn)) vm.fail('groupBy expects a function');
     const out = new Map();
+    // Primitive keys group by value; list/map keys group by deep equality
+    // (like `unique`), keeping the first key instance in the result map.
+    const containerKeys = [];
     for (let i = 0; i < list.length; i++) {
       const key = vm.callValue(keyFn, [list[i], i]);
-      let bucket = out.get(key);
-      if (!bucket) {
-        bucket = [];
-        out.set(key, bucket);
+      const primitive = key === null || typeof key === 'number' || typeof key === 'string' || typeof key === 'boolean';
+      if (primitive) {
+        let bucket = out.get(key);
+        if (!bucket) {
+          bucket = [];
+          out.set(key, bucket);
+        }
+        bucket.push(list[i]);
+      } else {
+        let entry = containerKeys.find((candidate) => equals(candidate.key, key));
+        if (!entry) {
+          entry = { key, bucket: [] };
+          containerKeys.push(entry);
+          out.set(key, entry.bucket);
+        }
+        entry.bucket.push(list[i]);
       }
-      bucket.push(list[i]);
     }
     return out;
   });

@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.64.0 — 2026-12-29
+
+### Fixed
+
+- **`groupBy` groups list/map keys by deep equality** (matching `unique`,
+  `count`, `contains` and `indexOf`): `groupBy([[1, 2], [1, 3], [2, 4]], fn(x)
+  { return [x[0]]; })` used to create three groups because each `[x[0]]` was a
+  fresh list; it now yields `{[1]: [[1, 2], [1, 3]], [2]: [[2, 4]]}` (the first
+  key instance is kept). Primitive keys are unchanged and instance/function
+  keys still group by reference.
+- 6 new core tests (now 1139).
+- Docs: stdlib row, internals note.
+
 ## 2.63.0 — 2026-12-29
 
 ### Added

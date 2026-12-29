@@ -1734,6 +1734,15 @@ check('indexOf compares list elements deeply', 'print(indexOf([[1], [2]], [2]));
 check('indexOf list start index', 'print(indexOf([1, 2, 1], 1, 1), indexOf([1, 2], 2, 5));', '2 -1\n');
 check('lastIndexOf on a list', 'print(lastIndexOf([1, 2, 1], 1), lastIndexOf("abcb", "b"));', '2 3\n');
 
+// ------------------------------------------- groupBy deep container keys (2.64)
+
+check('groupBy groups list keys deeply', 'let g = groupBy([[1, 2], [1, 3], [2, 4]], fn(x) { return [x[0]]; }); print(len(keys(g)), keys(g));', '2 [[1], [2]]\n');
+check('groupBy keeps the first key instance', 'print(groupBy([[1, 2], [1, 3], [2, 4]], fn(x) { return [x[0]]; }));', '{[1]: [[1, 2], [1, 3]], [2]: [[2, 4]]}\n');
+check('groupBy primitive keys unchanged', 'print(groupBy([[1, 2], [1, 3], [2, 4]], fn(x) { return x[0]; }));', '{1: [[1, 2], [1, 3]], 2: [[2, 4]]}\n');
+check('groupBy instance keys compare by reference', 'class A { } let a = A(); let b = A(); print(len(keys(groupBy([1, 2, 3], fn(i) { return i < 3 ? a : b; }))));', '2\n');
+check('groupBy map keys compare deeply', 'print(len(keys(groupBy([1, 2, 3], fn(i) { return {"k": i % 2}; }))));', '2\n');
+checkError('groupBy still needs a function', 'groupBy([1], 5);', 'groupBy expects a function');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
