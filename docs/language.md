@@ -1016,3 +1016,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/unionfind.loom` | 并查集（路径压缩、按秩合并、连通分量计数） |
 | `examples/bst.loom` | 二叉搜索树（插入去重、`contains`、中序遍历、`min`/`max`、高度） |
 | `examples/lzw.loom` | LZW 压缩/解压（字符串字典、`chr`/`chars`、往返校验） |
+| `examples/date.loom` | 公历日期算术（days-from-civil、civil-from-days、闰年、星期） |

@@ -4,6 +4,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.89.0 — 2026-12-29
+
+### Added
+
+- `examples/date.loom`: civil date arithmetic with Howard Hinnant's
+  days-from-civil / civil-from-days algorithms, a leap-year rule and weekday
+  names. Output:
+  `1970-01-01 -> 0`, `2026-12-29 -> 20816` (matches `Date.UTC(2026,11,29)`),
+  `2000-02-29 round trip: [2000, 2, 29]`,
+  `leap years 1900/2000/2024/2026: [false, true, true, false]`,
+  `2026-12-29 is a Tuesday`. Example count is now 49.
+
 ## 2.88.0 — 2026-12-29
 
 ### Added

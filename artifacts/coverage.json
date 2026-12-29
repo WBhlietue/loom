@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 19153,
-    "executed": 17958,
-    "percent": 93.76076854800814
+    "total": 19530,
+    "executed": 18318,
+    "percent": 93.79416282642089
   },
   "opcodes": {
     "total": 81,
@@ -755,6 +755,69 @@
         "ITER_PREP",
         "ITER_KEYS",
         "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\date.loom",
+      "total": 377,
+      "executed": 360,
+      "percent": 95.49071618037135,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 87,
+          "covered": 87
+        },
+        {
+          "name": "isLeap",
+          "total": 24,
+          "covered": 22
+        },
+        {
+          "name": "daysFromCivil",
+          "total": 95,
+          "covered": 90
+        },
+        {
+          "name": "civilFromDays",
+          "total": 148,
+          "covered": 140
+        },
+        {
+          "name": "weekday",
+          "total": 23,
+          "covered": 21
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "JUMP_IF_TRUE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "ADD",
+        "SUB",
+        "MUL",
+        "DIV",
+        "MOD",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LE",
+        "GT",
+        "GE"
       ]
     },
     {
