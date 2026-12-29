@@ -15,6 +15,13 @@ version.
   - *多关键字排序、按键去重与深键分组*: `sortBy` with `[last, first]` list
     keys, `unique(people, fn(p) { return p.last; })` and `groupBy` on keys.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.80.0: the manual's docs line says
+  `cookbook.md（20 个食谱）`, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (202 files / ~24,630 lines / 288
+  commits).
+
 ## 2.79.0 — 2026-12-29
 
 ### Added
