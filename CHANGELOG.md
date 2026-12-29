@@ -4,6 +4,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.78.0 — 2026-12-29
+
+### Added
+
+- **Module example pair**: `examples/stats-lib.loom` (a statistics module
+  exporting `mean`, `median`, `stddev` and `NAME`, no side effects) and
+  `examples/stats.loom` (imports it and prints
+  `mean = 5.00, median = 4.5, stddev = 2.000`). Example count is now 45.
+- **`compileFile(source, options)`** in `src/index.js`: parses once and
+  compiles as a module when the program has a top-level `export`, otherwise as
+  a script. `loom run` / `loom check` / `loom time` now use it, so a module
+  file can be run directly (its exports are ignored) instead of failing with
+  `'export' is only allowed at the top level of a module`.
+- `tests/examples.mjs` now compiles with `compileFile` and provides
+  `resolveModule` / `compileModule` host hooks, so examples can import each
+  other.
+- 2 new CLI tests (now 71) for running and checking a module file.
+- Docs: modules section bullet, examples tables, internals note.
+
 ## 2.77.0 — 2026-12-29
 
 ### Added

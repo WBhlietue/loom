@@ -735,6 +735,7 @@ print(square(5));              // 25
 - 模块里的运行时错误会带上模块函数的调用栈；找不到文件时报告 `cannot resolve module`。
 - 只有宿主提供模块加载器时 `import` 才可用：命令行与 `run()` 支持；浏览器演练场没有加载器，会报 `import is not available in this host`。
 - 在 REPL 中导入时，相对路径基于当前工作目录。
+- 直接运行一个模块文件也可以：`loom run examples/stats-lib.loom` 会把带顶层 `export` 的文件当作模块编译执行，导出被忽略（`loom check` 同理）；没有 `export` 的文件仍按脚本编译。
 
 ## 11. 标准库
 
@@ -1010,3 +1011,5 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/shapes.loom` | 类与继承（`super` 方法、`str()`、`**`、展开调用、`try/finally`） |
 | `examples/bignum.loom` | 任意精度整数（十进制数字列表、`add`/`mulSmall`、`2^100`/`50!`/`fib(100)`） |
 | `examples/sha256.loom` | 手写 SHA-256（填充、消息调度、64 轮压缩；`>>>`/`~`/`&`/`^`） |
+| `examples/stats.loom` | 使用模块：导入 `stats-lib.loom` 的统计函数 |
+| `examples/stats-lib.loom` | 统计模块（`export`，无副作用）：`mean`/`median`/`stddev` |

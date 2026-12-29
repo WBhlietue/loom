@@ -1,0 +1,23 @@
+// A small statistics module (no side effects): mean, median, stddev.
+
+export fn mean(values) {
+  let total = 0;
+  for (value in values) total += value;
+  return total / len(values);
+}
+
+export fn median(values) {
+  let sorted = sort(values);
+  let n = len(sorted);
+  if (n % 2 == 1) return sorted[floor(n / 2)];
+  return (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+}
+
+export fn stddev(values) {
+  let average = mean(values);
+  let total = 0;
+  for (value in values) total += (value - average) ** 2;
+  return sqrt(total / len(values));
+}
+
+export let NAME = "stats-lib";

@@ -6,13 +6,13 @@ import { createInterface } from 'node:readline';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VM, LoomRuntimeError } from '../src/vm.js';
-import { compileSource, compileModule } from '../src/index.js';
+import { compileSource, compileModule, compileFile } from '../src/index.js';
 import { LoomSyntaxError } from '../src/lexer.js';
 import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.77.0';
+const VERSION = '2.78.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -128,7 +128,7 @@ function checkFiles(files) {
     let source = null;
     try {
       source = readProgram(file);
-      compileSource(source, { basePath: resolve(process.cwd(), file) });
+      compileFile(source, { basePath: resolve(process.cwd(), file) });
       console.log(`ok   ${file}`);
     } catch (error) {
       if (error instanceof LoomSyntaxError || error instanceof SyntaxError || error instanceof RangeError) {
@@ -172,7 +172,7 @@ function makeStdinReader() {
 function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
   let chunk;
   try {
-    chunk = compileSource(source, { basePath });
+    chunk = compileFile(source, { basePath });
   } catch (error) {
     console.error(formatError(error, source, basePath));
     process.exitCode = 1;

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, m
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { VM } from '../src/vm.js';
-import { compileSource } from '../src/index.js';
+import { compileFile, compileModule } from '../src/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -34,11 +34,19 @@ for (const file of files) {
     fileExists: (p) => existsSync(path.resolve(root, p)),
     listDir: (p) => readdirSync(path.resolve(root, p)).sort(),
     makeDir: (p) => mkdirSync(path.resolve(root, p), { recursive: true }),
+    resolveModule: (specifier, fromPath) => {
+      const baseDir = fromPath ? path.dirname(fromPath) : examplesDir;
+      let target = path.resolve(baseDir, specifier);
+      if (!existsSync(target) && existsSync(target + '.loom')) target += '.loom';
+      if (!existsSync(target)) return null;
+      return { id: target, source: readFileSync(target, 'utf8') };
+    },
+    compileModule,
   });
 
   let text;
   try {
-    vm.interpret(compileSource(source));
+    vm.interpret(compileFile(source, { basePath: path.join(examplesDir, file) }));
     text = output.join('');
   } catch (error) {
     failed++;

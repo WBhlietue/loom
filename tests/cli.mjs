@@ -70,6 +70,16 @@ function check(name, predicate, detail) {
 }
 
 {
+  const r = run(['run', 'examples/stats-lib.loom']);
+  check('run on a module file runs it and ignores its exports', r.status === 0 && r.stdout === '', `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['check', 'examples/stats-lib.loom']);
+  check('check accepts a module file', r.status === 0 && r.stdout.includes('ok   examples/stats-lib.loom'), `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
   const expected = readFileSync(path.join(root, 'tests', 'expected', 'fib.out'), 'utf8');
   const r = run(['examples/fib.loom']);
   check('file argument without run', r.status === 0 && r.stdout === expected, `status=${r.status} stdout=${JSON.stringify(r.stdout)}`);

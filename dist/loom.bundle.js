@@ -7096,6 +7096,19 @@ function compileModule(source, options = {}) {
   return compileModuleToChunk(parse(lex(source)), options);
 }
 
+// Compiles a file: a program with top-level `export` statements is compiled
+// as a module (running it directly just ignores the exports), anything else as
+// a script.
+function compileFile(source, options = {}) {
+  const program = parse(lex(source));
+  const isModule = program.body.some(
+    (stmt) => typeof stmt.type === 'string' && stmt.type.startsWith('Export'),
+  );
+  return isModule
+    ? compileModuleToChunk(program, { moduleName: '<module>', ...options })
+    : compileToChunk(program, options);
+}
+
 // Runs a whole program. Pass options.vm to reuse globals (REPL style).
 function run(source, options = {}) {
   const chunk = compileSource(source, options);
