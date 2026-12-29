@@ -941,15 +941,30 @@ export function installBuiltins(vm) {
   def('lines', 1, (vm, [value]) => toString(vm, value, 'lines').split(/\r?\n/));
 
   def('repeat', 2, (vm, [value, rawCount]) => {
-    const text = toString(vm, value, 'repeat');
     const count = toNumber(vm, rawCount, 'repeat');
     if (!Number.isInteger(count) || count < 0) vm.fail('repeat count must be a non-negative integer');
+    if (Array.isArray(value)) {
+      // A list repeats by concatenating copies of itself.
+      if (value.length * count > 10000000) vm.fail('repeat result is too large');
+      const out = [];
+      for (let i = 0; i < count; i++) for (const item of value) out.push(item);
+      return out;
+    }
+    const text = toString(vm, value, 'repeat');
     if (text.length * count > 10000000) vm.fail('repeat result is too large');
     return text.repeat(count);
   });
 
   def('indexOf', -1, (vm, args) => {
     if (args.length < 2 || args.length > 3) vm.fail('indexOf expects 2 or 3 arguments');
+    if (Array.isArray(args[0])) {
+      // Lists are searched with deep equality (matching `==`).
+      const list = args[0];
+      let start = args.length === 3 ? Math.trunc(toNumber(vm, args[2], 'indexOf')) : 0;
+      if (start < 0) start = Math.max(0, list.length + start);
+      for (let i = start; i < list.length; i++) if (equals(list[i], args[1])) return i;
+      return -1;
+    }
     const value = toString(vm, args[0], 'indexOf');
     const needle = toString(vm, args[1], 'indexOf');
     const start = args.length === 3 ? toNumber(vm, args[2], 'indexOf') : 0;
@@ -957,6 +972,10 @@ export function installBuiltins(vm) {
   });
 
   def('lastIndexOf', 2, (vm, [value, needle]) => {
+    if (Array.isArray(value)) {
+      for (let i = value.length - 1; i >= 0; i--) if (equals(value[i], needle)) return i;
+      return -1;
+    }
     toString(vm, value, 'lastIndexOf');
     toString(vm, needle, 'lastIndexOf');
     return value.lastIndexOf(needle);

@@ -1723,6 +1723,17 @@ check('unique compares list keys deeply', 'print(unique([[1], [1], [2]], fn(x) {
 checkError('unique key must be a function', 'unique([1], 5);', 'unique key must be a function');
 check('unique with a key on an empty list', 'print(unique([], fn(x) { return x; }));', '[]\n');
 
+// ------------------------------------------- repeat/indexOf on lists (2.63)
+
+check('repeat on a list', 'print(repeat([1, 2], 3));', '[1, 2, 1, 2, 1, 2]\n');
+check('repeat edge cases', 'print(repeat([], 5), repeat([1], 0), repeat("ab", 3));', '[] [] ababab\n');
+checkError('repeat rejects a negative count', 'repeat([1], -1);', 'repeat count must be a non-negative integer');
+checkError('repeat still needs a string or list', 'repeat(5, 2);', 'repeat expects a string, got number');
+check('indexOf on a list', 'print(indexOf([1, 2, 3], 2), indexOf([1, 2, 3], 9), indexOf("abc", "b"));', '1 -1 1\n');
+check('indexOf compares list elements deeply', 'print(indexOf([[1], [2]], [2]));', '1\n');
+check('indexOf list start index', 'print(indexOf([1, 2, 1], 1, 1), indexOf([1, 2], 2, 5));', '2 -1\n');
+check('lastIndexOf on a list', 'print(lastIndexOf([1, 2, 1], 1), lastIndexOf("abcb", "b"));', '2 3\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

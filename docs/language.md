@@ -818,8 +818,8 @@ print(toJson({ok: true, items: [1, 2]}, 2));
 | `replace(str, old, new)` | 替换所有匹配；`old` 不能为空 |
 | `replaceFirst(str, old, new)` | 只替换第一次出现的匹配（没有匹配时原样返回） |
 | `lines(str)` | 按换行拆分（`\r\n` 与 `\n`），返回行列表；末尾换行会产生一个空行 |
-| `repeat(str, n)` | 重复 `n` 次（`n` 是非负整数，结果过大时报错） |
-| `indexOf(str, sub, start?)` / `lastIndexOf(str, sub)` | 子串位置，找不到返回 `-1` |
+| `repeat(x, n)` | 重复 `n` 次（`n` 是非负整数，结果过大时报错）。字符串重复字符，**列表**重复元素并返回新列表 |
+| `indexOf(x, value, start?)` / `lastIndexOf(x, value)` | 子串位置，找不到返回 `-1`；`x` 是**列表**时按深相等查找元素（`start` 为起始下标，负数从末尾数） |
 
 ### 数学
 

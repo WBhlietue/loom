@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.63.0 — 2026-12-29
+
+### Added
+
+- **`repeat(list, n)`**: lists repeat by concatenating copies of themselves
+  (`repeat([1, 2], 3)` → `[1, 2, 1, 2, 1, 2]`); the size limit and the
+  non-negative-integer check still apply.
+- **`indexOf(list, value, start?)` / `lastIndexOf(list, value)`**: find an
+  element by **deep** equality (`indexOf([[1], [2]], [2])` → `1`), returning
+  `-1` when absent; `start` may be negative. Strings behave as before.
+- 8 new core tests (now 1133).
+- Docs: stdlib rows, internals note.
+
 ## 2.62.0 — 2026-12-29
 
 ### Added

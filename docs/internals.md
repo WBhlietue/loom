@@ -266,6 +266,7 @@ class Chunk {
 - `sortBy` 的键比较：`compareKeys(a, b)` 递归处理列表（逐项比较、长度短的小），数字用减法、字符串用 `<`/`>`；其它组合报 `sortBy keys must be numbers, strings or lists of those`。
 - `takeWhile`/`dropWhile`：与 `take`/`drop` 一样接受列表或字符串（字符串用 `Array.from` 拆成字符再拼回）；谓词按 `(元素, 下标)` 调用，在第一个假值处停下。
 - `unique(list, keyFn?)`：可选键函数（`(元素, 下标)`）；去重比较的对象是键而不是元素，原始元素按首次出现的顺序保留。原始值与键都用同一套规则：原始值走 `Set`，列表/映射用 `equals` 深比较，实例/函数按引用。
+- `repeat`/`indexOf`/`lastIndexOf`：`Array.isArray(value)` 时走列表分支（`repeat` 拼出一个新列表，`indexOf`/`lastIndexOf` 用 `equals` 做深相等查找，`start` 支持负下标），否则保持字符串行为；`repeat` 的长度上限（10000000）对列表同样适用。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。
