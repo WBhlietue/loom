@@ -28,6 +28,11 @@ export class LoomClass {
     this.setters = setters || new Map();
     this.staticGetters = staticGetters || new Map();
     this.staticSetters = staticSetters || new Map();
+    // Fast path: a class with no accessors anywhere in its chain can skip the
+    // superclass walk on every property read. Accessors are fixed at class
+    // creation, so these flags never change.
+    this.hasGetters = this.getters.size > 0 || (superclass ? superclass.hasGetters : false);
+    this.hasStaticGetters = this.staticGetters.size > 0 || (superclass ? superclass.hasStaticGetters : false);
     this.fieldInits = fieldInits || new Map();
     this.staticFields = staticFields || new Map();
     this.ctor = methods.has('init') ? methods.get('init') : (superclass ? superclass.ctor : null);

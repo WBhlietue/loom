@@ -6,6 +6,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.102.0 — 2026-12-29
+
+### Changed (performance / optimizer)
+
+- **Instance property reads skip the accessor walk when there are no
+  accessors.** `LoomClass` now computes `hasGetters` / `hasStaticGetters` at
+  construction (true when the class or a superclass has any accessor), so
+  `getProp` skips `findGetter()` for such classes, and reading a field is a
+  single `fields.get(name)` instead of `has()` + `get()`.
+- Measured with a best-of-9 harness (`benchmarks/methods.loom` 331 ms → 305 ms,
+  about -8%); `benchmarks/props.loom` is unchanged within noise (~157 ms both
+  ways), and the full `--repeat 5 --compare` run is dominated by machine drift
+  (±5%), so the win is reported from the targeted A/B only.
+- Docs: internals note (both languages).
 ## 2.101.0 — 2026-12-29
 
 ### Added

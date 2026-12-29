@@ -1410,9 +1410,13 @@ export class VM {
 
   getProp(object, name) {
     if (object instanceof LoomInstance) {
-      const getter = this.findGetter(object.cls, name);
-      if (getter) return this.callValue(getter, [object]);
-      if (object.fields.has(name)) return object.fields.get(name);
+      if (object.cls.hasGetters) {
+        const getter = this.findGetter(object.cls, name);
+        if (getter) return this.callValue(getter, [object]);
+      }
+      // Loom values are never JS undefined, so one Map lookup is enough.
+      const field = object.fields.get(name);
+      if (field !== undefined) return field;
       let bound = object.methodCache.get(name);
       if (bound === undefined) {
         const method = this.findMethod(object.cls, name);
