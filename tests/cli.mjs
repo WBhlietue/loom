@@ -211,6 +211,20 @@ function check(name, predicate, detail) {
 }
 
 {
+  const r = run(['repl', 'tests/fixtures/repl-preload.loom'], { input: 'print(triple(2) + base)\n.exit\n' });
+  const ok = r.status === 0 &&
+    r.stdout.includes('loaded tests/fixtures/repl-preload.loom') &&
+    r.stdout.includes('46');
+  check('repl preloads a file given on the command line', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
+  const r = run(['repl', 'no-such-file.loom'], { input: '.exit\n' });
+  const ok = r.status === 0 && r.stderr.includes("cannot load 'no-such-file.loom'");
+  check('repl reports a missing preload file', ok, `status=${r.status} stderr=${JSON.stringify(r.stderr)}`);
+}
+
+{
   const r = run(['repl'], { input: 'let = 1\n1 + 1\n.exit\n' });
   const ok = r.status === 0 && r.stderr.includes('Syntax error') && r.stdout.includes('2');
   check('repl recovers from syntax error', ok, `status=${r.status} stdout=${JSON.stringify(r.stdout)} stderr=${JSON.stringify(r.stderr)}`);

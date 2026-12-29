@@ -20,7 +20,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **字节码 VM 与优化器**：81 条指令；常量折叠、死代码删除、跳转清理、增量赋值融合（不折叠会抛错的表达式、不跨跳转目标折叠）、VM 数字运算快速路径。
 - **不依赖任何库**：核心实现全部是手写 JavaScript，连 PNG 编码器和 PPM 转码器都是自己写的。
 - **可观察**：内置反汇编器；运行时错误带函数名与行号的调用栈；带一个可视化演练场；指令覆盖率 93.6%（opcode 覆盖 75/81）。
-- **可验证**：1159 条语言测试 + 46 条模块测试 + 71 条 CLI 测试 + 47 个示例程序的黄金输出 + 13 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（211 个 `assert`，由 VM 实际计数）；另有随机程序/源码/算术差分/集合内建/字符串流水线/映射内建/逻辑表达式七路模糊测试器（10,000+ 轮零内部错误）。
+- **可验证**：1159 条语言测试 + 46 条模块测试 + 73 条 CLI 测试 + 47 个示例程序的黄金输出 + 13 个演练场嵌入式示例的烟雾测试 + 6 个用 Loom 自己写的自测文件（211 个 `assert`，由 VM 实际计数）；另有随机程序/源码/算术差分/集合内建/字符串流水线/映射内建/逻辑表达式七路模糊测试器（10,000+ 轮零内部错误）。
 - **有作品**：用 Loom 自己写了 JSON 解析器、Markdown→HTML 渲染器、Brainfuck 解释器、迷你 Lisp 解释器、正则引擎、迷你栈式虚拟机、N 体模拟器（SVG）、N 皇后与 Dijkstra 求解器、光线追踪器（输出 PNG 图像）和 SVG 图表生成器。
 
 ![用 Loom 渲染的光线追踪图片](artifacts/raytrace.png)
@@ -35,6 +35,7 @@ node bin/loom.mjs run examples/fizzbuzz.loom
 
 # 交互式 REPL（.help / .globals / .load <file> / .time / .reset / .clear / .exit）
 node bin/loom.mjs repl
+node bin/loom.mjs repl file.loom    # 先加载文件再进交互（等价于 .load）
 
 # 查看字节码
 node bin/loom.mjs disasm examples/fizzbuzz.loom

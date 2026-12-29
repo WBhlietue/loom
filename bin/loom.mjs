@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.85.0';
+const VERSION = '2.86.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -28,7 +28,7 @@ Usage:
   loom <file.loom>            run a program
   loom run <file.loom> [args...]  run a program (extra args are available via argv())
   loom eval "code"            run code given on the command line
-  loom repl                   interactive prompt
+  loom repl [file.loom]       interactive prompt (a file is loaded first)
   loom test [dir|files...]    run .loom test files (default: tests/loom)
   loom check <files...>       compile files without running them
   loom time <file> [args...]  run a file and report the elapsed time (stderr)
@@ -314,9 +314,27 @@ function makeReplVm() {
   });
 }
 
-async function repl() {
+async function repl(files = []) {
   console.log(`Loom ${VERSION} REPL. Type .exit to quit, .help for help.`);
   let vm = makeReplVm();
+
+  // `loom repl file.loom` preloads the file before the prompt (like .load).
+  for (const file of files) {
+    const full = resolve(process.cwd(), file);
+    let source;
+    try {
+      source = readFileSync(full, 'utf8');
+    } catch (error) {
+      console.error(`cannot load '${file}': ${error && error.code ? error.code : error}`);
+      continue;
+    }
+    try {
+      vm.interpret(compileFile(source, { basePath: full }));
+      console.log(`loaded ${file}`);
+    } catch (error) {
+      console.error(formatError(error, source, full));
+    }
+  }
 
   const rl = createInterface({
     input: process.stdin,
@@ -462,7 +480,7 @@ if (!command || command === 'help' || command === '--help' || command === '-h') 
 } else if (command === 'version' || command === '--version' || command === '-v') {
   console.log(`loom ${VERSION}`);
 } else if (command === 'repl') {
-  await repl();
+  await repl(args.slice(1));
 } else if (command === 'eval' || command === '-e') {
   if (args.length < 2) {
     console.error('loom eval: missing code');

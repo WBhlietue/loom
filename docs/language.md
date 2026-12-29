@@ -39,7 +39,7 @@ node bin/loom.mjs time examples/fib.loom       # 运行并把耗时打印到 std
 node tests/run.mjs                             # 运行测试
 ```
 
-REPL 命令：`.help`、`.globals`、`.load FILE`、`.time`（切换每次求值的计时输出）、`.reset`（丢弃所有全局变量，换一个全新的 VM）、`.clear`（清空多行输入缓冲）、`.exit`。
+REPL 命令：`.help`、`.globals`、`.load FILE`、`.time`（切换每次求值的计时输出）、`.reset`（丢弃所有全局变量，换一个全新的 VM）、`.clear`（清空多行输入缓冲）、`.exit`。`loom repl FILE` 会在进入交互前先加载并运行该文件（与 `.load FILE` 相同，之后可以继续使用它定义的全局变量）。
 
 ---
 

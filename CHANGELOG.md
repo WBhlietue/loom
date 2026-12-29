@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.86.0 — 2026-12-29
+
+### Added
+
+- **`loom repl file.loom`** now preloads the file before the prompt (same as
+  `.load` at the prompt): `loaded <file>` is printed and the file's globals are
+  available interactively (`loaded tests/fixtures/repl-preload.loom` →
+  `print(triple(2) + base)` prints `46`). A missing file reports
+  `cannot load '<file>'` and the REPL still starts; a file that fails to run
+  prints the usual formatted error with its source line.
+- 2 new CLI tests (now 73) and 1 new fixture (`repl-preload.loom`).
+- Docs: README usage line, REPL paragraph in the language reference, internals
+  note, usage text (`loom repl [file.loom]`).
+
 ## 2.85.0 — 2026-12-29
 
 ### Added
