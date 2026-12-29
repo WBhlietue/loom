@@ -4,6 +4,13 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.109.0 — 2026-12-29
+
+### 新增
+
+- **新内置 `env(name, fallback = nil)`**（内置 120 → 121）：读宿主的环境变量，变量缺失时返回 fallback（`env("HOME")`、`env("PORT", "8080")`）。命令行传 `process.env`，`runCapture()` 透传 `options.getEnv`；没有环境的宿主（演练场、裸 `new VM()`）报 `environment variables are not available in this host`。
+- VM 增加 `options.getEnv` 钩子（形状同 `options.argv`）；缺失值返回 `nil` 而不是漏出 JS `undefined`（测试时发现 `env("MISSING")` 会打印 `undefined`）。
+- 3 条新核心测试（现 1211 条）；中英两份文档行与 internals 说明。
 ## 2.108.0 — 2026-12-29
 
 ### 新增

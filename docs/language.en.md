@@ -762,6 +762,7 @@ All builtins are global variables. Unless stated otherwise, a wrong argument typ
 | `exit(code?)` | ends the program immediately (exit code 0 by default); the CLI uses it as the process exit code. It cannot be caught by `try/catch` and does not run `finally`/`defer`; in a host without a process (such as the browser playground) it manifests as an `exit(N)` error |
 | `clock()` | seconds since the VM was created (a float) |
 | `argv()` | the extra arguments passed to the program on the command line: `loom run file.loom a b` → `["a", "b"]` (likewise `loom file.loom a b`); each call returns a **copy**, and with no arguments or in other hosts it returns `[]` |
+| `env(name, fallback = nil)` | reads an environment variable from the host; a missing variable yields `fallback` (`nil` by default); a host without an environment (the playground, a bare `new VM()`) reports `environment variables are not available in this host` |
 
 ### JSON
 

@@ -11,8 +11,8 @@ let passed = 0;
 let failed = 0;
 const failures = [];
 
-function check(name, source, expected) {
-  const { output, error } = runCapture(source);
+function check(name, source, expected, options) {
+  const { output, error } = runCapture(source, options);
   if (error) {
     failed++;
     failures.push(`${name}: unexpected ${error.name}: ${error.message}`);
@@ -1835,6 +1835,11 @@ checkError('eval expects a string', 'eval(5);', 'eval expects a string');
 check('parseInt accepts a matching base prefix', 'print(parseInt("0x10", 16), parseInt("0b101", 2), parseInt("0o17", 8), parseInt("-0xff", 16));', '16 5 15 -255\n');
 checkError('parseInt rejects a prefix that does not match the radix', 'parseInt("0x10");', "cannot parse '0x10' as a base 10 integer");
 checkError('parseInt rejects a dangling prefix', 'parseInt("0x", 16);', "cannot parse '0x' as a base 16 integer");
+
+// ------------------------------------------- env (2.109)
+check('env reads host variables', 'print(env("LOOM_TEST"), env("LOOM_TEST", "fallback"), env("LOOM_NOPE", "fallback"), env("LOOM_NOPE"));', 'yes yes fallback nil\n', { getEnv: (name) => (name === 'LOOM_TEST' ? 'yes' : undefined) });
+checkError('env needs a host', 'env("LOOM_TEST");', 'environment variables are not available in this host');
+checkError('env needs a string', 'env(1);', 'env expects a string');
 
 // -------------------------------------------------------------- summary
 

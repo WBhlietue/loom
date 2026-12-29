@@ -273,6 +273,16 @@ export function installBuiltins(vm) {
   });
 
   def('clock', 0, (vm) => (Date.now() - vm.startTime) / 1000);
+  // `env(name, fallback = nil)`: read an environment variable from the host.
+  // A missing variable yields the fallback (nil by default).
+  def('env', 1, (vm, [name, fallback]) => {
+    if (typeof name !== 'string') vm.fail('env expects a string');
+    if (!vm.getEnv) vm.fail('environment variables are not available in this host');
+    const value = vm.getEnv(name);
+    if (value === undefined || value === null) return fallback === undefined ? null : fallback;
+    return value;
+  });
+
   def('argv', 0, (vm) => (Array.isArray(vm.argv) ? vm.argv.slice() : []));
 
   // ---------------------------------------------------------------- JSON

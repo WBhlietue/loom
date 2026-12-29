@@ -50,6 +50,7 @@ export class VM {
     this.readLine = options.readLine || null;
     this.randomState = null;
     this.argv = Array.isArray(options.argv) ? options.argv : [];
+    this.getEnv = options.getEnv || null;
     this.maxFrames = options.maxFrames || 4000;
     this.startTime = Date.now();
     this.resolveModule = options.resolveModule || null;

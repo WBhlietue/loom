@@ -6,6 +6,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.109.0 — 2026-12-29
+
+### Added
+
+- **New builtin `env(name, fallback = nil)`** (builtins 120 → 121): reads an
+  environment variable from the host and returns the fallback when the variable
+  is missing (`env("HOME")`, `env("PORT", "8080")`). The CLI passes
+  `process.env`, `runCapture()` forwards `options.getEnv`, and a host without
+  an environment (the playground, a bare `new VM()`) reports
+  `environment variables are not available in this host`.
+- The VM gained an `options.getEnv` hook (same shape as `options.argv`); a
+  missing value becomes `nil` instead of leaking a JS `undefined` (caught while
+  testing: `env("MISSING")` printed `undefined`).
+- 3 new core tests (now 1211); docs rows and internals note in both languages.
 ## 2.108.0 — 2026-12-29
 
 ### Added

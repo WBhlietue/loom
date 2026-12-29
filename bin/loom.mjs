@@ -12,7 +12,7 @@ import { disassemble } from '../src/disasm.js';
 import { show } from '../src/values.js';
 import { LoomExit } from '../src/values.js';
 
-const VERSION = '2.108.0';
+const VERSION = '2.109.0';
 
 // Piping output into another program (e.g. `loom run x.loom | head`) closes
 // stdout early; exit quietly instead of crashing with EPIPE.
@@ -194,6 +194,7 @@ function runSource(source, basePath, { disasm = false, argv = [] } = {}) {
     makeDir: (p) => mkdirSync(resolve(process.cwd(), p), { recursive: true }),
     readLine: makeStdinReader(),
     argv,
+    getEnv: (name) => process.env[name],
     resolveModule,
     compileModule,
     compileSource,
