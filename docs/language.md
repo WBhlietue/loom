@@ -1000,3 +1000,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/heap.loom` | 二叉最小堆：push/pop、堆排序与优先队列任务调度 |
 | `examples/matrix.loom` | 矩阵运算：乘法、转置、单位阵、余子式与递归行列式 |
 | `examples/trie.loom` | 前缀树类：插入/去重、`contains`、`startsWith` 与按字典序输出 |
+| `examples/utf8.loom` | 手写 UTF-8 编解码（位运算、`ord`/`chr`、十六进制转储） |

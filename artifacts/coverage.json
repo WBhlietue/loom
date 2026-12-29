@@ -1,18 +1,14 @@
 {
   "overall": {
-    "total": 16156,
-    "executed": 15075,
-    "percent": 93.30898737311215
+    "total": 16582,
+    "executed": 15481,
+    "percent": 93.36027017247618
   },
   "opcodes": {
     "total": 80,
-    "executed": 64,
+    "executed": 68,
     "missing": [
-      "BIT_AND",
-      "BIT_OR",
       "BIT_XOR",
-      "SHL",
-      "SHR",
       "BIT_NOT",
       "RETHROW",
       "IMPORT",
@@ -2588,6 +2584,70 @@
         "GE",
         "ADD_LOCAL_IMM",
         "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\utf8.loom",
+      "total": 426,
+      "executed": 406,
+      "percent": 95.30516431924883,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 84,
+          "covered": 81
+        },
+        {
+          "name": "encodeUtf8",
+          "total": 142,
+          "covered": 140
+        },
+        {
+          "name": "decodeUtf8",
+          "total": 164,
+          "covered": 151
+        },
+        {
+          "name": "toHex",
+          "total": 36,
+          "covered": 34
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "JUMP_IF_TRUE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "ADD",
+        "EQ",
+        "NEQ",
+        "LT",
+        "LE",
+        "GE",
+        "LEN",
+        "TRY",
+        "ITER_GET",
+        "BIT_AND",
+        "BIT_OR",
+        "SHL",
+        "SHR",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS"
       ]
     },
     {

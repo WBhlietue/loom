@@ -1,0 +1,75 @@
+// UTF-8 encoding and decoding by hand, using bit operations.
+
+fn encodeUtf8(text) {
+  let bytes = [];
+  for (ch in chars(text)) {
+    let cp = ord(ch);
+    if (cp < 0x80) {
+      push(bytes, cp);
+    } else if (cp < 0x800) {
+      push(bytes, 0xC0 | (cp >> 6));
+      push(bytes, 0x80 | (cp & 0x3F));
+    } else if (cp < 0x10000) {
+      push(bytes, 0xE0 | (cp >> 12));
+      push(bytes, 0x80 | ((cp >> 6) & 0x3F));
+      push(bytes, 0x80 | (cp & 0x3F));
+    } else {
+      push(bytes, 0xF0 | (cp >> 18));
+      push(bytes, 0x80 | ((cp >> 12) & 0x3F));
+      push(bytes, 0x80 | ((cp >> 6) & 0x3F));
+      push(bytes, 0x80 | (cp & 0x3F));
+    }
+  }
+  return bytes;
+}
+
+fn decodeUtf8(bytes) {
+  let out = "";
+  let i = 0;
+  while (i < len(bytes)) {
+    let first = bytes[i];
+    let cp = 0;
+    let extra = 0;
+    if (first < 0x80) {
+      cp = first;
+    } else if (first >= 0xF0) {
+      cp = first & 0x07;
+      extra = 3;
+    } else if (first >= 0xE0) {
+      cp = first & 0x0F;
+      extra = 2;
+    } else if (first >= 0xC0) {
+      cp = first & 0x1F;
+      extra = 1;
+    } else {
+      error("bad lead byte " + str(first) + " at " + str(i));
+    }
+    for (let k = 1; k <= extra; k += 1) {
+      let next = bytes[i + k];
+      if (next == nil or (next & 0xC0) != 0x80) {
+        error("bad continuation byte at " + str(i + k));
+      }
+      cp = (cp << 6) | (next & 0x3F);
+    }
+    out += chr(cp);
+    i += extra + 1;
+  }
+  return out;
+}
+
+fn toHex(bytes) {
+  let parts = [];
+  for (byte in bytes) push(parts, format("{:02X}", byte));
+  return join(parts, " ");
+}
+
+for (text in ["A", "é", "€", "😀", "Hi 😀!"]) {
+  let bytes = encodeUtf8(text);
+  print(format("{} -> {} bytes [{}] -> {}", text, len(bytes), toHex(bytes), decodeUtf8(bytes)));
+}
+print("round trip: " + str(decodeUtf8(encodeUtf8("Hi 😀!")) == "Hi 😀!"));
+try {
+  decodeUtf8([0x41, 0x80]);
+} catch (e) {
+  print("invalid input: " + str(e));
+}

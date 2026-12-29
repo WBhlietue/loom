@@ -1,0 +1,7 @@
+A -> 1 bytes [41] -> A
+é -> 2 bytes [C3 A9] -> é
+€ -> 3 bytes [E2 82 AC] -> €
+😀 -> 4 bytes [F0 9F 98 80] -> 😀
+Hi 😀! -> 8 bytes [48 69 20 F0 9F 98 80 21] -> Hi 😀!
+round trip: true
+invalid input: bad lead byte 128 at 1

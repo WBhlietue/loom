@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.67.0 — 2026-12-29
+
+### Added
+
+- `examples/utf8.loom`: UTF-8 encoding/decoding written by hand with bit
+  operations — `encodeUtf8` (1–4 byte forms), `decodeUtf8` (lead/continuation
+  validation with `error()`), a hex dump and a round-trip check. Output:
+  `A -> 41`, `é -> C3 A9`, `€ -> E2 82 AC`, `😀 -> F0 9F 98 80`,
+  `Hi 😀! -> 8 bytes [48 69 20 F0 9F 98 80 21]`, `round trip: true`,
+  `invalid input: bad lead byte 128 at 1`. Example count is now 39.
+- Side effect: the example corpus now executes the bitwise opcodes, so the
+  coverage report went from `Opcodes: 64/80` to `68/80` (`BIT_AND`, `BIT_OR`,
+  `SHL`, `SHR` are no longer in `opcodes.missing`).
+
 ## 2.66.0 — 2026-12-29
 
 ### Added
