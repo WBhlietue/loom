@@ -17,6 +17,13 @@ version.
   `tests/modules.mjs` has 13 tests (the runner reports 46).
 - Docs: audit count 21 → 22 in README/REPORT.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.84.0: the manual's audit line now says
+  22 checks, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (204 files / ~25,030 lines / 297
+  commits).
+
 ## 2.83.0 — 2026-12-29
 
 ### Added
