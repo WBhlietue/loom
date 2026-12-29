@@ -1466,6 +1466,14 @@ function compileTryFinally(c, stmt) {
 
 function compileExpr(c, node) {
   switch (node.type) {
+    case 'Sequence': {
+      // Comma list in a for-header: evaluate left to right, keep the last value.
+      for (let i = 0; i < node.expressions.length; i++) {
+        compileExpr(c, node.expressions[i]);
+        if (i < node.expressions.length - 1) c.emit(OP.POP, node.line);
+      }
+      return;
+    }
     case 'NumberLit':
       c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
       return;

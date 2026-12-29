@@ -268,6 +268,7 @@ class Chunk {
 - `unique(list, keyFn?)`：可选键函数（`(元素, 下标)`）；去重比较的对象是键而不是元素，原始元素按首次出现的顺序保留。原始值与键都用同一套规则：原始值走 `Set`，列表/映射用 `equals` 深比较，实例/函数按引用。
 - `repeat`/`indexOf`/`lastIndexOf`：`Array.isArray(value)` 时走列表分支（`repeat` 拼出一个新列表，`indexOf`/`lastIndexOf` 用 `equals` 做深相等查找，`start` 支持负下标），否则保持字符串行为；`repeat` 的长度上限（10000000）对列表同样适用。
 - `groupBy` 的键：原始值直接作为 `Map` 键；列表/映射键先在 `containerKeys` 里用 `equals` 找已有分组（这样 `[x.a]` 这类每次新建的键仍能分到同一组），找到就复用那个桶，找不到才 `out.set(key, bucket)` 保留第一个键实例；实例/函数键因为 `equals` 按引用比较，自然也是按引用分组。
+- `for` 头里的逗号列表：解析器在 C 风格 `for` 的 init/update 位置收集逗号分隔的表达式，多于一个时包成 `Sequence` 节点；编译器把它编译成「逐个求值，除最后一个外都 `POP`」。逗号不是通用运算符，所以普通表达式里的 `(1, 2)` 仍会报语法错误。
 - `docs/cookbook.md`：常见任务食谱，`loom` 代码块都是自包含程序；`tools/audit.mjs` 用 `runCapture` 逐个执行，任何编译/运行错误都会让审计失败（`text` 代码块用于需要多文件或宿主 I/O 的示例，不执行）。
 - 可选调用：`f?.(args)` 由 `parseCallArgs` 解析参数（普通调用也共用它），得到带 `optional: true` 的 `Call` 节点；编译时先对 callee 做 nil 判断，为 nil 就压入 `NIL` 跳过参数与调用，否则压入参数并发 `CALL`/`CALL_SPREAD`。
 - `export * as ns from "mod"`：`compileExportAllAs` 发 `MAKE_MAP 0; IMPORT; MAP_SPREAD` 得到导出映射的副本，存进一个隐藏局部（`$reexportnsN`，不产生模块内可见的绑定，与 JS 一致），再把 `{ name, slot }` 记进 `c.exports`；重名导出在编译期报 `duplicate export`。

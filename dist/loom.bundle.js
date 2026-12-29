@@ -1312,7 +1312,9 @@ class Parser {
     } else if (this.at('keyword', 'let') || this.at('keyword', 'const')) {
       init = this.parseLet(); // consumes the ';'
     } else {
-      const expr = this.parseExpression();
+      const expressions = [this.parseExpression()];
+      while (this.match('op', ',')) expressions.push(this.parseExpression());
+      const expr = expressions.length === 1 ? expressions[0] : { type: 'Sequence', expressions, line: kw.line };
       this.expect('op', ';');
       init = { type: 'ExprStmt', expr, line: kw.line };
     }
@@ -1321,8 +1323,13 @@ class Parser {
     if (!this.at('op', ';')) cond = this.parseExpression();
     this.expect('op', ';');
 
+    // The update may be a comma-separated list (`for (i = 0; i < n; i += 1, j += 1)`).
     let update = null;
-    if (!this.at('op', ')')) update = this.parseExpression();
+    if (!this.at('op', ')')) {
+      const expressions = [this.parseExpression()];
+      while (this.match('op', ',')) expressions.push(this.parseExpression());
+      update = expressions.length === 1 ? expressions[0] : { type: 'Sequence', expressions, line: kw.line };
+    }
     this.expect('op', ')', "')'");
     const body = this.parseBody();
     return { type: 'For', init, cond, update, body, line: kw.line };
@@ -4811,6 +4818,14 @@ function compileTryFinally(c, stmt) {
 
 function compileExpr(c, node) {
   switch (node.type) {
+    case 'Sequence': {
+      // Comma list in a for-header: evaluate left to right, keep the last value.
+      for (let i = 0; i < node.expressions.length; i++) {
+        compileExpr(c, node.expressions[i]);
+        if (i < node.expressions.length - 1) c.emit(OP.POP, node.line);
+      }
+      return;
+    }
     case 'NumberLit':
       c.emit(OP.CONST, node.line, c.chunk.constant(node.value));
       return;

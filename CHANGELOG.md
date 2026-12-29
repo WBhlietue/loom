@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.66.0 — 2026-12-29
+
+### Added
+
+- **Comma-separated expression lists in C-style `for` headers**: both the init
+  and the update position accept `a, b, c`
+  (`for (i = 0, j = n; i < j; i += 1, j -= 1) { ... }`). Expressions are
+  evaluated left to right and only the last value is kept (the rest are
+  popped). The comma is *not* a general operator — `print((1, 2))` is still a
+  syntax error — and declaration lists (`for (let i = 0, j = 2; ...)`) work as
+  before.
+- 6 new core tests (now 1145).
+- Docs: `for` statement bullet, internals note.
+
 ## 2.65.0 — 2026-12-29
 
 ### Added

@@ -1743,6 +1743,15 @@ check('groupBy instance keys compare by reference', 'class A { } let a = A(); le
 check('groupBy map keys compare deeply', 'print(len(keys(groupBy([1, 2, 3], fn(i) { return {"k": i % 2}; }))));', '2\n');
 checkError('groupBy still needs a function', 'groupBy([1], 5);', 'groupBy expects a function');
 
+// ------------------------------------------- comma lists in for headers (2.66)
+
+check('for update comma list', 'let j = 0; for (let i = 0; i < 3; i += 1, j += 1) { } print(j);', '3\n');
+check('for update comma list runs left to right', 'let s = ""; for (let i = 0; i < 3; i += 1, s += "x") { } print(s);', 'xxx\n');
+check('for update comma list can call functions', 'let out = []; for (let i = 0; i < 3; i += 1, push(out, i)) { } print(out);', '[1, 2, 3]\n');
+check('for init comma list', 'let i = 0; let j = 0; for (i = 0, j = 3; i < j; i += 1, j -= 1) print(i, j);', '0 3\n1 2\n');
+check('for declaration list still works', 'for (let i = 0, j = 2; i < 2; i += 1) print(i, j);', '0 2\n1 2\n');
+checkError('comma is not a general operator', 'print((1, 2));', "expected ')' but found ','");
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);
