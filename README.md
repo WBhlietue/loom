@@ -1,5 +1,7 @@
 # Loom
 
+**简体中文** | [English](README.en.md)
+
 **Loom** 是一个从零实现的小型编程语言：手写词法分析器、解析器、字节码编译器、栈式虚拟机、闭包与异常、标准库、CLI、REPL、反汇编器和浏览器演练场。零第三方依赖，只需要 Node.js。
 
 > 它也是这个文件夹里唯一的主项目——从第一行词法分析到最终的光线追踪图片，全部由本次会话从零写出。
@@ -115,7 +117,7 @@ print(totals);                       // {"1": 46, "0": 9}
 dunno/
 ├── bin/loom.mjs            命令行入口：run / check / time / eval / repl / test / disasm / version
 ├── src/
-│   ├── opcodes.js          72 条操作码
+│   ├── opcodes.js          81 条操作码
 │   ├── token.js            词法单元类型与关键字
 │   ├── lexer.js            词法分析
 │   ├── parser.js           递归下降 + Pratt 解析器
@@ -129,7 +131,7 @@ dunno/
 ├── tests/
 │   ├── run.mjs             1172 条核心测试
 │   ├── examples.mjs        示例程序黄金输出测试
-│   ├── modules.mjs         29 条模块系统测试
+│   ├── modules.mjs         46 条模块系统测试
 │   ├── loom.mjs            运行 tests/loom/*.loom 的 Loom 自测
 │   ├── cli.mjs             命令行（run/test/disasm/repl/version）端到端测试
 │   ├── loom/               用 Loom 写的测试（断言 + 说明）
@@ -145,14 +147,14 @@ dunno/
 │   ├── coverage.mjs        指令与 opcode 覆盖率统计（artifacts/coverage.json）
 │   ├── fuzz.mjs            随机程序 / 源码 / 算术差分 / 集合内建 / 逻辑表达式模糊测试
 │   ├── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验 + 文档审计
-│   ├── audit.mjs           文档/代码一致性审计（24 项：指令、内置、计数、版本、CHANGELOG/REPORT 对齐、cookbook 代码块可运行、演练场示例数）
+│   ├── audit.mjs           文档/代码一致性审计（38 项：指令、内置、计数、版本、CHANGELOG/REPORT 对齐、cookbook 代码块可运行、演练场示例数、英文版一致）
 │   └── stats.mjs           工程统计（文件、行数、指令、内置函数、提交数）
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg / sort.svg
 ├── playground.html         浏览器演练场
-├── docs/                   language.md / cookbook.md / internals.md
+├── docs/                   language.md / cookbook.md / internals.md（各有 .en.md 英文版）
 ├── package.json
-├── REPORT.md               本次会话的完整报告
+├── REPORT.md               本次会话的完整报告（英文版 REPORT.en.md）
 └── README.md
 ```
 
@@ -215,10 +217,10 @@ dunno/
 最近一次运行（本机）的结果：
 
 ```
-Loom test suite: 1159 passed, 0 failed
-Loom modules:   30 passed, 0 failed
+Loom test suite: 1172 passed, 0 failed
+Loom modules:   46 passed, 0 failed
 Loom examples:   49 passed, 0 failed
-Loom playground: 11/11 embedded examples ran successfully
+Loom playground: 13/13 embedded examples ran successfully
 ```
 
 | 基准 | 内容 | 运行时间 |
@@ -242,7 +244,7 @@ Loom playground: 11/11 embedded examples ran successfully
 
 ## 设计取舍
 
-- 语言很小：只有 `false`/`nil` 为假；没有类、模块、`finally`、复合赋值、三元运算符。
+- 语言很小：只有 `false`/`nil` 为假；没有整数类型（数字都是双精度浮点），没有 `instanceof` 运算符（用 `instanceOf(value, Class)` 内置函数）、接口、`async`/`await` 或包管理器。
 - 局部变量是堆上的单元对象，闭包捕获单元本身——实现简单且语义直观，代价是每次声明多一次分配。
 - 每条指令是带行号的小对象，解释执行；优先可读性与可调试性，而不是极限性能。
 

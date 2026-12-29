@@ -1,5 +1,7 @@
 # Loom 语言
 
+**简体中文** | [English](language.en.md)
+
 Loom 是一个从零实现的小型编程语言：手写词法分析器、递归下降 + Pratt 解析器、字节码编译器、栈式虚拟机、闭包与异常处理、标准库、CLI 与 REPL。整个实现不依赖任何第三方库，只需 Node.js。
 
 ```loom

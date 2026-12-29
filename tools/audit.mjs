@@ -244,6 +244,126 @@ expect(
     reportLoomTests !== null && Number(reportLoomTests[1]) === loomTestFiles,
   `Loom self-test file count matches README/REPORT (tests/loom has ${loomTestFiles}, README says ${readmeLoomTests ? readmeLoomTests[1] : '?'}, REPORT says ${reportLoomTests ? reportLoomTests[1] : '?'})`,
 );
+
+// ---------------------------------------------------------------- English twins
+
+const readmeEn = read('README.en.md');
+const reportEn = read('REPORT.en.md');
+
+// Both language variants must link to each other (the switcher line).
+const docPairs = [
+  ['README.md', 'README.en.md'],
+  ['REPORT.md', 'REPORT.en.md'],
+  ['docs/language.md', 'docs/language.en.md'],
+  ['docs/cookbook.md', 'docs/cookbook.en.md'],
+  ['docs/internals.md', 'docs/internals.en.md'],
+];
+const missingSwitchers = [];
+const baseName = (p) => p.split('/').pop();
+for (const [zh, en] of docPairs) {
+  // The switcher links are relative to the file's own directory.
+  if (!read(zh).includes('(' + baseName(en) + ')')) missingSwitchers.push(zh + ' -> ' + baseName(en));
+  if (!read(en).includes('(' + baseName(zh) + ')')) missingSwitchers.push(en + ' -> ' + baseName(zh));
+}
+expect(
+  missingSwitchers.length === 0,
+  `every doc pair links to its other language${missingSwitchers.length ? ` (missing: ${missingSwitchers.join(', ')})` : ''}`,
+);
+
+const unlistedEn = exampleNames.filter((name) => !readmeEn.includes('`' + name + '.loom`'));
+expect(
+  unlistedEn.length === 0,
+  `every example is listed in README.en.md${unlistedEn.length ? ` (missing: ${unlistedEn.join(', ')})` : ''}`,
+);
+
+const reportEnBuiltinCounts = [...reportEn.matchAll(/(\d+) built-in functions/g)].map((m) => Number(m[1]));
+expect(
+  reportEnBuiltinCounts.length > 0 && reportEnBuiltinCounts.every((n) => n === builtinCount),
+  `REPORT.en.md builtin counts match ${builtinCount} (found: ${reportEnBuiltinCounts.join(', ')})`,
+);
+
+const reportEnOpcodeCounts = [...reportEn.matchAll(/(\d+) bytecode instructions/g)].map((m) => Number(m[1]));
+expect(
+  reportEnOpcodeCounts.length > 0 && reportEnOpcodeCounts.every((n) => n === opcodeCount),
+  `REPORT.en.md opcode counts match ${opcodeCount} (found: ${reportEnOpcodeCounts.join(', ')})`,
+);
+
+const readmeEnOpcodeCounts = [...readmeEn.matchAll(/(\d+) instructions/g)].map((m) => Number(m[1]));
+expect(
+  readmeEnOpcodeCounts.length > 0 && readmeEnOpcodeCounts.every((n) => n === opcodeCount),
+  `README.en.md opcode counts match ${opcodeCount} (found: ${readmeEnOpcodeCounts.join(', ')})`,
+);
+
+const finalTableEn = reportEn.match(/\| bytecode instructions \/ builtins \/ `\.loom` files \| (\d+) \/ (\d+) \/ (\d+) \|/);
+expect(
+  finalTableEn !== null && Number(finalTableEn[1]) === opcodeCount &&
+    Number(finalTableEn[2]) === builtinCount && Number(finalTableEn[3]) === loomCount,
+  `REPORT.en.md final table lists ${finalTableEn ? finalTableEn.slice(1).join(' / ') : 'none'} (expected ${opcodeCount} / ${builtinCount} / ${loomCount})`,
+);
+
+const exampleRowEn = reportEn.match(/\| `tests\/examples\.mjs` \| (\d+) example programs/);
+expect(
+  exampleRowEn !== null && Number(exampleRowEn[1]) === exampleCount,
+  `REPORT.en.md example count matches ${exampleCount} (found: ${exampleRowEn ? exampleRowEn[1] : 'none'})`,
+);
+
+const headerEn = reportEn.match(/Current version: \*\*(\d+\.\d+\.\d+)\*\*/);
+expect(
+  headerEn !== null && headerEn[1] === pkg.version,
+  `REPORT.en.md header version (${headerEn ? headerEn[1] : 'none'}) matches package.json (${pkg.version})`,
+);
+
+const readmePlaygroundEn = readmeEn.match(/with (\d+) built-in examples/);
+expect(
+  readmePlaygroundEn !== null && Number(readmePlaygroundEn[1]) === playgroundOptions,
+  `README.en.md playground example count (${readmePlaygroundEn ? readmePlaygroundEn[1] : 'none'}) matches playground.html (${playgroundOptions})`,
+);
+
+const readmeLoomTestsEn = readmeEn.match(/(\d+) Loom self-test files/);
+const reportLoomTestsEn = reportEn.match(/(\d+) Loom self-test files/);
+expect(
+  readmeLoomTestsEn !== null && Number(readmeLoomTestsEn[1]) === loomTestFiles &&
+    reportLoomTestsEn !== null && Number(reportLoomTestsEn[1]) === loomTestFiles,
+  `Loom self-test file count matches README.en.md/REPORT.en.md (tests/loom has ${loomTestFiles}, README.en says ${readmeLoomTestsEn ? readmeLoomTestsEn[1] : '?'}, REPORT.en says ${reportLoomTestsEn ? reportLoomTestsEn[1] : '?'})`,
+);
+
+const readmeCountsEn = readmeEn.match(/(\d+) language tests \+ (\d+) module tests \+ (\d+) CLI tests \+ (\d+) golden example outputs \+ (\d+) embedded playground examples/);
+const reportCountsEn = reportEn.match(/(\d+) core tests \+ (\d+) module tests \+ (\d+) CLI tests \+ (\d+) golden examples \+ (\d+) playground examples/);
+expect(
+  readmeCountsEn !== null && reportCountsEn !== null &&
+    readmeCountsEn.slice(1).every((value, index) => value === reportCountsEn[index + 1]),
+  `README.en.md and REPORT.en.md agree on the headline counts (README.en: ${readmeCountsEn ? readmeCountsEn.slice(1).join('/') : '?'}, REPORT.en: ${reportCountsEn ? reportCountsEn.slice(1).join('/') : '?'})`,
+);
+
+
+// The English reference and internals must mention every builtin / opcode, and
+// the English cookbook blocks must compile and run like the Chinese ones.
+const languageEn = read('docs/language.en.md');
+const missingBuiltinsEn = builtinNames.filter((name) => !languageEn.includes('`' + name));
+expect(
+  missingBuiltinsEn.length === 0,
+  `every builtin is mentioned in docs/language.en.md${missingBuiltinsEn.length ? ` (missing: ${missingBuiltinsEn.join(', ')})` : ''}`,
+);
+
+const internalsEn = read('docs/internals.en.md');
+const missingOpcodesEn = opcodeEntries.filter((e) => !internalsEn.includes('`' + e.name)).map((e) => e.name);
+expect(
+  missingOpcodesEn.length === 0,
+  `every opcode is mentioned in docs/internals.en.md${missingOpcodesEn.length ? ` (missing: ${missingOpcodesEn.join(', ')})` : ''}`,
+);
+
+const cookbookEn = read('docs/cookbook.en.md');
+const cookbookEnBlocks = [...cookbookEn.matchAll(/```loom\n([\s\S]*?)```/g)].map((m) => m[1]);
+const cookbookEnFailures = [];
+for (const [index, source] of cookbookEnBlocks.entries()) {
+  const result = runCapture(source);
+  if (result.error) cookbookEnFailures.push(`#${index + 1}: ${result.error.message}`);
+}
+expect(
+  cookbookEnBlocks.length === cookbookBlocks.length && cookbookEnFailures.length === 0,
+  `all ${cookbookEnBlocks.length} Loom blocks in docs/cookbook.en.md compile and run${cookbookEnFailures.length ? ` (${cookbookEnFailures.join('; ')})` : ''}`,
+);
+
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);

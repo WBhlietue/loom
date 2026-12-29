@@ -4,6 +4,37 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.93.0 — 2026-12-29
+
+### Added
+
+- **Bilingual documentation.** Every repository document now has an English
+  twin: `README.en.md`, `REPORT.en.md`, `docs/language.en.md`,
+  `docs/cookbook.en.md`, `docs/internals.en.md`. Each file starts with a
+  language switcher right under the title — Chinese:
+  `**简体中文** | [English](README.en.md)`, English:
+  `[简体中文](README.md) | **English**`. Chinese stays the primary language;
+  the English files are section-by-section translations, and code blocks,
+  commands, identifiers and numbers are byte-identical.
+- 14 new audit checks for the English twins (24 → 38): the switcher links exist
+  in all 5 pairs, README.en lists every example, REPORT.en's builtin / opcode /
+  example / `.loom` counts and final table, README.en's instruction count,
+  playground example count and self-test file count, README.en ↔ REPORT.en
+  headline counts agree, the English reference mentions every builtin, the
+  English internals mention every opcode, and every `loom` block in the English
+  cookbook compiles and runs.
+- Fixed stale README content while translating: `72 条操作码` → 81,
+  `29 条模块系统测试` → 46, the sample output (`1159 passed` / `30 passed` /
+  `11/11`) → 1172 / 46 / 13/13, and the "no classes, modules, `finally`,
+  compound assignment, ternary" design bullet (all of those exist since 2.0).
+  Also fixed the REPORT: its iteration-record heading said `v1.0 → v1.45`
+  (the table runs to 2.93.0), its closing summary still claimed 482 core tests
+  / 21 module tests / 19 golden examples / 11 playground examples / 6 self-test
+  files / a five-pass fuzzer, and the playground section said 9 examples.
+- Docs: `docs/internals.md` (both languages) gained a "Documentation changes
+  (bilingual)" subsection in the extension guide; a stray `字符串` in the
+  "函数原型（闭包生成）" heading was dropped.
+
 ## 2.92.0 — 2026-12-29
 
 ### Fixed

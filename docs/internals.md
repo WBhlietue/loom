@@ -1,5 +1,7 @@
 # Loom 实现笔记
 
+**简体中文** | [English](internals.en.md)
+
 本文档描述 Loom 的内部结构：源码如何一步步变成字节码，字节码如何在虚拟机上执行，以及闭包与异常这两处最容易出错的地方是怎么设计的。
 
 ## 1. 文件地图
@@ -64,7 +66,7 @@ class Chunk {
 
 常量池只对数字与字符串去重（`indexOf` + 严格相等），函数原型永远是新对象。
 
-### 2.4 字符串函数原型（闭包生成）
+### 2.4 函数原型（闭包生成）
 
 每个函数字面量在编译时生成一个 `Chunk`，放进外层 chunk 的常量池。运行时 `CLOSURE a=k` 从常量池取出原型，再按原型里的 `upvalues` 描述符从当前帧收集单元对象，构造 `Closure`。命名函数表达式（`fn fact(n) { ... }`）会先把名字绑定到当前作用域并创建单元（局部作用域里是 `NIL; DECLARE_LOCAL`，顶层是 `DUP; DEFINE_GLOBAL`），再 `CLOSURE` 并用 `SET_LOCAL` 把函数值写回单元；这样函数体编译时 `fact` 已经解析为局部/upvalue，递归可以正常找到自己。匿名表达式的名字是 `"<anonymous>"`。
 
@@ -469,3 +471,7 @@ const upvalues = proto.upvalues.map((u) =>
 - 审计用正则 `(\d+) 个内置` 校验内置数，正文里别写「13 个内置示例」这种句子（会被当成内置数）；写「内置示例 13 个」。
 - `README.md` 与 `REPORT.md` 的五项头条计数必须一致（审计检查）。
 - 每次改完跑 `node tools/audit.mjs` 与 `node tools/ci.mjs`；`artifacts/` 下的覆盖率、模糊报告、统计、基准结果是生成物，一起提交。
+### 文档改动（双语）
+
+- 每份文档都有一个 `.en.md` 英文对照版：`README.md` ↔ `README.en.md`、`REPORT.md` ↔ `REPORT.en.md`、`docs/language.md` ↔ `docs/language.en.md`、`docs/cookbook.md` ↔ `docs/cookbook.en.md`、`docs/internals.md` ↔ `docs/internals.en.md`。改中文正文时同步改英文版，并保留标题下面那行语言切换链接（`**简体中文** | [English](…)` / `[简体中文](…) | **English**`）。
+- 审计会检查：切换链接成对存在、英文版里的计数与中文版一致、英文参考文档提到全部内置函数与指令、英文 cookbook 的 `loom` 代码块能运行。
