@@ -18,6 +18,14 @@ version.
 - 6 new core tests (now 1145).
 - Docs: `for` statement bullet, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.66.0: stats (1145 tests), the manual
+  loop snippet shows `for (let i = 0, j = 5; i < j; i += 1, j -= 1)` with the
+  comma-list comment, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (185 files / ~23,480 lines / 261
+  commits).
+
 ## 2.65.0 — 2026-12-29
 
 ### Added
