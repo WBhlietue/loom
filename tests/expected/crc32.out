@@ -1,0 +1,6 @@
+table[0..3]: 00000000 77073096 EE0E612C 990951BA
+crc32(<empty>) = 00000000
+crc32(a) = E8B7BE43
+crc32(abc) = 352441C2
+crc32(123456789) = CBF43926
+crc32(The quick brown fox jumps over the lazy dog) = 414FA339

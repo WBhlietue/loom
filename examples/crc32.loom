@@ -1,0 +1,29 @@
+// CRC-32 (IEEE 802.3) with a 256-entry table and unsigned shifts.
+
+fn makeTable() {
+  let table = [];
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) {
+      if ((c & 1) == 1) c = 0xEDB88320 ^ (c >>> 1);
+      else c = c >>> 1;
+    }
+    push(table, c);
+  }
+  return table;
+}
+
+fn crc32(text, table) {
+  let crc = 0xFFFFFFFF;
+  for (ch in chars(text)) {
+    let byte = ord(ch) & 0xFF;
+    crc = (table[(crc ^ byte) & 0xFF] ^ (crc >>> 8)) >>> 0;
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+let table = makeTable();
+print("table[0..3]: " + join(map([0, 1, 2, 3], fn(i) { return format("{:08X}", table[i] >>> 0); }), " "));
+for (text in ["", "a", "abc", "123456789", "The quick brown fox jumps over the lazy dog"]) {
+  print(format("crc32({}) = {:08X}", text == "" ? "<empty>" : text, crc32(text, table)));
+}

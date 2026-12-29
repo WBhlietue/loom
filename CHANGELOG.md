@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.69.0 — 2026-12-29
+
+### Added
+
+- `examples/crc32.loom`: CRC-32 (IEEE 802.3) with a 256-entry table built via
+  `>>>` and verified against the standard test vectors —
+  `table[0..3]: 00000000 77073096 EE0E612C 990951BA`, `crc32("") = 00000000`,
+  `crc32("a") = E8B7BE43`, `crc32("abc") = 352441C2`,
+  `crc32("123456789") = CBF43926`,
+  `crc32("The quick brown fox jumps over the lazy dog") = 414FA339`. Example
+  count is now 40.
+- Side effect: the corpus now executes `USHR` and `BIT_XOR`, so the coverage
+  report reads `Opcodes: 70/81`.
+
 ## 2.68.0 — 2026-12-29
 
 ### Added

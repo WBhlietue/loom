@@ -1,14 +1,13 @@
 {
   "overall": {
-    "total": 16582,
-    "executed": 15481,
-    "percent": 93.36027017247618
+    "total": 16772,
+    "executed": 15665,
+    "percent": 93.39971380872883
   },
   "opcodes": {
     "total": 81,
-    "executed": 68,
+    "executed": 70,
     "missing": [
-      "BIT_XOR",
       "BIT_NOT",
       "RETHROW",
       "IMPORT",
@@ -19,8 +18,7 @@
       "IN",
       "SUPER_PROP",
       "SUPER_SET",
-      "POW",
-      "USHR"
+      "POW"
     ]
   },
   "results": [
@@ -471,6 +469,63 @@
         "MUL",
         "CALL_TAIL",
         "ADD_GLOBAL_IMM"
+      ]
+    },
+    {
+      "file": "examples\\crc32.loom",
+      "total": 190,
+      "executed": 184,
+      "percent": 96.84210526315789,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 64,
+          "covered": 64
+        },
+        {
+          "name": "makeTable",
+          "total": 60,
+          "covered": 58
+        },
+        {
+          "name": "crc32",
+          "total": 56,
+          "covered": 54
+        },
+        {
+          "name": "<anonymous>",
+          "total": 10,
+          "covered": 8
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "INDEX_GET",
+        "ADD",
+        "EQ",
+        "LT",
+        "LEN",
+        "ITER_GET",
+        "BIT_AND",
+        "BIT_XOR",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS",
+        "USHR"
       ]
     },
     {

@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.68.0** ｜ 1154 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 39 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.69.0** ｜ 1154 条核心测试 + 46 条模块测试 + 66 条 CLI 测试 + 40 个黄金示例 + 11 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -12,7 +12,7 @@
 
 你给了我一个空文件夹，说"随便做什么，把 token 消耗完"。我先是从零造了一门完整的编程语言（Loom），然后进入循环迭代：位运算 → 三目表达式 → 复合赋值 → VM 优化 → finally → do-while/switch → 字符串插值 → 类 → 模块 → 覆盖率/模糊测试 → 更多用 Loom 写的作品 → 继承 → 窥孔优化器 → 标准库扩充 → 双变量 for-in → 演练场扩展 → 解构/参数模式/尾调用/静态方法/重导出 → 优化器融合与数字快速路径 → `??`/`?.`/`in`/可选 catch → 用 Loom 写的自测与五路模糊测试。每一轮都配套测试、文档、CHANGELOG 和 git 提交，并保持全套测试通过。
 
-最终的量化规模：**187 个工程文件、约 23,590 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**108 个 `.loom` 源文件**、**约 7,075 行核心实现**。
+最终的量化规模：**189 个工程文件、约 23,690 行代码/测试/文档**（不含生成的 bundle、图像数据与 `.git`），**81 条字节码指令**、**116 个内置函数**、**109 个 `.loom` 源文件**、**约 7,075 行核心实现**。
 
 ---
 
@@ -197,6 +197,7 @@
 | 2.66.0 | C 风格 `for` 的 init/update 支持逗号分隔表达式列表（`Sequence` 节点；逗号仍不是通用运算符） | +6 → 1145 |
 | 2.67.0 | 示例 `utf8.loom`：手写 UTF-8 编解码（位运算、`ord`/`chr`、十六进制转储）；opcode 覆盖 64 → 68/80 | 示例 38 → 39 |
 | 2.68.0 | 新增运算符 `>>>`（无符号右移）与 `>>>=`，新指令 `USHR`（80 → 81 条指令） | +9 → 1154 |
+| 2.69.0 | 示例 `crc32.loom`：CRC-32 查表实现（`>>>`、标准测试向量校验）；opcode 覆盖 68 → 70/81 | 示例 39 → 40 |
 
 ---
 
@@ -227,12 +228,12 @@
 | `tools/serve.mjs` | 可选的本地静态服务器（演练场也可直接 `file://` 打开） |
 | `tools/ppm2png.mjs` | 手写 PNG 编码器（IHDR/IDAT/IEND、CRC32、zlib deflate）与 P3 PPM 解析 |
 | `tools/verify-image.mjs` | 独立解码 PNG（校验 CRC、解压、反过滤）、逐像素比对 PPM、输出统计与 ASCII 预览 |
-| `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json`；并统计 opcode 覆盖（当前 68/81，未执行的写入 `opcodes.missing`） |
+| `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json`；并统计 opcode 覆盖（当前 70/81，未执行的写入 `opcodes.missing`） |
 | `tools/fuzz.mjs` | 五路：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json` |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
 | `tools/audit.mjs` | 文档/代码一致性审计（21 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
 | `tests/run.mjs` | 1154 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
-| `tests/examples.mjs` | 39 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
+| `tests/examples.mjs` | 40 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 46 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出、副作用导入） |
 | `tests/loom.mjs` + `tests/loom/*.loom` | 用 Loom 自己写的自测：6 个文件、211 个 `assert(...)`（VM 计数的实际执行数），覆盖语言特性、集合、异常、类与模块；并验证失败的断言确实抛错 |
 | `tests/cli.mjs` | 命令行端到端测试（spawn `bin/loom.mjs`）：version/help、run 输出与退出码、语法/运行时错误格式、disasm、`loom test` 运行/失败报告、REPL 表达式/多行输入/错误恢复/`.globals`/EOF 退出 |
@@ -247,7 +248,7 @@
 Loom test suite: 1154 passed, 0 failed
 Loom modules:   46 passed, 0 failed
 Loom CLI:       66 passed, 0 failed
-Loom examples:  39 passed, 0 failed
+Loom examples:  40 passed, 0 failed
 Loom self-tests: 6 files passed, 0 failed (211 assertions executed)
 Loom playground: 11/11 embedded examples ran successfully
 
@@ -323,7 +324,7 @@ cd D:\Desktop\dunno
 
 node tests/run.mjs          # 1154 passed, 0 failed
 node tests/modules.mjs      # 46 passed, 0 failed
-node tests/examples.mjs     # 39 passed, 0 failed
+node tests/examples.mjs     # 40 passed, 0 failed
 node tests/loom.mjs         # 6 files passed, 0 failed (Loom self-tests)
 node tests/cli.mjs          # 66 passed, 0 failed (CLI + REPL smoke)
 node tests/playground.mjs   # 11/11 embedded examples
@@ -348,17 +349,17 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 
 | 项目 | 数值 |
 | --- | --- |
-| 核心实现 `src/` | 11 个文件，约 7,174 行 |
-| 测试 `tests/` | 102 个文件，约 4,514 行（含期望输出、fixtures 与 Loom 自测） |
-| 示例 `examples/` | 41 个文件，约 3,347 行 |
+| 核心实现 `src/` | 11 个文件，约 7,182 行 |
+| 测试 `tests/` | 103 个文件，约 4,533 行（含期望输出、fixtures 与 Loom 自测） |
+| 示例 `examples/` | 42 个文件，约 3,377 行 |
 | 工具 `tools/` | 9 个文件，约 1,340 行 |
-| 文档 `docs/` | 3 个文件，约 1,700 行（语言参考 + 食谱 + 实现笔记） |
+| 文档 `docs/` | 3 个文件，约 1,702 行（语言参考 + 食谱 + 实现笔记） |
 | 命令行 `bin/` | 1 个文件，约 487 行 |
 | 基准 `benchmarks/` | 13 个文件，约 208 行 |
-| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 187 个文件，约 23,590 行 |
-| 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 108 |
+| 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 189 个文件，约 23,690 行 |
+| 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 109 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 251 KB |
-| git 提交 | 263 次（v1.0.0 → v2.67.0） |
+| git 提交 | 265 次（v1.0.0 → v2.69.0） |
 
 ---
 
