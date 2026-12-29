@@ -1,85 +1,85 @@
 [
   {
     "benchmark": "concat.loom",
-    "compileMs": 3.5,
-    "runMs": 54,
+    "compileMs": 4,
+    "runMs": 53.3,
     "repeat": 1,
     "output": "400000"
   },
   {
     "benchmark": "fib.loom",
-    "compileMs": 0.8,
-    "runMs": 306.5,
+    "compileMs": 1,
+    "runMs": 336.4,
     "repeat": 1,
     "output": "317811"
   },
   {
     "benchmark": "forin.loom",
-    "compileMs": 0.6,
-    "runMs": 266.7,
+    "compileMs": 0.8,
+    "runMs": 294.3,
     "repeat": 1,
     "output": "499999500000"
   },
   {
     "benchmark": "index.loom",
     "compileMs": 0.6,
-    "runMs": 165.3,
+    "runMs": 189.7,
     "repeat": 1,
     "output": "5000000"
   },
   {
     "benchmark": "loop.loom",
     "compileMs": 0.4,
-    "runMs": 396.8,
+    "runMs": 423.5,
     "repeat": 1,
     "output": "5999995"
   },
   {
     "benchmark": "mapiter.loom",
-    "compileMs": 0.7,
-    "runMs": 56,
+    "compileMs": 0.6,
+    "runMs": 71.2,
     "repeat": 1,
     "output": "10000"
   },
   {
     "benchmark": "methods.loom",
-    "compileMs": 1.6,
-    "runMs": 367.1,
+    "compileMs": 1.3,
+    "runMs": 452.2,
     "repeat": 1,
     "output": "1499994"
   },
   {
     "benchmark": "native.loom",
-    "compileMs": 0.2,
-    "runMs": 149.6,
+    "compileMs": 0.3,
+    "runMs": 128.1,
     "repeat": 1,
     "output": "2400000"
   },
   {
     "benchmark": "props.loom",
-    "compileMs": 0.5,
-    "runMs": 234.9,
+    "compileMs": 0.4,
+    "runMs": 227.4,
     "repeat": 1,
     "output": "5000000"
   },
   {
     "benchmark": "setprop.loom",
-    "compileMs": 0.4,
-    "runMs": 105.8,
+    "compileMs": 0.3,
+    "runMs": 113.5,
     "repeat": 1,
     "output": "499999"
   },
   {
     "benchmark": "sort.loom",
-    "compileMs": 0.3,
-    "runMs": 39.5,
+    "compileMs": 0.4,
+    "runMs": 35.3,
     "repeat": 1,
     "output": "20736 | 2147470080"
   },
   {
     "benchmark": "tailrec.loom",
-    "compileMs": 0.4,
-    "runMs": 350.7,
+    "compileMs": 0.5,
+    "runMs": 389.9,
     "repeat": 1,
     "output": "500000500000"
   }

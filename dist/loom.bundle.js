@@ -1916,6 +1916,15 @@ function callableName(value) {
 // Loom standard library. Every builtin is an ordinary native function value.
 
 
+// `%g`-style formatting: keep the significant digits produced by toPrecision
+// but drop trailing zeros in the fraction (and a trailing decimal point).
+function trimPrecision(text) {
+  const match = text.match(/^(-?)(\d+)(?:\.(\d+))?(e[+-]\d+)?$/);
+  if (!match) return text;
+  const [, sign, int, frac, exp] = match;
+  const trimmed = frac === undefined ? '' : frac.replace(/0+$/, '');
+  return sign + int + (trimmed ? '.' + trimmed : '') + (exp || '');
+}
 function toList(vm, value, what) {
   if (!Array.isArray(value)) vm.fail(`${what} expects a list, got ${typeName(value)}`);
   return value;
@@ -2028,8 +2037,8 @@ function installBuiltins(vm) {
         }
         let text = vm.stringify(value);
         if (spec !== '') {
-          // spec = [0][align][width][.precision][x|X|b|o|f]
-          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbof])?$/);
+          // spec = [0][align][width][.precision][x|X|b|o|f|e|g]
+          const m = spec.match(/^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbofeg])?$/);
           if (!m) vm.fail(`format: bad format spec '${spec}'`);
           const fill = m[1] === '0' ? '0' : ' ';
           const align = m[2] || '>';
@@ -2039,7 +2048,12 @@ function installBuiltins(vm) {
           if (widthText === '' && precisionText === undefined && type === undefined) {
             vm.fail(`format: bad format spec '${spec}'`);
           }
-          if (precisionText !== undefined || type === 'f') {
+          if (type === 'e' || type === 'g') {
+            if (typeof value !== 'number') vm.fail(`format: type '${type}' requires a number`);
+            const digits = precisionText === undefined ? 6 : Number(precisionText);
+            if (digits > 100) vm.fail('format: precision must be at most 100');
+            text = type === 'e' ? value.toExponential(digits) : trimPrecision(value.toPrecision(Math.max(1, digits)));
+          } else if (precisionText !== undefined || type === 'f') {
             if (typeof value !== 'number') vm.fail('format: precision requires a number');
             const digits = precisionText === undefined ? 6 : Number(precisionText);
             if (digits > 100) vm.fail('format: precision must be at most 100');

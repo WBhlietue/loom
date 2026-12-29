@@ -6,6 +6,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.96.0 — 2026-12-29
+
+### Added
+
+- **`format` gains `e` and `g` types.** `{:e}` prints exponential notation
+  (`format("{:e}", 12345.678)` → `1.234568e+4`, `{:.2e}` → `1.23e+4`); `{:g}`
+  prints significant digits with trailing fraction zeros removed
+  (`{:g}` of `12345.678` → `12345.7`, of `0.000123` → `0.000123`, of
+  `1000000` → `1e+6`). Both default to 6 digits, honour width / alignment /
+  zero padding (`{:10.2e}`, `{:<8g}`), and reject non-numbers with
+  `format: type 'e' requires a number`.
+- 7 new core tests (now 1179).
+- Docs: the `format` row of the standard-library table in both languages.
 ## 2.95.0 — 2026-12-29
 
 ### Added

@@ -1569,6 +1569,15 @@ checkError('format hex needs a number', 'format("{:x}", "a");', "format: type 'x
 checkError('format fixed needs a number', 'format("{:f}", "a");', 'format: precision requires a number');
 checkError('format rejects an unknown type', 'format("{:z}", 1);', "format: bad format spec 'z'");
 
+// ------------------------------------------- format e / g types (2.96)
+check('format e uses exponential notation', 'print(format("{:e}", 12345.678), format("{:.2e}", 12345.678));', '1.234568e+4 1.23e+4\n');
+check('format e handles small numbers', 'print(format("{:e}", 0.000123));', '1.230000e-4\n');
+check('format g keeps significant digits', 'print(format("{:g}", 12345.678), format("{:.3g}", 12345.678));', '12345.7 1.23e+4\n');
+check('format g trims trailing zeros', 'print(format("{:g}", 1.5), format("{:g}", 0.000123), format("{:g}", 1000000));', '1.5 0.000123 1e+6\n');
+check('format e/g respect width and alignment', 'print("[" + format("{:10.2e}", 12345.678) + "]", "[" + format("{:<8g}", 1.5) + "]");', '[   1.23e+4] [1.5     ]\n');
+checkError('format e needs a number', 'format("{:e}", "x");', "format: type 'e' requires a number");
+checkError('format g needs a number', 'format("{:g}", true);', "format: type 'g' requires a number");
+
 // ------------------------------------------- string/list helpers (2.33)
 
 check('count counts substring occurrences', 'print(count("banana", "an"), count("banana", "a"), count("abc", "z"));', '2 3 0\n');

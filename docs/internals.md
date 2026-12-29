@@ -250,7 +250,7 @@ class Chunk {
 - `loom check <files...>`：对每个文件只做 `compileSource`（带 `basePath`，因此相对导入的路径解析与运行一致），成功打印 `ok   <file>`；语法错误交给 `formatError`；读文件失败报 `loom: no such file '<file>'`（`run`/`disasm` 也改为同样的干净报错，不再抛 Node 栈）。
 - `case ... when 守卫`：`parseSwitch` 在标签列表后检查 `when` 并解析守卫表达式，存进 `cases[i].guard`（带守卫的 `case` 不与前面的空体 `case` 合并）；`compileSwitch` 对每个标签发 `GET_LOCAL 判别式; 标签; EQ; JUMP_IF_FALSE 跳过守卫; 守卫; JUMP_IF_FALSE 下一个标签; JUMP 进入分支`，两条失败跳转都指向下一个标签的起点，所以守卫只在相等之后求值。
 - 访问器查找缓存：访问器在类创建时就固定了，`findAccessors(cls, name)` 把 `{ setter, getter }` 缓存在 `cls.accessorCache` 里；`setProp` 的实例分支因此只做一次缓存查找，而不是 `findSetter` + `findGetter` 两次沿父类链的遍历。
-- `format` 的格式说明：用正则 `^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbof])?$` 解析成「0 填充 / 对齐 / 宽度 / 精度 / 类型」；宽度、精度、类型都为空视为非法；`f` 或带精度时对数字调用 `toFixed`（默认 6 位，非数字报 `precision requires a number`，超过 100 位报错）；`x`/`X`/`b`/`o` 要求整数并用 `toString(radix)`（`X` 再转大写）；最后按宽度补齐。
+- `format` 的格式说明：用正则 `^(0?)([<>^]?)(\d*)(?:\.(\d+))?([xXbofeg])?$` 解析成「0 填充 / 对齐 / 宽度 / 精度 / 类型」（`e` 用 `toExponential`，`g` 用 `toPrecision` 再由 `trimPrecision()` 去掉小数尾零，两者默认 6 位）；宽度、精度、类型都为空视为非法；`f` 或带精度时对数字调用 `toFixed`（默认 6 位，非数字报 `precision requires a number`，超过 100 位报错）；`x`/`X`/`b`/`o` 要求整数并用 `toString(radix)`（`X` 再转大写）；最后按宽度补齐。
 - `count`/`starts`/`ends` 的字符串与列表双形态：`count` 在第一个参数是字符串时用 `indexOf` 循环统计不重叠子串；`starts`/`ends` 在第一个参数是列表时把第二个参数当作前缀/后缀列表，用 `equals` 逐项比较（因此嵌套列表按深相等匹配）。
 - `super.name` 读取：编译器在 `Prop` 的 `object` 是标识符 `super` 时发 `SUPER_PROP`（实例上下文先压父类再压 `this`，静态上下文只压父类）；VM 按 `b` 区分两种上下文，依次查 getter/方法（或静态 getter/字段/方法），都找不到时报 `class X has no property 'name'` / `... no static property 'name'`。
 - `super.name = v` 写入：`compileAssign` 的 `Prop` 分支在实例上下文且目标是 `super` 时发 `SUPER_SET`（压父类、`this`、值）；复合赋值先用 `SUPER_PROP` 读旧值、算好新值存进临时槽，再压父类、`this`、新值写入。静态上下文仍然走普通的 `SET_PROP`（父类静态字段）。
