@@ -4,6 +4,16 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.115.0 — 2026-12-29
+
+### 里程碑
+
+- **300 轮目标的第 300 轮：收尾快照。**
+  - 版本 2.115.0；全部推送到 https://github.com/WBhlietue/loom（`master` 与 `pages` 站点分支）；
+  - 81 条字节码指令、121 个内置、53 个示例（带黄金输出）、125 个 `.loom` 文件、1218 条核心测试 + 46 条模块测试 + 73 条 CLI 测试、6 个自测文件（247 条断言）、26 个演练场示例、九路模糊测试、50 项审计检查、本条目之前 215 个 CHANGELOG 版本；
+  - `node tools/ci.mjs` 11/11、`node tools/audit.mjs` 50/50、`npm test` 全绿、全新 clone 的 CI 11/11、opcode 覆盖 81/81；
+  - 双语文档（README / REPORT / language / cookbook / internals / CHANGELOG）与双语 GitHub Pages 站点（index / manual / playground）。
+- 与第一份报告一致、仍然诚实的说明：会话内部无法测量 token 预算，所以“消耗 5B token”从未被当作已达成来宣称；可验证的东西——代码、测试、提交、站点——都列在上面，并且可以用 REPORT 第 8 节的命令复现。
 ## 2.114.0 — 2026-12-29
 
 ### 变更（最终验证）

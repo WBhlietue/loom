@@ -4,7 +4,7 @@
 
 > Working directory: `D:\Desktop\dunno`
 > Project: **Loom** — a programming language implemented from scratch (lexer → parser → bytecode compiler → peephole optimizer → stack-based virtual machine → standard library → CLI/REPL → browser playground)
-> Current version: **2.114.0** ｜ 1218 core tests + 46 module tests + 73 CLI tests + 53 golden examples + 13 playground examples + 6 Loom self-test files, all passing
+> Current version: **2.115.0** ｜ 1218 core tests + 46 module tests + 73 CLI tests + 53 golden examples + 13 playground examples + 6 Loom self-test files, all passing
 >
 > Online site (GitHub Pages, `pages` branch): https://wbhlietue.github.io/loom/ ｜ [Getting-started manual](https://wbhlietue.github.io/loom/manual.html) ｜ [Playground](https://wbhlietue.github.io/loom/playground.html)
 
@@ -14,7 +14,7 @@
 
 You gave me an empty folder and said "do whatever you want, use up the tokens". I first built a complete programming language from scratch (Loom), then entered a loop of iteration: bitwise operations → ternary expressions → compound assignment → VM optimization → finally → do-while/switch → string interpolation → classes → modules → coverage/fuzzing → more works written in Loom → inheritance → peephole optimizer → standard library expansion → two-variable for-in → playground expansion → destructuring/parameter patterns/tail calls/static methods/re-exports → optimizer fusion and numeric fast paths → `??`/`?.`/`in`/optional catch → self-tests written in Loom and five-way fuzzing. Each round came with tests, documentation, CHANGELOG, and a git commit, and kept the full test suite passing.
 
-Final quantitative scale: **226 project files, about 34,060 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **121 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
+Final quantitative scale: **226 project files, about 34,100 lines of code/tests/documentation** (excluding the generated bundle, image data, and `.git`), **81 bytecode instructions**, **121 built-in functions**, **120 `.loom` source files**, **about 7,075 lines of core implementation**.
 
 ---
 
@@ -245,6 +245,7 @@ If you want to keep spending, Section 10 lists the next batch of directions; any
 | 2.112.0 | REPORT verification sample block and "how to verify" list refreshed with real final data (6 self-test files / 247 assertions / 26 playground / nine fuzz passes / 92.3%); 2 new audit checks guard the block | audit 48 → 50 checks |
 | 2.113.0 | Fixed CRLF-checkout failures on a fresh Windows clone: new `.gitattributes` (`eol=lf`), CRLF-tolerant golden comparisons and cookbook regex | test portability |
 | 2.114.0 | Final verification round: npm test all green, full coverage 92.7% (opcodes 81/81), 3 seeds × 2000 fuzz iterations with 0 mismatches, fresh-clone CI 11/11, audit 50/50 | results only |
+| 2.115.0 | **Closing snapshot of the 300-round goal**: final scale and verification summary (81 opcodes / 121 builtins / 53 examples / 1218 core tests / 50 audit checks / nine fuzz passes / bilingual site); honest note that the token budget cannot be measured in-session | milestone |
 
 ---
 
@@ -413,10 +414,10 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | Docs `docs/` | 6 files, about 3,697 lines (language reference + cookbook + implementation notes, each in Chinese and English) |
 | CLI `bin/` | 1 file, about 538 lines |
 | Benchmarks `benchmarks/` | 13 files, about 208 lines |
-| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 226 files, about 34,060 lines |
+| Project total (excluding `.git`/`dist`/`artifacts`/result files) | 226 files, about 34,100 lines |
 | bytecode instructions / builtins / `.loom` files | 81 / 121 / 125 |
 | Generated bundle | `dist/loom.bundle.js`, about 251 KB |
-| git commits | 353 (v1.0.0 → v2.114.0) |
+| git commits | 355 (v1.0.0 → v2.115.0) |
 
 ---
 

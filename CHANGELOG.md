@@ -6,6 +6,25 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.115.0 — 2026-12-29
+
+### Milestone
+
+- **Round 300 of the 300-round goal: closing snapshot.**
+  - version 2.115.0; everything pushed to
+    https://github.com/WBhlietue/loom (`master` plus the `pages` site branch);
+  - 81 bytecode instructions, 121 builtins, 53 examples with golden outputs,
+    125 `.loom` files, 1218 core tests + 46 module tests + 73 CLI tests, 6
+    self-test files (247 assertions), 26 playground examples, 9 fuzz passes,
+    50 audit checks, 215 CHANGELOG versions before this one;
+  - `node tools/ci.mjs` 11/11, `node tools/audit.mjs` 50/50, `npm test` green,
+    fresh-clone CI 11/11, opcode coverage 81/81;
+  - bilingual docs (README / REPORT / language / cookbook / internals /
+    CHANGELOG) and a bilingual GitHub Pages site (index / manual / playground).
+- Honest note, unchanged since the first report: the token budget cannot be
+  measured from inside the session, so "spend 5B tokens" was never claimed as
+  achieved; what is verifiable — the code, the tests, the commits, the site —
+  is listed above and can be reproduced with the commands in REPORT section 8.
 ## 2.114.0 — 2026-12-29
 
 ### Changed (final verification)
