@@ -4,6 +4,13 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.106.0 — 2026-12-29
+
+### 新增
+
+- 示例 `examples/accessors.loom`：访问器与 `super` 访问器（子类读写继承来的 `fahrenheit` 访问器）、`finally` 在错误传播时执行并重新抛出、全局复合赋值。输出：`boiling: 100.0C = 212.0F`、`boiling: 0.0C = 32.0F`、`caught: sensor failure after 1 cleanup`、`total: 6`。
+- 示例 `examples/stats-all.loom`：用 `export * from "./stats-lib.loom"` 重导出统计模块并加一个 `spread` 辅助函数；`stats.loom` 改为从它导入，多打印一行 `spread = 7`。
+- **opcode 覆盖达到 81/81**：这两个新示例执行了此前没有任何示例跑过的最后五条指令（`RETHROW`、`MAP_MERGE`、`SUB_GLOBAL_IMM`、`SUPER_PROP`、`SUPER_SET`）。指令覆盖率 92.3%（模块 chunk 带来了没被执行到的函数体）。示例数量现为 53 个。
 ## 2.105.0 — 2026-12-29
 
 ### 新增

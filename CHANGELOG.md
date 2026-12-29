@@ -6,6 +6,23 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.106.0 — 2026-12-29
+
+### Added
+
+- `examples/accessors.loom`: accessors plus `super` accessors (a `Reading`
+  subclass that reads and writes the inherited `fahrenheit` accessor), a
+  `finally` block that runs while an error is in flight and then rethrows, and
+  global compound assignment. Output: `boiling: 100.0C = 212.0F`,
+  `boiling: 0.0C = 32.0F`, `caught: sensor failure after 1 cleanup`,
+  `total: 6`.
+- `examples/stats-all.loom`: a module that re-exports `stats-lib` with
+  `export * from "./stats-lib.loom"` and adds a `spread` helper; `stats.loom`
+  now imports from it and prints `spread = 7`.
+- **Opcode coverage is now 81/81**: the two new examples execute the last five
+  opcodes no example had run (`RETHROW`, `MAP_MERGE`, `SUB_GLOBAL_IMM`,
+  `SUPER_PROP`, `SUPER_SET`). Instruction coverage is 92.3% (the module chunks
+  add unexecuted function bodies). Example count is now 53.
 ## 2.105.0 — 2026-12-29
 
 ### Added

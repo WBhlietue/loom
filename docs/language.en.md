@@ -1025,3 +1025,5 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/date.loom` | Gregorian calendar arithmetic (days-from-civil, civil-from-days, leap years, weekdays) |
 | `examples/kmp.loom` | KMP string matching (prefix function, KMP search, naive search for comparison) |
 | `examples/avl.loom` | AVL self-balancing binary search tree (rotations, heights, balance check) |
+| `examples/accessors.loom` | Accessors and `super` accessors, rethrow from `finally`, global compound assignment |
+| `examples/stats-all.loom` | Module re-export (`export * from`) and a re-exported helper |

@@ -1,7 +1,8 @@
-// Uses the statistics module: mean, median and population stddev.
+// Uses the re-exporting statistics module: mean, median, stddev, spread.
 
-import { mean, median, stddev, NAME } from "./stats-lib.loom";
+import { mean, median, stddev, NAME, spread } from "./stats-all.loom";
 
 let data = [2, 4, 4, 4, 5, 5, 7, 9];
 print(format("{}: n = {}", NAME, len(data)));
 print(format("mean = {:.2}, median = {:.1}, stddev = {:.3}", mean(data), median(data), stddev(data)));
+print("spread = " + str(spread(data)));

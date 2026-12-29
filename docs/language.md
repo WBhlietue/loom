@@ -1025,3 +1025,5 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/date.loom` | 公历日期算术（days-from-civil、civil-from-days、闰年、星期） |
 | `examples/kmp.loom` | KMP 字符串匹配（前缀函数、KMP 搜索、朴素搜索对照） |
 | `examples/avl.loom` | AVL 自平衡二叉搜索树（旋转、高度、平衡校验） |
+| `examples/accessors.loom` | 访问器与 `super` 访问器、`finally` 里重新抛出、全局复合赋值 |
+| `examples/stats-all.loom` | 模块重导出（`export * from`）与再导出的辅助函数 |

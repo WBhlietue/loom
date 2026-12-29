@@ -1,2 +1,3 @@
 stats-lib: n = 8
 mean = 5.00, median = 4.5, stddev = 2.000
+spread = 7

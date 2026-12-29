@@ -1,0 +1,61 @@
+// Accessors, `super` accessors, a finally block that rethrows, and global
+// compound assignment.
+
+class Temperature {
+  init(celsius) {
+    this.celsius = celsius;
+  }
+
+  get fahrenheit() {
+    return this.celsius * 9 / 5 + 32;
+  }
+
+  set fahrenheit(value) {
+    this.celsius = (value - 32) * 5 / 9;
+  }
+
+  describe() {
+    return format("{:.1}C = {:.1}F", this.celsius, this.fahrenheit);
+  }
+}
+
+class Reading extends Temperature {
+  init(celsius, label) {
+    super(celsius);
+    this.label = label;
+  }
+
+  // Read the inherited accessor through `super`, then write it back.
+  get fahrenheit() {
+    return super.fahrenheit;
+  }
+
+  set fahrenheit(value) {
+    super.fahrenheit = value;
+  }
+
+  describe() {
+    return this.label + ": " + super.describe();
+  }
+}
+
+let reading = Reading(100, "boiling");
+print(reading.describe());
+reading.fahrenheit = 32;
+print(reading.describe());
+
+let cleanups = 0;
+try {
+  try {
+    error("sensor failure");
+  } finally {
+    cleanups += 1;
+  }
+} catch (e) {
+  print("caught: " + str(e) + " after " + str(cleanups) + " cleanup");
+}
+
+let total = 3;
+total -= 1;
+total += 4;
+print("total: " + str(total));

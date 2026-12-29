@@ -1,0 +1,8 @@
+// Re-exports every statistics helper and adds a spread helper.
+
+export * from "./stats-lib.loom";
+
+export fn spread(values) {
+  let sorted = sort(values);
+  return sorted[len(sorted) - 1] - sorted[0];
+}

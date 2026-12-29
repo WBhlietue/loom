@@ -1,21 +1,98 @@
 {
   "overall": {
-    "total": 20606,
-    "executed": 19161,
-    "percent": 92.98747937493934
+    "total": 21024,
+    "executed": 19415,
+    "percent": 92.34684170471841
   },
   "opcodes": {
     "total": 81,
-    "executed": 76,
-    "missing": [
-      "RETHROW",
-      "MAP_MERGE",
-      "SUB_GLOBAL_IMM",
-      "SUPER_PROP",
-      "SUPER_SET"
-    ]
+    "executed": 81,
+    "missing": []
   },
   "results": [
+    {
+      "file": "examples\\accessors.loom",
+      "total": 181,
+      "executed": 167,
+      "percent": 92.26519337016575,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 106,
+          "covered": 100
+        },
+        {
+          "name": "Temperature.init",
+          "total": 6,
+          "covered": 6
+        },
+        {
+          "name": "Temperature.describe",
+          "total": 9,
+          "covered": 7
+        },
+        {
+          "name": "Temperature.get fahrenheit",
+          "total": 11,
+          "covered": 9
+        },
+        {
+          "name": "Temperature.set fahrenheit",
+          "total": 12,
+          "covered": 12
+        },
+        {
+          "name": "Reading.init",
+          "total": 12,
+          "covered": 12
+        },
+        {
+          "name": "Reading.describe",
+          "total": 12,
+          "covered": 10
+        },
+        {
+          "name": "Reading.get fahrenheit",
+          "total": 6,
+          "covered": 4
+        },
+        {
+          "name": "Reading.set fahrenheit",
+          "total": 7,
+          "covered": 7
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_UPVALUE",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "MAKE_MAP",
+        "GET_PROP",
+        "SET_PROP",
+        "ADD",
+        "SUB",
+        "MUL",
+        "DIV",
+        "TRY",
+        "TRY_FINALLY",
+        "RETHROW",
+        "MAKE_CLASS",
+        "GET_METHOD",
+        "CALL_TAIL",
+        "ADD_GLOBAL_IMM",
+        "SUB_GLOBAL_IMM",
+        "SUPER_PROP",
+        "SUPER_SET"
+      ]
+    },
     {
       "file": "examples\\astar.loom",
       "total": 643,
@@ -2986,6 +3063,57 @@
       ]
     },
     {
+      "file": "examples\\stats-all.loom",
+      "total": 191,
+      "executed": 43,
+      "percent": 22.5130890052356,
+      "chunks": [
+        {
+          "name": "<module>",
+          "total": 13,
+          "covered": 13
+        },
+        {
+          "name": "spread",
+          "total": 20,
+          "covered": 0
+        },
+        {
+          "name": "D:\\Desktop\\dunno\\examples\\stats-lib.loom",
+          "total": 30,
+          "covered": 30
+        },
+        {
+          "name": "mean",
+          "total": 35,
+          "covered": 0
+        },
+        {
+          "name": "median",
+          "total": 46,
+          "covered": 0
+        },
+        {
+          "name": "stddev",
+          "total": 47,
+          "covered": 0
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "POP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "CLOSURE",
+        "RETURN",
+        "MAKE_MAP",
+        "IMPORT",
+        "MAP_MERGE"
+      ]
+    },
+    {
       "file": "examples\\stats-lib.loom",
       "total": 158,
       "executed": 30,
@@ -3026,14 +3154,24 @@
     },
     {
       "file": "examples\\stats.loom",
-      "total": 209,
-      "executed": 195,
-      "percent": 93.30143540669856,
+      "total": 255,
+      "executed": 239,
+      "percent": 93.72549019607843,
       "chunks": [
         {
           "name": "<main>",
-          "total": 51,
-          "covered": 51
+          "total": 64,
+          "covered": 64
+        },
+        {
+          "name": "D:\\Desktop\\dunno\\examples\\stats-all.loom",
+          "total": 13,
+          "covered": 13
+        },
+        {
+          "name": "spread",
+          "total": 20,
+          "covered": 18
         },
         {
           "name": "D:\\Desktop\\dunno\\examples\\stats-lib.loom",
@@ -3084,6 +3222,7 @@
         "ITER_GET",
         "IMPORT",
         "CALL_TAIL",
+        "MAP_MERGE",
         "ADD_LOCAL_IMM",
         "ITER_PREP",
         "ITER_KEYS",

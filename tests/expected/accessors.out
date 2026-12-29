@@ -1,0 +1,4 @@
+boiling: 100.0C = 212.0F
+boiling: 0.0C = 32.0F
+caught: sensor failure after 1 cleanup
+total: 6
