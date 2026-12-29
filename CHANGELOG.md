@@ -17,6 +17,14 @@ version.
   counts the audit cross-checks, and two known traps (the audit's `(\d+) 个内置`
   regex, and README/REPORT headline counts having to agree).
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.91.0: the manual's docs line and
+  references now mention the extension guide in `internals.md`, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (209 files / ~25,430 lines / 311
+  commits).
+
 ## 2.90.0 — 2026-12-29
 
 ### Added
