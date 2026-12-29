@@ -15,6 +15,13 @@ version.
   Both are edited by hand every round, so drift is easy to introduce.
 - Docs: audit count 22 → 23 in README/REPORT.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.85.0: the manual's audit line now says
+  23 checks, and the playground bundle rebuilt.
+- REPORT project statistics refreshed (204 files / ~25,050 lines / 299
+  commits).
+
 ## 2.84.0 — 2026-12-29
 
 ### Added
