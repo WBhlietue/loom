@@ -15,6 +15,14 @@ version.
   summary).
 - Docs: internals note, README/REPORT CLI counts.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.72.0: 67 CLI tests in the manual, the
+  `loom test` row mentions the assert total in the summary, and the playground
+  bundle rebuilt.
+- REPORT project statistics refreshed (191 files / ~23,870 lines / 272
+  commits).
+
 ## 2.71.0 — 2026-12-29
 
 ### Added

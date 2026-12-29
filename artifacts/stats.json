@@ -1,8 +1,8 @@
 {
-  "version": "2.71.0",
-  "commits": 269,
+  "version": "2.72.0",
+  "commits": 271,
   "files": 191,
-  "lines": 23841,
+  "lines": 23869,
   "groups": {
     "src": {
       "files": 11,
@@ -10,11 +10,11 @@
     },
     "bin": {
       "files": 1,
-      "lines": 487
+      "lines": 490
     },
     "tests": {
       "files": 104,
-      "lines": 4550
+      "lines": 4556
     },
     "examples": {
       "files": 43,
@@ -34,7 +34,7 @@
     },
     "root": {
       "files": 7,
-      "lines": 4800
+      "lines": 4819
     }
   },
   "opcodes": 81,
