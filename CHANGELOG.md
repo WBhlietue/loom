@@ -15,6 +15,14 @@ version.
   `contains 4: true, contains 6: false`, `min/max: 1/9`,
   `height: 3, duplicate insert returns false`. Example count is now 47.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.83.0: `bst` added to the example chips
+  and manual table, the index example stat and heading updated to 47, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (204 files / ~24,990 lines / 295
+  commits).
+
 ## 2.82.0 — 2026-12-29
 
 ### Added
