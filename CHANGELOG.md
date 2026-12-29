@@ -4,6 +4,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.84.0 — 2026-12-29
+
+### Added
+
+- **New audit check (21 → 22)**: the playground example count must agree
+  between `playground.html` (number of `<option value="…">` entries), README
+  ("带 N 个内置示例") and REPORT ("N 个演练场示例"). Both numbers had drifted
+  before (the site even showed a stale "24").
+- Fixed two stale numbers found while sweeping the docs: README claimed the
+  playground had 11 embedded examples (now 13) and `docs/internals.md` said
+  `tests/modules.mjs` has 13 tests (the runner reports 46).
+- Docs: audit count 21 → 22 in README/REPORT.
+
 ## 2.83.0 — 2026-12-29
 
 ### Added

@@ -212,6 +212,18 @@ expect(
   `all ${cookbookBlocks.length} Loom blocks in docs/cookbook.md compile and run${cookbookFailures.length ? ` (${cookbookFailures.join('; ')})` : ''}`,
 );
 
+
+// The playground example count must agree between playground.html, README and
+// REPORT (all three drifted apart in the past).
+const playgroundOptions = [...read('playground.html').matchAll(/<option value="/g)].length;
+const readmePlayground = readme.match(/带 (\d+) 个内置示例/);
+const reportPlayground = report.match(/(\d+) 个演练场示例/);
+expect(
+  playgroundOptions > 0 &&
+    readmePlayground !== null && Number(readmePlayground[1]) === playgroundOptions &&
+    reportPlayground !== null && Number(reportPlayground[1]) === playgroundOptions,
+  `playground example count matches README/REPORT (playground.html has ${playgroundOptions}, README says ${readmePlayground ? readmePlayground[1] : '?'}, REPORT says ${reportPlayground ? reportPlayground[1] : '?'})`,
+);
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);

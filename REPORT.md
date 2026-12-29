@@ -2,7 +2,7 @@
 
 > 工作目录：`D:\Desktop\dunno`
 > 项目：**Loom** —— 从零实现的编程语言（词法分析器 → 解析器 → 字节码编译器 → 窥孔优化器 → 栈式虚拟机 → 标准库 → CLI/REPL → 浏览器演练场）
-> 当前版本：**2.83.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 47 个黄金示例 + 13 个演练场示例 + 6 个 Loom 自测文件，全部通过
+> 当前版本：**2.84.0** ｜ 1159 条核心测试 + 46 条模块测试 + 71 条 CLI 测试 + 47 个黄金示例 + 13 个演练场示例 + 6 个 Loom 自测文件，全部通过
 >
 > 在线站点（GitHub Pages，`pages` 分支）：https://wbhlietue.github.io/loom/ ｜ [开始手册](https://wbhlietue.github.io/loom/manual.html) ｜ [演练场](https://wbhlietue.github.io/loom/playground.html)
 
@@ -212,6 +212,7 @@
 | 2.81.0 | 模糊测试新增第七路：映射内建差分（keys/values/entries/has/del/merge/mapValues/mapKeys/fromEntries 对比 JS Map） | 工具增强 |
 | 2.82.0 | 演练场新增 2 个示例（并查集、SHA-256），嵌入式示例 11 → 13；README 覆盖率数字更新为 93.6% | 演练场示例 11 → 13 |
 | 2.83.0 | 示例 `bst.loom`：二叉搜索树（插入去重、`contains`、中序遍历、`min`/`max`、高度） | 示例 46 → 47 |
+| 2.84.0 | 审计新增「演练场示例数在 playground.html / README / REPORT 之间一致」检查（21 → 22 项）；修正 README（演练场内置示例 11 → 13）与 internals（模块测试 13 → 46 条）的过期数字 | 审计 21 → 22 |
 
 ---
 
@@ -245,7 +246,7 @@
 | `tools/coverage.mjs` | 跑全部示例与基准，统计每条指令是否执行，写 `artifacts/coverage.json`；并统计 opcode 覆盖（当前 75/81，未执行的写入 `opcodes.missing`） |
 | `tools/fuzz.mjs` | 七路（第六路字符串流水线差分、第七路映射内建差分）：随机程序执行（含解构与剩余/默认值、标签循环、`??=`、默认与剩余参数、展开调用与字面量展开、计算键、类表达式与访问器/字段/静态字段、`defer`、命名函数表达式、JSON 内置）、随机 token 汤喂编译器、随机算术表达式、随机集合内建流水线、随机布尔/空值/条件表达式（后三者对比 JS 参考实现）；失败存 `artifacts/fuzz-failures/`，统计写 `artifacts/fuzz-report.json`；`--seeds N` 逐个种子跑并汇总（CI 用 `--seeds 2`） |
 | `tools/stats.mjs` | 工程统计：按目录统计文件与行数、读取指令/内置函数/示例数量、git 提交数；写入 `artifacts/stats.json` 并打印表格 |
-| `tools/audit.mjs` | 文档/代码一致性审计（21 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
+| `tools/audit.mjs` | 文档/代码一致性审计（22 项检查）：指令编号连续、内置/指令在文档中出现、README/REPORT 计数与仓库一致、版本在 package/bin/CHANGELOG/REPORT 间一致、每个 CHANGELOG 版本都有 REPORT 表行、每个示例都有黄金输出且在 README 示例表中、每个内置函数都在测试/示例/工具里被用到、`docs/cookbook.md` 的每个 `loom` 代码块都能编译并运行；接入 CI 第 11 步 |
 | `tests/run.mjs` | 1159 条核心测试（语言特性、错误、栈回溯、REPL 编译、优化器、标准库） |
 | `tests/examples.mjs` | 47 个示例程序与 `tests/expected/*.out` 逐字节比较；`--update` 重新生成 |
 | `tests/modules.mjs` | 46 条模块测试（缓存、隔离、循环导入、缺失模块、导出闭包、运行时错误、多声明符导出、副作用导入） |

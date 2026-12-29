@@ -75,7 +75,7 @@ node tools/ppm2png.mjs artifacts/raytrace.ppm artifacts/raytrace.png
 node tools/verify-image.mjs artifacts/raytrace.ppm artifacts/raytrace.png --preview
 ```
 
-也可以直接双击打开 **`playground.html`**：它加载 `dist/loom.bundle.js`，在浏览器里运行语言，带 11 个内置示例。如果浏览器对 `file://` 有限制：
+也可以直接双击打开 **`playground.html`**：它加载 `dist/loom.bundle.js`，在浏览器里运行语言，带 13 个内置示例。如果浏览器对 `file://` 有限制：
 
 ```bash
 node tools/serve.mjs 8080   # 然后访问 http://127.0.0.1:8080/playground.html
@@ -144,7 +144,7 @@ dunno/
 │   ├── coverage.mjs        指令与 opcode 覆盖率统计（artifacts/coverage.json）
 │   ├── fuzz.mjs            随机程序 / 源码 / 算术差分 / 集合内建 / 逻辑表达式模糊测试
 │   ├── ci.mjs              一条命令跑完测试 + 模糊 + 覆盖率 + 基准 + 图像校验 + 文档审计
-│   ├── audit.mjs           文档/代码一致性审计（21 项：指令、内置、计数、版本、CHANGELOG/REPORT 对齐、cookbook 代码块可运行）
+│   ├── audit.mjs           文档/代码一致性审计（22 项：指令、内置、计数、版本、CHANGELOG/REPORT 对齐、cookbook 代码块可运行、演练场示例数）
 │   └── stats.mjs           工程统计（文件、行数、指令、内置函数、提交数）
 ├── dist/loom.bundle.js     单文件浏览器版本（由 build 生成）
 ├── artifacts/              raytrace.png / raytrace.ppm / primes.svg / sort.svg
