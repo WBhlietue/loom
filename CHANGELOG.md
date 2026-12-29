@@ -25,6 +25,15 @@ version.
   pins `map(["1", "2", "3"], num)` → `[1, 2, 3]`).
 - 7 new core tests (now 1172); docs row, internals note, builtin counts.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.90.0: 117 builtins and 1172 core tests
+  on the index stat tiles, the builtin section heading, the manual counts, and
+  the manual's builtin summary now mentions `parseInt`; the playground bundle
+  was rebuilt.
+- REPORT project statistics refreshed (209 files / ~25,370 lines / 309
+  commits).
+
 ## 2.89.0 — 2026-12-29
 
 ### Added
