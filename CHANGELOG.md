@@ -18,6 +18,13 @@ version.
   `avl balanced: true, plain balanced: false`. Example count is now 51.
 - 1 new audit check (41 → 42): every CHANGELOG version must also have a row in
   the English REPORT version table.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.98.0 (version and example-count
+  strings, rebuilt bundle); REPORT statistics refreshed (220 files / ~32,840
+  lines / 321 commits).
+
 ## 2.97.0 — 2026-12-29
 
 ### Added
