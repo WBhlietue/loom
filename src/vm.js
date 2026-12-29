@@ -1022,7 +1022,8 @@ export class VM {
         case OP.BIT_OR:
         case OP.BIT_XOR:
         case OP.SHL:
-        case OP.SHR: {
+        case OP.SHR:
+        case OP.USHR: {
           const b = stack.pop();
           const a = stack.pop();
           stack.push(this.bitwise(a, b, ins.op));
@@ -1227,6 +1228,7 @@ export class VM {
       case OP.BIT_XOR: return a ^ b;
       case OP.SHL: return a << b;
       case OP.SHR: return a >> b;
+      case OP.USHR: return a >>> b;
     }
     return 0;
   }

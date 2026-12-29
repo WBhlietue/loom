@@ -18,7 +18,7 @@ import { show } from './values.js';
 
 const FOLDABLE_BINARY = new Set([
   OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.MOD, OP.POW,
-  OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR,
+  OP.BIT_AND, OP.BIT_OR, OP.BIT_XOR, OP.SHL, OP.SHR, OP.USHR,
   OP.EQ, OP.NEQ, OP.LT, OP.LE, OP.GT, OP.GE,
 ]);
 
@@ -92,13 +92,15 @@ function foldBinary(chunk, a, b, op, line) {
     case OP.BIT_XOR:
     case OP.SHL:
     case OP.SHR:
+    case OP.USHR:
       if (typeof a === 'number' && typeof b === 'number' &&
           Number.isInteger(a) && Number.isInteger(b)) {
         if (op === OP.BIT_AND) value = a & b;
         else if (op === OP.BIT_OR) value = a | b;
         else if (op === OP.BIT_XOR) value = a ^ b;
         else if (op === OP.SHL) value = a << b;
-        else value = a >> b;
+        else if (op === OP.SHR) value = a >> b;
+        else value = a >>> b;
         ok = true;
       }
       break;

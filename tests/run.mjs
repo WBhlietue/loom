@@ -1752,6 +1752,18 @@ check('for init comma list', 'let i = 0; let j = 0; for (i = 0, j = 3; i < j; i 
 check('for declaration list still works', 'for (let i = 0, j = 2; i < 2; i += 1) print(i, j);', '0 2\n1 2\n');
 checkError('comma is not a general operator', 'print((1, 2));', "expected ')' but found ','");
 
+// ------------------------------------------- unsigned right shift (2.68)
+
+check('unsigned shift keeps values non-negative', 'print(0xFFFFFFFF >>> 1, -1 >>> 1, -1 >> 1);', '2147483647 2147483647 -1\n');
+check('unsigned shift of small numbers', 'print(8 >>> 1, 8 >> 1, 16 >>> 2 >>> 1);', '4 4 2\n');
+check('unsigned shift precedence', 'print(1 + 7 >>> 1, -8 >>> 2);', '4 1073741822\n');
+check('unsigned shift assignment', 'let x = -1; x >>>= 1; print(x);', '2147483647\n');
+check('unsigned shift assignment on properties and fields', 'let m = {"a": -1}; m.a >>>= 1; let xs = [-1]; xs[0] >>>= 1; print(m.a, xs[0]);', '2147483647 2147483647\n');
+check('unsigned shift is folded as a constant', 'print(0xFFFFFFFF >>> 0);', '4294967295\n');
+checkError('unsigned shift needs integers', 'print("a" >>> 1);', 'bitwise operators require integers');
+checkError('unsigned shift needs integer values', 'print(1.5 >>> 1);', 'bitwise operators require integers');
+check('unsigned shift works in a function', 'fn hi(x) { return x >>> 16; } print(hi(0x12345678));', '4660\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

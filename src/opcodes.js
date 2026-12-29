@@ -82,6 +82,7 @@ export const OP = Object.freeze({
   SUPER_PROP: 77,
   SUPER_SET: 78,
   POW: 79,
+  USHR: 80,
 });
 
 export const OP_NAMES = Object.fromEntries(

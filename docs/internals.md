@@ -161,7 +161,7 @@ class Chunk {
 | `ADD_GLOBAL_IMM a b` / `SUB_GLOBAL_IMM a b` | 名字常量下标、立即数 | 同上，针对全局变量；带单元缓存与 `const` 检查 |
 | `GET_PROP a` / `SET_PROP a` | 属性名常量下标 | 点号访问；映射走点号，列表/字符串有 `length`，函数有 `name`/`arity` |
 | `ADD` `SUB` `MUL` `DIV` `MOD` `NEG` | | 算术；`ADD` 还负责字符串与列表拼接，`MUL` 负责字符串重复。`ADD` 对「数字+数字」与「字符串+字符串」都有内联快速路径，其他组合回退到 `add()`（含类型转换与错误） |
-| `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数） |
+| `BIT_AND` `BIT_OR` `BIT_XOR` `SHL` `SHR` `USHR` `BIT_NOT` | | 32 位整数位运算（操作数必须是整数）；`USHR` 是无符号右移（`a >>> b`） |
 | `NOT` | | 逻辑非（真值规则见语言文档） |
 | `EQ` `NEQ` `LT` `LE` `GT` `GE` | | 深比较与有序比较 |
 | `LEN` | | 弹出值，压入长度 |
@@ -259,6 +259,7 @@ class Chunk {
 - `loom time <file> [args...]`：与 `run` 相同的加载/编译/执行路径，额外用 `performance.now()` 量耗时并把 `loom time: N ms` 打到 **stderr**（stdout 保持干净，方便管道）；缺文件与 `run` 一样报 `loom: no such file`。曾经试过把 `GET_GLOBAL <name>; CALL` 融合成 `CALL_GLOBAL`，但实测（50 万次 `len()` 调用）反而慢 3–6%，已回退。
 - 链式比较：解析器在 Pratt 循环里识别「同一优先级的比较运算符连续出现」，生成 `CompareChain { operands, ops }`（`==`/`!=` 是 6 级，`<`/`<=`/`>`/`>=` 是 7 级，所以 `a < b == c` 不会被合并）。编译器为每个操作数分配一个临时局部槽（只求值一次），逐对比较并在第一个假值处短路，最后压入 `true`/`false`。
 - `**` 幂运算：词法器把它列为运算符，`INFIX['**']` 的优先级是 14（高于 `*` `/` `%` 的 13）、右结合；一元负号的操作数用 `parseExpression(14)` 解析，所以 `-2 ** 2` 是 `-(2 ** 2)`。编译器映射到 `POW` 指令（79），优化器的常量折叠表也加入了它。
+- `>>>` 无符号右移：词法器把它排在 `>>` 之前（最长优先，`>>>=` 又在 `>>>` 之前），`INFIX['>>>']` 与 `<<`/`>>` 同为 11 级、左结合；编译器映射到 `USHR` 指令（80），VM 的 `bitwise()` 用 `a >>> b`，优化器同样折叠整数常量；`>>>=` 是它的复合赋值（`INFIX` 里 `op: '>>>'`），对局部、全局、属性、下标与实例字段都有效。
 - `&&` / `||`：词法器把它们作为二元运算符，`INFIX` 里与 `and` / `or` 同级（5 / 4）；解析器在构造 `Logical` 节点时把 `&&` 归一成 `and`、`||` 归一成 `or`，所以编译器与短路代码生成完全复用。
 - `stackTrace()`：直接调用 `vm.captureTrace()`（与运行时错误同一条路径，读取每个帧 `ip - 1` 处的指令行号），再格式化成 `at name (line N)`；每次调用新建列表，所以修改它不影响后续调用。方法帧的名字是 `类名.方法名`。
 - 断言计数：`assert` 内置函数每次调用都把 `vm.assertCount` 加一（VM 构造函数里初始化为 0）；`runCapture` 现在也返回 `vm`，所以 `tests/loom.mjs` 能报告实际执行的断言数，`loom test` 则在每个文件后打印 `(N asserts)`（通过 `exit(0)` 结束的文件显示 `(exit 0)`）。
@@ -406,7 +407,7 @@ const upvalues = proto.upvalues.map((u) =>
 - `tests/playground.mjs`：浏览器页面的烟雾测试。
 - `tools/verify-image.mjs`：独立解码 PNG（校验 CRC、解压、逐像素），与 PPM 源数据比对。
 - `benchmarks/run.mjs`：基准测试并写入 `benchmarks/results.json`。
-- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前约 93%；`node tools/coverage.mjs` 会写出 `artifacts/coverage.json`）。它同时统计**指令级之外的 opcode 覆盖**：哪些指令至少执行过一次（当前 68/80），从未执行的写进 `coverage.json` 的 `opcodes.missing`（示例与基准没有用到 `BIT_XOR`/`BIT_NOT`、`SUPER_PROP`/`SUPER_SET`、`POW`、`IMPORT` 等；`utf8.loom` 补上了位运算那几条）。
+- `tools/coverage.mjs`：用 `coverage: true` 的 VM 跑完所有示例与基准，汇总每条指令的命中情况（当前约 93%；`node tools/coverage.mjs` 会写出 `artifacts/coverage.json`）。它同时统计**指令级之外的 opcode 覆盖**：哪些指令至少执行过一次（当前 68/81），从未执行的写进 `coverage.json` 的 `opcodes.missing`（示例与基准没有用到 `BIT_XOR`/`BIT_NOT`、`SUPER_PROP`/`SUPER_SET`、`POW`、`IMPORT` 等；`utf8.loom` 补上了位运算那几条）。
 - `tools/fuzz.mjs`：随机程序、随机 token 汤、与 JS 参考实现对比的算术表达式；任何内部错误或不一致都会存进 `artifacts/fuzz-failures/`。
 - `tests/modules.mjs`：模块系统的 13 条测试（fixtures 在 `tests/fixtures/`）。
 

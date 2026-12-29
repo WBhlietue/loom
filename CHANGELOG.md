@@ -4,6 +4,20 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.68.0 — 2026-12-29
+
+### Added
+
+- **`>>>` (unsigned right shift) and `>>>=`**: `-1 >> 1` is `-1` but
+  `-1 >>> 1` is `2147483647`; the result is read as a 32-bit unsigned value
+  (`0xFFFFFFFF >>> 0` → `4294967295`). Same precedence as `<<`/`>>` (left
+  associative), integer-only operands, constant-folded by the optimizer, and
+  `>>>=` works on locals, globals, properties, indices and instance fields.
+  Implemented as the new opcode `USHR` (80 → 81 opcodes).
+- 9 new core tests (now 1154).
+- Docs: operator table (row 11 and the compound-assignment row), bitwise
+  section, grammar, internals opcode row + note, README/REPORT counts.
+
 ## 2.67.0 — 2026-12-29
 
 ### Added

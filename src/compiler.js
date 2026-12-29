@@ -80,6 +80,7 @@ const BINARY_OPS = {
   '^': OP.BIT_XOR,
   '<<': OP.SHL,
   '>>': OP.SHR,
+  '>>>': OP.USHR,
   'in': OP.IN,
 };
 

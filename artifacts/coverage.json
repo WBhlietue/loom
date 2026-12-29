@@ -5,7 +5,7 @@
     "percent": 93.36027017247618
   },
   "opcodes": {
-    "total": 80,
+    "total": 81,
     "executed": 68,
     "missing": [
       "BIT_XOR",
@@ -19,7 +19,8 @@
       "IN",
       "SUPER_PROP",
       "SUPER_SET",
-      "POW"
+      "POW",
+      "USHR"
     ]
   },
   "results": [
