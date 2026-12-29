@@ -25,6 +25,13 @@ version.
   measured from inside the session, so "spend 5B tokens" was never claimed as
   achieved; what is verifiable — the code, the tests, the commits, the site —
   is listed above and can be reproduced with the commands in REPORT section 8.
+
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.115.0 (version strings, rebuilt
+  bundle); REPORT statistics refreshed (226 files / ~34,100 lines / 355
+  commits).
+
 ## 2.114.0 — 2026-12-29
 
 ### Changed (final verification)

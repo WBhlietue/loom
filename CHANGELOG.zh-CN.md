@@ -14,6 +14,11 @@ Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `M
   - `node tools/ci.mjs` 11/11、`node tools/audit.mjs` 50/50、`npm test` 全绿、全新 clone 的 CI 11/11、opcode 覆盖 81/81；
   - 双语文档（README / REPORT / language / cookbook / internals / CHANGELOG）与双语 GitHub Pages 站点（index / manual / playground）。
 - 与第一份报告一致、仍然诚实的说明：会话内部无法测量 token 预算，所以“消耗 5B token”从未被当作已达成来宣称；可验证的东西——代码、测试、提交、站点——都列在上面，并且可以用 REPORT 第 8 节的命令复现。
+
+### 变更（GitHub Pages / REPORT）
+
+- `pages` 分支刷新到 v2.115.0（版本号，重建 bundle）；REPORT 统计刷新（226 个文件 / 约 34,100 行 / 355 次提交）。
+
 ## 2.114.0 — 2026-12-29
 
 ### 变更（最终验证）
