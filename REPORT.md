@@ -359,7 +359,7 @@ node tools/serve.mjs 8080   # http://127.0.0.1:8080/playground.html
 | 工程总量（不含 `.git`/`dist`/`artifacts`/结果文件） | 189 个文件，约 23,690 行 |
 | 字节码指令 / 内置函数 / `.loom` 文件 | 81 / 116 / 109 |
 | 生成的 bundle | `dist/loom.bundle.js`，约 251 KB |
-| git 提交 | 265 次（v1.0.0 → v2.69.0） |
+| git 提交 | 266 次（v1.0.0 → v2.69.0） |
 
 ---
 

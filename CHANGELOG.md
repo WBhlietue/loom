@@ -18,6 +18,15 @@ version.
 - Side effect: the corpus now executes `USHR` and `BIT_XOR`, so the coverage
   report reads `Opcodes: 70/81`.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.69.0: 81 opcodes and 1154 tests in
+  the stats, the operator table shows `>>>` (`-1 >>> 1` = 2147483647), `crc32`
+  added to the example chips and manual table (40 examples), and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (189 files / ~23,690 lines / 266
+  commits).
+
 ## 2.68.0 — 2026-12-29
 
 ### Added
