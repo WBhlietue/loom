@@ -6,6 +6,19 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.112.0 — 2026-12-29
+
+### Changed (documentation)
+
+- The REPORT "verification results" sample block was badly stale: it still
+  showed 5 self-test files / 211 assertions, `11/11` playground examples, four
+  fuzz passes and 91.0% instruction coverage. It now shows the real final run:
+  6 self-test files with 247 assertions, `26/26` playground examples, all nine
+  fuzz passes with their counts, and 19415/21024 instructions (92.3%) with
+  opcodes 81/81. The "how to verify" command list and the
+  `tests/playground.mjs` row were corrected the same way.
+- 2 new audit checks (48 → 50) keep the sample block honest: it must show the
+  actual self-test file count and the playground total of both pages.
 ## 2.111.0 — 2026-12-29
 
 ### Added

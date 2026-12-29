@@ -423,6 +423,16 @@ for (const [label, text] of [['README.md', readme], ['README.en.md', readmeEn], 
   );
 }
 
+// The sample verification block in both REPORTs must show the current
+// self-test file count and the playground total (both pages).
+for (const [label, text] of [['REPORT.md', report], ['REPORT.en.md', reportEn]]) {
+  expect(
+    text.includes(`Loom self-tests: ${selfTestFiles} files passed, 0 failed`) &&
+      text.includes(`Loom playground: ${playgroundOptions * 2}/${playgroundOptions * 2} embedded examples`),
+    `${label} verification block shows ${selfTestFiles} self-test files and ${playgroundOptions * 2} playground examples`,
+  );
+}
+
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);
