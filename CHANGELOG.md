@@ -17,6 +17,14 @@ version.
 - 6 new core tests (now 1139).
 - Docs: stdlib row, internals note.
 
+### Changed (GitHub Pages / REPORT)
+
+- The `pages` branch was refreshed to v2.64.0: stats (1139 tests), the manual
+  notes that `groupBy` container keys group by deep equality, and the
+  playground bundle rebuilt.
+- REPORT project statistics refreshed (183 files / ~23,350 lines / 257
+  commits).
+
 ## 2.63.0 — 2026-12-29
 
 ### Added
