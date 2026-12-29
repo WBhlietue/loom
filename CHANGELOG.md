@@ -4,6 +4,17 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.71.0 — 2026-12-29
+
+### Added
+
+- **Shebang support**: a first line starting with `#!` is ignored (so
+  `#!/usr/bin/env loom run` scripts work), and every following line keeps its
+  number (`print(stackTrace()[0])` on line 2 still reports line 2). A `#!`
+  anywhere else is still `unexpected character '#'`.
+- 5 new core tests (now 1159).
+- Docs: lexical section note, internals note.
+
 ## 2.70.0 — 2026-12-29
 
 ### Added

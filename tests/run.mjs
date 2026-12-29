@@ -1764,6 +1764,14 @@ checkError('unsigned shift needs integers', 'print("a" >>> 1);', 'bitwise operat
 checkError('unsigned shift needs integer values', 'print(1.5 >>> 1);', 'bitwise operators require integers');
 check('unsigned shift works in a function', 'fn hi(x) { return x >>> 16; } print(hi(0x12345678));', '4660\n');
 
+// ------------------------------------------- shebang line (2.71)
+
+check('shebang line is ignored', '#!/usr/bin/env loom\nprint("hi");', 'hi\n');
+check('shebang keeps line numbers', '#!/usr/bin/env loom\nprint(stackTrace()[0]);', 'at <main> (line 2)\n');
+check('shebang-only file is empty', '#!/usr/bin/env loom', '');
+checkError('shebang is only special on the first line', 'print("a");\n#!/usr/bin/env loom', "unexpected character '#'");
+check('shebang with code after it', '#!/usr/bin/env loom\nlet x = 1 + 1;\nprint(x);', '2\n');
+
 // -------------------------------------------------------------- summary
 
 console.log(`\nLoom test suite: ${passed} passed, ${failed} failed`);

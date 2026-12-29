@@ -27,7 +27,13 @@ const OPERATORS = [
 ];
 
 export function lex(source) {
-  const src = source.replace(/\r\n?/g, '\n');
+  let src = source.replace(/\r\n?/g, '\n');
+  // A leading shebang line (`#!/usr/bin/env loom run`) is ignored. It is
+  // replaced by an empty line so every following line keeps its number.
+  if (src.startsWith('#!')) {
+    const newline = src.indexOf('\n');
+    src = newline < 0 ? '' : src.slice(newline);
+  }
   const tokens = [];
   const n = src.length;
   let i = 0;
