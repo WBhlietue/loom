@@ -22,7 +22,7 @@ llm 词法 → 递归下降 + Pratt 解析 → 字节码编译器 → 栈式 VM 
 - **Bytecode VM and optimizer**: 81 instructions; constant folding, dead-code elimination, jump cleanup, compound-assignment fusion (expressions that would throw are not folded, and folding does not cross jump targets), and VM numeric fast paths.
 - **No library dependencies**: the core implementation is all hand-written JavaScript — even the PNG encoder and PPM transcoder are our own.
 - **Observable**: a built-in disassembler; runtime errors carry a call stack with function names and line numbers; a visual playground; instruction coverage 93.2% (opcode coverage 76/81).
-- **Verifiable**: 1179 language tests + 46 module tests + 73 CLI tests + 50 golden example outputs + 13 embedded playground examples + 5 Loom self-test files written in Loom itself (211 `assert`s, actually counted by the VM); plus seven fuzzers for random programs / source code / arithmetic differential / collection builtins / string pipelines / map builtins / logical expressions (10,000+ rounds with zero internal errors).
+- **Verifiable**: 1179 language tests + 46 module tests + 73 CLI tests + 51 golden example outputs + 13 embedded playground examples + 5 Loom self-test files written in Loom itself (211 `assert`s, actually counted by the VM); plus seven fuzzers for random programs / source code / arithmetic differential / collection builtins / string pipelines / map builtins / logical expressions (10,000+ rounds with zero internal errors).
 - **Works on display**: Loom itself implements a JSON parser, a Markdown→HTML renderer, a Brainfuck interpreter, a mini Lisp interpreter, a regex engine, a mini stack VM, an N-body simulator (SVG), N-queens and Dijkstra solvers, a raytracer (outputs a PNG image), and an SVG chart generator.
 
 ![Raytraced image rendered with Loom](artifacts/raytrace.png)
@@ -212,6 +212,7 @@ dunno/
 | `lzw.loom` | LZW compression/decompression (dictionary maps string → code) | `TOBEORNOTTOBEORTOBEORNOT` → 16 codes, round-trip consistent |
 | `date.loom` | Gregorian date arithmetic (days-from-civil / civil-from-days, leap years, weekday) | `2026-12-29` → 20816 days, Tuesday (matches `Date`) |
 | `kmp.loom` | KMP string matching: prefix function, KMP search, naive search for comparison | `abababc` in `abababc×3` → matches `[0, 7, 14]` |
+| `avl.loom` | AVL self-balancing binary search tree: all four rotations, height tracking, balance check | 15 ascending keys: AVL height 4 and balanced, plain BST height 15 and unbalanced |
 
 ## Tests and benchmarks
 

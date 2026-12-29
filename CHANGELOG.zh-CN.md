@@ -4,6 +4,12 @@
 
 Loom 的所有值得注意的变更都记录在这里。项目遵循简单的 `MAJOR.MINOR.PATCH` 版本方案；每一轮开发都会提升次版本号。
 
+## 2.98.0 — 2026-12-29
+
+### 新增
+
+- 示例 `examples/avl.loom`：AVL 树 —— 带高度的 `Node`、`rotateLeft` / `rotateRight` 与双旋转、`rebalance`、`insert`，以及用于对照的 `insertPlain`。输出：`in-order: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]`、`height with 15 ascending keys: avl 4, plain 15`、`avl balanced: true, plain balanced: false`。示例数量现为 51 个。
+- 审计新增 1 项检查（41 → 42）：每个 CHANGELOG 版本也必须在英文 REPORT 的版本表里有对应行。
 ## 2.97.0 — 2026-12-29
 
 ### 新增

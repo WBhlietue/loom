@@ -1021,3 +1021,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/lzw.loom` | LZW 压缩/解压（字符串字典、`chr`/`chars`、往返校验） |
 | `examples/date.loom` | 公历日期算术（days-from-civil、civil-from-days、闰年、星期） |
 | `examples/kmp.loom` | KMP 字符串匹配（前缀函数、KMP 搜索、朴素搜索对照） |
+| `examples/avl.loom` | AVL 自平衡二叉搜索树（旋转、高度、平衡校验） |

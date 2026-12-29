@@ -1,8 +1,8 @@
 {
   "overall": {
-    "total": 20180,
-    "executed": 18820,
-    "percent": 93.26065411298316
+    "total": 20606,
+    "executed": 19161,
+    "percent": 92.98747937493934
   },
   "opcodes": {
     "total": 81,
@@ -79,6 +79,109 @@
         "ITER_PREP",
         "ITER_KEYS",
         "INDEX_CONST"
+      ]
+    },
+    {
+      "file": "examples\\avl.loom",
+      "total": 426,
+      "executed": 341,
+      "percent": 80.04694835680752,
+      "chunks": [
+        {
+          "name": "<main>",
+          "total": 122,
+          "covered": 122
+        },
+        {
+          "name": "Node.init",
+          "total": 18,
+          "covered": 18
+        },
+        {
+          "name": "height",
+          "total": 11,
+          "covered": 9
+        },
+        {
+          "name": "update",
+          "total": 17,
+          "covered": 17
+        },
+        {
+          "name": "balanceFactor",
+          "total": 12,
+          "covered": 10
+        },
+        {
+          "name": "rotateRight",
+          "total": 27,
+          "covered": 0
+        },
+        {
+          "name": "rotateLeft",
+          "total": 27,
+          "covered": 25
+        },
+        {
+          "name": "rebalance",
+          "total": 57,
+          "covered": 31
+        },
+        {
+          "name": "insert",
+          "total": 42,
+          "covered": 29
+        },
+        {
+          "name": "insertPlain",
+          "total": 37,
+          "covered": 26
+        },
+        {
+          "name": "walk",
+          "total": 26,
+          "covered": 26
+        },
+        {
+          "name": "isBalanced",
+          "total": 30,
+          "covered": 28
+        }
+      ],
+      "opcodes": [
+        "CONST",
+        "NIL",
+        "TRUE",
+        "FALSE",
+        "POP",
+        "DUP",
+        "GET_LOCAL",
+        "SET_LOCAL",
+        "DECLARE_LOCAL",
+        "GET_GLOBAL",
+        "DEFINE_GLOBAL",
+        "SET_GLOBAL",
+        "CLOSURE",
+        "CALL",
+        "RETURN",
+        "JUMP",
+        "JUMP_IF_FALSE",
+        "MAKE_LIST",
+        "MAKE_MAP",
+        "GET_PROP",
+        "SET_PROP",
+        "ADD",
+        "SUB",
+        "EQ",
+        "LT",
+        "GT",
+        "LEN",
+        "ITER_GET",
+        "MAKE_CLASS",
+        "CALL_TAIL",
+        "ADD_LOCAL_IMM",
+        "ITER_PREP",
+        "ITER_KEYS"
       ]
     },
     {

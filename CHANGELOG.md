@@ -6,6 +6,18 @@ All notable changes to Loom are documented here. The project follows a simple
 `MAJOR.MINOR.PATCH` version scheme; every development round bumps the minor
 version.
 
+## 2.98.0 — 2026-12-29
+
+### Added
+
+- `examples/avl.loom`: an AVL tree — `Node` with heights, `rotateLeft` /
+  `rotateRight` plus the double rotations, `rebalance`, `insert` and an
+  `insertPlain` for comparison. Output:
+  `in-order: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]`,
+  `height with 15 ascending keys: avl 4, plain 15`,
+  `avl balanced: true, plain balanced: false`. Example count is now 51.
+- 1 new audit check (41 → 42): every CHANGELOG version must also have a row in
+  the English REPORT version table.
 ## 2.97.0 — 2026-12-29
 
 ### Added

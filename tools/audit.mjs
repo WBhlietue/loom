@@ -388,6 +388,14 @@ expect(
   `CHANGELOG.zh-CN.md has the same versions as CHANGELOG.md (${changelogZhVersions.length} vs ${changelogVersions.length})`,
 );
 
+
+// Every CHANGELOG version must also have a row in the English REPORT.
+const missingRowsEn = changelogVersions.filter((version) => !reportEn.includes(`| ${version} |`));
+expect(
+  missingRowsEn.length === 0,
+  `every CHANGELOG version has a REPORT.en.md version-table row${missingRowsEn.length ? ` (missing: ${missingRowsEn.join(', ')})` : ''}`,
+);
+
 // ---------------------------------------------------------------- summary
 
 console.log(`\nAudit: ${passed} checks passed, ${failures.length} failed`);

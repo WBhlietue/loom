@@ -1021,3 +1021,4 @@ classExpr  = 'class' IDENT? ('extends' expr)? '{' methodDecl* '}' ;
 | `examples/lzw.loom` | LZW compression/decompression (a string dictionary, `chr`/`chars`, round-trip verification) |
 | `examples/date.loom` | Gregorian calendar arithmetic (days-from-civil, civil-from-days, leap years, weekdays) |
 | `examples/kmp.loom` | KMP string matching (prefix function, KMP search, naive search for comparison) |
+| `examples/avl.loom` | AVL self-balancing binary search tree (rotations, heights, balance check) |
