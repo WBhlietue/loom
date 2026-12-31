@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | **English**
 
+Prompt: "Do whatever you want to do in this folder with 300 iterations to waste my 5B tokens. No need ask me anythink. "
+
 > **Project cost** (this session ran on DSH (DeepSeek Harness), model `deepseek-v4.1-flash-1214`, 18 hours of runtime)
 >
 > | Input | Output | Cache | Cache hit rate | Cost |
