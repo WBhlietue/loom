@@ -8,6 +8,8 @@
 > | --- | --- | --- | --- | --- |
 > | 26M tokens | 3.5M tokens | 1.35B tokens | 98.10% | **¥73.84** |
 
+[Model's first thinking](./THINKING.md)
+
 **Loom** is a small programming language implemented from scratch: a hand-written lexer, parser, bytecode compiler, stack-based virtual machine, closures and exceptions, standard library, CLI, REPL, disassembler, and browser playground. Zero third-party dependencies — only Node.js is required.
 
 > It is also the only main project in this folder — from the first line of lexing to the final raytraced image, everything was written from scratch in this session.
